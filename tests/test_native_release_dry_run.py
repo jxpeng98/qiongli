@@ -172,8 +172,9 @@ class NativeReleaseDryRunTests(unittest.TestCase):
 
     def test_schema_rejects_cross_field_channel_mismatch(self) -> None:
         plan = copy.deepcopy(self._plan())
-        plan["identity"]["channel"] = "stable"
-        plan["planned_artifacts"][0]["identity"]["channel"] = "stable"
+        mismatched_channel = "beta" if plan["identity"]["channel"] == "stable" else "stable"
+        plan["identity"]["channel"] = mismatched_channel
+        plan["planned_artifacts"][0]["identity"]["channel"] = mismatched_channel
         failures = validate_instance(plan, self.schema)
 
         self.assertTrue(failures)
