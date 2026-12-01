@@ -15,10 +15,10 @@
   },
   "no-qiongli": {
     "en": {
-      "description": "Reply in chat without tools, file changes, or research workflow execution when you request reply only."
+      "description": "Use only when the user explicitly selects this entry or requests an answer without tools."
     },
     "zh": {
-      "description": "当你选择“仅回复”时，只在对话中回答，不调用工具、修改文件或执行研究流程。"
+      "description": "仅在用户明确选择此入口或要求不调用工具、只根据对话内容回答时使用。"
     }
   },
   "qiongli-academic-present": {

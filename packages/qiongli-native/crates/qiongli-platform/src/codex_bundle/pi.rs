@@ -12,7 +12,7 @@ Use `/skill:qiongli` as the research entry. Select the relevant workflow from th
 route table and read its resources within this package. The `qiongli-<workflow>`
 shortcuts described for Codex are internal workflow names here, not separate Pi
 Skills or shell commands. The independent `/skill:no-qiongli` reply-only entry
-remains available; honor it before any resource read, routing or MCP call.
+applies only when the user requests it for the current scope.
 
 This package registers Full MCP through Pi's built-in MCP support. Discover its
 tools using `tool_search` or `codemode` in the `mcp__qiongli` namespace (or

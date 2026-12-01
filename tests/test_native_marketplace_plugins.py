@@ -71,6 +71,7 @@ class NativeMarketplacePluginsTests(unittest.TestCase):
     def add_workflows(self):
         source = Path(__file__).resolve().parents[1] / 'content/workflow'
         for path in [source / 'references/codex-workflow-wrapper.md', source / 'references/skill-descriptions.json', source / 'no-qiongli/SKILL.md',
+                     source / 'no-qiongli/agents/openai.yaml',
                      *sorted((source / 'workflows').glob('*.md'))]:
             self.content['workflow/' + path.relative_to(source).as_posix()] = path.read_bytes()
         self.write_source()
@@ -217,7 +218,7 @@ for (const entry of entries) {
   const skill = await provider.get(entry);
   assert.ok(skill.content.includes('name: ' + entry.name));
   assert.equal(skill.resourceBase.kind, 'directory');
-  assert.deepEqual(skill.invocation, {modelInvocable:true,userInvocable:true});
+  assert.deepEqual(skill.invocation, {modelInvocable:entry.name !== 'no-qiongli',userInvocable:true});
 }
 await assert.rejects(provider.get({name:'../../private'}));
 ''', str(root / 'index.mjs'), json.dumps(['qiongli', 'no-qiongli',
@@ -391,6 +392,8 @@ await assert.rejects(provider.get({name:'../../private'}));
             self.assertEqual((root / 'skills/no-qiongli/SKILL.md').read_bytes(),
                              self.content['workflow/no-qiongli/SKILL.md'])
             if platform == 'codex':
+                self.assertEqual((root / 'skills/no-qiongli/agents/openai.yaml').read_bytes(),
+                                 b'policy:\n  allow_implicit_invocation: false\n')
                 expected |= {f'skills/qiongli-{slug}/SKILL.md' for slug in slugs}
             self.assertEqual(entries, expected)
             for slug in slugs if platform == 'codex' else []:

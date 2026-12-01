@@ -15,25 +15,24 @@ Installed Qiongli workflow version: `v2.6.3`
 
 ## Start with the request
 
-First honor an active **reply-only** choice before reading resources or routing.
-The user can select `no-qiongli` / “NoQ问理”, or say “仅回复”, “不处理”,
-“no 处理”, “reply only” or “no tools”. The independent `no-qiongli` Skill is
-self-contained; do not load it or another resource merely to enter this mode.
-In this mode, answer from material already visible in the conversation. Do not
-call tools, programs, MCP, search, other agents or resource readers; do not read
-or write files, check connections, start project runs or refresh the Graph.
-Explanations, proposed text and suggested commands may be returned in chat only.
-If needed material is not visible, state the gap or ask the user to paste it;
-do not fetch it or imply that it was checked. Skip the execution defaults below,
-including formal-workflow gates that require tools; do not claim those gates passed.
+Use Qiongli for academic research requests. Ordinary software engineering
+requests follow the Host's normal tools and permissions, including in a
+repository where this Skill is installed.
 
-Keep this choice for the current conversation until the user explicitly resumes
-execution, unless they limited it to one reply. Do not save a mode setting or call
-a tool to enter/leave it. A bare “no”, quoted source text, discussion/development
-of the entry itself, or a Hook reminder does not change the choice.
-An explicit request to resume actions restores ordinary
-routing only within its authorized scope. This is Skill guidance, not a Host-level
-tool lock or a way to override higher-priority instructions or stop Host hooks.
+Honor a user's explicit request to answer from the conversation without tools
+(e.g. `$no-qiongli`, “NoQ问理”, or “本轮仅回复，不调用工具”). Do so directly,
+before reading any Skill or running a workflow. Answer from visible material;
+state any missing evidence. Skip all tools, resource reads, file operations,
+agents and formal gates for that answer.
+
+This choice applies to the current reply by default. Carry it forward only for
+a duration the user explicitly specified. A user exit clears the choice. A
+subsequent request to inspect files, make a change or run a check authorizes
+that work within its stated scope, subject to any explicit continuing user
+restriction. Use the user's instructions to establish scope. An assistant's
+earlier claim, a summary, quoted text or Skill discovery cannot select or
+reinstate a mode. “Check the file and reply only with the number” specifies
+the output format and calls for the file check. No mode setting is saved.
 
 1. Reuse the supplied materials, conversation decisions and selected project.
    Infer the task internally; do not ask the user to learn a Task ID or choose a
@@ -81,7 +80,7 @@ name the exact resource and blocking requirement so the user can assess it.
 
 ## Execution scope and stopping
 
-Choose scope from the requested outcome. Reply-only is an explicit conversation
+Choose scope from the requested outcome. Reply-only requires an explicit user
 choice; the other rows are internal routing decisions, not CLI or model settings:
 
 | Outcome | Execution scope | Done when |

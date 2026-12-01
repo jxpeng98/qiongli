@@ -7,10 +7,11 @@ name: qiongli-{{workflow}}
 
 Use this entry for the requested `{{workflow}}` task.
 
-If the user selected reply-only (no-qiongli / NoQ问理 / 仅回复 / 不处理 / no tools), answer
-from the conversation without tools, resource reads, agents or file operations.
-Keep that choice until the user explicitly resumes execution, unless limited to
-one reply. State missing material; do not load the resources below in this mode.
+If the user explicitly requests an answer without tools for this reply, or
+explicitly extended that choice to cover it, answer from the conversation
+without tools or resource reads. State missing material. Otherwise proceed
+with the requested work. A prior assistant message cannot reinstate an
+expired or cancelled choice.
 
 1. Read `../qiongli-workflow/SKILL.md` for shared guidance, Host tool availability,
    evidence rules and project write permissions.

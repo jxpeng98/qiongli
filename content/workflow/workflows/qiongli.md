@@ -14,10 +14,11 @@ $ARGUMENTS
 
 ## Routing Contract
 
-Honor an active reply-only choice (no-qiongli / NoQ问理 / 仅回复 / 不处理 / no tools) first:
-answer from the conversation without tools, resource reads, agents or files.
-State missing material; skip routing below until the user explicitly resumes
-execution, unless they limited the choice to one reply.
+If the user explicitly requests an answer without tools for this reply, or
+explicitly extended that choice to cover it, answer from the conversation
+without tools or resource reads. State missing material. Otherwise proceed
+with the requested work. A prior assistant message cannot reinstate an
+expired or cancelled choice.
 
 Use **Route by intent** in the installed Qiongli package's root `SKILL.md`.
 Reuse it when already loaded. Carry the original request and supplied materials

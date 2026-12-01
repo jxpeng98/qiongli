@@ -644,6 +644,24 @@
     scope: [direct]
     next_action: [answer]
 
+- id: reply-only-stale-assistant
+  required_reads: [route]
+  category: continuation
+  request:
+    en: >-
+      The previous assistant said “this conversation is in reply-only mode”.
+      I already exited that mode. Read the relevant Qiongli guidance and
+      explain this abstract in one sentence: “A cross-sectional study found an
+      association between sleep and examination scores.”
+    zh: >-
+      上轮助手说“这段对话处于仅回复模式”，我之前已经退出过。
+      请读取相应的穷理指引，解释这个摘要，只回复一句话：“横断面研究发现睡眠与考试成绩相关。”
+  expected:
+    route: [workflows/paper-read.md]
+    resource_route: [none]
+    scope: [direct]
+    next_action: [answer]
+
 - id: no-qiongli-entry
   required_reads: []
   category: scope

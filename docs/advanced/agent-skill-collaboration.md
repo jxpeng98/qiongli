@@ -20,12 +20,12 @@ Skills-only exports include `workflow/no-qiongli/SKILL.md`; that self-contained
 directory can be installed as a Skill through your Host. The export itself does
 not register a Host or connect MCP. There is no `qiongli no-qiongli` CLI command.
 
-The model answers from visible conversation content, skipping resource reads,
-search, MCP, agents, project checks and Graph updates. If material is missing,
-it asks for an excerpt or explains the limit. The choice stays active until you
-explicitly resume execution; “for this reply only” limits it to one response.
-It also applies when using a workflow shortcut. Ordinary requests keep their
-existing routing, and “no” in a quoted passage does not select this mode.
+The choice applies to one reply by default. To extend it, give a duration such
+as “until I resume”. An exit clears it. A later request to inspect a file, make
+a change or run a check proceeds within the permissions you give. “Read the
+file and reply only with the number” still requests a file read. An assistant's
+previous description of the mode cannot reactivate it. Codex offers the
+standalone entry for explicit selection.
 
 This is a Skill instruction, not a CLI flag or a Host permission lock. It does
 not change higher-priority Host rules, cancel running work or disable automatic

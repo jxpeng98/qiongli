@@ -192,9 +192,12 @@ def mcp_manifest(platform: str, target: str | None = None, *, version: str | Non
     return {'mcpServers': {'qiongli-next': server}}
 
 
-def skill_path(source: str) -> str:
-    if source == 'workflow/no-qiongli/SKILL.md':
-        return 'skills/no-qiongli/SKILL.md'
+REPLY_ONLY_POLICY = 'workflow/no-qiongli/agents/openai.yaml'
+
+
+def skill_path(source: str, platform: str | None = None) -> str:
+    if source == 'workflow/no-qiongli/SKILL.md' or (platform == 'codex' and source == REPLY_ONLY_POLICY):
+        return 'skills/' + source.removeprefix('workflow/')
     return SKILL_ROOT + source.removeprefix('workflow/')
 
 
@@ -224,10 +227,10 @@ def project(content: dict[str, bytes], platform: str, version: str,
     for name, data in content.items():
         if name in ('.codex-plugin/plugin.json', '.claude-plugin/plugin.json'):
             continue
-        target = skill_path(name)
-        if target in files:
+        destination = skill_path(name, platform)
+        if destination in files:
             raise ValueError('canonical resource projection collision')
-        files[target] = data
+        files[destination] = data
     if platform == 'codex':
         files.update(workflow_wrapper_skills(content))
     return files
@@ -282,11 +285,11 @@ def project_deepseek(content: dict[str, bytes], version: str, target: str,
         '        command: !!js ctx.qiongliBundle.command\n'
         '        args: [mcp, serve, --profile, full, --transport, stdio]\n'
     ).encode()
-    files['index.mjs'] = deepseek_entry_module(json.dumps('./' + binary_path(target)), localized='workflow/references/skill-descriptions.json' in content)
+    files['index.mjs'] = deepseek_entry_module(json.dumps('./' + binary_path(target)), content)
     return files
 
 
-def deepseek_entry_module(command_url: str, *, localized: bool = False) -> bytes:
+def deepseek_entry_module(command_url: str, content: dict[str, bytes]) -> bytes:
     source = ('''import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
@@ -312,7 +315,9 @@ export async function apply(ctx) {
         command_url + ''', import.meta.url)) });
 }
 ''')
-    if localized:
+    if REPLY_ONLY_POLICY in content:
+        source = source.replace('modelInvocable: true', "modelInvocable: name !== 'no-qiongli'")
+    if 'workflow/references/skill-descriptions.json' in content:
         source = source.replace("import { readFile }", "import { lstat, readFile }")
         source = source.replace("import { fileURLToPath }", "import { join } from 'node:path';\nimport { fileURLToPath, pathToFileURL }")
         source = source.replace("export const inject = ['skills'];", "export const inject = ['skills', 'profileContext'];")
@@ -356,7 +361,7 @@ def deepseek_npm_files(metadata: dict, content: dict[str, bytes], version: str,
         paths[os_name + ':' + arch] = '../native/' + target + '/' + executable
     command_url = ('(() => { const path = ' + json.dumps(paths, sort_keys=True) +
                    "[process.platform + ':' + process.arch]; if (!path) throw new Error('Unsupported Qiongli platform'); return path; })()")
-    files['index.mjs'] = deepseek_entry_module(command_url, localized='workflow/references/skill-descriptions.json' in content)
+    files['index.mjs'] = deepseek_entry_module(command_url, content)
     files[RECEIPT] = json_bytes({
         'schema_version': 1, 'platform': 'deepseek-npm', 'source': metadata,
         'source_manifest_bytes': {name: content[name].decode() for name in
@@ -395,7 +400,7 @@ def read_plugin_content(path: Path, version: str, commit: str) -> tuple[dict, di
                ('.codex-plugin/plugin.json', '.claude-plugin/plugin.json')}
     for entry in metadata['entries']:
         if entry['path'] not in content:
-            content[entry['path']] = files[skill_path(entry['path'])]
+            content[entry['path']] = files[skill_path(entry['path'], receipt['platform'])]
     return metadata, content
 
 
@@ -486,9 +491,10 @@ def verify_archive(path: Path, version: str, commit: str) -> dict:
                ('.codex-plugin/plugin.json', '.claude-plugin/plugin.json')}
     for name in expected:
         if name not in content:
-            if skill_path(name) not in files:
+            projected_path = skill_path(name, platform)
+            if projected_path not in files:
                 raise ValueError('marketplace source resource missing from projection')
-            content[name] = files[skill_path(name)]
+            content[name] = files[projected_path]
         check_bytes(content[name], expected[name])
     verify_pack(metadata, content)
     binary = files.get(binary_path(target)) if target else None

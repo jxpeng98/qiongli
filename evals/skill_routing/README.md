@@ -1,7 +1,7 @@
 # Codex routing intent probe
 
-Codex is the primary development and verification Host. The corpus contains 42
-paired English/Chinese requests (84 cases), covering applicability, adjacent
+Codex is the primary development and verification Host. The corpus contains 43
+paired English/Chinese requests (86 cases), covering applicability, adjacent
 intents, bounded scope and continuation. Inputs are synthetic and require neither
 private research nor Host registration. It covers reply-only, venue selection,
 review and cross-Host boundaries. Four pairs exercise direct deliverables from

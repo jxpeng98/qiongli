@@ -6417,14 +6417,11 @@ fn context_hook_preserves_protocol_without_path_or_project_access() {
                         hook["additionalContext"]
                             .as_str()
                             .unwrap()
-                            .starts_with("Respect the user's active reply-only choice")
+                            .starts_with("When Qiongli research execution is in scope")
                     );
-                    assert!(
-                        hook["additionalContext"]
-                            .as_str()
-                            .unwrap()
-                            .contains("self-review")
-                    );
+                    let context = hook["additionalContext"].as_str().unwrap();
+                    assert!(context.contains("self-review"));
+                    assert!(!context.contains("reply-only") && !context.contains("仅回复"));
                 }
             } else {
                 assert_eq!(output.status.code(), Some(1));

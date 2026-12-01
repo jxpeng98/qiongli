@@ -64,15 +64,15 @@ published tags and pack identities remain immutable.
 The root Skill owns the explicit conversational reply-only choice. Resolve it
 before any resource read, workflow or MCP check; the unified router and generated
 Codex entry template retain an inline guard so they need no read to honor it.
-It lasts until explicitly resumed unless scoped to one reply. This is not a Host
+It lasts one turn unless the user specifies a longer duration. An exit clears it. This is not a Host
 tool lock, global setting or automatic Hook disablement. Keep ordinary routing and
 permission gates unchanged outside this choice; no extra runtime mode is required.
 
 `content/workflow/no-qiongli/SKILL.md` is the self-contained reply-only entry.
 Local native and Marketplace projectors place its exact bytes at
 `skills/no-qiongli/SKILL.md` for both Hosts; standalone profiles retain the
-`workflow/no-qiongli/SKILL.md` source path. Allow only this extra Plugin file,
-not arbitrary siblings or scripts. Older packs without it keep their projection.
+`workflow/no-qiongli/SKILL.md` source path. Codex also projects its exact `agents/openai.yaml` next to the entry
+to disable implicit invocation. Permit these exact extra files only. Older packs without it keep their projection.
 
 The native AGY adapter (ADR 0234) exports the main research Skill and this
 reply-only entry, retaining workflows/cards/references as internal resources.
@@ -430,7 +430,8 @@ retain their historical projection, so existing archives remain verifiable.
 
 The opt-in DeepSeek Cordis bundle reuses this same wrapper generator and exact
 entry bodies. Its provider registers every generated workflow entry plus `qiongli`
-and `no-qiongli` in `skills.json`, with both model and user invocation enabled.
+and `no-qiongli` in `skills.json`, with user invocation enabled. Current packs reserve `no-qiongli` for
+user invocation; older packs retain their recorded provider behavior.
 Each entry's directory is its resource base. New DeepSeek archive receipts use
 schema 4, which requires the complete generated catalog and wrappers; schema 3
 retains the historical two-entry projection. Codex/Claude receipt schemas and

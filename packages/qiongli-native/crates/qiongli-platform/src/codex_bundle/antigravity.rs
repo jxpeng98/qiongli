@@ -14,8 +14,8 @@ The separate `qiongli-<workflow>` shortcuts described for Codex are not installe
 in Antigravity. If the user names one of those workflows, treat it as task intent
 and load `workflows/<name>.md` from this package; do not look for another Skill or
 try to run the shortcut as a shell command. All internal workflow guidance remains
-available. The independent `no-qiongli` reply-only entry is also retained; honor
-an active reply-only choice before any resource read, routing or MCP call.
+available. The independent `no-qiongli` reply-only entry applies only
+when the user requests it for the current scope.
 "#;
 
 #[derive(Clone, Debug)]

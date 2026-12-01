@@ -31,6 +31,16 @@ fn product_binary_contains_the_frozen_verified_resource_pack() {
             .bytes(),
         format!("v{}\n", env!("CARGO_PKG_VERSION")).as_bytes()
     );
+    for profile in ["skill-only", "marketplace-lite", "full"] {
+        let policy = content
+            .read_profile_resource(profile, "workflow/no-qiongli/agents/openai.yaml")
+            .unwrap()
+            .expect("the explicit invocation policy must travel with the entry");
+        assert_eq!(
+            policy.bytes(),
+            b"policy:\n  allow_implicit_invocation: false\n"
+        );
+    }
     let codex_manifest = content
         .read_profile_resource("marketplace-lite", ".codex-plugin/plugin.json")
         .expect("marketplace-lite profile must resolve")

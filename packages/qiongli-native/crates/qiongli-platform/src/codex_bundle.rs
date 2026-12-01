@@ -1124,10 +1124,13 @@ fn expected_mcp_args() -> Vec<String> {
 }
 
 fn projected_resource_path(source: &str) -> Result<String, CodexPluginBundleError> {
-    if source == "workflow/no-qiongli/SKILL.md" {
-        return Ok("skills/no-qiongli/SKILL.md".to_string());
-    }
     let relative = source.strip_prefix("workflow/").unwrap_or(source);
+    if matches!(
+        source,
+        "workflow/no-qiongli/SKILL.md" | "workflow/no-qiongli/agents/openai.yaml"
+    ) {
+        return Ok(format!("skills/{relative}"));
+    }
     if relative.is_empty() || relative == CODEX_PLUGIN_BUNDLE_RECEIPT_FILE {
         return Err(CodexPluginBundleError::ProjectionInvalid);
     }
@@ -1689,6 +1692,7 @@ fn validate_bundle_path(path: &str) -> Result<(), CodexPluginBundleError> {
         || path == "bin/qiongli"
         || path == "bin/qiongli.exe"
         || path == "skills/no-qiongli/SKILL.md"
+        || path == "skills/no-qiongli/agents/openai.yaml"
         || path.starts_with("skills/qiongli-workflow/")
         || path
             .strip_prefix("skills/qiongli-")
@@ -2466,6 +2470,9 @@ mod tests {
         let reply_only = projected_resource_path("workflow/no-qiongli/SKILL.md").unwrap();
         assert_eq!(reply_only, "skills/no-qiongli/SKILL.md");
         validate_bundle_path(&reply_only).unwrap();
+        let policy = projected_resource_path("workflow/no-qiongli/agents/openai.yaml").unwrap();
+        assert_eq!(policy, "skills/no-qiongli/agents/openai.yaml");
+        validate_bundle_path(&policy).unwrap();
         let mut files = BTreeMap::new();
         add_workflow_wrapper_skills(&mut files).unwrap();
         assert!(
@@ -2521,6 +2528,7 @@ mod tests {
             "skills/qiongli-bad--name/SKILL.md",
             "skills/qiongli-qiongli/SKILL.md",
             "skills/no-qiongli/script.sh",
+            "skills/no-qiongli/agents/script.sh",
             "skills/no-qiongli/../SKILL.md",
             "skills/no-qiongli-extra/SKILL.md",
         ] {
