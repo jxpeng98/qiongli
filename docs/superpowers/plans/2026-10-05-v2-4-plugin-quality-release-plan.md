@@ -5456,3 +5456,25 @@ force throughout. Previously published v2.6.3 Codex and Claude ARM64 archives an
 combined npm DeepSeek provider still verify. The installed macOS session has
 not been replayed with this candidate. The next distribution step is a patch
 release and verification of the updated plugin on that Host.
+
+### December 1 cross-Host follow-up
+
+Source `ca8ffa60` and lock `30f87361` give the shared `no-qiongli` entry its
+manual invocation flag for Claude Code, Pi and Antigravity, including standalone
+exports. Codex and DeepSeek retain their existing policy and provider flags.
+The Chinese alias is No穷理. The English identifier and installed entry paths
+remain stable.
+
+| Host | Evidence for this change |
+|---|---|
+| Claude Code 2.1.318 | With a temporary plugin and a loopback API fixture, an ordinary prompt advertised the research entry only. The explicit plugin command supplied the reply-only body and its Chinese alias. |
+| Pi 0.99.0 | Pi's loader excluded the entry from the generated model prompt and expanded the explicit skill command with its body and user arguments. |
+| Antigravity CLI 1.5.2 | The official plugin validator accepted the boolean policy in a two-skill fixture and rejected an invalid type on the same field. Google's plugin specification documents manual slash invocation for this flag. [Plugin skill fields](https://antigravity.google/docs/build-plugins) |
+| Codex 0.167.0 | The loader listed both entries as enabled with no parsing errors. In the Astra xhigh routing probe an explicit No穷理 instruction used zero resource reads, while the quoted alias in a supplied abstract led to a real paper-workflow read. Both cases passed all six assertions. |
+| DeepSeek Harness | The generated Cordis provider retained user invocation for all entries and excluded only the reply-only entry from model invocation. |
+
+The 44 routing, corpus and marketplace tests passed. The embedded product test
+verified the policy and alias across all three profiles in English and Chinese.
+The Pi and Claude checks exercised the Host code without model inference. The
+Antigravity validation and DeepSeek provider checks did not use a live model.
+The patch is integrated locally; distribution remains pending.
