@@ -6,10 +6,18 @@ you Skills and Full MCP; it does not create another agent or change your model.
 
 ## Reply only
 
-Qiongli 2.0 includes the independent **`no-qiongli`** Skill.
-In Codex, select it as `$no-qiongli`; in other Hosts, select `no-qiongli` from the
-installed Skills. You can also say **“reply only”** or **“no tools”** naturally.
-The entry answers directly without loading the main Skill or research workflow:
+The **`no-qiongli`** Skill (Chinese alias **No穷理**) is user-invoked across
+all five supported plugin Hosts. Select it using the entry your Host exposes:
+
+| Host | Explicit selection |
+|---|---|
+| Codex | Select `no-qiongli` with the `$` skill picker |
+| Claude Code | Use the plugin command `/<plugin-name>:no-qiongli` |
+| DeepSeek Harness | Select the registered `no-qiongli` skill |
+| Antigravity CLI | `/no-qiongli` |
+| Pi | `/skill:no-qiongli` |
+
+You can also request an answer using only the conversation in plain language.
 
 > Reply only for this conversation: explain the paragraph below. Do not use tools
 > or read or save files.
@@ -24,8 +32,7 @@ The choice applies to one reply by default. To extend it, give a duration such
 as “until I resume”. An exit clears it. A later request to inspect a file, make
 a change or run a check proceeds within the permissions you give. “Read the
 file and reply only with the number” still requests a file read. An assistant's
-previous description of the mode cannot reactivate it. Codex offers the
-standalone entry for explicit selection.
+previous description of the mode cannot reactivate it.
 
 This is a Skill instruction, not a CLI flag or a Host permission lock. It does
 not change higher-priority Host rules, cancel running work or disable automatic

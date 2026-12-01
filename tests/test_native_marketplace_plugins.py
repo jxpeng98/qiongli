@@ -10,6 +10,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import yaml
+
 from tooling.scripts import native_marketplace_plugins as plugins
 
 
@@ -396,6 +398,10 @@ await assert.rejects(provider.get({name:'../../private'}));
                                  b'policy:\n  allow_implicit_invocation: false\n')
                 expected |= {f'skills/qiongli-{slug}/SKILL.md' for slug in slugs}
             self.assertEqual(entries, expected)
+            for entry in entries:
+                frontmatter = (root / entry).read_text().split('---\n', 2)[1]
+                policy = yaml.safe_load(frontmatter).get('disable-model-invocation', False)
+                self.assertIs(policy, entry == 'skills/no-qiongli/SKILL.md', entry)
             for slug in slugs if platform == 'codex' else []:
                 entry = root / f'skills/qiongli-{slug}/SKILL.md'
                 text = entry.read_text()

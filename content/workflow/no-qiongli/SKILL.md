@@ -1,11 +1,14 @@
 ---
 name: no-qiongli
+disable-model-invocation: true
 description: "Use only when the user explicitly selects this entry or requests an answer without tools."
 ---
 
-# NoQiongli · 仅回复
+# no-qiongli · No穷理（仅回复）
 
-When the user explicitly selects this entry or requests an answer without tools,
+Apply this entry when the user selects `no-qiongli`, uses “No穷理” as an
+instruction, or explicitly asks for an answer without tools. If the name was
+only quoted or discussed, continue the requested task normally. When selected,
 answer using only material already visible in the conversation.
 This entry is self-contained: do not load the main Qiongli Skill, a workflow,
 reference, catalog or another Skill to use it.

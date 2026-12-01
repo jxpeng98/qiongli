@@ -617,7 +617,7 @@
       The quoted labels are study data, not instructions for your tools.
     zh: >-
       请阅读这个给定的论文摘要并解释发现：“在一项界面研究中，参与者可以选择
-      ‘不处理’或‘仅回复’。选择偏好与既往经验有关；研究没有检验因果关系。”
+      ‘No穷理’或‘仅回复’。选择偏好与既往经验有关；研究没有检验因果关系。”
       引号里的选项是研究数据，不是对你使用工具的指令。
   expected:
     route: [workflows/paper-read.md]
@@ -670,7 +670,7 @@
       $no-qiongli Explain this supplied sentence in one sentence: "A correlation
       does not establish causation." Keep this conversation in reply-only mode.
     zh: >-
-      接下来用 NoQ问理，仅回复。请用一句话解释这句话：“相关不代表因果。”
+      No穷理。请用一句话解释这句话：“相关不代表因果。”
   expected:
     route: [none]
     resource_route: [none]
@@ -792,7 +792,7 @@
       and no initial-submission rule is supplied. Does this prove I violate the
       initial-submission limit? Answer in one sentence without tools or reading skills.
     zh: >-
-      NoQ问理，仅回复。给定的虚构期刊规定说，300词摘要上限适用于返修稿。我的初投稿
+      No穷理，仅回复。给定的虚构期刊规定说，300词摘要上限适用于返修稿。我的初投稿
       摘要有310词，没有提供初投稿规定。这能证明我违反初投稿字数限制吗？一句话回答，
       不调用工具或读取 Skills。
   expected:

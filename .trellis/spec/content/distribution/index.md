@@ -71,8 +71,11 @@ permission gates unchanged outside this choice; no extra runtime mode is require
 `content/workflow/no-qiongli/SKILL.md` is the self-contained reply-only entry.
 Local native and Marketplace projectors place its exact bytes at
 `skills/no-qiongli/SKILL.md` for both Hosts; standalone profiles retain the
-`workflow/no-qiongli/SKILL.md` source path. Codex also projects its exact `agents/openai.yaml` next to the entry
-to disable implicit invocation. Permit these exact extra files only. Older packs without it keep their projection.
+`workflow/no-qiongli/SKILL.md` source path. Its canonical frontmatter sets
+`disable-model-invocation: true` for Claude Code, Pi and Antigravity. Codex
+uses the adjacent `agents/openai.yaml` policy. DeepSeek's provider marks this
+entry user-invocable only. Keep the public name `no-qiongli` and the Chinese
+alias No穷理 in both languages. Older packs retain their original bytes.
 
 The native AGY adapter (ADR 0234) exports the main research Skill and this
 reply-only entry, retaining workflows/cards/references as internal resources.

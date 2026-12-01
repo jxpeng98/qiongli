@@ -32,6 +32,32 @@ fn product_binary_contains_the_frozen_verified_resource_pack() {
         format!("v{}\n", env!("CARGO_PKG_VERSION")).as_bytes()
     );
     for profile in ["skill-only", "marketplace-lite", "full"] {
+        let path = "workflow/no-qiongli/SKILL.md";
+        let entry = content
+            .read_profile_resource(profile, path)
+            .unwrap()
+            .unwrap();
+        for language in ["en", "zh"] {
+            let bytes = qiongli_content::localize_skill_metadata(
+                content.pack(),
+                path,
+                entry.bytes(),
+                language,
+            )
+            .unwrap();
+            let text = std::str::from_utf8(&bytes).unwrap();
+            let (header, body) = text
+                .strip_prefix("---\n")
+                .unwrap()
+                .split_once("\n---\n")
+                .unwrap();
+            assert!(
+                header
+                    .lines()
+                    .any(|line| line == "disable-model-invocation: true")
+            );
+            assert!(body.contains("No穷理"));
+        }
         let policy = content
             .read_profile_resource(profile, "workflow/no-qiongli/agents/openai.yaml")
             .unwrap()

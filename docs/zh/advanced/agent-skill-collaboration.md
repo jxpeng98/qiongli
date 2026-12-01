@@ -6,9 +6,17 @@ Qiongli 2 让模型在你选择的 Host 中运行。穷理提供研究规范、�
 
 ## 仅回复，不执行操作 {#reply-only}
 
-Qiongli 2.0 包含独立的 **`no-qiongli`** Skill。在 Codex 中可以使用
-`$no-qiongli`；其他 Host 可从已安装的 Skills 中选择 `no-qiongli`。也可以自然地说
-**“NoQ问理”**、**“仅回复”**、**“不处理”** 或 **“no 处理”**，例如：
+**`no-qiongli`** 的中文别名是 **No穷理**。五个插件宿主均由用户显式选择这个入口。
+
+| 宿主 | 调用方式 |
+|---|---|
+| Codex | 在 `$` 技能菜单中选择 `no-qiongli` |
+| Claude Code | 使用插件命令 `/<插件名>:no-qiongli` |
+| DeepSeek Harness | 选择已注册的 `no-qiongli` 技能 |
+| Antigravity CLI | `/no-qiongli` |
+| Pi | `/skill:no-qiongli` |
+
+也可以直接说明本轮只根据当前对话作答。
 
 > 接下来仅回复：请解释下面这段文字，不调用工具，不读取或保存文件。
 
@@ -21,7 +29,6 @@ Qiongli 2.0 包含独立的 **`no-qiongli`** Skill。在 Codex 中可以使用
 默认只约束本轮。需要持续多轮时，可以说“接下来都不调用工具，直到我说恢复”。
 退出后，先前的助手回复不会重新开启这个模式。后续要求检查文件、修改代码或运行
 CI 时，助手按你授权的范围执行。“读取文件，只回复一个数字”仍然要求先核对文件。
-Codex 中的独立入口由你显式选择。
 
 这是一条 Skills 行为约束，不是 CLI 参数或 Host 的工具权限锁。它不会改变更高优先级
 的 Host 规则、取消已经运行的任务，也不会关闭 Host 自动触发的 Hook。如需移除这份

@@ -20,7 +20,7 @@ requests follow the Host's normal tools and permissions, including in a
 repository where this Skill is installed.
 
 Honor a user's explicit request to answer from the conversation without tools
-(e.g. `$no-qiongli`, “NoQ问理”, or “本轮仅回复，不调用工具”). Do so directly,
+(e.g. the Host’s `no-qiongli` command, “No穷理”, or “本轮仅回复，不调用工具”). Do so directly,
 before reading any Skill or running a workflow. Answer from visible material;
 state any missing evidence. Skip all tools, resource reads, file operations,
 agents and formal gates for that answer.

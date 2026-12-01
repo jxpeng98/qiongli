@@ -8,7 +8,7 @@
     },
     "zh": {
       "description": "依据你提供的证据，阅读论文、设计研究、撰写文稿并准备研究成果。",
-      "display_name": "Qiongli 问理",
+      "display_name": "Qiongli 穷理",
       "short_description": "阅读论文、设计研究与撰写学术文稿",
       "default_prompt": "使用 $qiongli，根据我提供的材料协助完成当前研究任务。"
     }
@@ -18,7 +18,7 @@
       "description": "Use only when the user explicitly selects this entry or requests an answer without tools."
     },
     "zh": {
-      "description": "仅在用户明确选择此入口或要求不调用工具、只根据对话内容回答时使用。"
+      "description": "No穷理：仅在用户明确选择此入口，或要求只根据对话内容回答、不调用工具时使用。"
     }
   },
   "qiongli-academic-present": {
