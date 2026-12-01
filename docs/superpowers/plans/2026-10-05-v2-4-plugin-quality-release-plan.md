@@ -5445,11 +5445,14 @@ three specific fixture tools authorized. The routing probe also passed all six
 assertions for each of three academic requests on Astra xhigh. In English and
 Chinese an earlier assistant claim did not suppress the requested workflow
 read. A user-selected extended restriction kept reads at zero. The 33
-packaging and routing tests passed. Focused native tests verified hook protocol,
-the embedded policy, the bounded installer path, the Pi projection and
-Antigravity migration. Installer tests require a private ancestor chain; the
-legacy Antigravity fixture also requires its published directory modes.
-Previously published v2.6.3 Codex and Claude ARM64 archives and the
+packaging and routing tests passed. A release-profile build in a private
+filesystem passed all 49 CLI tests, the embedded-pack test and 18 plugin
+bundle tests across Codex, Claude, Pi and Antigravity. Two optional real-host
+tests remained ignored by the native suite. The isolated Codex run above
+supplies separate live evidence. Initial checkout-mode failures came from
+group-writable ancestor directories; the legacy Antigravity fixture also
+requires its published directory modes. The existing protections stayed in
+force throughout. Previously published v2.6.3 Codex and Claude ARM64 archives and the
 combined npm DeepSeek provider still verify. The installed macOS session has
 not been replayed with this candidate. The next distribution step is a patch
 release and verification of the updated plugin on that Host.
