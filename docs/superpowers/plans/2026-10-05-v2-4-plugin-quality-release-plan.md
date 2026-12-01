@@ -5478,3 +5478,46 @@ verified the policy and alias across all three profiles in English and Chinese.
 The Pi and Claude checks exercised the Host code without model inference. The
 Antigravity validation and DeepSeek provider checks did not use a live model.
 The patch is integrated locally; distribution remains pending.
+
+## December 1 — v2.6.4 release
+
+The [stable release](https://github.com/jxpeng98/qiongli/releases/tag/v2.6.4)
+published at 10:20:35 UTC on December 1. Tag `v2.6.4` identifies
+`64a5ef67c75d60955e447e4da16fdae15f063132`. The content pack contains 448
+entries and has SHA-256
+`c600f4bfd3bd2dd8b2d483cd109207ad1e8debd7a79f83e98755e887e99e1b75`.
+
+The first local release test run exposed a negative fixture that assigned the
+current stable channel to itself. After it selected a genuinely different
+channel, all 94 routing, packaging and release tests passed. All 12 academic
+quality cases passed. The Linux ARM64 qualification on Ubuntu 22.04 passed
+strict Clippy, 49 CLI tests, 9 MCP tests, archive startup, npm and wheel
+installation, and the Codex and Claude Plugin checks.
+
+The [distribution run](https://github.com/jxpeng98/qiongli/actions/runs/46623416570)
+completed native builds, combined-package install and upgrade checks on macOS
+ARM64, Windows x64 and Linux x64/ARM64.
+[Release Automation](https://github.com/jxpeng98/qiongli/actions/runs/46623379256)
+published 20 assets. Independent downloads passed the repository verifier
+against the tagged source and successful CI. All four platform receipts
+identified the expected pack. All eight public Codex and Claude archives
+contained the explicit invocation rule, the one-turn default and the No穷理
+alias. The Codex archives also contained the Host's opt-out from implicit
+invocation.
+
+The [npm publisher](https://github.com/jxpeng98/qiongli/actions/runs/46625627510)
+succeeded before the public index and then the tarball became available. A
+fresh install by package name and exact version subsequently passed. The
+public `latest` SHA-512 matched the GitHub tarball. The installed DeepSeek
+provider exposed 22 Skills, kept `no-qiongli` user-invocable only and ran
+the bundled CLI. The [PyPI publisher](https://github.com/jxpeng98/qiongli/actions/runs/46625632334)
+uploaded four wheels with the same SHA-256 digests as their GitHub copies.
+Fresh npm and PyPI installs on Linux ARM64 both reported 2.6.4, served 15
+Lite and 35 Full MCP tools, and returned the expected content pack hash.
+
+The [Cargo publisher](https://github.com/jxpeng98/qiongli/actions/runs/46625636964)
+published the workspace and verified CLI and MCP startup from crates.io on
+all four platforms. The public registry returned 2.6.4 as available. The
+six English and Chinese installation pages matched the live GitHub release
+and its checksums, and the documentation site built. The original macOS
+conversation still needs a fresh-session replay with the updated Plugin.
