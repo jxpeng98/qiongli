@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+## [2.6.4]
+
+详细说明见 [2.6.4 发布说明](tooling/release/v2.6.4.md)。
+
+- 修复普通代码任务可能误入「仅回复」模式的问题。在 Codex、Claude Code、Pi、Antigravity 和 DeepSeek Harness 中，`no-qiongli` 均由用户显式选择。
+- 仅回复默认只对当前一轮生效。如果下一轮要求检查源文件、修改代码或运行测试，Agent 可以继续执行。用户也可以明确指定更长的生效范围。
+- 中文别名统一为「No穷理」，英文入口仍为 `no-qiongli`。
+
 ## [2.6.3]
 
 详细说明见 [2.6.3 发布说明](tooling/release/v2.6.3.md)。
