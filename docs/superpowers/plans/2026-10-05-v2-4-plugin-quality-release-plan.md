@@ -5418,3 +5418,38 @@ The [Cargo distribution run](https://github.com/jxpeng98/qiongli/actions/runs/45
 published the workspace. Fresh installs from crates.io passed CLI and MCP
 checks on all four targets. The public registry lists 2.6.3 as available.
 The next research check remains an installed-Plugin journey on fresh material.
+
+## December 1 reply-only routing correction
+
+Source `5d9ad67d` and pack lock `50193cff` limit the default to one user-selected
+reply. An explicitly longer restriction retains its stated duration. The native
+context hook no longer injects a reply-only reminder when resuming a session.
+Codex and DeepSeek reserve the standalone entry for explicit invocation.
+
+An isolated Codex 0.167.0 installation on Linux ARM64 loaded the candidate
+Skills with the published Lite MCP binary. In a synthetic code repository the
+Host recorded `gpt-6.2-astra` and `xhigh` on each of three turns. Its ordinary
+model-facing Skill list contained the research workflows and omitted the reply-only
+entry. The Host's user-facing picker still listed the entry as enabled.
+
+| Request | Observed execution |
+|---|---|
+| Answer using the conversation without tools | Zero tool calls. The missing import was reported as unknown. |
+| In the same thread, replace a private import, wire the existing check into CI and run it | Seven reads, two writes and one check in 24.176 seconds. The resulting CI command passed on the public import and the checker rejected a private-import fixture. |
+| Read the function and return only its numeric value | One source read followed by the correct final value. |
+
+The file tools were limited to synthetic inputs, two writable files and a fixed
+check command. The initial fixture required interactive approval for its tools
+and recorded no writes. The successful run used a fresh thread with those
+three specific fixture tools authorized. The routing probe also passed all six
+assertions for each of three academic requests on Astra xhigh. In English and
+Chinese an earlier assistant claim did not suppress the requested workflow
+read. A user-selected extended restriction kept reads at zero. The 33
+packaging and routing tests passed. Focused native tests verified hook protocol,
+the embedded policy, the bounded installer path, the Pi projection and
+Antigravity migration. Installer tests require a private ancestor chain; the
+legacy Antigravity fixture also requires its published directory modes.
+Previously published v2.6.3 Codex and Claude ARM64 archives and the
+combined npm DeepSeek provider still verify. The installed macOS session has
+not been replayed with this candidate. The next distribution step is a patch
+release and verification of the updated plugin on that Host.
