@@ -95,13 +95,20 @@ Review it and retained files before retrying. Qiongli does not save DSH output.
 
 ### Codex and Claude Code diagnostics
 
-If Codex times out before the file preview, check `codex --version`,
-`codex plugin marketplace list --json` and `codex plugin list --json` in the same
-profile. The installer reports which inventory command failed and its time limit.
-During installation, Codex's full Plugin list can include the account inventory.
-Qiongli allows it up to 75 seconds, giving Codex time to finish its own 60-second
-remote inventory request. The marketplace list and registration commands keep
-their 30-second limits.
+If the installation stops at the Codex inventory step, check the reported
+command or app-server method in the same profile. With Codex 0.172.0 and later,
+the installer reads the marketplace list and asks the official app-server for
+`plugin/installed` across marketplaces. When the CLI-local marketplace exists,
+`codex plugin list --marketplace qiongli-cli-local --json` supplies the cached
+version used for upgrade checks. A marketplace load error or disagreement
+between the two inventories stops installation before registration.
+Older Codex clients and Qiongli 2.6.4 use `codex plugin list --json`; on a
+cold account cache this can fetch the paginated catalog of available plugins.
+On 2.6.4, if that command can finish, run it once in the same profile and then
+retry installation. On macOS or Linux, `time codex plugin list --json >/dev/null`
+shows the elapsed time while keeping the inventory private.
+The installed inventory has a 75-second limit during installation. Marketplace
+and registration commands each have a 30-second limit.
 If a Codex migration request fails after approval, check the enabled Plugin
 entries before retrying because an already sent request may have taken effect.
 

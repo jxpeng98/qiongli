@@ -21,12 +21,12 @@ use crate::plugin_source::{PluginSourcePlan, plugin_id, plugin_name};
 
 const MARKETPLACE: &str = "qiongli-cli-local";
 const INSTALL_INVENTORY_TIMEOUT: Duration = Duration::from_secs(30);
-// Codex 0.169's full inventory can await paginated remote installations for
-// 60 seconds. Leave room for Host startup and local inventory processing too.
-const CODEX_PLUGIN_LIST_TIMEOUT: Duration = Duration::from_secs(75);
+// Allow for Codex's account installation lookup and Host startup.
+const CODEX_INSTALLED_TIMEOUT: Duration = Duration::from_secs(75);
 
 pub(crate) mod antigravity;
 mod codex_config;
+mod codex_inventory;
 pub(crate) mod deepseek;
 mod deepseek_package;
 pub(crate) mod installation_command;
@@ -263,7 +263,8 @@ fn inspect_registration(
     }
     let (executable, root) = host_context(environment, target)?;
     let timeout = Duration::from_secs(5);
-    let (marketplaces, plugins) = read_inventory(environment, &executable, timeout, timeout, None)?;
+    let (marketplaces, plugins) =
+        read_inventory(environment, &executable, false, timeout, timeout, None)?;
     let codex = target == ManagedIntegrationTargetV1::Codex;
     let entries = if codex {
         &plugins["installed"]
@@ -315,13 +316,16 @@ fn read_install_inventory(
     writer: &mut impl Write,
 ) -> Result<(Value, Value), &'static str> {
     let plugin_timeout = if target == ManagedIntegrationTargetV1::Codex {
-        CODEX_PLUGIN_LIST_TIMEOUT
+        CODEX_INSTALLED_TIMEOUT
     } else {
         INSTALL_INVENTORY_TIMEOUT
     };
+    let use_installed_api = target == ManagedIntegrationTargetV1::Codex
+        && codex_inventory::supports_installed_api(environment, executable);
     read_inventory(
         environment,
         executable,
+        use_installed_api,
         INSTALL_INVENTORY_TIMEOUT,
         plugin_timeout,
         Some(writer),
@@ -331,6 +335,7 @@ fn read_install_inventory(
 fn read_inventory(
     environment: &CommandEnvironment,
     executable: &Path,
+    use_installed_api: bool,
     marketplace_timeout: Duration,
     plugin_timeout: Duration,
     mut diagnostics: Option<&mut dyn Write>,
@@ -358,13 +363,38 @@ fn read_inventory(
         }
         result
     };
-    Ok((
-        read(
-            &["plugin", "marketplace", "list", "--json"],
-            marketplace_timeout,
-        )?,
-        read(&["plugin", "list", "--json"], plugin_timeout)?,
-    ))
+    let marketplaces = read(
+        &["plugin", "marketplace", "list", "--json"],
+        marketplace_timeout,
+    )?;
+    let plugins = if use_installed_api {
+        // The installed API sees other markets but doesn't report the cached
+        // version of a local Plugin. Only the scoped CLI list supplies that.
+        let scoped = if registered_destination(ManagedIntegrationTargetV1::Codex, &marketplaces)?
+            .is_some()
+        {
+            read(
+                &["plugin", "list", "--marketplace", MARKETPLACE, "--json"],
+                marketplace_timeout,
+            )?
+        } else {
+            serde_json::json!({"installed":[]})
+        };
+        let mut silent = std::io::sink();
+        let mut writer = diagnostics.unwrap_or(&mut silent);
+        let overview = codex_config::rpc(
+            environment,
+            executable,
+            "plugin/installed",
+            serde_json::json!({}),
+            plugin_timeout,
+            &mut writer,
+        )?;
+        codex_inventory::combine(&overview, &scoped)?
+    } else {
+        read(&["plugin", "list", "--json"], plugin_timeout)?
+    };
+    Ok((marketplaces, plugins))
 }
 
 fn host_context(
@@ -1095,6 +1125,51 @@ mod tests {
 
     #[cfg(unix)]
     #[test]
+    fn standalone_codex_uses_installed_rpc_and_stops_on_an_error() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let root =
+            std::env::temp_dir().join(format!("qiongli-installed-api-{}", std::process::id()));
+        std::fs::create_dir(&root).unwrap();
+        let executable = root.join("codex");
+        std::fs::write(
+            &executable,
+            r#"#!/bin/sh
+case "$*" in
+    --version) echo 'codex-cli 0.172.0' ;;
+    'plugin marketplace list --json') echo '{"marketplaces":[]}' ;;
+    'plugin list --json') echo '{"installed":[]}' ;;
+    'app-server --listen stdio://')
+        read -r init
+        echo '{"id":1,"result":{}}'
+        read -r initialized
+        read -r request
+        echo '{"id":2,"error":{"message":"private fixture text"}}' ;;
+esac
+"#,
+        )
+        .unwrap();
+        std::fs::set_permissions(&executable, std::fs::Permissions::from_mode(0o700)).unwrap();
+        let environment = CommandEnvironment::with_paths(None, Some(root.clone()), None);
+        let mut output = Vec::new();
+        let result = read_install_inventory(
+            &environment,
+            &executable,
+            ManagedIntegrationTargetV1::Codex,
+            &mut output,
+        );
+        std::fs::remove_dir_all(root).unwrap();
+        assert_eq!(result, Err("local-host-inventory-invalid"));
+        let message = String::from_utf8(output).unwrap();
+        assert!(
+            message.contains("plugin/installed")
+                && message.contains("app-server --listen stdio://")
+        );
+        assert!(!message.contains("private fixture text"));
+    }
+
+    #[cfg(unix)]
+    #[test]
     fn slow_codex_inventory_keeps_conflicts_and_safe_timeout_diagnostics() {
         use std::os::unix::fs::PermissionsExt;
 
@@ -1115,7 +1190,14 @@ echo '{"installed":[{"pluginId":"qiongli@openai-curated-remote","enabled":true}]
         let environment = CommandEnvironment::with_paths(None, Some(root.clone()), None);
         let mut buffer = Vec::new();
         let short = Duration::from_secs(1);
-        let result = read_inventory(&environment, &executable, short, short, Some(&mut buffer));
+        let result = read_inventory(
+            &environment,
+            &executable,
+            false,
+            short,
+            short,
+            Some(&mut buffer),
+        );
         assert_eq!(result, Err("host-command-timeout"));
         let output = String::from_utf8(buffer).unwrap();
         assert!(output.contains("plugin list --json"));

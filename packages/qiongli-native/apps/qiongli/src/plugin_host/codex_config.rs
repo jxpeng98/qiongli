@@ -44,6 +44,7 @@ impl PluginMigration {
             executable,
             "config/read",
             json!({"includeLayers": true}),
+            RPC_TIMEOUT,
             writer,
         )?;
         Self::from_config(file, plugins, &response, file_sha256)
@@ -169,6 +170,7 @@ impl PluginMigration {
             executable,
             "config/batchWrite",
             self.request()["params"].clone(),
+            RPC_TIMEOUT,
             writer,
         )?;
         if response["status"] != "ok" || !super::same_path(&self.file, &response["filePath"]) {
@@ -178,11 +180,12 @@ impl PluginMigration {
     }
 }
 
-fn rpc(
+pub(super) fn rpc(
     environment: &CommandEnvironment,
     executable: &Path,
     method: &'static str,
     params: Value,
+    timeout: Duration,
     writer: &mut impl Write,
 ) -> Result<Value, &'static str> {
     let args = ["app-server", "--listen", "stdio://"];
@@ -192,17 +195,28 @@ fn rpc(
         &args.map(std::ffi::OsString::from),
     )
     .map_err(|error| error.reason_code())
-    .and_then(|command| run_rpc(command, method, params, RPC_TIMEOUT));
+    .and_then(|command| run_rpc(command, method, params, timeout))
+    .map_err(|code| match (method, code) {
+        ("plugin/installed", "local-host-migration-config-unavailable") => {
+            "local-host-inventory-invalid"
+        }
+        _ => code,
+    });
     if let Err(code) = result {
         let command = super::installation_command::display_command(
             &executable.to_string_lossy(),
             &super::words(&args),
         );
+        let operation = if method == "plugin/installed" {
+            "inventory"
+        } else {
+            "migration"
+        };
         crate::cli_content::line(
             writer,
             &format!(
-                "Codex Plugin migration check failed at {method} ({code}, limit {}s).\n  Command: {command}\n",
-                RPC_TIMEOUT.as_secs(),
+                "Codex Plugin {operation} check failed at {method} ({code}, limit {}s).\n  Command: {command}\n",
+                timeout.as_secs(),
             ),
         )?;
         if method == "config/batchWrite" {

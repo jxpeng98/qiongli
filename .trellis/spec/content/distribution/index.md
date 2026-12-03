@@ -392,10 +392,14 @@ reports the requested configuration method and returns after the timeout even
 if a helper retains a pipe. A failed write requires state inspection before
 retrying. Claude reports detected enabled Qiongli identities and scopes, and
 offers a targeted manual command for known user-scope entries.
-Interactive Codex registration allows 75 seconds for each full Plugin list
-because that command can await the Host's 60-second account inventory. It keeps
-all returned entries for conflict detection. Marketplace lists, Claude commands,
-Codex writes and the separate read-only status probes keep their existing limits.
+Interactive registration on Codex 0.172.0 and newer uses `plugin/installed`
+across marketplaces. When `qiongli-cli-local` is registered, the marketplace-scoped
+CLI list supplies the installed cache version and source. Require matching local
+IDs and enabled states before planning or verifying registration. Reject reported
+load errors or malformed inventories. Previous Codex versions retain the full
+CLI list. Both installed-inventory paths allow 75 seconds. Marketplace lists,
+Claude commands, Codex writes and separate read-only status probes keep their
+existing commands and limits.
 Optional local context hooks are projected inline into the selected Host manifest
 and bound to its receipt and native binary. Installation previews the configuration
 and preserves the choice on updates. No Python/Node wrapper, global settings edit

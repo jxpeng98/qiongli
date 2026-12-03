@@ -83,11 +83,16 @@ DSH 的原始输出。
 
 ### Codex 与 Claude Code 安装诊断
 
-如果 Codex 在文件预览之前超时，请在同一配置下检查 `codex --version`、
-`codex plugin marketplace list --json` 和 `codex plugin list --json`。安装器会显示
-失败的清单命令及其时限。安装时，Codex 完整的 Plugin 清单可能包含账户插件。
-Qiongli 给这一步最多 75 秒，覆盖 Codex 自身 60 秒的远端库存请求。市场清单和
-注册命令仍各自最多等待 30 秒。如果已批准的 Codex 配置迁移报错，请先确认当前启用的
+如果安装停在 Codex 插件清单这一步，请在同一配置下核对报错中的命令或 app-server 方法。
+对于 Codex 0.172.0 及以后版本，安装器读取市场列表，再通过官方 `plugin/installed` 接口查询各市场的已安装插件。
+如果已注册 CLI 本地市场，安装器还会用 `codex plugin list --marketplace qiongli-cli-local --json`
+核对缓存版本。市场加载失败或两份清单不一致时，安装会在注册前停止。
+旧版 Codex 和穷理 2.6.4 使用 `codex plugin list --json`；账户目录缓存未命中时，
+该命令可能逐页读取可安装的插件。在穷理 2.6.4 上，如果这条命令最终能成功返回，
+可先在同一配置下手动运行一次，再重试安装。macOS 或 Linux 上可运行
+`time codex plugin list --json >/dev/null`，可查看耗时，无需贴出插件清单。
+安装期间，已安装清单的时限为 75 秒，市场和注册命令各为 30 秒。
+如果已批准的 Codex 配置迁移报错，请先确认当前启用的
 Plugin，再重试。已发送的配置请求可能已生效。
 
 Claude Code 报 `local-host-other-qiongli-enabled` 时，安装器会列出插件 ID 和作用域。
