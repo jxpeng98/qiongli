@@ -5561,3 +5561,43 @@ instead of the exported 0755, so receipt verification rejected the cache.
 The same check rejected the older release used for the upgrade seed. The
 successful terminal runs used umask 022 inside separate 0700 test homes.
 The user's macOS account and session still need verification after distribution.
+
+## December 3 — v2.6.5 release
+
+The [stable release](https://github.com/jxpeng98/qiongli/releases/tag/v2.6.5)
+published at 15:21:18 UTC on December 3. Its tag identifies
+`2702a893fb1a5c02cb6e331e64cc96ffae396aa9`. The 448-entry pack has
+SHA-256 `e2c6e1fcb4bb1ca52b20af941b2898ef538883f5b950f7c01426352361c41d8b`.
+All 94 routing, packaging and release tests and all 12 academic quality cases
+passed. The Ubuntu 22.04 ARM64 gate passed Clippy, 49 CLI and 9 MCP tests,
+package installation and Plugin checks.
+
+The [distribution run](https://github.com/jxpeng98/qiongli/actions/runs/47134923712)
+passed builds, combined-package installation and upgrades on macOS ARM64,
+Windows x64 and Linux x64/ARM64.
+[Release Automation](https://github.com/jxpeng98/qiongli/actions/runs/47134867277)
+published 20 assets. Independent downloads matched their GitHub digests and
+passed the repository verifier. All four target receipts identified the
+tagged source and expected content pack.
+
+On Linux ARM64, official Codex 0.172.0 registered the public v2.6.4 CLI's
+Plugin in a private profile before the synthetic account signed in. With
+that account's available catalog still cold and delayed 21 seconds per page,
+the public v2.6.5 CLI upgraded the Plugin in 13.66 seconds. A fresh
+registration in a separate empty profile took 8.54 seconds. Both requested
+zero available-plugin pages. Repeat installs verified registration and the
+upgrade cache contained version 2.6.5. The original macOS account and session
+still need a replay.
+
+The [npm publisher](https://github.com/jxpeng98/qiongli/actions/runs/47137563190)
+and [PyPI publisher](https://github.com/jxpeng98/qiongli/actions/runs/47137568784)
+completed. Public npm `latest` resolved to 2.6.5. Fresh version-pinned
+installs from both registries on Linux ARM64 reported 2.6.5 and served
+15 Lite and 35 Full MCP tools. The npm tarball SHA-512 and all four PyPI
+wheel SHA-256 digests matched their GitHub counterparts. The six English
+and Chinese installation pages passed the live latest-release check and the
+documentation site built.
+
+The [Cargo publisher](https://github.com/jxpeng98/qiongli/actions/runs/47137575534)
+published 2.6.5. All four target jobs installed it from crates.io and
+verified the CLI and MCP. The public registry marked the version available.

@@ -52,12 +52,13 @@ Typed Kernel、Evidence/Reproducibility 和机构级科研治理扩张。
   checklist marks in this file are presentation only；
 - 旧路线图和计划保留为历史设计与验收记录，不再通过追加“当前状态”来控制未来队列。
 
-## Current execution horizon — December 1, 2026
+## Current execution horizon — December 3, 2026
 
-The [v2.6.4 release record](../plans/2026-10-05-v2-4-plugin-quality-release-plan.md#december-1--v264-release)
-tracks distribution of the explicit reply-only entry across the five supported
-Plugin Hosts. Next replay a normal code task after a one-turn reply-only request
-in a fresh macOS session with the updated Plugin.
+The [v2.6.5 release record](../plans/2026-10-05-v2-4-plugin-quality-release-plan.md#december-3--v265-release)
+tracks the Codex 0.172.0 installer fix and an upgrade from public v2.6.4
+under slow-catalog conditions. Next verify installation on the reporting Mac
+and replay a normal code task after a one-turn reply-only request in a fresh
+session with the updated Plugin.
 The [Skills audit](../plans/2026-10-05-v2-4-plugin-quality-release-plan.md#november-26--gpt-62-skills-audit)
 records the Astra and Sol observations, including the failed resource lookup
 and its replay. Verify an installed Plugin on fresh research material.
