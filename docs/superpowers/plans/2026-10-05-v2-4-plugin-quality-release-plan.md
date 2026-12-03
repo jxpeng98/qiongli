@@ -5521,3 +5521,43 @@ all four platforms. The public registry returned 2.6.4 as available. The
 six English and Chinese installation pages matched the live GitHub release
 and its checksums, and the documentation site built. The original macOS
 conversation still needs a fresh-session replay with the updated Plugin.
+
+## December 3 — Codex 0.172.0 installation inventory
+
+The reported macOS failure was in the full Codex CLI inventory, before the
+file preview. With the official Linux ARM64 Codex 0.172.0 binary, synthetic
+account credentials and a loopback catalog returning four pages at 21 seconds
+each, the published Qiongli 2.6.4 reproduced the 75-second timeout at 75.24
+seconds. The installed-plugins response was fast in the same fixture. A manual
+full list took 84.88 seconds. With the catalog then warm, the unmodified
+installer reached the preview and accepted a decline in 0.78 seconds.
+
+Codex 0.172.0's installed API returned in 0.51 seconds in the delayed-catalog
+fixture. A separate response included an enabled `qiongli@openai-curated-remote`
+from the synthetic account. The installer uses that API and the scoped local
+CLI list for cache-version verification. If the two observations disagree or
+the Host reports a marketplace load error, registration stops. The first
+candidate relied on version discovery metadata and reproduced the timeout
+for a standalone executable. The integrated change queries the selected CLI
+for its own version. Earlier releases keep their existing full-inventory path.
+
+On source `1ce9509f`, the optimized installer reached the file preview and
+accepted a decline in 2.06 seconds under the original cold-catalog conditions.
+It fetched zero available-catalog pages. In separate temporary profiles with
+real Codex, a fresh confirmed registration took 15.02 seconds and an upgrade
+from the publicly released 2.6.3 CLI took 12.67 seconds. Both repeat runs
+verified registration successfully. An enabled remote Qiongli identity
+without the required user-layer migration authority blocked before the file
+preview; no Qiongli source was written.
+
+All 32 runnable Plugin Host tests passed in a private checkout. The native CLI
+library passed Clippy with warnings denied. Two optional
+tests requiring dedicated external fixtures stayed ignored. The first broad
+run in the group-writable development checkout hit the existing path and
+sandbox protections. An unoptimized full-install trial reached registration
+but exceeded the fixture's 240-second outer deadline. With a restrictive
+process umask of 077, Codex copied all 99 bundle subdirectories as 0700
+instead of the exported 0755, so receipt verification rejected the cache.
+The same check rejected the older release used for the upgrade seed. The
+successful terminal runs used umask 022 inside separate 0700 test homes.
+The user's macOS account and session still need verification after distribution.
