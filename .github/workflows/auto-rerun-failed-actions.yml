@@ -3,8 +3,8 @@ name: Auto Rerun Failed Actions
 on:
   workflow_run:
     workflows:
-      - CI
-      - Checkout Install Check
+      - Legacy Compatibility CI
+      - Legacy Checkout Install Check
     types:
       - completed
 

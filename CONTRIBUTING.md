@@ -27,6 +27,8 @@ Record tests and remaining gaps once at the integration boundary. Source progres
 can continue while a separate live Host, package or program acceptance claim is
 pending. Acceptance status is not a prerequisite for independent implementation.
 
+For 2.x content and contract checks, run `python3 scripts/check_research_2x.py` (Python 3.12 with PyYAML, Rust and Node.js).
+
 Run only affected tests while editing. Reuse results until their code,
 dependencies or inputs change; commits and local merges do not themselves
 require rerunning them. Security, authorization, schema, path, ownership and
