@@ -364,7 +364,13 @@ impl LiteMcpServer {
         if params.as_ref().is_some_and(|params| !params.is_object()) {
             return json_rpc_error(Some(id), -32602, "Invalid tools/list params");
         }
-        json_rpc_result(id, json!({"tools": self.registry.tools()}))
+        let tools: Vec<_> = self
+            .registry
+            .tools()
+            .iter()
+            .map(crate::ToolDefinition::native_listing)
+            .collect();
+        json_rpc_result(id, json!({"tools":tools}))
     }
 
     fn handle_tool_call(&self, id: Value, params: Option<Value>) -> Value {
@@ -727,7 +733,7 @@ fn json_rpc_error(id: Option<Value>, code: i64, message: impl Into<String>) -> V
 
 fn tool_result(id: Value, structured_content: Value) -> Value {
     let structured_content = redact_tool_output(structured_content);
-    let text = serde_json::to_string_pretty(&structured_content)
+    let text = serde_json::to_string(&structured_content)
         .unwrap_or_else(|_| "{\"status\":\"ok\"}".to_string());
     let response = json_rpc_result(
         id.clone(),

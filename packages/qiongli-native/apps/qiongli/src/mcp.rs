@@ -268,7 +268,12 @@ impl FullMcpServer {
             .pointer_mut("/result/tools")
             .and_then(Value::as_array_mut);
         if let Some(tools) = tools {
-            tools.extend(self.registry.tools().iter().map(|tool| json!(tool)));
+            tools.extend(
+                self.registry
+                    .tools()
+                    .iter()
+                    .map(qiongli_runtime::ToolDefinition::native_listing),
+            );
             tools.extend(ORCHESTRATION_TOOLS.iter().cloned());
             debug_assert_eq!(
                 tools
@@ -758,7 +763,7 @@ static ORCHESTRATION_TOOLS: LazyLock<Vec<Value>> = LazyLock::new(|| {
     vec![
         json!({
             "name": "qiongli_orchestration_doctor",
-            "description": "Verify the registered project, embedded workflow, and explicit host/plugin activation state without contacting a model provider.",
+            "description": "Check project, workflow and Host activation locally.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -778,14 +783,14 @@ static ORCHESTRATION_TOOLS: LazyLock<Vec<Value>> = LazyLock::new(|| {
         }),
         json!({
             "name": "qiongli_orchestration_start",
-            "description": "Create a host-bound local checkpoint and return the first bounded handoff; model execution remains in the calling host.",
+            "description": "Start a local checkpoint and return the first handoff for Host execution.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
                     "projectId": {"type": "string", "pattern": "^prj_[0-9a-f]{32}$"},
                     "expectedProjectRevision": {"type": "integer", "minimum": 1},
                     "executionMode": {"type": "string", "enum": ["solo", "duo", "triad"]},
-                    "host": host_runtime_schema()
+                    "host": existing_host_schema()
                 },
                 "required": ["projectId", "expectedProjectRevision", "executionMode", "host"],
                 "additionalProperties": false
@@ -799,7 +804,7 @@ static ORCHESTRATION_TOOLS: LazyLock<Vec<Value>> = LazyLock::new(|| {
         }),
         json!({
             "name": "qiongli_orchestration_next",
-            "description": "Return or reissue the current host-bound handoff using an exact checkpoint generation and document digest.",
+            "description": "Reissue the current handoff at an exact checkpoint generation and digest.",
             "inputSchema": host_run_input_schema(false),
             "annotations": {
                 "readOnlyHint": false,
@@ -810,7 +815,7 @@ static ORCHESTRATION_TOOLS: LazyLock<Vec<Value>> = LazyLock::new(|| {
         }),
         json!({
             "name": "qiongli_orchestration_read",
-            "description": "Run one handoff-authorized project read and return an authenticated evidence reference for candidate submission in structuredContent.qiongliOrchestration.evidence and MCP _meta.",
+            "description": "Read authorized evidence for this handoff. Submit the reference in structuredContent.qiongliOrchestration.evidence.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -819,7 +824,7 @@ static ORCHESTRATION_TOOLS: LazyLock<Vec<Value>> = LazyLock::new(|| {
                     "runId": {"type": "string", "pattern": "^run_[0-9a-f]{32}$"},
                     "expectedGeneration": {"type": "integer", "minimum": 0},
                     "expectedDocumentSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-                    "host": host_runtime_schema(),
+                    "host": existing_host_schema(),
                     "handoffSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
                     "toolName": {
                         "type": "string",
@@ -856,7 +861,7 @@ static ORCHESTRATION_TOOLS: LazyLock<Vec<Value>> = LazyLock::new(|| {
         }),
         json!({
             "name": "qiongli_orchestration_submit",
-            "description": "Validate one host-produced candidate, optional completed delegation observations and authenticated project-read evidence; persist only its digest and return the next handoff. Delegation observations do not authenticate execution or approve project writes.",
+            "description": "Check candidate and authenticated evidence. Save only the digest and return the next handoff. Delegation observations grant no authority.",
             "inputSchema": host_run_input_schema(true),
             "annotations": {
                 "readOnlyHint": false,
@@ -867,7 +872,7 @@ static ORCHESTRATION_TOOLS: LazyLock<Vec<Value>> = LazyLock::new(|| {
         }),
         json!({
             "name": "qiongli_orchestration_runs",
-            "description": "List redacted revision-bound host-orchestration checkpoints and their available local recovery actions.",
+            "description": "List revision-bound Host checkpoints and recovery actions.",
             "inputSchema": {
                 "type": "object",
                 "properties": project_properties.clone(),
@@ -883,7 +888,7 @@ static ORCHESTRATION_TOOLS: LazyLock<Vec<Value>> = LazyLock::new(|| {
         }),
         json!({
             "name": "qiongli_orchestration_action",
-            "description": "Pause, explicitly recover, resume, or terminally cancel an unchanged host-orchestration checkpoint without executing a model.",
+            "description": "Pause, recover, resume or permanently cancel an unchanged Host checkpoint.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -913,7 +918,7 @@ static ORCHESTRATION_TOOLS: LazyLock<Vec<Value>> = LazyLock::new(|| {
         }),
         json!({
             "name": "qiongli_worker_orchestration_runs",
-            "description": "List redacted revision-bound worker handoff, barrier, synthesis, and review checkpoints.",
+            "description": "List revision-bound worker handoff, barrier, synthesis and review checkpoints.",
             "inputSchema": {
                 "type": "object",
                 "properties": project_properties,
@@ -929,7 +934,7 @@ static ORCHESTRATION_TOOLS: LazyLock<Vec<Value>> = LazyLock::new(|| {
         }),
         json!({
             "name": "qiongli_worker_orchestration_action",
-            "description": "Explicitly recover a hash-only interrupted worker handoff or terminally cancel an unchanged checkpoint without executing a model.",
+            "description": "Recover an interrupted worker handoff or permanently cancel an unchanged checkpoint.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -959,6 +964,11 @@ static ORCHESTRATION_TOOLS: LazyLock<Vec<Value>> = LazyLock::new(|| {
         }),
     ]
 });
+
+// Doctor advertises the complete descriptor. All subsequent calls reuse it.
+fn existing_host_schema() -> Value {
+    json!({"type":"object","description":"Same descriptor as qiongli_orchestration_doctor.host."})
+}
 
 fn host_runtime_schema() -> Value {
     json!({
@@ -1023,7 +1033,7 @@ fn host_run_input_schema(with_candidate: bool) -> Value {
         "runId": {"type": "string", "pattern": "^run_[0-9a-f]{32}$"},
         "expectedGeneration": {"type": "integer", "minimum": 0},
         "expectedDocumentSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-        "host": host_runtime_schema()
+        "host": existing_host_schema()
     });
     let mut required = vec![
         "projectId",
@@ -1464,7 +1474,7 @@ fn tool_result_with_optional_meta(
     structured_content: Value,
     metadata: Option<Value>,
 ) -> Value {
-    let text = serde_json::to_string_pretty(&structured_content)
+    let text = serde_json::to_string(&structured_content)
         .unwrap_or_else(|_| "{\"status\":\"ok\"}".to_string());
     let mut result = json!({
         "content": [{"type": "text", "text": text}],

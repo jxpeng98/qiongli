@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use serde_json::{Value, json};
 
 #[cfg(feature = "embedded-content")]
 use qiongli_content::EmbeddedContent;
@@ -236,6 +236,78 @@ pub struct ToolDefinition {
     pub description: String,
     #[serde(rename = "inputSchema")]
     pub input_schema: Value,
+}
+
+impl ToolDefinition {
+    /// Keep the shared compatibility contract intact for callers. Only the native
+    /// discovery response omits deprecated spellings and repeated schema prose.
+    #[must_use]
+    pub fn native_listing(&self) -> Value {
+        let mut tool = json!(self);
+        let schema = &mut tool["inputSchema"];
+        let (read_only, destructive, open_world) =
+            if let Some(project) = FullProjectToolId::from_public_name(&self.name) {
+                if project == FullProjectToolId::CaptureApply {
+                    schema.as_object_mut().unwrap().remove("$defs");
+                    schema["properties"]["capture"] = json!({
+                        "type":"object",
+                        "description":"Exact capture returned by qiongli_project_capture_preview."
+                    });
+                }
+                (project.is_read_only(), false, false)
+            } else {
+                use LiteToolId::*;
+                let id = LiteToolId::from_public_name(&self.name).expect("validated Lite contract");
+                let unavailable = matches!(id, SaveProviderConfig | ConfigureProvider);
+                if id != LiteratureReadFulltext {
+                    omit_field_descriptions(schema);
+                }
+                if unavailable {
+                    schema.as_object_mut().unwrap().remove("oneOf");
+                }
+                if let Some(properties) = schema["properties"].as_object_mut() {
+                    properties.retain(|_, field| field["deprecated"] != true);
+                    if unavailable {
+                        for field in properties.values_mut().filter_map(Value::as_object_mut) {
+                            field.retain(|key, _| matches!(key.as_str(), "type" | "writeOnly"));
+                        }
+                    }
+                }
+                if unavailable {
+                    tool["description"] = json!("Unavailable in native MCP. Do not send secrets.");
+                }
+                (
+                    !unavailable && id != ZoteroUpsertReferences,
+                    matches!(id, SaveProviderConfig | ZoteroUpsertReferences),
+                    matches!(
+                        id,
+                        LiteratureSearch
+                            | LiteratureReadFulltext
+                            | ZoteroStatus
+                            | ZoteroSearch
+                            | ZoteroUpsertReferences
+                    ),
+                )
+            };
+        tool["annotations"] = json!({
+            "readOnlyHint": read_only,
+            "destructiveHint": destructive,
+            "idempotentHint": read_only,
+            "openWorldHint": open_world
+        });
+        tool
+    }
+}
+
+fn omit_field_descriptions(schema: &mut Value) {
+    match schema {
+        Value::Object(fields) => {
+            fields.remove("description");
+            fields.values_mut().for_each(omit_field_descriptions);
+        }
+        Value::Array(items) => items.iter_mut().for_each(omit_field_descriptions),
+        _ => {}
+    }
 }
 
 #[derive(Debug, Deserialize)]

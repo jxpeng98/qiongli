@@ -418,6 +418,9 @@ fn copied_binary_serves_initialize_list_and_bounded_calls_without_path_runtime()
         .map(|tool| tool["name"].as_str().unwrap())
         .collect::<Vec<_>>();
     assert_eq!(names, LITE_PUBLIC_TOOL_NAMES);
+    for id in [3, 4, 6, 7, 8, 9, 10] {
+        assert_compact_result(by_id(id));
+    }
     assert_eq!(
         by_id(3)["result"]["structuredContent"]["config_path"],
         "<managed-native-config>"
@@ -1151,6 +1154,27 @@ fn full_profile_reuses_redacted_project_state_and_accepts_connected_capture() {
         .unwrap();
     let project_id = create.preview().project_id.clone();
     let project_id_string = project_id.as_str().to_string();
+    for name in [
+        "qiongli_orchestration_runs",
+        "qiongli_worker_orchestration_runs",
+    ] {
+        let (_, response) = full_tool_response(
+            &fixture,
+            1,
+            name,
+            json!({
+                "projectId": project_id_string, "expectedProjectRevision": 1
+            }),
+        );
+        assert_compact_result(&response);
+        assert_eq!(
+            response["result"]["structuredContent"],
+            json!({
+                "schemaVersion": 1, "projectId": project_id_string, "expectedProjectRevision": 1, "runs": []
+            }),
+            "{name}"
+        );
+    }
     let content = qiongli::embedded_content().unwrap();
     let graph = OrchestrationTaskGraphV1::from_embedded_content(&content).unwrap();
     let backend_id = BackendId::parse("openai-responses").unwrap();
@@ -1499,6 +1523,9 @@ fn full_profile_reuses_redacted_project_state_and_accepts_connected_capture() {
         .chain(FULL_HOST_ORCHESTRATION_CONTROL_TOOL_NAMES)
         .collect::<Vec<_>>();
     assert_eq!(names, expected);
+    for id in [3, 7, 10, 21, 27] {
+        assert_compact_result(by_id(id));
+    }
     assert_eq!(
         by_id(3)["result"]["structuredContent"]["projects"][0]["displayName"],
         "Full MCP Article"
@@ -1910,10 +1937,19 @@ fn native_records_match_all_stdio_profiles_and_argument_names() {
             .iter()
             .filter(|r| r["profiles"].as_array().unwrap().contains(&json!(profile)))
             .collect();
+        let bytes = serde_json::to_vec(tools).unwrap().len();
+        let budget = if profile == "full" { 30_933 } else { 13_671 };
+        assert!(bytes <= budget, "{profile}: {bytes} exceeds {budget}");
         assert_eq!(tools.len(), count);
         assert_eq!(expected.len(), count);
         for (tool, record) in tools.iter().zip(expected) {
             check_native_record(tool, record);
+            assert_eq!(
+                tool["annotations"], record["annotations"],
+                "{}",
+                tool["name"]
+            );
+            assert_eq!(tool["annotations"].as_object().unwrap().len(), 4);
             let name = tool["name"].as_str().unwrap();
             let unknown = send(tool_call(3, name, json!({"unregistered":null})));
             assert_eq!(unknown["error"]["code"], -32602, "{name}");
@@ -1934,4 +1970,106 @@ fn native_records_match_all_stdio_profiles_and_argument_names() {
         drop(stdin);
         assert!(child.wait().unwrap().success());
     }
+}
+
+#[test]
+fn compact_results_match_pre_compaction_calls() {
+    let fixture = Fixture::new();
+    // SHA-256 of canonical Full results from OPT-07 with an empty home.
+    for (name, args, expected) in [
+        (
+            "qiongli_config_status",
+            json!({}),
+            "987b8bbe580c2d61114edf71712362d4e65ff9cae92f7ad154dd5c152030cf14",
+        ),
+        (
+            "qiongli_literature_status",
+            json!({}),
+            "f5e9f300e1170519a1b116c40d4492b44c23c96de5771c0356d425bfd52a7b4b",
+        ),
+        (
+            "qiongli_orchestrator_route",
+            json!({"request":"read a paper"}),
+            "3aaee1850cf0e1987564b3c334571fa035324812c44e371c0c1e1b7da166f442",
+        ),
+        (
+            "qiongli_project_list",
+            json!({}),
+            "219b4b221a1158e205d486c9d1f989bf7f61ec7eb87360b8f020aa8738e80569",
+        ),
+        (
+            "qiongli_task_plan",
+            json!({"task_id":"B1","paper_type":"review","topic":"AI"}),
+            "399813f621691700e4578349d8c2705d2abfbd6e8b68b1239656909e1d7b66f5",
+        ),
+        (
+            "qiongli_zotero_status",
+            json!({}),
+            "2dc853e6eccc0144c7c791fe18e37157f1c9ed1a0120f86367030e850625fc43",
+        ),
+    ] {
+        let (_, response) = full_tool_response(&fixture, 1, name, args);
+        assert_compact_result(&response);
+        let value: Value =
+            serde_json::from_str(response["result"]["content"][0]["text"].as_str().unwrap())
+                .unwrap();
+        let bytes = serde_json_canonicalizer::to_vec(&value).unwrap();
+        assert_eq!(format!("{:x}", Sha256::digest(bytes)), expected, "{name}");
+    }
+}
+
+fn assert_compact_result(response: &Value) {
+    let result = &response["result"];
+    let text = result["content"][0]["text"].as_str().unwrap();
+    assert_eq!(
+        text,
+        serde_json::to_string(&result["structuredContent"]).unwrap()
+    );
+}
+
+#[test]
+fn hidden_compatibility_arguments_match_canonical_results() {
+    let registry = qiongli_runtime::LiteToolRegistry::from_json(include_bytes!(
+        "../../../../../content/mcp-contracts/lite-tools.json"
+    ))
+    .unwrap();
+    let server = qiongli_runtime::mcp::LiteMcpServer::production(
+        "test",
+        "1",
+        registry,
+        qiongli_runtime::providers::ProviderAccess::default(),
+    );
+    let examples = json!({
+        "native_search_available":true, "native_search_tools":["search"], "query_variants":["other"],
+        "include_working_papers":true, "from_year":2020, "to_year":2024, "search_mode":"review",
+        "venue_filter":"Nature", "document_types":["article"], "search_plan":{"mode":"topic"},
+        "results":[{"title":"Measurement"}],"diagnostics":{"status":"ok"}
+    });
+    let mut checked = 0;
+    for record in native_records() {
+        let Some(aliases) = record["aliases"].as_object() else {
+            continue;
+        };
+        let name = record["name"].as_str().unwrap();
+        for (alias, canonical) in aliases {
+            let canonical = canonical.as_str().unwrap();
+            let value = &examples[canonical];
+            assert!(!value.is_null());
+            let call = |key: &str| {
+                server
+                    .handle(tool_call(
+                        1,
+                        name,
+                        json!({"query":"Measurement",(key):value}),
+                    ))
+                    .unwrap()
+            };
+            let expected = call(canonical);
+            assert!(expected["result"]["structuredContent"].is_object());
+            assert_ne!(expected["result"]["isError"], true);
+            assert_eq!(call(alias), expected, "{name}.{alias}");
+            checked += 1;
+        }
+    }
+    assert_eq!(checked, 13);
 }
