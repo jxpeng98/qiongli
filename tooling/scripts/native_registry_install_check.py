@@ -84,6 +84,7 @@ def validate_tool_inventory(profile, names):
 
 
 def validate_tool_counts(counts):
+    # Published binaries before read_fulltext expose 14/32. Its addition must advance both profiles together.
     if (counts not in ({'lite': 14, 'full': 32}, {'lite': 15, 'full': 33})
             or any(type(value) is not int for value in counts.values())):
         raise ValueError('missing or incoherent MCP profile counts')

@@ -7,8 +7,8 @@
 
 | 入口 | 研究指导 | 程序与工具 |
 |---|---|---|
-| CLI 导出的 Plugin | 共享 Skills、工作流和参考资料 | 随包原生程序；Full MCP，32 个工具 |
-| 原生 Marketplace 平台 Plugin | 共享 Skills、工作流和参考资料 | 随包原生程序；Lite MCP，14 个工具 |
+| CLI 导出的 Plugin | 共享 Skills、工作流和参考资料 | 随包原生程序；Full MCP，33 个工具 |
+| 原生 Marketplace 平台 Plugin | 共享 Skills、工作流和参考资料 | 随包原生程序；Lite MCP，15 个工具 |
 | 独立 Skills | 导出的指导和参考资料 | 不连接 MCP，也不自动注册 Host |
 
 两种 MCP 都不依赖 Python 或 Node。包管理器本身仍有要求：npm 需要 Node，

@@ -1811,3 +1811,127 @@ fn invalid_or_escalating_mcp_cli_modes_fail_before_stdio_serving() {
         assert!(String::from_utf8_lossy(&output.stderr).contains("--help` for usage."));
     }
 }
+
+fn argument_type(schema: &Value, field: &Value) -> Value {
+    let field = field["$ref"].as_str().map_or(field, |reference| {
+        schema
+            .pointer(reference.strip_prefix('#').unwrap())
+            .unwrap()
+    });
+    if let Some(alternatives) = field["oneOf"].as_array() {
+        return Value::Array(
+            alternatives
+                .iter()
+                .map(|item| item["type"].clone())
+                .collect(),
+        );
+    }
+    if field["const"].is_boolean() {
+        return json!("boolean");
+    }
+    if field["enum"]
+        .as_array()
+        .is_some_and(|items| items.iter().all(Value::is_string))
+    {
+        return json!("string");
+    }
+    assert!(
+        field["type"].is_string(),
+        "unspecified argument type: {field}"
+    );
+    field["type"].clone()
+}
+
+fn check_native_record(tool: &Value, record: &Value) {
+    let schema = &tool["inputSchema"];
+    assert_eq!(tool["name"], record["name"]);
+    assert_eq!(schema["type"], "object");
+    assert_eq!(schema["additionalProperties"], false);
+    let properties: serde_json::Map<_, _> = schema["properties"]
+        .as_object()
+        .unwrap()
+        .iter()
+        .map(|(name, field)| (name.clone(), argument_type(schema, field)))
+        .collect();
+    assert_eq!(
+        Value::Object(properties),
+        record["properties"],
+        "{}",
+        tool["name"]
+    );
+    assert_eq!(
+        schema.get("required").cloned().unwrap_or_else(|| json!([])),
+        record["required"]
+    );
+    // Cover nested constraints and references as well as the human-readable signature.
+    let bytes = serde_json_canonicalizer::to_vec(schema).unwrap();
+    assert_eq!(
+        format!("{:x}", Sha256::digest(bytes)),
+        record["inputSchemaSha256"],
+        "{}",
+        tool["name"]
+    );
+}
+
+fn native_records() -> Vec<Value> {
+    serde_json::from_str(include_str!(
+        "../../../../../content/mcp-contracts/native-tools.json"
+    ))
+    .unwrap()
+}
+
+#[test]
+#[should_panic(expected = "qiongli_config_status")]
+fn native_record_rejects_seeded_type_drift() {
+    let mut record = native_records().remove(0);
+    record["properties"]["cwd"] = json!("integer");
+    let lite: Value = serde_json::from_str(include_str!(
+        "../../../../../content/mcp-contracts/lite-tools.json"
+    ))
+    .unwrap();
+    check_native_record(&lite["tools"][0], &record);
+}
+
+#[test]
+fn native_records_match_all_stdio_profiles_and_argument_names() {
+    let fixture = Fixture::new();
+    let records = native_records();
+    assert_eq!(records.len(), 33);
+    for (profile, count) in [("lite", 15), ("marketplace-lite", 15), ("full", 33)] {
+        let mut child =
+            spawn_with_executable_busy_retry(&mut fixture.command_with_profile(profile)).unwrap();
+        let mut stdin = child.stdin.take().unwrap();
+        let mut stdout = BufReader::new(child.stdout.take().unwrap());
+        let mut send = |msg| exchange_rpc(&mut stdout, &mut stdin, &msg);
+        send(rpc(1, "initialize", json!({})));
+        let listed = send(rpc(2, "tools/list", json!({})));
+        let tools = listed["result"]["tools"].as_array().unwrap();
+        let expected: Vec<_> = records
+            .iter()
+            .filter(|r| r["profiles"].as_array().unwrap().contains(&json!(profile)))
+            .collect();
+        assert_eq!(tools.len(), count);
+        assert_eq!(expected.len(), count);
+        for (tool, record) in tools.iter().zip(expected) {
+            check_native_record(tool, record);
+            let name = tool["name"].as_str().unwrap();
+            let unknown = send(tool_call(3, name, json!({"unregistered":null})));
+            assert_eq!(unknown["error"]["code"], -32602, "{name}");
+            assert_eq!(
+                unknown["error"]["message"], "Unsupported argument",
+                "{name}"
+            );
+            // Null never authorizes an operation. Type/domain errors may follow the name check.
+            for key in record["properties"].as_object().unwrap().keys() {
+                let known = send(tool_call(4, name, json!({(key):null})));
+                assert_ne!(
+                    known["error"]["message"], "Unsupported argument",
+                    "{name}.{key}"
+                );
+                assert_ne!(known["error"]["code"], -32601, "unbound {name}");
+            }
+        }
+        drop(stdin);
+        assert!(child.wait().unwrap().success());
+    }
+}

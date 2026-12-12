@@ -8,8 +8,8 @@ through file export and official Host registration.
 
 | Surface | Guidance | Program and tools |
 |---|---|---|
-| CLI-exported Plugin | Shared Skills, workflows and references | Bundled native executable; Full MCP, 32 tools |
-| Native Marketplace platform Plugin | Shared Skills, workflows and references | Bundled native executable; Lite MCP, 14 tools |
+| CLI-exported Plugin | Shared Skills, workflows and references | Bundled native executable; Full MCP, 33 tools |
+| Native Marketplace platform Plugin | Shared Skills, workflows and references | Bundled native executable; Lite MCP, 15 tools |
 | Standalone Skills | Exported guidance and references | No MCP connection or automatic Host registration |
 
 Both MCP profiles run without Python or Node. A package manager may have its own

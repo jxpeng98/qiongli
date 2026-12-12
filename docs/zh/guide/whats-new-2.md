@@ -56,8 +56,8 @@ Rust 1.97+ 和本机链接器。这些是渠道本身的要求，独立二进制
 
 | 安装方式 | MCP 配置 | 提供的能力 |
 |---|---|---|
-| CLI 安装的本地 Plugin | Full，32 个工具 | 文献与 Zotero 操作，以及项目、Graph 和 Host 交接 |
-| 原生 Marketplace 平台 Plugin | Lite，14 个工具 | 受限的文献、配置、检索规划与 Zotero 操作 |
+| CLI 安装的本地 Plugin | Full，33 个工具 | 文献与 Zotero 操作，以及项目、Graph 和 Host 交接 |
+| 原生 Marketplace 平台 Plugin | Lite，15 个工具 | 受限的文献、配置、检索规划与 Zotero 操作 |
 | 独立 Skills 导出 | 不自动接入 MCP | 研究指导和参考资料 |
 
 两种 MCP 都已编译进程序。原生 Marketplace 包启动时不需要 Node/npm 桥接、Python

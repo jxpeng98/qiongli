@@ -1,5 +1,5 @@
 use std::io::{BufRead, Write};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, LazyLock, Mutex};
 
 use qiongli_content::EmbeddedContent;
 use qiongli_execution::{
@@ -8,7 +8,7 @@ use qiongli_execution::{
     ToolCallId, ToolId,
 };
 use qiongli_project::ProjectStateService;
-use qiongli_runtime::mcp::LiteMcpServer;
+use qiongli_runtime::mcp::{LiteMcpServer, accepts_argument_names};
 use qiongli_runtime::protocol::{read_message, write_message};
 use qiongli_runtime::providers::ProviderAccess;
 use qiongli_runtime::zotero::companion::CompanionClient;
@@ -269,7 +269,7 @@ impl FullMcpServer {
             .and_then(Value::as_array_mut);
         if let Some(tools) = tools {
             tools.extend(self.registry.tools().iter().map(|tool| json!(tool)));
-            tools.extend(orchestration_control_tools());
+            tools.extend(ORCHESTRATION_TOOLS.iter().cloned());
             debug_assert_eq!(
                 tools
                     .iter()
@@ -303,6 +303,22 @@ impl FullMcpServer {
             .pointer("/params/arguments")
             .cloned()
             .unwrap_or_else(|| json!({}));
+        let name = requested_name?;
+        let schema = self
+            .registry
+            .tools()
+            .iter()
+            .find(|tool| tool.name == name)
+            .map(|tool| &tool.input_schema)
+            .or_else(|| {
+                ORCHESTRATION_TOOLS
+                    .iter()
+                    .find(|tool| tool["name"] == name)
+                    .map(|tool| &tool["inputSchema"])
+            });
+        if !schema.is_some_and(|schema| accepts_argument_names(schema, &arguments)) {
+            return Some(json_rpc_error(Some(id), -32602, "Unsupported argument"));
+        }
         if let Some(tool) = project_tool {
             Some(self.dispatch_project(id, tool, &arguments))
         } else {
@@ -734,7 +750,7 @@ impl OrchestrationControlTool {
     }
 }
 
-fn orchestration_control_tools() -> impl Iterator<Item = Value> {
+static ORCHESTRATION_TOOLS: LazyLock<Vec<Value>> = LazyLock::new(|| {
     let project_properties = json!({
         "projectId": {"type": "string", "pattern": "^prj_[0-9a-f]{32}$"},
         "expectedProjectRevision": {"type": "integer", "minimum": 1}
@@ -942,8 +958,7 @@ fn orchestration_control_tools() -> impl Iterator<Item = Value> {
             }
         }),
     ]
-    .into_iter()
-}
+});
 
 fn host_runtime_schema() -> Value {
     json!({

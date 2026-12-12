@@ -126,7 +126,7 @@ DSH 0.2 does not automatically update installed Plugins. The CLI installer uses
 the manager. For the Desktop dialog, remove the installed Plugin and add the new
 version as the dialog instructs; retain your profile and model settings. Use one
 Qiongli bundle per profile, start a fresh session, and check
-all 22 Skill entries and 32 Full MCP tools. Actual model task execution remains
+all 22 Skill entries and 33 Full MCP tools. Actual model task execution remains
 a separate check. See the [official installation contract](https://deepseek-harness.github.io/deepseek-harness/en/develop/basic/publish).
 
 ## From installation to first use {#first-use}
@@ -142,8 +142,8 @@ Choose Skills for guidance files only, or MCP configuration for an existing setu
 | Entry | Contents and connection |
 |---|---|
 | CLI package | Native program with embedded resources and MCP implementation; no automatic Host setup |
-| CLI-installed Plugin | Skills + native program + Full MCP configuration, 32 tools |
-| Native Marketplace platform Plugin | Skills + native program + Lite MCP configuration, 14 tools |
+| CLI-installed Plugin | Skills + native program + Full MCP configuration, 33 tools |
+| Native Marketplace platform Plugin | Skills + native program + Lite MCP configuration, 15 tools |
 | Standalone Skills | Guidance and references; no running MCP or automatic Host registration |
 
 MCP is compiled into `qiongli`; there is no separate server package to install.

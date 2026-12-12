@@ -67,8 +67,8 @@ Codex; the installer reports that state.
 
 | Installation | MCP profile | What it provides |
 |---|---|---|
-| CLI-installed local Plugin | Full, 32 tools | Literature and Zotero operations plus projects, Graph and Host handoffs |
-| Native Marketplace platform Plugin | Lite, 14 tools | Bounded literature, configuration, search-planning and Zotero operations |
+| CLI-installed local Plugin | Full, 33 tools | Literature and Zotero operations plus projects, Graph and Host handoffs |
+| Native Marketplace platform Plugin | Lite, 15 tools | Bounded literature, configuration, search-planning and Zotero operations |
 | Standalone Skills export | None automatically | Research instructions and references |
 
 Both MCP profiles are compiled into the program. Native Marketplace bundles need

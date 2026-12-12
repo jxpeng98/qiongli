@@ -29,8 +29,8 @@ requests. Update an older cache before expecting the new entries to appear.
 | Entry | Boundary |
 |---|---|
 | Standalone Skills | Use the Host's available tools and authorized materials; do not assume MCP is connected |
-| Native Marketplace Plugin | Starts bundled Lite MCP with 14 tools |
-| CLI-exported local Plugin | Starts bundled Full MCP with 32 tools; the user retains their Host and model |
+| Native Marketplace Plugin | Starts bundled Lite MCP with 15 tools |
+| CLI-exported local Plugin | Starts bundled Full MCP with 33 tools; the user retains their Host and model |
 | CLI | `qiongli doctor`, `qiongli project` and `qiongli help`; no Python runtime is needed |
 
 Registration and cache verification do not prove that session tools have loaded.

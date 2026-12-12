@@ -23,8 +23,8 @@ Claude 保留一个主 Skill，也可以直接用自然语言调用。旧缓存�
 | 使用方式 | 边界 |
 |---|---|
 | 独立 Skills | 使用 Host 现有工具和授权材料；不假定已经连接 MCP |
-| 原生 Marketplace Plugin | 启动随包 Lite MCP，提供 14 个工具 |
-| CLI 导出的本地 Plugin | 启动随包 Full MCP，提供 32 个工具；Host 和模型由用户选择 |
+| 原生 Marketplace Plugin | 启动随包 Lite MCP，提供 15 个工具 |
+| CLI 导出的本地 Plugin | 启动随包 Full MCP，提供 33 个工具；Host 和模型由用户选择 |
 | CLI | `qiongli doctor`、`qiongli project` 和 `qiongli help`；不需要 Python 运行时 |
 
 注册和缓存校验通过不等于会话工具已加载。需要的 MCP 工具缺失时，先检查连接；
