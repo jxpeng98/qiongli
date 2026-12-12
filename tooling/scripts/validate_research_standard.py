@@ -1900,7 +1900,7 @@ def validate_playbook(root: Path, path: str, content: str, report: ValidationRep
 
 
 def validate_docs(root: Path, report: ValidationReport) -> None:
-    for relative_path in ("README.md", "README_CN.md", "CLAUDE.md"):
+    for relative_path in ("README.md", "README_CN.md"):
         content = read_text(root, relative_path, report)
         if not content:
             continue
@@ -1947,7 +1947,6 @@ def validate_cross_platform_consistency(root: Path, report: ValidationReport) ->
 
     # Discover all workflow files
     workflow_files = sorted(p for p in workflow_dir.iterdir() if p.suffix == ".md")
-    workflow_names = {p.stem for p in workflow_files}
     report.check(
         len(workflow_files) > 0,
         "Workflow directory contains .md files",
@@ -1978,15 +1977,24 @@ def validate_cross_platform_consistency(root: Path, report: ValidationReport) ->
             f"{wf_path.name} frontmatter missing required 'description' field",
         )
 
-    # --- Check 2: CLAUDE.md references all workflows ---
-    claude_content = read_text(root, "CLAUDE.md", report)
-    if claude_content:
-        for wf_name in sorted(workflow_names):
-            report.warn(
-                f"/{wf_name}" in claude_content,
-                f"CLAUDE.md lists /{wf_name}",
-                f"CLAUDE.md missing quick command /{wf_name}",
-            )
+    validate_claude_guide(root, report)
+
+
+def validate_claude_guide(root: Path, report: ValidationReport) -> None:
+    guide = read_text(root, "CLAUDE.md", report)
+    report.check(
+        "@AGENTS.md" in guide and len(guide.encode()) <= 3072
+        and not re.search(r"\.agent/|qiongli-workflow/|install_qiongli", guide),
+        "CLAUDE.md delegates to AGENTS.md",
+        "CLAUDE.md must import AGENTS.md and omit legacy setup",
+    )
+    for path in re.findall(r"@([\w./-]+)|`([^`]+)`|\]\(([^)]+)\)", guide):
+        target = "".join(path)
+        report.check(
+            (root / target).resolve().is_relative_to(root.resolve()) and (root / target).exists(),
+            f"CLAUDE.md references {target}",
+            f"CLAUDE.md missing path {target}",
+        )
 
 
 def validate_orchestrator(root: Path, report: ValidationReport) -> None:

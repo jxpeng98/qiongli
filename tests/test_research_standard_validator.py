@@ -7,6 +7,7 @@ from pathlib import Path
 from scripts.validate_research_standard import (
     ValidationReport,
     validate_boundary_review,
+    validate_claude_guide,
     validate_controller_mode_contracts,
     validate_domain_method_pack_contracts,
     validate_literature_first_contracts,
@@ -18,6 +19,27 @@ from scripts.validate_research_standard import (
 
 
 class ResearchStandardValidatorTests(unittest.TestCase):
+    def test_claude_paths_and_import(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        report = ValidationReport()
+        validate_claude_guide(root, report)
+        self.assertEqual([], report.errors)
+        with tempfile.TemporaryDirectory() as tmp:
+            guide = Path(tmp) / "CLAUDE.md"
+            (Path(tmp) / "AGENTS.md").touch()
+            guide.write_text("@AGENTS.md\\nSee `missing/entry.md`.")
+            validate_claude_guide(Path(tmp), report)
+            self.assertIn("CLAUDE.md missing path missing/entry.md", report.errors)
+            guide.write_text("No import")
+            validate_claude_guide(Path(tmp), report)
+            self.assertIn("must import", report.errors[-1])
+
+    def test_wrong_stage_does_not_supply_the_playbook(self) -> None:
+        report = ValidationReport()
+        validate_playbook(Path(__file__).resolve().parents[1], ".agent/workflows/lit-review.md",
+                          "B1 `references/stage-C-design.md`", report)
+        self.assertIn("missing bundled playbook", report.errors[0])
+
     def test_shipped_content_names_only_plugin_actions(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
             references = Path(tmp_dir) / "content" / "workflow" / "references"
@@ -41,12 +63,6 @@ class ResearchStandardValidatorTests(unittest.TestCase):
             ],
             report.errors,
         )
-
-    def test_wrong_stage_does_not_supply_the_playbook(self) -> None:
-        report = ValidationReport()
-        validate_playbook(Path(__file__).resolve().parents[1], ".agent/workflows/lit-review.md",
-                          "B1 `references/stage-C-design.md`", report)
-        self.assertIn("missing bundled playbook", report.errors[0])
 
     def test_strict_controller_mode_contract_reports_missing_files(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
