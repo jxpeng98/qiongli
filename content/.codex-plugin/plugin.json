@@ -1,7 +1,6 @@
 {
   "name": "qiongli",
   "version": "2.1.1",
-  "description": "Dependency-free native academic research workflows for Codex.",
   "author": {
     "name": "Jiaxin Peng",
     "url": "https://github.com/jxpeng98"

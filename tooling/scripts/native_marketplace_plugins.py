@@ -197,6 +197,41 @@ def skill_path(source: str) -> str:
     return SKILL_ROOT + source.removeprefix('workflow/')
 
 
+DESCRIPTION = 'distribution/native-plugin-description.txt'
+ROOT_SKILL = 'workflow/SKILL.md'
+
+
+def project_skills(content: dict[str, bytes], platform: str, files: dict[str, bytes]) -> None:
+    for name, data in content.items():
+        if name in ('.codex-plugin/plugin.json', '.claude-plugin/plugin.json'):
+            continue
+        destination = skill_path(name)
+        if destination in files:
+            raise ValueError('canonical resource projection collision')
+        if name == ROOT_SKILL and DESCRIPTION in content:
+            for path in (f'distribution/host-{platform}.md', 'distribution/host-tool-availability.md'):
+                if not content.get(path):
+                    raise ValueError(f'missing plugin guidance: {path}')
+                data += content[path]
+        files[destination] = data
+
+
+def source_content(receipt: dict, files: dict[str, bytes]) -> dict[str, bytes]:
+    # SKILL.md has a native Host suffix. Validate the exact canonical prefix
+    # against the pack, then reproduce and compare the complete projection.
+    content = {name: receipt['source_manifest_bytes'][name].encode() for name in
+               ('.codex-plugin/plugin.json', '.claude-plugin/plugin.json')}
+    for entry in receipt['source']['entries']:
+        name = entry['path']
+        if name not in content:
+            if skill_path(name) not in files:
+                raise ValueError('marketplace source resource missing from projection')
+            data = files[skill_path(name)]
+            content[name] = data[:entry['size_bytes']] if name == ROOT_SKILL else data
+        check_bytes(content[name], entry)
+    return content
+
+
 def project(content: dict[str, bytes], platform: str, version: str,
             target: str | None = None, binary: bytes | None = None, *,
             legacy_identity: bool = False) -> dict[str, bytes]:
@@ -210,23 +245,22 @@ def project(content: dict[str, bytes], platform: str, version: str,
         raise ValueError('canonical plugin manifest identity mismatch')
     manifest.update(name=plugin_name(target, version, legacy_identity=legacy_identity) if target else 'qiongli-next',
                     version=version, skills='./skills/', mcpServers='./.mcp.json')
-    manifest['description'] = f'Native academic research workflows for {platform.title()} via the pinned npm CLI.'
+    if DESCRIPTION in content:
+        manifest['description'] = content[DESCRIPTION].decode().strip()
+    elif target:
+        # Historical packs must still reconstruct their exact archive bytes.
+        manifest['description'] = f'Academic research workflows with bundled native Lite MCP for {TARGET_NAMES[target]}.'
+    else:
+        manifest['description'] = f'Native academic research workflows for {platform.title()} via the pinned npm CLI.'
     if isinstance(manifest.get('interface'), dict):
         manifest['interface']['displayName'] = 'Qiongli Next' if parse_release_version(version).is_prerelease else 'Qiongli'
     if target:
         validate_binary(binary, target)
-        manifest['description'] = f'Academic research workflows with bundled native Lite MCP for {TARGET_NAMES[target]}.'
         if isinstance(manifest.get('interface'), dict):
             manifest['interface']['displayName'] += ' (' + TARGET_NAMES[target] + ')'
     files = {manifest_path: json_bytes(manifest), '.mcp.json': json_bytes(mcp_manifest(platform, target, version=version, legacy_identity=legacy_identity))}
     files.update({binary_path(target): binary} if target else {BRIDGE: bridge(version)})
-    for name, data in content.items():
-        if name in ('.codex-plugin/plugin.json', '.claude-plugin/plugin.json'):
-            continue
-        target = skill_path(name)
-        if target in files:
-            raise ValueError('canonical resource projection collision')
-        files[target] = data
+    project_skills(content, platform, files)
     if platform == 'codex':
         files.update(workflow_wrapper_skills(content))
     return files
@@ -238,13 +272,7 @@ def project_deepseek(content: dict[str, bytes], version: str, target: str,
     validate_binary(binary, target)
     name = 'dsh-' + plugin_name(target, version)
     files = {}
-    for path, data in content.items():
-        if path in ('.codex-plugin/plugin.json', '.claude-plugin/plugin.json'):
-            continue
-        destination = skill_path(path)
-        if destination in files:
-            raise ValueError('canonical resource projection collision')
-        files[destination] = data
+    project_skills(content, 'codex', files)
     wrappers = workflow_wrapper_skills(content) if workflow_entries else {}
     files.update(wrappers)
     catalog = []
@@ -264,7 +292,8 @@ def project_deepseek(content: dict[str, bytes], version: str, target: str,
     files[binary_path(target)] = binary
     files['package.json'] = json_bytes({
         'name': name, 'version': version, 'type': 'module', 'main': 'index.mjs',
-        'description': 'Qiongli research Skills and bundled native Full MCP for DeepSeek Harness.',
+        'description': (content[DESCRIPTION].decode().strip() if DESCRIPTION in content else
+                        'Qiongli research Skills and bundled native Full MCP for DeepSeek Harness.'),
         'files': ['index.mjs', 'cordis.patch.yml', 'skills.json', 'skills', 'bin', RECEIPT],
         'dsh': {'bundle': {'patch': './cordis.patch.yml'}},
     })
@@ -370,13 +399,8 @@ def verify_deepseek_npm(files: dict[str, bytes], version: str, commit: str,
     if receipt.get('schema_version') != 1 or receipt.get('platform') != 'deepseek-npm':
         raise ValueError('DeepSeek npm receipt identity mismatch')
     metadata = receipt['source']
-    expected = validate_export(metadata, version, commit)
-    content = {name: receipt['source_manifest_bytes'][name].encode() for name in
-               ('.codex-plugin/plugin.json', '.claude-plugin/plugin.json')}
-    for name, entry in expected.items():
-        if name not in content:
-            content[name] = files[skill_path(name)]
-        check_bytes(content[name], entry)
+    validate_export(metadata, version, commit)
+    content = source_content(receipt, files)
     verify_pack(metadata, content)
     if files != deepseek_npm_files(metadata, content, version, binaries):
         raise ValueError('DeepSeek npm bundle differs from the native projection')
@@ -390,11 +414,7 @@ def read_plugin_content(path: Path, version: str, commit: str) -> tuple[dict, di
                  for m in archive}
     receipt = json.loads(files[RECEIPT])
     metadata = receipt['source']
-    content = {name: receipt['source_manifest_bytes'][name].encode() for name in
-               ('.codex-plugin/plugin.json', '.claude-plugin/plugin.json')}
-    for entry in metadata['entries']:
-        if entry['path'] not in content:
-            content[entry['path']] = files[skill_path(entry['path'])]
+    content = source_content(receipt, files)
     return metadata, content
 
 
@@ -474,21 +494,14 @@ def verify_archive(path: Path, version: str, commit: str) -> dict:
     if path.name != archive_name(platform, version, target, legacy_identity=legacy_identity):
         raise ValueError('marketplace archive channel identity mismatch')
     metadata = receipt['source']
-    expected = validate_export(metadata, version, commit)
+    validate_export(metadata, version, commit)
     if files.keys() != receipt['files'].keys():
         raise ValueError('marketplace archive file set mismatch')
     for name, data in files.items():
         check_bytes(data, receipt['files'][name])
     # Carry exact source templates so the transformed platform manifest can be
     # reproduced without trusting its self-reported output hash.
-    content = {name: receipt['source_manifest_bytes'][name].encode() for name in
-               ('.codex-plugin/plugin.json', '.claude-plugin/plugin.json')}
-    for name in expected:
-        if name not in content:
-            if skill_path(name) not in files:
-                raise ValueError('marketplace source resource missing from projection')
-            content[name] = files[skill_path(name)]
-        check_bytes(content[name], expected[name])
+    content = source_content(receipt, files)
     verify_pack(metadata, content)
     binary = files.get(binary_path(target)) if target else None
     projected = (project_deepseek(content, version, target, binary, workflow_entries=receipt['schema_version'] >= 4)

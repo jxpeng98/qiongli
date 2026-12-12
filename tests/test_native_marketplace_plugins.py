@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import io
 import json
+import os
+import shutil
 from pathlib import Path
 import subprocess
 import struct
@@ -79,6 +81,76 @@ class NativeMarketplacePluginsTests(unittest.TestCase):
 
     def build(self, name='out', target=TARGET):
         return plugins.build_plugins(self.source, self.root / name, VERSION, COMMIT, self.binary, target)
+
+    def test_native_projections_match_cli_exports(self):
+        repo = Path(__file__).resolve().parents[1]
+        target = Path(os.environ.get('CARGO_TARGET_DIR', repo / 'packages/qiongli-native/target'))
+        exe = 'qiongli.exe' if os.name == 'nt' else 'qiongli'
+        binary = Path(os.environ.get('QIONGLI', target / 'debug' / exe))
+        if not binary.is_file():
+            subprocess.run(["cargo", "build", "--manifest-path",
+                            str(repo / "packages/qiongli-native/Cargo.toml"),
+                            "-p", "qiongli", "--locked"], check=True, cwd=self.root,
+                           env=dict(os.environ, CARGO_TARGET_DIR=str(target)))
+        # Export rejects world-writable ancestors, including the shared /tmp directory.
+        temporary = tempfile.TemporaryDirectory(dir=repo, prefix=".projection-")
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name).resolve()
+        # Cargo can hard-link its outputs. The local composer requires a private copy.
+        cli = shutil.copy(binary, root / exe)
+        env = dict(os.environ, HOME=str(root), USERPROFILE=str(root),
+                   QIONGLI_CONFIG_HOME=str(root / 'config'), CODEX_HOME=str(root / '.codex'),
+                   CLAUDE_CONFIG_DIR=str(root / '.claude'))
+        source = repo / 'content'
+        self.content = {p.relative_to(source).as_posix(): p.read_bytes()
+                        for p in source.rglob('*') if p.is_file()}
+        version = json.loads(self.content['.codex-plugin/plugin.json'])['version']
+        description = self.content[plugins.DESCRIPTION].decode().strip()
+        with patch(__name__ + '.VERSION', version):
+            self.write_source()
+        market = root / 'market'
+        plugins.build_plugins(self.source, market, version, COMMIT, self.binary, TARGET,
+                              platforms=(*plugins.PLATFORMS, 'deepseek'))
+
+        def entries(directory):
+            return {p.parent.name: p.read_bytes() for p in directory.glob('skills/*/SKILL.md')}
+
+        def manifest(directory, path):
+            self.assertEqual(json.loads((directory / path).read_bytes())['description'], description)
+
+        for host in plugins.PLATFORMS:
+            exported = root / host / 'qiongli'
+            exported.parent.mkdir(mode=0o700)
+            plan = root / 'plan.json'
+            preview = subprocess.check_output([cli, 'install', 'plugin', '--dry-run', '--language', 'en',
+                                               '--target', host, '--destination', exported], env=env)
+            plan.write_bytes(preview)
+            subprocess.check_output([cli, 'app', 'apply', '--plan', plan, '--expected-plan-digest',
+                                     json.loads(preview)['plan_digest_sha256'], '--approve-filesystem-write'], env=env)
+            expected = entries(exported)
+            adapter = self.content[f'distribution/host-{host}.md']
+            shared = self.content['distribution/host-tool-availability.md']
+            self.assertEqual(expected['qiongli-workflow'], self.content['workflow/SKILL.md'] + adapter + shared)
+            manifest(exported, f'.{host}-plugin/plugin.json')
+            for platform in ([host, 'deepseek'] if host == 'codex' else [host]):
+                bundle = market / platform / 'plugins' / plugins.plugin_name(TARGET, version)
+                self.assertEqual(entries(bundle), expected)
+                manifest(bundle, 'package.json' if platform == 'deepseek' else f'.{host}-plugin/plugin.json')
+
+            if host == 'codex':
+                npm = plugins.deepseek_npm_files(self.metadata, self.content, version, BINARIES)
+                self.assertEqual({Path(p).parent.name: data for p, data in npm.items()
+                                  if Path(p).match('skills/*/SKILL.md')}, expected)
+                plugins.verify_deepseek_npm(npm, version, COMMIT, BINARIES)
+
+    def test_only_historical_content_can_omit_host_guidance(self):
+        original = self.content[plugins.ROOT_SKILL]
+        path = plugins.skill_path(plugins.ROOT_SKILL)
+        self.assertEqual(plugins.project(self.content, 'codex', VERSION)[path], original)
+        self.content[plugins.DESCRIPTION] = b'Native plugin'
+        self.content['distribution/host-codex.md'] = b'Host instructions'
+        with self.assertRaisesRegex(ValueError, 'host-tool-availability'):
+            plugins.project(self.content, 'codex', VERSION)
 
     def test_plugin_smoke_binds_named_reader_inventory_to_verified_binary(self):
         self.build()
