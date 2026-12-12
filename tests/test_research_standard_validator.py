@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import tempfile
+from unittest.mock import patch
+
+from scripts import validate_research_standard as validator
 import unittest
 from pathlib import Path
 
@@ -19,6 +22,37 @@ from scripts.validate_research_standard import (
 
 
 class ResearchStandardValidatorTests(unittest.TestCase):
+    def test_native_rule_groups_reject_drift(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        cases = (
+            (validator.validate_generated_skill_docs, "docs/zh/reference/skills.md", "生成"),
+            (validator.validate_docs, "README_CN.md", "qiongli mcp check"),
+            (validator.validate_guides, "docs/advanced/agent-skill-collaboration.md", "Actual reviewer result"),
+            (validator.validate_release_artifacts, str(validator.select_latest_release_note(root).relative_to(root)), "To roll back"),
+        )
+        read = Path.read_text
+        for check, filename, marker in cases:
+            with self.subTest(filename=filename):
+                def broken(path, *args, **kwargs):
+                    text = read(path, *args, **kwargs)
+                    return text.replace(marker, "missing") if path == root / filename else text
+
+                report = ValidationReport()
+                with patch.object(Path, "read_text", broken):
+                    check(root, report)
+                self.assertTrue(any(filename in e for e in report.errors), report.errors)
+
+    def test_canonical_resources_are_required_even_with_generated_package(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "qiongli-workflow").mkdir()
+            source = root / "content/workflow"
+            source.mkdir(parents=True)
+            (source / "SKILL.md").write_text("`references/absent.md`")
+            report = ValidationReport()
+            validator.validate_skill_package_resource_links(root, report)
+            self.assertIn("references/absent.md", report.errors[0])
+
     def test_claude_paths_and_import(self) -> None:
         root = Path(__file__).resolve().parents[1]
         report = ValidationReport()

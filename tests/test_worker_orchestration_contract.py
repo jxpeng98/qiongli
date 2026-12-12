@@ -294,15 +294,15 @@ class WorkerOrchestrationContractTests(unittest.TestCase):
             "platform_routing": LAYOUT.workflow / "references" / "platform-routing.md",
         }
         required_terms = {
-            "worker_plan",
-            "generic_prompt",
-            "codex_subagent",
-            "claude_cowork",
+            "controller_modes": {"worker_plan", *PLATFORM_ADAPTERS},
+            "platform_routing": {"worker_plan", *PLATFORM_ADAPTERS, "independent review"},
+            "multi_agent": {"actual agent result", "self-review", "templates/agent-handoff.md"},
+            "collaboration": {"Actual reviewer result", "self-review", "templates/agent-review-packet.md"},
         }
         for name, path in docs.items():
             with self.subTest(name=name):
                 text = path.read_text(encoding="utf-8")
-                for term in required_terms:
+                for term in required_terms[name]:
                     self.assertIn(term, text)
 
 

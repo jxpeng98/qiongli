@@ -15,7 +15,7 @@ for import_root in (PYTHON_SOURCE_ROOT, REPO_ROOT):
     if str(import_root) not in sys.path:
         sys.path.insert(0, str(import_root))
 
-from qiongli.skill_docs import generate_skill_reference_docs
+from scripts.generate_skill_docs import generate_skill_reference_docs
 from qiongli.source_layout import RepoLayout
 from qiongli.workflow_contract_doc import generate_workflow_contract_reference
 from scripts.audit_skill_sections import audit_skills
@@ -1101,7 +1101,7 @@ def validate_generated_skill_docs(root: Path, report: ValidationReport) -> None:
             ),
         )
         report.check(
-            "Auto-generated" in actual_content or "自动生成" in actual_content,
+            "content/skills/registry.yaml" in actual_content and "scripts/generate_skill_docs.py" in actual_content,
             f"{relative_path} includes generated-file marker",
             f"{relative_path} must declare that it is generated from skills/registry.yaml",
         )
@@ -1904,35 +1904,13 @@ def validate_docs(root: Path, report: ValidationReport) -> None:
         content = read_text(root, relative_path, report)
         if not content:
             continue
+        for token in ("qiongli install", "qiongli mcp check", "guide/cli-2x.md", "Skills", "MCP"):
+            report.check(token in content, f"{relative_path} includes {token}",
+                         f"{relative_path} missing {token}")
         report.check(
-            "standards/research-workflow-contract.yaml" in content,
-            f"{relative_path} mentions canonical contract",
-            f"{relative_path} missing canonical contract mention",
-        )
-        report.check(
-            "standards/mcp-agent-capability-map.yaml" in content,
-            f"{relative_path} mentions MCP-agent map",
-            f"{relative_path} should mention standards/mcp-agent-capability-map.yaml",
-        )
-        report.warn(
-            "scripts/validate_research_standard.py" in content,
-            f"{relative_path} includes validator command",
-            f"{relative_path} should document scripts/validate_research_standard.py",
-        )
-        report.warn(
-            "task-run" in content,
-            f"{relative_path} mentions task-run orchestration",
-            f"{relative_path} should mention task-run for capability-map orchestration",
-        )
-        report.warn(
             references_collaboration_guide(content),
             f"{relative_path} references collaboration guide",
-            f"{relative_path} should reference the agent-skill collaboration guide",
-        )
-        report.warn(
-            "scripts/install_qiongli.sh" in content,
-            f"{relative_path} includes installer command",
-            f"{relative_path} should document scripts/install_qiongli.sh",
+            f"{relative_path} missing collaboration guide",
         )
 
 
@@ -2137,17 +2115,14 @@ def validate_guides(root: Path, report: ValidationReport) -> None:
     content = read_text(root, "docs/advanced/agent-skill-collaboration.md", report)
     if not content:
         return
-    for token in ("Task ID", "required_skills", "task-run", "--summarizer", "--profile-file", "doctor"):
+    for token in ("Full MCP", "model-collaborator", "Actual reviewer result",
+                  "templates/agent-handoff.md", "templates/agent-review-packet.md",
+                  "no-qiongli", "qiongli install plugin --hooks off"):
         report.check(
             token in content,
             f"collaboration guide includes {token}",
             f"docs/advanced/agent-skill-collaboration.md missing key token: {token}",
         )
-    report.check(
-        "RESEARCH_MCP_" in content,
-        "collaboration guide documents external MCP env contract",
-        "docs/advanced/agent-skill-collaboration.md should include RESEARCH_MCP_ env contract",
-    )
 
     install_content = read_text(root, "docs/guide/install.md", report)
     if not install_content:
@@ -2524,10 +2499,10 @@ def validate_release_artifacts(root: Path, report: ValidationReport) -> None:
         relative_note_path = str(latest_note.relative_to(root))
         notes_content = read_text(root, relative_note_path, report)
         for token in (
-            "Release Notes",
-            "Validation Evidence",
-            "Publish Steps",
-            "rollback.md",
+            f"# Qiongli {latest_note.stem}",
+            "## Packages",
+            "## Qualification limits",
+            "To roll back",
         ):
             report.check(
                 token in notes_content,
@@ -2584,24 +2559,17 @@ def validate_skill_quality_contract(root: Path, report: ValidationReport) -> Non
 
 
 def validate_skill_package_resource_links(root: Path, report: ValidationReport) -> None:
-    for relative_package in ("qiongli-workflow",):
-        package_dir = root / relative_package
-        report.check(
-            package_dir.exists(),
-            f"{relative_package} package exists",
-            f"{relative_package} package missing",
-        )
-        if not package_dir.exists():
-            continue
-        missing = audit_package_resource_links(package_dir)
-        report.check(
-            not missing,
-            f"{relative_package} internal resource links resolve",
-            (
-                f"{relative_package} has missing resource links: "
-                + "; ".join(f"{item.source}->{item.target}" for item in missing[:10])
-            ),
-        )
+    layout = RepoLayout(root)
+    if not (layout.workflow / "SKILL.md").is_file():
+        report.check(False, "", "content/workflow/SKILL.md missing")
+        return
+    missing = audit_package_resource_links(layout.workflow, content_root=layout.content)
+    report.check(
+        not missing, "Canonical workflow resource links resolve",
+        "Missing workflow resources: " + "; ".join(
+            f"{item.source}->{item.target}" for item in missing[:10]
+        ),
+    )
 
     generated_package = root / "plugins" / "qiongli" / "skills" / "qiongli-workflow"
     if not generated_package.exists():
