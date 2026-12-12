@@ -37,7 +37,7 @@ Use supplied material first. Retrieve missing metadata or full text only when
 needed for this task; do not exhaust providers after the needed evidence is
 available. Native search belongs to the active agent, never the MCP server.
 Select `strategy_only` only when neither provider nor native search is available.
-An abstract-only note must remain visibly limited; it cannot establish unseen
+Mark an abstract-only note `evidence_limit: abstract_only`. It cannot establish unseen
 methods, figures, results or systematic-review-grade coverage.
 
 ## Evidence and interpretation
@@ -47,12 +47,11 @@ critical appraisal is requested or required by formal B2. Choose the relevant
 questions about the problem, design, findings, contribution and limitations;
 the paper's type and evidence determine the depth.
 
-Every central claim needs a `source_anchor`: section, page, table, quotation,
+Under Source Anchors, every central claim needs a `source_anchor`: section, page, table, quotation,
 abstract, metadata field or existing note anchor. Keep author claims, extracted
 facts, agent interpretation and project relevance distinguishable. Label
 inference strength as `direct_evidence`, `reasonable_inference` or
-`unsupported_gap`. Never invent citations, anchors, sample sizes, measurement
-procedures, results or implications to complete a template or rating.
+`unsupported_gap`. Do not invent citations, page numbers, sample sizes, methods, results, effect sizes, datasets, author claims, or implications.
 
 ## Formal B2 outputs
 

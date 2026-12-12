@@ -27,7 +27,7 @@ class DataLifecyclePolicyTests(unittest.TestCase):
         for heading in (
             "## 所有权边界",
             "## 备份与恢复",
-            "## Portable 项目导出",
+            "## 可迁移的项目导出",
             "## 卸载与删除",
             "## 1.x 支持终止",
         ):

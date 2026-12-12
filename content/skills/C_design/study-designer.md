@@ -139,8 +139,8 @@ scholarly prose. A chat recommendation is not a completed formal design package.
 Produce or consume `RESEARCH/[topic]/design/method-diagnostic-report.md` and
 `RESEARCH/[topic]/design/validity-threat-matrix.md` for formal decisions affecting
 inference, measurement or analysis. Cover construct validity, internal validity,
-external validity, statistical conclusion validity, measurement validity, data
-leakage, missingness, confounding and selection bias; explain inapplicable items.
+external validity, statistical conclusion validity, measurement validity,
+data leakage, missingness, confounding and selection bias; explain inapplicable items.
 Insufficient method details remain explicit gaps, not guessed diagnostics.
 
 ## Quality Bar

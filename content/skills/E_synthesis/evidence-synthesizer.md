@@ -134,3 +134,11 @@ Use `references/stage-handoff-contract.md` for formal transitions: pass the
 current decision/source basis, supported claims, unresolved action and condition
 for resumption to F. A changed extraction or source reopens only dependent
 analyses and claims; preserve history and identify their stale downstream uses.
+
+## Quality Bar
+
+Trace each pooled estimate to eligible studies and explain exclusions, uncertainty and heterogeneity. Do not invent missing variances.
+
+## Common Pitfalls
+
+Check for shared participants before treating estimates as independent.

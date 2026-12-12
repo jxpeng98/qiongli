@@ -46,6 +46,10 @@ uncertainty and any prespecified practical threshold. Inspect the source when a
 label or unit is ambiguous. Missing benchmark information does not prevent an
 accurate explanation of the original estimate.
 
+## When to Use
+
+Translate an estimated magnitude into units the reader can judge.
+
 ## Process
 
 ### Decide which translation is justified
@@ -106,3 +110,11 @@ Persist through the existing preview/approval/CAS owner. In a formal handoff,
 retain the claim, output/source version and limitations using
 `references/stage-handoff-contract.md`. A completed bounded interpretation may
 still leave a practical recommendation or stronger claim unsupported.
+
+## Quality Bar
+
+Distinguish the numerical finding, its interpretation against a benchmark and any practical implication. Do not invent a baseline.
+
+## Common Pitfalls
+
+Odds ratios can exaggerate relative risks for common events.

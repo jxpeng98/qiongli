@@ -57,6 +57,10 @@ summary does not replace the output when a number, method or source has changed.
 Missing diagnostics limit the affected inference; they need not block an accurate
 explanation of the reported result.
 
+## When to Use
+
+Explain an analysis result in relation to its design and estimand.
+
 ## Process
 
 ### Establish what the result says
@@ -125,3 +129,11 @@ For a formal transition, use `references/stage-handoff-contract.md`. Pass curren
 source/output identity, claim limits, unresolved checks and next supported action.
 A complete interpretation draft does not itself establish a passed formal gate,
 an independent review, a refreshed graph or submission readiness.
+
+## Quality Bar
+
+Link each claim to its model, comparison and uncertainty. State which assumptions support causal language.
+
+## Common Pitfalls
+
+A wide interval spanning zero can still admit important effects.

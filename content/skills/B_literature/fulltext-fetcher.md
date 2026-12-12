@@ -50,6 +50,14 @@ available authorized Host reader, local attachment, or external resolver. Do not
 imitate an unavailable tool or describe a stub response as a completed download.
 A missing tool does not justify changing the user's installation or configuration.
 
+## When to Use
+
+Retrieve the body when a decision depends on details beyond the abstract.
+
+## Inputs
+
+Use a paper identifier and an authorized location. If access is insufficient, record the gap and ask for a copy.
+
 ## Process
 
 ### Select and verify the report
@@ -166,3 +174,7 @@ points to an actually inspected passage in the identified source revision.
 Missing access, uncertain identity and parser limits remain visible, with a
 concrete next supported action. Zotero writes and reference exports stay with
 `reference-manager-bridge` and their existing authorization owners.
+
+## Common Pitfalls
+
+A matching title cannot establish version or coverage. Separate a reported finding from your interpretation and its implication.

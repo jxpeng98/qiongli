@@ -6,7 +6,7 @@
 - [安装、升级与随包 Plugin](cli-2x.md#install-and-upgrade-bundled-content)
 - [安装状态与版本](cli-2x.md#installation-state)
 - [Research Graph 的证据与检查](cli-2x.md#research-graph)
-- [研究任务场景](task-recipes.md)与[数据所有权](data-lifecycle.md)
+- [研究任务场景](task-recipes.md)与[数据所有权与生命周期](/zh/guide/data-lifecycle)
 - [已观察的 Host 能力](agent-host-capability-matrix.md)
 - [系统架构](../architecture.md)
 

@@ -50,4 +50,4 @@ npm 安装入口需要 Node，PyPI 入口需要 Python，Cargo 安装需要 Rust
 显示升级方法。Plugin 注册成功后，还需新开 Host 会话检查实际工具。
 原生 Marketplace 平台包使用 Lite MCP，本地 CLI 导出的 Plugin 使用 Full MCP。
 
-[研究工作流](guide/task-recipes.md) · [架构](architecture.md) · [已观察的 Host 能力](guide/agent-host-capability-matrix.md)
+[研究工作流](guide/task-recipes.md) · [架构](architecture.md) · [已观察的 Host 能力](/zh/guide/agent-host-capability-matrix)

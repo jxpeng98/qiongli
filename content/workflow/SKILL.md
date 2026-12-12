@@ -88,6 +88,8 @@ with invented references, critique issues, hypotheses or tool results.
 
 ## Route by intent
 
+For coverage by paper type, see `references/coverage-matrix.md`.
+
 Workflow names below are optional Host shortcuts, not native `qiongli` CLI
 subcommands. For an explicit workflow, read `workflows/<name>.md`. For a Task ID,
 use `workflows/paper.md` and the canonical contract; IDs and paths stay stable.

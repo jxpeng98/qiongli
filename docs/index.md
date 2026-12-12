@@ -52,4 +52,4 @@ from the running CLI; `upgrade cli` explains the package update commands. After
 registration, start a new Host session to check actual tools. Native Marketplace
 platform packages use Lite MCP; local CLI-exported Plugins use Full MCP.
 
-[Research workflows](guide/task-recipes.md) · [Architecture](architecture.md) · [Observed Host capabilities](guide/agent-host-capability-matrix.md)
+[Research workflows](guide/task-recipes.md) · [Architecture](architecture.md) · [Observed Host capabilities](/guide/agent-host-capability-matrix)
