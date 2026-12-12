@@ -4,9 +4,11 @@ description: "Turn reviewer comments into a revision plan, response matrix, and 
 
 # Rebuttal / Revision Response
 
+See `references/stage-H-submission.md`.
+
 Turn reviews into a structured revision and response package.
 
-Canonical Task ID (from the globally installed `qiongli-workflow` skill):
+Canonical Task ID:
 - `H2` rebuttal package
 
 ## Project
@@ -15,18 +17,7 @@ $ARGUMENTS
 
 ## Workflow
 
-### Step 0: Select Project Folder
-
-Ask the user:
-> "Which `RESEARCH/[topic]/` folder should store revision artifacts?"
-
-Ensure structure exists:
-```
-RESEARCH/[topic]/revision/
-├── response_matrix.md
-├── response_letter.md
-└── revision_plan.md          # optional
-```
+Reuse project context. Confirm the destination before saving if unclear.
 
 ### Step 1: Collect Reviews
 

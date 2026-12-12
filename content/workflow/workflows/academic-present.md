@@ -4,7 +4,7 @@ description: "Prepare an academic talk: plan the content, design the slides, and
 
 # Academic Presentation Workflow
 
-// turbo-all
+See `references/stage-K-presentation.md`.
 
 ## Overview
 

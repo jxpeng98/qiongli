@@ -4,9 +4,11 @@ description: "Identify research gaps and possible directions for further study."
 
 # Research Gap Identification
 
+See `references/stage-A-framing.md`.
+
 Systematically identify research gaps and opportunities in a given research area.
 
-Canonical Task ID (from the globally installed `qiongli-workflow` skill):
+Canonical Task ID:
 - `A4` research gap scan
 
 ## Research Area

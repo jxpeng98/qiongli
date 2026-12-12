@@ -8,7 +8,6 @@ Route the requested research work using its known project, paper type and task.
 The menus below are lookup aids; show relevant choices only when the user asks
 for a menu or the intent remains unresolved. A clear request proceeds directly.
 
-Use the canonical standard contract from the globally installed `qiongli-workflow` skill.
 Task IDs (`A1` ... `M7`) and output paths in `references/workflow-contract.md` are authoritative.
 
 For coursework, assignment brief, rubric, learning outcome, dissertation,

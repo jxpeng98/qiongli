@@ -155,11 +155,7 @@ Where `fulltext_status` uses a controlled set:
 
 ### Search diagnostics gate
 
-Write `search_diagnostics.md` from templates/search-diagnostics.md after provider execution and deduplication. The audit command is:
-
-```bash
-python3 scripts/audit_literature_search_quality.py RESEARCH/[topic] --task-id B1
-```
+Write `search_diagnostics.md` from templates/search-diagnostics.md after provider execution and deduplication. Check the recorded evidence against the selected mode.
 
 Mode-aware expectations:
 - `systematic_review` / review-grade: at least two productive providers, no unresolved known-item misses, no zero-hit required concept blocks, and no weak screening readiness flag
@@ -179,7 +175,7 @@ Keep candidate discovery, source fetching, text parsing and actual passage readi
 
 No search provider, native LLM search tool, or local Zotero library proves absolute completeness. There is no absolute completeness proof for Stage B. Review-grade claims require a reproducible search log, deduplication, known-item recall checks, citation snowballing where appropriate, Zotero attachment verification where available, and retrieval status for every included or sought report.
 
-Provider JSON output can be materialized with `scripts/materialize_literature_search_bundle.py`, which writes `search_strategy.md`, `search_results.csv`, `search_log.md`, `dedup_log.csv`, and `search_diagnostics.md`.
+From actual provider results, prepare `search_strategy.md`, `search_results.csv`, `search_log.md`, `dedup_log.csv`, and `search_diagnostics.md`.
 
 ---
 

@@ -4,9 +4,11 @@ description: "Build research analysis code from a paper description or a named m
 
 # Code Build Workflow
 
+See `references/stage-I-code.md`.
+
 Builds academic research code using the repo's strict Stage-I workflow rather than generic product-engineering scaffolds.
 
-Canonical Task IDs (from the globally installed `qiongli-workflow` skill):
+Canonical Task IDs:
 - `I1` method implementation
 - `I2` reproduction
 - `I3` data pipeline

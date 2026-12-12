@@ -78,8 +78,6 @@ All outputs are written to `RESEARCH/[topic]/proofread/`:
 
 ## References
 
-Detailed task definitions and stage playbooks are in the globally installed
-`qiongli-workflow` skill (auto-loaded by your AI coding tool).
 Key references within the skill:
 - `references/workflow-contract.md` — canonical task & output definitions
 - `references/stage-J-proofread.md` — stage playbook

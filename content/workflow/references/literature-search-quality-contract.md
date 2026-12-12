@@ -4,9 +4,8 @@ This contract defines the minimum evidence needed before Stage B can claim that 
 
 Runtime artifacts:
 - templates/search-diagnostics.md is the source template for `RESEARCH/[topic]/search_diagnostics.md`.
-- `scripts/audit_literature_search_quality.py` enforces mode-aware gates on a project root or a diagnostics file.
-- `scripts/materialize_literature_search_bundle.py` can materialize provider JSON output into `search_strategy.md`, `search_results.csv`, `search_log.md`, `dedup_log.csv`, and `search_diagnostics.md`.
-- `tests/test_literature_search_quality_audit.py` covers the blocking and nonblocking validator behavior.
+- Apply the mode-aware gates below to the diagnostics before screening.
+- Record provider results in `search_strategy.md`, `search_results.csv`, `search_log.md`, `dedup_log.csv`, and `search_diagnostics.md`.
 
 ## Modes
 

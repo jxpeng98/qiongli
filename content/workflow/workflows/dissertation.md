@@ -4,6 +4,8 @@ description: "Plan a dissertation, organize chapters, address supervisor feedbac
 
 # Dissertation Workflow
 
+See `references/stage-M-dissertation.md`.
+
 Support undergraduate-and-above dissertations, theses, capstones, and major projects while reusing the existing research lifecycle for framing, literature, methods, writing, proofread, and presentation tasks.
 
 Canonical Task IDs:

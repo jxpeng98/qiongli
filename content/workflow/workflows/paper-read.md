@@ -4,6 +4,8 @@ description: "Read a paper or excerpt, explain its findings, and create notes li
 
 # Paper Reading
 
+See `references/stage-B-literature.md`.
+
 Explain the supplied paper at the requested depth or produce a formal targeted
 reading record. Canonical Task ID: `B2` targeted paper reading.
 

@@ -4,9 +4,11 @@ description: "Prepare research ethics documents, including consent, recruitment,
 
 # Ethics / IRB Pack
 
+See `references/stage-D-ethics.md`.
+
 Prepare ethics-ready documentation for a study. This is organizational support, not legal advice.
 
-Canonical Task ID (from the globally installed `qiongli-workflow` skill):
+Canonical Task ID:
 - `D1` ethics pack
 
 ## Project
@@ -21,10 +23,7 @@ Before drafting this stage's checkpoint outputs, use `boundary-interviewer` when
 
 For ethics work, lock consent, privacy, governance, vulnerable-group, deidentification, data-sharing, and disclosure boundaries before drafting approvals.
 
-### Step 0: Select Project Folder
-
-Ask the user:
-> "Which `RESEARCH/[topic]/` folder should receive the ethics pack?"
+Reuse project context. Confirm the destination before saving if unclear.
 
 ### Step 1: Collect Ethics Inputs
 

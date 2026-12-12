@@ -4,6 +4,8 @@ description: "Conduct a systematic literature review within the agreed protocol 
 
 # Systematic Literature Review
 
+See `references/stage-B-literature.md`.
+
 Execute the agreed systematic review and report its methods and results using
 [PRISMA 2020](https://www.prisma-statement.org/prisma-2020). This is a reporting
 guideline; a complete checklist alone does not establish methodological quality.
@@ -13,7 +15,7 @@ Use this full workflow for a requested systematic review or formal B1 run. For
 requested scope; do not create the project scaffold or run later phases merely
 because the task mentions literature.
 
-Canonical Task ID (from the globally installed `qiongli-workflow` skill):
+Canonical Task ID:
 - `B1` systematic review pipeline
 
 ## Topic

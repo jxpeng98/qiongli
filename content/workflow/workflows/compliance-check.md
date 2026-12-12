@@ -4,9 +4,11 @@ description: "Check reporting requirements, research integrity, and writing styl
 
 # Compliance Check Workflow (G-Stage)
 
+See `references/stage-G-compliance.md`.
+
 Run a thorough compliance and polish pass on a complete or near-complete manuscript. This ensures the study adheres to field-specific reporting guidelines, maintains logical consistency, and adopts the correct academic tone.
 
-Canonical Task IDs from the `qiongli-workflow` skill:
+Canonical Task IDs:
 - `G1` Reporting completeness
 - `G2` PRISMA compliance
 - `G3` Cross-section integrity
@@ -24,9 +26,7 @@ Before drafting this stage's checkpoint outputs, use `boundary-interviewer` when
 
 For compliance work, lock reporting checklist fit, claim-evidence mismatches, and disclosure boundaries before sign-off.
 
-### Step 0: Select Project Folder
-Ask the user:
-> "Which `RESEARCH/[topic]/` folder contains the manuscript we are checking?"
+Reuse project context. Confirm the destination before saving if unclear.
 
 ### Step 1: Select Checking Scope
 Ask the user what kind of compliance checks they want to run (they can pick multiple):

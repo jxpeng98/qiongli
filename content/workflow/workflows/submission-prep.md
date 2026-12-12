@@ -6,7 +6,7 @@ description: "Prepare submission checklists, a cover letter, and the required st
 
 Assemble a submission-ready package for a target venue.
 
-Canonical Task ID (from the globally installed `qiongli-workflow` skill):
+Canonical Task ID:
 - `H1` submission package
 
 ## Target
@@ -14,8 +14,6 @@ Canonical Task ID (from the globally installed `qiongli-workflow` skill):
 $ARGUMENTS
 
 ## Workflow
-
-### Step 0: Select Project Folder
 
 Follow `references/stage-H-submission.md` for applicable venue requirements,
 source verification, author confirmations and formal write boundaries. This workflow

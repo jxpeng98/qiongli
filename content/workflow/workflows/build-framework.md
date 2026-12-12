@@ -4,9 +4,11 @@ description: "Build a theoretical framework and explain the relationships betwee
 
 # Theoretical Framework Building
 
+See `references/stage-A-framing.md`.
+
 Build a theoretical framework for your research by mapping concepts, theories, and their relationships.
 
-Canonical Task ID (from the globally installed `qiongli-workflow` skill):
+Canonical Task ID:
 - `A3` theoretical framing
 
 ## Topic

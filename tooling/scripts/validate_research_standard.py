@@ -1846,17 +1846,57 @@ def validate_pipelines(root: Path, report: ValidationReport) -> None:
         content = read_text(root, relative_path, report)
         if not content:
             continue
-        report.check(
-            "qiongli-workflow" in content,
-            f"{relative_path} references global skill",
-            f"{relative_path} missing global skill reference",
-        )
+        validate_playbook(root, relative_path, content, report)
         for task_id in sorted(expected_ids):
             report.check(
                 re.search(rf"\b{task_id}\b", content) is not None,
                 f"{relative_path} includes {task_id}",
                 f"{relative_path} missing task ID {task_id}",
             )
+
+
+UNSHIPPED_ACTION_PATTERN = re.compile(
+    r"(?:tooling/)?(?:scripts|tests)/[a-z0-9_]+\.(?:py|sh|mjs)|bridges\.orchestrator"
+)
+UNSHIPPED_ACTION_EXCEPTIONS = {
+    ("workflow/references/workflow-contract.md", "scripts/generate_workflow_contract_doc.py"),
+    ("workflow/references/platform-routing.md", "bridges.orchestrator"),
+}
+
+
+def validate_shipped_actions(root: Path, report: ValidationReport) -> None:
+    content_root = RepoLayout(root).content
+    for path in sorted(content_root.rglob("*")):
+        relative = path.relative_to(content_root).as_posix()
+        if not path.is_file() or relative.startswith("distribution/"):
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        unshipped = sorted(
+            {match.group(0) for match in UNSHIPPED_ACTION_PATTERN.finditer(text)}
+            - {token for name, token in UNSHIPPED_ACTION_EXCEPTIONS if name == relative}
+        )
+        report.check(
+            not unshipped,
+            f"content/{relative} names only Plugin-available actions",
+            f"content/{relative} names repository-only actions: {', '.join(unshipped)}",
+        )
+
+
+def validate_playbook(root: Path, path: str, content: str, report: ValidationReport) -> None:
+    ids = WORKFLOW_TASK_EXPECTATIONS[path]
+    prefix = "workflow-contract" if path.endswith("/paper.md") else f"stage-{min(ids)[0]}-[-a-z]+"
+    refs = re.findall(rf"`(references/{prefix}\.md)`", content)
+    report.check(
+        any((RepoLayout(root).workflow / ref).is_file() for ref in refs)
+        and not any(marker in content for marker in (
+            "globally installed", "Select Project Folder", "Ensure structure exists", "turbo-all",
+        )),
+        f"{path} links its bundled playbook",
+        f"{path} missing bundled playbook or requires global installation",
+    )
 
 
 def validate_docs(root: Path, report: ValidationReport) -> None:
@@ -2655,18 +2695,13 @@ def validate_literature_first_contracts(
         ),
         (
             quality_contract,
-            "scripts/audit_literature_search_quality.py",
-            "Literature search quality contract references the audit script",
+            "mode-aware gates",
+            "Literature search quality contract requires mode-aware gates",
         ),
         (
             quality_contract,
             "templates/search-diagnostics.md",
             "Literature search quality contract references the diagnostics template",
-        ),
-        (
-            quality_contract,
-            "tests/test_literature_search_quality_audit.py",
-            "Literature search quality contract references the regression tests",
         ),
         (
             project_validator,
@@ -2856,6 +2891,7 @@ def main() -> int:
     validate_portable_skill(root, report)
     validate_cross_file_consistency(root, report)
     validate_pipelines(root, report)
+    validate_shipped_actions(root, report)
     validate_mcp_connector(root, report)
     validate_claude_bridge(root, report)
     validate_base_bridge(root, report)

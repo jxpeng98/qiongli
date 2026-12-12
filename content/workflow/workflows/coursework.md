@@ -4,6 +4,8 @@ description: "Prepare assignment briefs, rubrics, and drafts, then check readine
 
 # Coursework Workflow
 
+See `references/stage-L-coursework.md`.
+
 Support coursework planning, drafting, revision, and final readiness while preserving rubric fit, learning outcomes, source integrity, academic integrity, and institutional AI-policy limits.
 
 Canonical Task IDs:

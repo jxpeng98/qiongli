@@ -110,14 +110,7 @@ For novel methods, structural models, or complex custom estimators.
 
 ## Invocation
 
-```bash
-python -m bridges.orchestrator code-build \
-  --domain [finance|econ|psychology|biomedical|education|cs|polisci|epi|ecology] \
-  --tier [standard|advanced] \
-  --method "Method Name" \
-  --lang [python|r|stata|matlab|julia] \
-  --paper-context "..."
-```
+Ask for the method, domain, tier, language and paper context needed by the Stage I playbook.
 
 ## Prompting Strategy
 
