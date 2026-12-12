@@ -13,6 +13,8 @@ from pathlib import Path
 from qiongli.platform_targets import load_platform_targets
 from qiongli.source_layout import RepoLayout
 
+from tests._isolation import isolate_legacy_build as setUpModule
+
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPT_PATH = RepoLayout(REPO_ROOT).scripts / "build_plugin_artifacts.py"

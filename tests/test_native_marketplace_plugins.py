@@ -14,6 +14,8 @@ from unittest.mock import patch
 
 from tooling.scripts import native_marketplace_plugins as plugins
 
+from tests._isolation import isolate as setUpModule
+
 
 VERSION = '2.0.0-alpha.8'
 COMMIT = 'a' * 40
@@ -92,10 +94,14 @@ class NativeMarketplacePluginsTests(unittest.TestCase):
                             str(repo / "packages/qiongli-native/Cargo.toml"),
                             "-p", "qiongli", "--locked"], check=True, cwd=self.root,
                            env=dict(os.environ, CARGO_TARGET_DIR=str(target)))
-        # Export rejects world-writable ancestors, including the shared /tmp directory.
-        temporary = tempfile.TemporaryDirectory(dir=repo, prefix=".projection-")
-        self.addCleanup(temporary.cleanup)
-        root = Path(temporary.name).resolve()
+        # Export rejects world-writable ancestors. When /tmp is shared, use
+        # a private tree whose target is excluded from distribution copies.
+        root = self.root.resolve() / "projection"
+        if os.name == "posix" and any(p.stat().st_mode & 0o002 for p in root.parents):
+            temporary = tempfile.TemporaryDirectory(dir=repo, prefix=".projection-")
+            self.addCleanup(temporary.cleanup)
+            root = Path(temporary.name).resolve() / "target"
+        root.mkdir(mode=0o700)
         # Cargo can hard-link its outputs. The local composer requires a private copy.
         cli = shutil.copy(binary, root / exe)
         env = dict(os.environ, HOME=str(root), USERPROFILE=str(root),

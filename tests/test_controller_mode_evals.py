@@ -9,6 +9,8 @@ from pathlib import Path
 
 from scripts.run_controller_mode_evals import REQUIRED_DIMENSIONS, run_evals
 
+from tests._isolation import isolate as setUpModule
+
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 CASE_DIR = REPO_ROOT / "evals" / "controller_modes"

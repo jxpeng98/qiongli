@@ -29,6 +29,8 @@ if str(PYTHON_QIONGLI) not in sys.path:
 from bridges import mcp_tool_handlers as tool_handlers
 from bridges.mcp_tool_handlers import MCP_TOOL_DEFINITIONS, call_qiongli_tool
 
+from tests._isolation import isolate_legacy_build as setUpModule
+
 
 TOOL_NAME = "qiongli_literature_export_evidence"
 

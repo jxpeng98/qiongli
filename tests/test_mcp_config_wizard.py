@@ -12,6 +12,8 @@ from unittest import mock
 from bridges.mcp_config_wizard import start_config_wizard
 from bridges.provider_config import resolve_provider_config
 
+from tests._isolation import isolate as setUpModule
+
 
 class MCPConfigWizardTests(unittest.TestCase):
     def test_wizard_rejects_invalid_lifetime_and_body_limits(self) -> None:

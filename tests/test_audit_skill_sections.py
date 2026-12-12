@@ -8,6 +8,8 @@ from pathlib import Path
 
 from scripts.audit_skill_sections import REQUIRED_SECTIONS, audit_skills, render_markdown_report
 
+from tests._isolation import isolate as setUpModule
+
 
 class AuditSkillSectionsTests(unittest.TestCase):
     def _write_skill(self, root: Path, rel: str, body: str) -> Path:

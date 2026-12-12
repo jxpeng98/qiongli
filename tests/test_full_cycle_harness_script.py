@@ -8,6 +8,9 @@ import unittest
 from pathlib import Path
 
 
+from tests._isolation import isolate as setUpModule
+
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPT_PATH = REPO_ROOT / "tooling" / "scripts" / "run_full_cycle_workflow_harness.py"
 FIXTURE_ROOT = REPO_ROOT / "tests" / "fixtures" / "full_cycle_harness"
@@ -79,7 +82,7 @@ def _run_fixture(name: str) -> tuple[subprocess.CompletedProcess[str], dict[str,
                 "--json-report",
                 str(report_path),
             ],
-            cwd=REPO_ROOT,
+            cwd=Path.home(),
             text=True,
             capture_output=True,
             check=False,

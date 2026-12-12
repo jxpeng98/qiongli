@@ -9,6 +9,8 @@ from unittest.mock import patch
 
 from tooling.scripts.build_research_graph_example import FIXTURE, REPO, run_example, sha256
 
+from tests._isolation import isolate as setUpModule
+
 
 class ResearchGraphExampleTests(unittest.TestCase):
     def test_existing_destination_and_disabled_checks_refuse_before_writing(self):

@@ -10,6 +10,9 @@ import unittest
 from pathlib import Path
 
 
+from tests._isolation import isolate as setUpModule
+
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = REPO_ROOT / "scripts" / "r5d_zotero_manual_acceptance.mjs"
 CONFIRMATIONS = [
@@ -94,7 +97,7 @@ def run_recorder(
         arguments.extend(["--confirm", confirmation])
     return subprocess.run(
         arguments,
-        cwd=REPO_ROOT,
+        cwd=Path.home(),
         text=True,
         capture_output=True,
         check=False,
@@ -105,7 +108,7 @@ class R5DZoteroManualAcceptanceTests(unittest.TestCase):
     def test_lists_the_exact_manual_gate_identifiers(self) -> None:
         result = subprocess.run(
             ["node", str(SCRIPT), "--list-gates"],
-            cwd=REPO_ROOT,
+            cwd=Path.home(),
             text=True,
             capture_output=True,
             check=False,

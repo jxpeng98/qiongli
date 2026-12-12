@@ -23,6 +23,8 @@ from bridges.provider_config import (
     unset_provider_value,
 )
 
+from tests._isolation import isolate as setUpModule
+
 
 def test_resolve_provider_config_uses_global_config(tmp_path: Path, monkeypatch) -> None:
     config_home = tmp_path / "config"

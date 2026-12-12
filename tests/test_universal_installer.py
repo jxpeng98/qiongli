@@ -24,6 +24,8 @@ from qiongli.universal_installer import (
     remove,
 )
 
+from tests._isolation import isolate as setUpModule
+
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 

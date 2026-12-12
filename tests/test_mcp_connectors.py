@@ -15,6 +15,8 @@ from bridges.mcp_connectors import MCPConnector
 from bridges.provider_config import set_provider_value
 from scripts import mcp_scholarly_search
 
+from tests._isolation import isolate_provider as setUpModule
+
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 FIXTURES_DIR = REPO_ROOT / "tests" / "fixtures"
@@ -47,10 +49,9 @@ class MCPConnectorTests(unittest.TestCase):
 
     def test_resolve_provider_detects_builtin_from_installed_package_with_checkout_cwd(self) -> None:
         installed_file = "/tmp/site-packages/qiongli/bridges/mcp_connectors.py"
-        with mock.patch.object(mcp_connectors_module, "__file__", installed_file), mock.patch.dict(
-            os.environ,
-            {},
-            clear=False,
+        with (
+            mock.patch.object(mcp_connectors_module, "__file__", installed_file),
+            mock.patch.object(Path, "cwd", return_value=REPO_ROOT),
         ):
             resolution = self.connector.resolve_provider("metadata-registry")
 

@@ -29,6 +29,9 @@ from scripts.validate_repository_source import (
 )
 
 
+from tests._isolation import isolate as setUpModule
+
+
 SCRIPT = REPO_ROOT / "scripts" / "validate_repository_source.py"
 CASES = REPO_ROOT / "tests" / "fixtures" / "repository_source" / "cases.json"
 
@@ -727,7 +730,7 @@ fn main() { let _ = Launcher::new("node"); }
                     "packages/qiongli-native/apps/qiongli/src/main.rs",
                     "--json",
                 ],
-                cwd=REPO_ROOT,
+                cwd=Path.home(),
                 text=True,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
@@ -746,7 +749,7 @@ fn main() { let _ = Launcher::new("node"); }
                 "../outside.rs",
                 "--json",
             ],
-            cwd=REPO_ROOT,
+            cwd=Path.home(),
             text=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -758,7 +761,7 @@ fn main() { let _ = Launcher::new("node"); }
 
         missing_mode = subprocess.run(
             [sys.executable, str(SCRIPT), "--json"],
-            cwd=REPO_ROOT,
+            cwd=Path.home(),
             text=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,

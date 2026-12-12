@@ -14,6 +14,8 @@ from pathlib import Path
 
 from qiongli.source_layout import RepoLayout
 
+from tests._isolation import isolate_legacy_build as setUpModule, materialize, plugin_command, scratch_dir
+
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 LAYOUT = RepoLayout(REPO_ROOT)
@@ -67,31 +69,16 @@ def find_usable_bash() -> str | None:
 
 
 class PluginDistributionContractTests(unittest.TestCase):
-    def materialize_payload_root(self, tmp_dir: str, target: str = "plugin") -> Path:
-        out = Path(tmp_dir) / "dist-source"
-        result = subprocess.run(
-            [
-                sys.executable,
-                "scripts/materialize_distribution_payloads.py",
-                "--target",
-                target,
-                "--out",
-                str(out),
-                "--force",
-            ],
-            cwd=REPO_ROOT,
-            text=True,
-            capture_output=True,
-            check=False,
-        )
+    def materialize_payload_root(self) -> Path:
+        out, result = materialize("plugin")
         self.assertEqual(result.returncode, 0, msg=result.stderr + result.stdout)
         return out
 
-    def materialize_plugin_payload(self, tmp_dir: str) -> Path:
-        return self.materialize_payload_root(tmp_dir) / "plugins" / "qiongli"
+    def materialize_plugin_payload(self) -> Path:
+        return self.materialize_payload_root() / "plugins" / "qiongli"
 
-    def materialize_next_plugin_payload(self, tmp_dir: str) -> Path:
-        return self.materialize_payload_root(tmp_dir, target="next-plugin") / "plugins" / "qiongli-next"
+    def materialize_next_plugin_payload(self) -> Path:
+        return self.materialize_payload_root() / "plugins" / "qiongli-next"
 
     def test_platform_target_registry_declares_boundary_rules(self) -> None:
         from qiongli.platform_targets import load_platform_targets
@@ -437,16 +424,14 @@ class PluginDistributionContractTests(unittest.TestCase):
         self.assertEqual(selected.target_id, "fixture-codex-target")
 
     def test_materialized_plugin_has_root_plugin_manifest(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            materialized_plugin = self.materialize_plugin_payload(tmp_dir)
-            manifest = json.loads((materialized_plugin / "plugin.json").read_text(encoding="utf-8"))
+        materialized_plugin = self.materialize_plugin_payload()
+        manifest = json.loads((materialized_plugin / "plugin.json").read_text(encoding="utf-8"))
 
         self.assertEqual(manifest, {"name": "qiongli"})
 
     def test_materialized_next_plugin_has_root_plugin_manifest(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            materialized_plugin = self.materialize_next_plugin_payload(tmp_dir)
-            manifest = json.loads((materialized_plugin / "plugin.json").read_text(encoding="utf-8"))
+        materialized_plugin = self.materialize_next_plugin_payload()
+        manifest = json.loads((materialized_plugin / "plugin.json").read_text(encoding="utf-8"))
 
         self.assertEqual(manifest, {"name": "qiongli-next"})
 
@@ -506,87 +491,83 @@ class PluginDistributionContractTests(unittest.TestCase):
         )
 
     def test_platform_manifests_share_workflow_version(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            materialized_plugin = self.materialize_plugin_payload(tmp_dir)
-            codex = json.loads((materialized_plugin / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
-            claude = json.loads((materialized_plugin / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+        materialized_plugin = self.materialize_plugin_payload()
+        codex = json.loads((materialized_plugin / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
+        claude = json.loads((materialized_plugin / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
 
         self.assertEqual(codex["version"], WORKFLOW_VERSION)
         self.assertEqual(claude["version"], WORKFLOW_VERSION)
         self.assertFalse((materialized_plugin / "gemini-extension.json").exists())
 
     def test_codex_plugin_exposes_skill_directory(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            materialized_plugin = self.materialize_plugin_payload(tmp_dir)
-            manifest = json.loads(
-                (materialized_plugin / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8")
-            )
+        materialized_plugin = self.materialize_plugin_payload()
+        manifest = json.loads(
+            (materialized_plugin / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8")
+        )
 
-            self.assertEqual(manifest["skills"], "./skills/")
-            self.assertTrue((materialized_plugin / "skills").is_dir())
-            self.assertTrue((materialized_plugin / ".mcp.json").is_file())
-            self.assertTrue(
-                (materialized_plugin / "bin" / "qiongli-literature-provider").is_file()
-            )
+        self.assertEqual(manifest["skills"], "./skills/")
+        self.assertTrue((materialized_plugin / "skills").is_dir())
+        self.assertTrue((materialized_plugin / ".mcp.json").is_file())
+        self.assertTrue(
+            (materialized_plugin / "bin" / "qiongli-literature-provider").is_file()
+        )
 
     def test_git_backed_next_codex_plugin_source_is_installable(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            materialized_next = self.materialize_next_plugin_payload(tmp_dir)
-            manifest_path = materialized_next / ".codex-plugin" / "plugin.json"
-            mcp_manifest_path = materialized_next / ".mcp.json"
-            claude_manifest_path = materialized_next / ".claude-plugin" / "plugin.json"
-            skill_root = materialized_next / "skills" / "qiongli-workflow"
+        materialized_next = self.materialize_next_plugin_payload()
+        manifest_path = materialized_next / ".codex-plugin" / "plugin.json"
+        mcp_manifest_path = materialized_next / ".mcp.json"
+        claude_manifest_path = materialized_next / ".claude-plugin" / "plugin.json"
+        skill_root = materialized_next / "skills" / "qiongli-workflow"
 
-            validator._assert_manifest(
-                "codex",
-                manifest_path,
-                WORKFLOW_VERSION,
-                expected_plugin_name="qiongli-next",
-                expected_skill_name="qiongli-next",
-            )
+        validator._assert_manifest(
+            "codex",
+            manifest_path,
+            WORKFLOW_VERSION,
+            expected_plugin_name="qiongli-next",
+            expected_skill_name="qiongli-next",
+        )
 
-            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-            self.assertEqual(manifest["name"], "qiongli-next")
-            self.assertEqual(manifest["skills"], "./skills/")
-            self.assertEqual(manifest["mcpServers"], "./.mcp.json")
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        self.assertEqual(manifest["name"], "qiongli-next")
+        self.assertEqual(manifest["skills"], "./skills/")
+        self.assertEqual(manifest["mcpServers"], "./.mcp.json")
 
-            mcp_manifest = json.loads(mcp_manifest_path.read_text(encoding="utf-8"))
-            self.assertEqual(set(mcp_manifest["mcpServers"]), {"qiongli-next"})
-            validator._assert_bundled_literature_mcp(
-                materialized_next,
-                "codex",
-                mcp_server_name="qiongli-next",
-            )
+        mcp_manifest = json.loads(mcp_manifest_path.read_text(encoding="utf-8"))
+        self.assertEqual(set(mcp_manifest["mcpServers"]), {"qiongli-next"})
+        validator._assert_bundled_literature_mcp(
+            materialized_next,
+            "codex",
+            mcp_server_name="qiongli-next",
+        )
 
-            workflow_names = validator._assert_skill_invocation(
-                skill_root,
-                f"v{WORKFLOW_VERSION}",
-                skill_name="qiongli-next",
-            )
-            validator._assert_manifest(
-                "claude",
-                claude_manifest_path,
-                WORKFLOW_VERSION,
-                expected_plugin_name="qiongli-next",
-                expected_skill_name="qiongli-next",
-            )
-            validator._assert_bundled_literature_mcp(materialized_next, "claude", mcp_server_name="qiongli-next")
-            skill_text = (skill_root / "SKILL.md").read_text(encoding="utf-8")
-            self.assertIn(f"Qiongli Next version: v{WORKFLOW_VERSION}", skill_text)
-            self.assertIn(f"Installed Qiongli workflow version: `v{WORKFLOW_VERSION}`", skill_text)
-            validator._assert_subject_marker(skill_root, "core")
-            validator._assert_subject_manifest(skill_root, "core", "complete")
-            validator._assert_command_invocation(materialized_next, workflow_names, skill_name="qiongli-next")
+        workflow_names = validator._assert_skill_invocation(
+            skill_root,
+            f"v{WORKFLOW_VERSION}",
+            skill_name="qiongli-next",
+        )
+        validator._assert_manifest(
+            "claude",
+            claude_manifest_path,
+            WORKFLOW_VERSION,
+            expected_plugin_name="qiongli-next",
+            expected_skill_name="qiongli-next",
+        )
+        validator._assert_bundled_literature_mcp(materialized_next, "claude", mcp_server_name="qiongli-next")
+        skill_text = (skill_root / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn(f"Qiongli Next version: v{WORKFLOW_VERSION}", skill_text)
+        self.assertIn(f"Installed Qiongli workflow version: `v{WORKFLOW_VERSION}`", skill_text)
+        validator._assert_subject_marker(skill_root, "core")
+        validator._assert_subject_manifest(skill_root, "core", "complete")
+        validator._assert_command_invocation(materialized_next, workflow_names, skill_name="qiongli-next")
 
-            self.assertFalse((materialized_next / "gemini-extension.json").exists())
+        self.assertFalse((materialized_next / "gemini-extension.json").exists())
 
     def test_codex_plugin_materializes_bundled_mcp_manifest(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            materialized_plugin = self.materialize_plugin_payload(tmp_dir)
-            manifest = json.loads(
-                (materialized_plugin / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8")
-            )
-            mcp_manifest = json.loads((materialized_plugin / ".mcp.json").read_text(encoding="utf-8"))
+        materialized_plugin = self.materialize_plugin_payload()
+        manifest = json.loads(
+            (materialized_plugin / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8")
+        )
+        mcp_manifest = json.loads((materialized_plugin / ".mcp.json").read_text(encoding="utf-8"))
 
         self.assertEqual(manifest["mcpServers"], "./.mcp.json")
         self.assertEqual(
@@ -599,34 +580,32 @@ class PluginDistributionContractTests(unittest.TestCase):
         )
 
     def test_claude_plugin_materializes_bundled_mcp_server(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            materialized_plugin = self.materialize_plugin_payload(tmp_dir)
-            manifest = json.loads(
-                (materialized_plugin / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8")
-            )
+        materialized_plugin = self.materialize_plugin_payload()
+        manifest = json.loads(
+            (materialized_plugin / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8")
+        )
 
-            self.assertIn("mcpServers", manifest)
-            self.assertIn("qiongli", manifest["mcpServers"])
-            server = manifest["mcpServers"]["qiongli"]
-            self.assertEqual(server["command"], "${CLAUDE_PLUGIN_ROOT}/bin/qiongli-literature-provider")
-            self.assertEqual(
-                server["args"],
-                ["--transport", "stdio"],
-            )
-            self.assertEqual(server["cwd"], "${CLAUDE_PLUGIN_ROOT}")
-            self.assertTrue(
-                (materialized_plugin / "bin" / "qiongli-literature-provider").is_file()
-            )
+        self.assertIn("mcpServers", manifest)
+        self.assertIn("qiongli", manifest["mcpServers"])
+        server = manifest["mcpServers"]["qiongli"]
+        self.assertEqual(server["command"], "${CLAUDE_PLUGIN_ROOT}/bin/qiongli-literature-provider")
+        self.assertEqual(
+            server["args"],
+            ["--transport", "stdio"],
+        )
+        self.assertEqual(server["cwd"], "${CLAUDE_PLUGIN_ROOT}")
+        self.assertTrue(
+            (materialized_plugin / "bin" / "qiongli-literature-provider").is_file()
+        )
 
     def test_codex_plugin_bundled_mcp_server_launches(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            materialized_plugin = self.materialize_plugin_payload(tmp_dir)
+        materialized_plugin = self.materialize_plugin_payload()
 
-            tools = validator._assert_plugin_mcp_server_launches(
-                materialized_plugin,
-                "codex",
-                mcp_server_name="qiongli",
-            )
+        tools = validator._assert_plugin_mcp_server_launches(
+            materialized_plugin,
+            "codex",
+            mcp_server_name="qiongli",
+        )
 
         self.assertIn("qiongli_literature_status", tools)
         self.assertIn("qiongli_literature_search", tools)
@@ -634,7 +613,8 @@ class PluginDistributionContractTests(unittest.TestCase):
 
     def test_bundled_mcp_validation_requires_target_identity(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
-            materialized_plugin = self.materialize_plugin_payload(tmp_dir)
+            materialized_plugin = Path(tmp_dir) / "plugin"
+            shutil.copytree(self.materialize_plugin_payload(), materialized_plugin)
             identity = (
                 materialized_plugin
                 / "bin"
@@ -647,7 +627,7 @@ class PluginDistributionContractTests(unittest.TestCase):
 
     def test_plugin_mcp_launch_requires_smoke_fixture_by_default(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
-            materialized_plugin = self.materialize_plugin_payload(tmp_dir)
+            materialized_plugin = self.materialize_plugin_payload()
             missing_fixture = Path(tmp_dir) / "missing-lite-tool-smoke-calls.json"
 
             with self.assertRaisesRegex(ValueError, "missing Lite tool smoke fixture"):
@@ -695,14 +675,13 @@ class PluginDistributionContractTests(unittest.TestCase):
                     )
 
     def test_claude_plugin_bundled_mcp_server_launches(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            materialized_plugin = self.materialize_plugin_payload(tmp_dir)
+        materialized_plugin = self.materialize_plugin_payload()
 
-            tools = validator._assert_plugin_mcp_server_launches(
-                materialized_plugin,
-                "claude",
-                mcp_server_name="qiongli",
-            )
+        tools = validator._assert_plugin_mcp_server_launches(
+            materialized_plugin,
+            "claude",
+            mcp_server_name="qiongli",
+        )
 
         self.assertIn("qiongli_literature_status", tools)
         self.assertIn("qiongli_literature_search", tools)
@@ -710,7 +689,8 @@ class PluginDistributionContractTests(unittest.TestCase):
 
     def test_codex_bundled_mcp_validation_requires_plugin_manifest_reference(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
-            materialized_plugin = self.materialize_plugin_payload(tmp_dir)
+            materialized_plugin = Path(tmp_dir) / "plugin"
+            shutil.copytree(self.materialize_plugin_payload(), materialized_plugin)
             manifest_path = materialized_plugin / ".codex-plugin" / "plugin.json"
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
             del manifest["mcpServers"]
@@ -720,21 +700,20 @@ class PluginDistributionContractTests(unittest.TestCase):
                 validator._assert_bundled_literature_mcp(materialized_plugin, "codex")
 
     def test_plugin_package_contains_real_portable_skill_copy(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            materialized_plugin = self.materialize_plugin_payload(tmp_dir)
-            plugin_skill_root = materialized_plugin / "skills" / "qiongli-workflow"
+        materialized_plugin = self.materialize_plugin_payload()
+        plugin_skill_root = materialized_plugin / "skills" / "qiongli-workflow"
 
-            self.assertTrue((plugin_skill_root / "SKILL.md").is_file())
-            self.assertTrue((plugin_skill_root / "skills" / "registry.yaml").is_file())
-            self.assertFalse(plugin_skill_root.is_symlink(), "plugin package must be a real copy, not a symlink")
-            self.assertEqual(
-                (WORKFLOW_ROOT / "VERSION").read_text(encoding="utf-8"),
-                (plugin_skill_root / "VERSION").read_text(encoding="utf-8"),
-            )
-            self.assertEqual(
-                (LAYOUT.skills / "registry.yaml").read_text(encoding="utf-8"),
-                (plugin_skill_root / "skills" / "registry.yaml").read_text(encoding="utf-8"),
-            )
+        self.assertTrue((plugin_skill_root / "SKILL.md").is_file())
+        self.assertTrue((plugin_skill_root / "skills" / "registry.yaml").is_file())
+        self.assertFalse(plugin_skill_root.is_symlink(), "plugin package must be a real copy, not a symlink")
+        self.assertEqual(
+            (WORKFLOW_ROOT / "VERSION").read_text(encoding="utf-8"),
+            (plugin_skill_root / "VERSION").read_text(encoding="utf-8"),
+        )
+        self.assertEqual(
+            (LAYOUT.skills / "registry.yaml").read_text(encoding="utf-8"),
+            (plugin_skill_root / "skills" / "registry.yaml").read_text(encoding="utf-8"),
+        )
 
     def test_sync_script_accepts_all_target_in_dry_run(self) -> None:
         bash = find_usable_bash()
@@ -742,8 +721,8 @@ class PluginDistributionContractTests(unittest.TestCase):
             self.skipTest("usable bash is not available")
 
         result = subprocess.run(
-            [bash, "scripts/sync_skill_package.sh", "--target", "all", "--dry-run"],
-            cwd=REPO_ROOT,
+            [bash, str(REPO_ROOT / "scripts/sync_skill_package.sh"), "--target", "all", "--dry-run"],
+            cwd=Path.home(),
             text=True,
             capture_output=True,
             check=False,
@@ -753,8 +732,19 @@ class PluginDistributionContractTests(unittest.TestCase):
         self.assertIn("qiongli-workflow", result.stdout)
         self.assertIn("plugins/qiongli/skills/qiongli-workflow", result.stdout)
 
+    @classmethod
+    def marketplace(cls) -> tuple[Path, subprocess.CompletedProcess[str]]:
+        if not hasattr(cls, "_marketplace"):
+            dist = scratch_dir()
+            result = subprocess.run(
+                [*plugin_command("validate_marketplace_install.py", REPO_ROOT), "--dist-dir", str(dist)],
+                cwd=dist, text=True, capture_output=True, check=False,
+            )
+            cls._marketplace = dist, result
+            cls.addClassCleanup(delattr, cls, "_marketplace")
+        return cls._marketplace
+
     def test_build_artifacts_includes_direct_desktop_plugin(self) -> None:
-        from scripts.build_plugin_artifacts import build_artifacts
 
         current_tag = (RepoLayout(REPO_ROOT).workflow / "VERSION").read_text(encoding="utf-8").strip()
         is_next = "-" in current_tag.removeprefix("v")
@@ -762,15 +752,15 @@ class PluginDistributionContractTests(unittest.TestCase):
         skill_name = "qiongli-next" if is_next else "qiongli"
         expected_name = f"{plugin_name}-claude-desktop-plugin-{current_tag}.zip"
 
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            artifacts = build_artifacts(REPO_ROOT, current_tag, Path(tmp_dir))
-            artifact_by_name = {artifact.name: artifact for artifact in artifacts}
-            self.assertIn(expected_name, artifact_by_name)
+        dist, _ = self.marketplace()
+        artifacts = dist.iterdir()
+        artifact_by_name = {artifact.name: artifact for artifact in artifacts}
+        self.assertIn(expected_name, artifact_by_name)
 
-            with zipfile.ZipFile(artifact_by_name[expected_name]) as archive:
-                names = set(archive.namelist())
-                manifest = json.loads(archive.read(f"{plugin_name}/plugin.json").decode("utf-8"))
-                skill_text = archive.read(f"{plugin_name}/skills/qiongli-workflow/SKILL.md").decode("utf-8")
+        with zipfile.ZipFile(artifact_by_name[expected_name]) as archive:
+            names = set(archive.namelist())
+            manifest = json.loads(archive.read(f"{plugin_name}/plugin.json").decode("utf-8"))
+            skill_text = archive.read(f"{plugin_name}/skills/qiongli-workflow/SKILL.md").decode("utf-8")
 
         self.assertEqual(manifest, {"name": plugin_name})
         self.assertIn(f"{plugin_name}/.claude-plugin/plugin.json", names)
@@ -791,20 +781,7 @@ class PluginDistributionContractTests(unittest.TestCase):
         )
 
     def test_marketplace_validator_builds_platform_artifacts_and_checks_invocation(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            result = subprocess.run(
-                [
-                    sys.executable,
-                    "scripts/validate_marketplace_install.py",
-                    "--dist-dir",
-                    tmp_dir,
-                ],
-                cwd=REPO_ROOT,
-                text=True,
-                capture_output=True,
-                check=False,
-            )
-
+        _, result = self.marketplace()
         self.assertEqual(result.returncode, 0, msg=result.stderr + result.stdout)
         current_tag = (RepoLayout(REPO_ROOT).workflow / "VERSION").read_text(encoding="utf-8").strip()
         if "-" in current_tag.removeprefix("v"):

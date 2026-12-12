@@ -8,6 +8,8 @@ from unittest import mock
 from bridges.base_bridge import BridgeResponse, CollaborationResult
 from bridges.orchestrator import ModelOrchestrator
 
+from tests._isolation import isolate_provider as setUpModule
+
 
 class OrchestratorSubjectRefinementTests(unittest.TestCase):
     def _run_c1_task(

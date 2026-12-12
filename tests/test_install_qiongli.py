@@ -9,10 +9,11 @@ from pathlib import Path
 
 from qiongli.source_layout import RepoLayout
 
+from tests._isolation import installer_source, isolate as setUpModule
+
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 LAYOUT = RepoLayout(REPO_ROOT)
-INSTALL_SCRIPT = REPO_ROOT / "scripts" / "install_qiongli.sh"
 INSTALL_SCRIPT_SOURCE = LAYOUT.scripts / "install_qiongli.sh"
 SYSTEM_BASH = Path("/bin/bash")
 
@@ -70,7 +71,7 @@ class InstallQiongliTests(unittest.TestCase):
             result = subprocess.run(
                 [
                     str(SYSTEM_BASH),
-                    str(INSTALL_SCRIPT),
+                    str(installer_source() / "scripts/install_qiongli.sh"),
                     "--target",
                     "codex",
                     "--mode",
@@ -78,7 +79,7 @@ class InstallQiongliTests(unittest.TestCase):
                     "--project-dir",
                     str(project_dir),
                 ],
-                cwd=str(REPO_ROOT),
+                cwd=installer_source(),
                 env=env,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
@@ -127,7 +128,7 @@ class InstallQiongliTests(unittest.TestCase):
             result = subprocess.run(
                 [
                     str(SYSTEM_BASH),
-                    str(INSTALL_SCRIPT),
+                    str(installer_source() / "scripts/install_qiongli.sh"),
                     "--target",
                     "claude",
                     "--mode",
@@ -135,7 +136,7 @@ class InstallQiongliTests(unittest.TestCase):
                     "--project-dir",
                     str(project_dir),
                 ],
-                cwd=str(REPO_ROOT),
+                cwd=installer_source(),
                 env=env,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
@@ -177,7 +178,7 @@ class InstallQiongliTests(unittest.TestCase):
             result = subprocess.run(
                 [
                     str(SYSTEM_BASH),
-                    str(INSTALL_SCRIPT),
+                    str(installer_source() / "scripts/install_qiongli.sh"),
                     "--target",
                     "antigravity",
                     "--mode",
@@ -185,7 +186,7 @@ class InstallQiongliTests(unittest.TestCase):
                     "--project-dir",
                     str(project_dir),
                 ],
-                cwd=str(REPO_ROOT),
+                cwd=installer_source(),
                 env=env,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
@@ -228,7 +229,7 @@ class InstallQiongliTests(unittest.TestCase):
             result = subprocess.run(
                 [
                     str(SYSTEM_BASH),
-                    str(INSTALL_SCRIPT),
+                    str(installer_source() / "scripts/install_qiongli.sh"),
                     "--target",
                     "hermes",
                     "--mode",
@@ -236,7 +237,7 @@ class InstallQiongliTests(unittest.TestCase):
                     "--project-dir",
                     str(project_dir),
                 ],
-                cwd=str(REPO_ROOT),
+                cwd=installer_source(),
                 env=env,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
@@ -270,7 +271,7 @@ class InstallQiongliTests(unittest.TestCase):
             result = subprocess.run(
                 [
                     str(SYSTEM_BASH),
-                    str(INSTALL_SCRIPT),
+                    str(installer_source() / "scripts/install_qiongli.sh"),
                     "--target",
                     "all",
                     "--mode",
@@ -278,7 +279,7 @@ class InstallQiongliTests(unittest.TestCase):
                     "--project-dir",
                     str(project_dir),
                 ],
-                cwd=str(REPO_ROOT),
+                cwd=installer_source(),
                 env=env,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
@@ -316,7 +317,7 @@ class InstallQiongliTests(unittest.TestCase):
             result = subprocess.run(
                 [
                     str(SYSTEM_BASH),
-                    str(INSTALL_SCRIPT),
+                    str(installer_source() / "scripts/install_qiongli.sh"),
                     "--target",
                     "claude",
                     "--mode",
@@ -326,7 +327,7 @@ class InstallQiongliTests(unittest.TestCase):
                     "--parts",
                     "project",
                 ],
-                cwd=str(REPO_ROOT),
+                cwd=installer_source(),
                 env=env,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
@@ -386,7 +387,7 @@ class InstallQiongliTests(unittest.TestCase):
             result = subprocess.run(
                 [
                     str(SYSTEM_BASH),
-                    str(INSTALL_SCRIPT),
+                    str(installer_source() / "scripts/install_qiongli.sh"),
                     "--target",
                     "codex",
                     "--mode",
@@ -396,7 +397,7 @@ class InstallQiongliTests(unittest.TestCase):
                     "--parts",
                     "globals,cli",
                 ],
-                cwd=str(REPO_ROOT),
+                cwd=installer_source(),
                 env=env,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
@@ -442,7 +443,7 @@ class InstallQiongliTests(unittest.TestCase):
             result = subprocess.run(
                 [
                     str(SYSTEM_BASH),
-                    str(INSTALL_SCRIPT),
+                    str(installer_source() / "scripts/install_qiongli.sh"),
                     "--target",
                     "codex",
                     "--mode",
@@ -452,7 +453,7 @@ class InstallQiongliTests(unittest.TestCase):
                     "--parts",
                     "globals",
                 ],
-                cwd=str(REPO_ROOT),
+                cwd=installer_source(),
                 env=env,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
@@ -495,7 +496,7 @@ class InstallQiongliTests(unittest.TestCase):
             result = subprocess.run(
                 [
                     str(SYSTEM_BASH),
-                    str(INSTALL_SCRIPT),
+                    str(installer_source() / "scripts/install_qiongli.sh"),
                     "--target",
                     "codex",
                     "--mode",
@@ -505,7 +506,7 @@ class InstallQiongliTests(unittest.TestCase):
                     "--parts",
                     "globals",
                 ],
-                cwd=str(REPO_ROOT),
+                cwd=installer_source(),
                 env=env,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,

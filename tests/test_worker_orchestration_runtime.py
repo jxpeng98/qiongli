@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import io
 import inspect
+import tempfile
 import unittest
 from contextlib import redirect_stderr
 from pathlib import Path
@@ -15,6 +16,8 @@ from bridges.orchestrator import (
     _add_worker_orchestration_task_run_args,
 )
 from qiongli.source_layout import RepoLayout
+
+from tests._isolation import isolate as setUpModule
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -70,6 +73,9 @@ class WorkerCaptureOrchestrator(ModelOrchestrator):
 
 
 class WorkerOrchestrationRuntimeTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.project = Path(self.enterContext(tempfile.TemporaryDirectory()))
+
     def test_task_run_worker_options_are_keyword_only(self) -> None:
         signature = inspect.signature(ModelOrchestrator.task_run)
 
@@ -112,7 +118,7 @@ class WorkerOrchestrationRuntimeTests(unittest.TestCase):
             task_id="B1",
             paper_type="systematic-review",
             topic="worker-default",
-            cwd=REPO_ROOT,
+            cwd=self.project,
             skip_validation=True,
         )
 
@@ -134,7 +140,7 @@ class WorkerOrchestrationRuntimeTests(unittest.TestCase):
             task_id="B1",
             paper_type="systematic-review",
             topic="worker-requested",
-            cwd=REPO_ROOT,
+            cwd=self.project,
             skip_validation=True,
             worker_mode="none",
             worker_adapter="generic-prompt",
@@ -163,7 +169,7 @@ class WorkerOrchestrationRuntimeTests(unittest.TestCase):
                 task_id="B1",
                 paper_type="systematic-review",
                 topic="worker-invalid-mode",
-                cwd=REPO_ROOT,
+                cwd=self.project,
                 skip_validation=True,
                 worker_mode="invalid",
             )
@@ -173,7 +179,7 @@ class WorkerOrchestrationRuntimeTests(unittest.TestCase):
                 task_id="B1",
                 paper_type="systematic-review",
                 topic="worker-invalid-adapter",
-                cwd=REPO_ROOT,
+                cwd=self.project,
                 skip_validation=True,
                 worker_adapter="invalid",
             )
@@ -183,7 +189,7 @@ class WorkerOrchestrationRuntimeTests(unittest.TestCase):
                 task_id="B1",
                 paper_type="systematic-review",
                 topic="worker-invalid-max",
-                cwd=REPO_ROOT,
+                cwd=self.project,
                 skip_validation=True,
                 max_workers=True,
             )
@@ -195,7 +201,7 @@ class WorkerOrchestrationRuntimeTests(unittest.TestCase):
             task_id="B1",
             paper_type="systematic-review",
             topic="worker-enabled",
-            cwd=REPO_ROOT,
+            cwd=self.project,
             skip_validation=True,
             execution_mode="solo",
             controller="codex",
@@ -244,7 +250,7 @@ class WorkerOrchestrationRuntimeTests(unittest.TestCase):
             task_id="B1",
             paper_type="systematic-review",
             topic="worker-run-scoped",
-            cwd=REPO_ROOT,
+            cwd=self.project,
             skip_validation=True,
             execution_mode="solo",
             controller="codex",
@@ -274,7 +280,7 @@ class WorkerOrchestrationRuntimeTests(unittest.TestCase):
                 task_id="B1",
                 paper_type="systematic-review",
                 topic="worker-retry",
-                cwd=REPO_ROOT,
+                cwd=self.project,
                 skip_validation=True,
                 execution_mode="solo",
                 controller="codex",
@@ -325,7 +331,7 @@ class WorkerOrchestrationRuntimeTests(unittest.TestCase):
             task_id="B1",
             paper_type="systematic-review",
             topic="worker-merge",
-            cwd=REPO_ROOT,
+            cwd=self.project,
             skip_validation=True,
             execution_mode="duo",
             controller="codex",
@@ -390,7 +396,7 @@ class WorkerOrchestrationRuntimeTests(unittest.TestCase):
             task_id="B1",
             paper_type="systematic-review",
             topic="worker-merge-failed",
-            cwd=REPO_ROOT,
+            cwd=self.project,
             skip_validation=True,
             execution_mode="duo",
             controller="codex",
@@ -461,7 +467,7 @@ class WorkerOrchestrationRuntimeTests(unittest.TestCase):
             task_id="B1",
             paper_type="systematic-review",
             topic="worker-final-review-failed",
-            cwd=REPO_ROOT,
+            cwd=self.project,
             skip_validation=True,
             execution_mode="duo",
             controller="codex",
@@ -542,7 +548,7 @@ class WorkerOrchestrationRuntimeTests(unittest.TestCase):
             task_id="B1",
             paper_type="systematic-review",
             topic="worker-final-review-block",
-            cwd=REPO_ROOT,
+            cwd=self.project,
             skip_validation=True,
             execution_mode="duo",
             controller="codex",
@@ -622,7 +628,7 @@ class WorkerOrchestrationRuntimeTests(unittest.TestCase):
             task_id="B1",
             paper_type="systematic-review",
             topic="worker-large-prompts",
-            cwd=REPO_ROOT,
+            cwd=self.project,
             skip_validation=True,
             execution_mode="duo",
             controller="codex",
@@ -705,7 +711,7 @@ class WorkerOrchestrationRuntimeTests(unittest.TestCase):
             task_id="B1",
             paper_type="systematic-review",
             topic="worker-degraded",
-            cwd=REPO_ROOT,
+            cwd=self.project,
             skip_validation=True,
             execution_mode="solo",
             controller="codex",
@@ -747,7 +753,7 @@ class WorkerOrchestrationRuntimeTests(unittest.TestCase):
             task_id="B1",
             paper_type="systematic-review",
             topic="worker-blocked",
-            cwd=REPO_ROOT,
+            cwd=self.project,
             skip_validation=True,
             execution_mode="solo",
             controller="codex",

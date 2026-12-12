@@ -9,8 +9,6 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tooling.scripts.build_lite_mcp import build_current_platform
-
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PYTHON_QIONGLI = REPO_ROOT / "packages" / "python-qiongli" / "src" / "qiongli"
@@ -18,6 +16,8 @@ if str(PYTHON_QIONGLI) not in sys.path:
     sys.path.insert(0, str(PYTHON_QIONGLI))
 
 from bridges.mcp_tool_handlers import MCP_TOOL_DEFINITIONS, call_qiongli_tool
+
+from tests._isolation import isolate_legacy_build as setUpModule, lite_binary
 
 
 FULL_CLI_OVERLAP_EXCEPTIONS = {
@@ -38,7 +38,7 @@ class LiteFullMCPParityTests(unittest.TestCase):
         expected_lite_names = [tool["name"] for tool in contract["tools"]]
 
         with tempfile.TemporaryDirectory() as tmp_dir:
-            binary = build_current_platform(REPO_ROOT, Path(tmp_dir))
+            binary = lite_binary()
             lite = subprocess.run(
                 [str(binary), "--transport", "stdio"],
                 input='{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}\n',
@@ -104,7 +104,7 @@ class LiteFullMCPParityTests(unittest.TestCase):
                     },
                 ),
             ]
-            lite = self._run_lite_calls(root / "build", env, calls)
+            lite = self._run_lite_calls(env, calls)
             with mock.patch.dict(os.environ, env, clear=True):
                 full = [
                     call_qiongli_tool(name, {**arguments, "cwd": str(root)})
@@ -152,7 +152,7 @@ class LiteFullMCPParityTests(unittest.TestCase):
                     },
                 ),
             ]
-            lite = self._run_lite_calls(root / "build", env, calls)
+            lite = self._run_lite_calls(env, calls)
             with mock.patch.dict(os.environ, env, clear=True):
                 full = [
                     call_qiongli_tool("qiongli_config_status", {"cwd": str(root)}),
@@ -194,11 +194,10 @@ class LiteFullMCPParityTests(unittest.TestCase):
 
     def _run_lite_calls(
         self,
-        build_root: Path,
         env: dict[str, str],
         calls: list[tuple[str, dict[str, object]]],
     ) -> list[dict[str, object]]:
-        binary = build_current_platform(REPO_ROOT, build_root)
+        binary = lite_binary()
         stdin = "\n".join(
             json.dumps(
                 {

@@ -17,6 +17,8 @@ from unittest import mock
 
 from bridges import mcp_cli
 
+from tests._isolation import isolate as setUpModule
+
 
 class MCPCLITests(unittest.TestCase):
     def test_mcp_cli_doctor_json_reports_shared_provider_config(self) -> None:

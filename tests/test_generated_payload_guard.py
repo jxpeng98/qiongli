@@ -10,6 +10,8 @@ from pathlib import Path
 
 from qiongli.source_layout import RepoLayout
 
+from tests._isolation import isolate as setUpModule
+
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 LAYOUT = RepoLayout(REPO_ROOT)
@@ -79,7 +81,7 @@ class GeneratedPayloadGuardTests(unittest.TestCase):
                 "--changed-file",
                 "packages/npm-qiongli/payload/qiongli-workflow/SKILL.md",
             ],
-            cwd=REPO_ROOT,
+            cwd=Path.home(),
             text=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -100,7 +102,7 @@ class GeneratedPayloadGuardTests(unittest.TestCase):
                 "--changed-file",
                 "packages/npm-qiongli/payload/qiongli-workflow/SKILL.md",
             ],
-            cwd=REPO_ROOT,
+            cwd=Path.home(),
             env=env,
             text=True,
             stdout=subprocess.PIPE,

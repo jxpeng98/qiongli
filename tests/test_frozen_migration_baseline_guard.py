@@ -8,6 +8,8 @@ from unittest import mock
 
 from tooling.scripts import check_frozen_migration_baseline as guard
 
+from tests._isolation import isolate as setUpModule
+
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 

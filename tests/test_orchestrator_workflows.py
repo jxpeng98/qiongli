@@ -20,6 +20,8 @@ from bridges import orchestrator as orchestrator_module
 from bridges.orchestrator import CollaborationMode, ModelOrchestrator
 from bridges.provider_config import set_provider_value
 
+from tests._isolation import isolate as setUpModule
+
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -103,6 +105,7 @@ def _write_fake_cli(bin_dir: Path, name: str, response_text: str) -> Path:
 class OrchestratorWorkflowTests(unittest.TestCase):
     def setUp(self) -> None:
         super().setUp()
+        self.project = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self._prev_cli_lang = os.environ.get("RESEARCH_CLI_LANG")
         os.environ["RESEARCH_CLI_LANG"] = "zh-CN"
         i18n_module._current_lang = None
@@ -234,6 +237,9 @@ class OrchestratorWorkflowTests(unittest.TestCase):
             env = os.environ.copy()
             env["PATH"] = f"{bin_dir}{os.pathsep}{env.get('PATH', '')}"
             env["RESEARCH_CLI_LANG"] = "en"
+            env["RESEARCH_MCP_METADATA_REGISTRY_CMD"] = current_python_command(
+                "-B", str(REPO_ROOT / "scripts" / "mcp_metadata_registry.py")
+            )
             command = [
                 sys.executable,
                 "-m",
@@ -246,7 +252,7 @@ class OrchestratorWorkflowTests(unittest.TestCase):
                 "--topic",
                 "fake-cli-e2e",
                 "--cwd",
-                str(REPO_ROOT),
+                str(self.project),
                 "--execution-mode",
                 "duo",
                 "--primary",
@@ -263,7 +269,7 @@ class OrchestratorWorkflowTests(unittest.TestCase):
 
             completed = subprocess.run(
                 command,
-                cwd=REPO_ROOT,
+                cwd=self.project,
                 env=env,
                 text=True,
                 stdout=subprocess.PIPE,
@@ -298,7 +304,7 @@ class OrchestratorWorkflowTests(unittest.TestCase):
 
             completed = subprocess.run(
                 command,
-                cwd=REPO_ROOT,
+                cwd=self.project,
                 env=env,
                 text=True,
                 stdout=subprocess.PIPE,
@@ -355,7 +361,7 @@ class OrchestratorWorkflowTests(unittest.TestCase):
 
             search = subprocess.run(
                 search_command,
-                cwd=REPO_ROOT,
+                cwd=self.project,
                 env=env,
                 text=True,
                 stdout=subprocess.PIPE,
@@ -364,7 +370,7 @@ class OrchestratorWorkflowTests(unittest.TestCase):
             )
             replay = subprocess.run(
                 replay_command,
-                cwd=REPO_ROOT,
+                cwd=self.project,
                 env=env,
                 text=True,
                 stdout=subprocess.PIPE,
@@ -433,7 +439,7 @@ class OrchestratorWorkflowTests(unittest.TestCase):
 
             metrics = subprocess.run(
                 metrics_command,
-                cwd=REPO_ROOT,
+                cwd=self.project,
                 env=env,
                 text=True,
                 stdout=subprocess.PIPE,
@@ -442,7 +448,7 @@ class OrchestratorWorkflowTests(unittest.TestCase):
             )
             promote = subprocess.run(
                 promote_command,
-                cwd=REPO_ROOT,
+                cwd=self.project,
                 env=env,
                 text=True,
                 stdout=subprocess.PIPE,
@@ -467,7 +473,7 @@ class OrchestratorWorkflowTests(unittest.TestCase):
         orchestrator = MockOrchestrator()
         result = orchestrator.execute(
             mode=CollaborationMode.PARALLEL,
-            cwd=REPO_ROOT,
+            cwd=self.project,
             prompt="parallel test",
             parallel_summarizer="claude",
         )
@@ -498,7 +504,7 @@ class OrchestratorWorkflowTests(unittest.TestCase):
         )
         result = orchestrator.execute(
             mode=CollaborationMode.PARALLEL,
-            cwd=REPO_ROOT,
+            cwd=self.project,
             prompt="profile parse test",
             profile_file=profile_path,
             profile="qa-custom",
@@ -542,7 +548,7 @@ class OrchestratorWorkflowTests(unittest.TestCase):
         orchestrator = PartialFailOrchestrator()
         result = orchestrator.execute(
             mode=CollaborationMode.PARALLEL,
-            cwd=REPO_ROOT,
+            cwd=self.project,
             prompt="degrade test",
             parallel_summarizer="claude",
         )
@@ -566,7 +572,7 @@ class OrchestratorWorkflowTests(unittest.TestCase):
         orchestrator = PreflightFailOrchestrator()
         result = orchestrator.execute(
             mode=CollaborationMode.PARALLEL,
-            cwd=REPO_ROOT,
+            cwd=self.project,
             prompt="preflight degrade test",
             parallel_summarizer="claude",
         )
@@ -584,7 +590,7 @@ class OrchestratorWorkflowTests(unittest.TestCase):
         with self.assertRaises(ConfigError):
             result = orchestrator.execute(
                 mode=CollaborationMode.PARALLEL,
-                cwd=REPO_ROOT,
+                cwd=self.project,
                 prompt="bad profile",
                 profile="profile-not-exist",
             )
@@ -595,7 +601,7 @@ class OrchestratorWorkflowTests(unittest.TestCase):
             task_id="F3",
             paper_type="empirical",
             topic="ai-in-education",
-            cwd=REPO_ROOT,
+            cwd=self.project,
         )
 
         self.assertIn("### Functional routing", result.merged_analysis)
@@ -669,7 +675,7 @@ class OrchestratorWorkflowTests(unittest.TestCase):
             task_id="C1",
             paper_type="qualitative",
             topic="platform-governance-practices",
-            cwd=REPO_ROOT,
+            cwd=self.project,
         )
 
         self.assertIn("`qualitative`", result.merged_analysis)
@@ -683,7 +689,7 @@ class OrchestratorWorkflowTests(unittest.TestCase):
             task_id="L1",
             paper_type="coursework",
             topic="consumer-behaviour-assignment",
-            cwd=REPO_ROOT,
+            cwd=self.project,
         )
 
         self.assertEqual(result.data["task_id"], "L1")
@@ -700,7 +706,7 @@ class OrchestratorWorkflowTests(unittest.TestCase):
             task_id="M7",
             paper_type="dissertation",
             topic="ai-governance-dissertation",
-            cwd=REPO_ROOT,
+            cwd=self.project,
         )
 
         self.assertEqual(result.data["task_id"], "M7")
@@ -752,7 +758,7 @@ class OrchestratorWorkflowTests(unittest.TestCase):
             task_id="I8",
             paper_type="methods",
             topic="policy-effects",
-            cwd=REPO_ROOT,
+            cwd=self.project,
         )
 
         self.assertEqual(result.data["functional_owner"], "code-review-agent")
@@ -770,7 +776,7 @@ class OrchestratorWorkflowTests(unittest.TestCase):
             },
             clear=False,
         ):
-            result = orchestrator.doctor(REPO_ROOT)
+            result = orchestrator.doctor(self.project)
 
         self.assertIn("MCP scholarly-search: env override configured:", result.merged_analysis)
         self.assertIn("MCP metadata-registry: builtin available: mcp_metadata_registry.py", result.merged_analysis)
@@ -782,7 +788,7 @@ class OrchestratorWorkflowTests(unittest.TestCase):
             config_home = Path(tmp_dir) / "config"
             with mock.patch.dict(os.environ, {"QIONGLI_CONFIG_HOME": str(config_home)}, clear=False):
                 set_provider_value("semantic-scholar", "api-key", "doctor-key")
-                result = orchestrator.doctor(REPO_ROOT)
+                result = orchestrator.doctor(self.project)
 
         self.assertIn("Literature provider semantic_scholar: configured", result.merged_analysis)
         self.assertIn("Literature search capability: provider_connected", result.merged_analysis)
@@ -812,7 +818,7 @@ class OrchestratorWorkflowTests(unittest.TestCase):
                 {"QIONGLI_CONFIG_HOME": str(config_home)},
                 clear=False,
             ):
-                result = orchestrator.doctor(REPO_ROOT)
+                result = orchestrator.doctor(self.project)
 
         self.assertNotIn("Literature provider semantic_scholar", result.merged_analysis)
         self.assertIn(
@@ -832,7 +838,7 @@ class OrchestratorWorkflowTests(unittest.TestCase):
             },
             clear=False,
         ):
-            result = orchestrator.doctor(REPO_ROOT)
+            result = orchestrator.doctor(self.project)
 
         self.assertIn("MCP metadata-registry: builtin available: mcp_metadata_registry.py", result.merged_analysis)
         self.assertIn("MCP metadata-registry enrichment: overlay configured:", result.merged_analysis)
@@ -849,7 +855,7 @@ class OrchestratorWorkflowTests(unittest.TestCase):
             },
             clear=False,
         ):
-            result = orchestrator.doctor(REPO_ROOT)
+            result = orchestrator.doctor(self.project)
 
         self.assertIn("MCP fulltext-retrieval: builtin available: mcp_fulltext_retrieval.py", result.merged_analysis)
         self.assertIn("MCP fulltext-retrieval resolution: overlay configured:", result.merged_analysis)
@@ -860,7 +866,7 @@ class OrchestratorWorkflowTests(unittest.TestCase):
             task_id="F3",
             paper_type="empirical",
             topic="ai-in-education",
-            cwd=REPO_ROOT,
+            cwd=self.project,
             context="task-run test",
         )
 
@@ -932,7 +938,7 @@ class OrchestratorWorkflowTests(unittest.TestCase):
             task_id="I7",
             paper_type="methods",
             topic="codex-antigravity-review",
-            cwd=REPO_ROOT,
+            cwd=self.project,
         )
 
         review_calls = [
@@ -950,7 +956,7 @@ class OrchestratorWorkflowTests(unittest.TestCase):
             task_id="F3",
             paper_type="empirical",
             topic="ai-in-education",
-            cwd=REPO_ROOT,
+            cwd=self.project,
             context="functional routing test",
         )
 
@@ -985,7 +991,7 @@ class OrchestratorWorkflowTests(unittest.TestCase):
             task_id="F3",
             paper_type="empirical",
             topic="ai-in-education",
-            cwd=REPO_ROOT,
+            cwd=self.project,
             mcp_strict=True,
             skills_strict=True,
             skip_validation=True,
@@ -1097,7 +1103,7 @@ class OrchestratorWorkflowTests(unittest.TestCase):
                 task_id="F3",
                 paper_type="empirical",
                 topic="ai-in-education",
-                cwd=REPO_ROOT,
+                cwd=self.project,
                 draft_profile="not-exist",
             )
 
@@ -1137,7 +1143,7 @@ class OrchestratorWorkflowTests(unittest.TestCase):
             task_id="F3",
             paper_type="empirical",
             topic="ai-in-education",
-            cwd=REPO_ROOT,
+            cwd=self.project,
             profile_file=profile_path,
             draft_profile="p-draft",
             review_profile="p-review",
@@ -1160,7 +1166,7 @@ class OrchestratorWorkflowTests(unittest.TestCase):
             task_id="F3",
             paper_type="empirical",
             topic="ai-in-education",
-            cwd=REPO_ROOT,
+            cwd=self.project,
             focus_outputs=["manuscript/manuscript.md", "manuscript/results_interpretation.md"],
             output_budget=1,
         )
@@ -1781,7 +1787,7 @@ class OrchestratorWorkflowTests(unittest.TestCase):
             task_id="F3",
             paper_type="empirical",
             topic="deep-revision",
-            cwd=REPO_ROOT,
+            cwd=self.project,
             research_depth="deep",
             max_revision_rounds=1,
         )
@@ -1825,7 +1831,7 @@ class OrchestratorWorkflowTests(unittest.TestCase):
             task_id="I1",
             paper_type="methods",
             topic="llm-bias",
-            cwd=REPO_ROOT,
+            cwd=self.project,
             domain="cs",
         )
 
@@ -1928,7 +1934,7 @@ primary_artifact: code/plan.md
             task_id="I6",
             paper_type="methods",
             topic="llm-bias",
-            cwd=REPO_ROOT,
+            cwd=self.project,
         )
 
         self.assertIn("## Structured Artifact Summary", result.merged_analysis)
@@ -2119,7 +2125,7 @@ primary_artifact: code/plan.md
             task_id="F6",
             paper_type="empirical",
             topic="ai-in-education",
-            cwd=REPO_ROOT,
+            cwd=self.project,
             update_academic_context=True,
         )
 
@@ -2144,7 +2150,7 @@ primary_artifact: code/plan.md
             task_id="F3",
             paper_type="empirical",
             topic="ai-in-education",
-            cwd=REPO_ROOT,
+            cwd=self.project,
             update_academic_context=True,
         )
 
@@ -2172,7 +2178,7 @@ primary_artifact: code/plan.md
         orchestrator = CapturingCodeBuildOrchestrator()
         result = orchestrator.code_build(
             method="Staggered DID",
-            cwd=REPO_ROOT,
+            cwd=self.project,
             domain="econ",
             topic="policy-effects",
             focus="code_specification",
@@ -2221,7 +2227,7 @@ primary_artifact: code/plan.md
         orchestrator = FullSequenceOrchestrator()
         result = orchestrator.code_build(
             method="Transformer Fine-Tuning",
-            cwd=REPO_ROOT,
+            cwd=self.project,
             domain="cs",
             topic="llm-bias",
             focus="full",
@@ -2272,7 +2278,7 @@ primary_artifact: code/plan.md
         orchestrator = TargetedSequenceOrchestrator()
         result = orchestrator.code_build(
             method="Transformer Fine-Tuning",
-            cwd=REPO_ROOT,
+            cwd=self.project,
             domain="cs",
             topic="llm-bias",
             focus="full",
@@ -2393,7 +2399,7 @@ primary_artifact: code/plan.md
             task_id="F3",
             paper_type="empirical",
             topic="test-topic",
-            cwd=REPO_ROOT,
+            cwd=self.project,
         )
         # Check that revision history tracked both rounds
         self.assertIn("Round 0: BLOCK", result.merged_analysis)
@@ -2459,7 +2465,7 @@ primary_artifact: code/plan.md
             task_id="F3",
             paper_type="empirical",
             topic="stable-pass",
-            cwd=REPO_ROOT,
+            cwd=self.project,
             skip_validation=True,
         )
 
@@ -2511,7 +2517,7 @@ primary_artifact: code/plan.md
             task_id="F3",
             paper_type="empirical",
             topic="blocked-loop",
-            cwd=REPO_ROOT,
+            cwd=self.project,
             skip_validation=True,
         )
 
@@ -2537,7 +2543,7 @@ primary_artifact: code/plan.md
         ) as mock_execute:
             result = orchestrator.execute(
                 mode=CollaborationMode.SINGLE,
-                cwd=REPO_ROOT,
+                cwd=self.project,
                 prompt="test interactive bypass",
                 single_model="codex",
             )
@@ -2562,7 +2568,7 @@ primary_artifact: code/plan.md
         ) as mock_execute:
             result = orchestrator.execute(
                 mode=CollaborationMode.SINGLE,
-                cwd=REPO_ROOT,
+                cwd=self.project,
                 prompt="test interactive yes",
                 single_model="codex",
             )
@@ -2582,7 +2588,7 @@ primary_artifact: code/plan.md
         with mock.patch.object(orchestrator.codex, "execute") as mock_execute:
             result = orchestrator.execute(
                 mode=CollaborationMode.SINGLE,
-                cwd=REPO_ROOT,
+                cwd=self.project,
                 prompt="test interactive no",
                 single_model="codex",
             )
@@ -2648,7 +2654,7 @@ primary_artifact: code/plan.md
             task_id="B1",
             paper_type="systematic-review",
             topic="ai-in-education",
-            cwd=REPO_ROOT,
+            cwd=self.project,
         )
 
         self.assertEqual(result.mode, "team-run")
@@ -2667,7 +2673,7 @@ primary_artifact: code/plan.md
             task_id="H3",
             paper_type="empirical",
             topic="digital-literacy",
-            cwd=REPO_ROOT,
+            cwd=self.project,
         )
 
         self.assertEqual(result.mode, "team-run")
@@ -2706,7 +2712,7 @@ primary_artifact: code/plan.md
             task_id="B1",
             paper_type="systematic-review",
             topic="test-degrade",
-            cwd=REPO_ROOT,
+            cwd=self.project,
         )
 
         self.assertIn("degraded", result.merged_analysis.lower())
@@ -2733,7 +2739,7 @@ primary_artifact: code/plan.md
             task_id="B1",
             paper_type="systematic-review",
             topic="test-block",
-            cwd=REPO_ROOT,
+            cwd=self.project,
         )
 
         self.assertEqual(result.confidence, 0.0)
@@ -2747,7 +2753,7 @@ primary_artifact: code/plan.md
             task_id="F3",
             paper_type="empirical",
             topic="regression-test",
-            cwd=REPO_ROOT,
+            cwd=self.project,
         )
 
         self.assertEqual(result.mode, "task-run")

@@ -24,6 +24,8 @@ import yaml
 from tooling.scripts import extract_ctr_201_orchestrator_inventory as extractor
 from tooling.scripts.validate_capability_contract import validate_instance
 
+from tests._isolation import isolate as setUpModule
+
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 ARTIFACT_PATH = REPO_ROOT / extractor.DEFAULT_OUTPUT_RELATIVE
@@ -698,7 +700,7 @@ class Ctr201OrchestratorInventoryTests(unittest.TestCase):
                 "--check",
                 "--json",
             ],
-            cwd=REPO_ROOT,
+            cwd=Path.home(),
             env=environment,
             text=True,
             stdout=subprocess.PIPE,

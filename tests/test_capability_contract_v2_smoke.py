@@ -18,6 +18,8 @@ from unittest import mock
 from tooling.scripts.build_lite_mcp import build_current_platform
 from tooling.scripts.validate_capability_contract import validate_instance
 
+from tests._isolation import isolate_legacy_build as setUpModule
+
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 CONTRACT_ROOT = REPO_ROOT / "content" / "mcp-contracts" / "v2"
