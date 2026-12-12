@@ -7,7 +7,7 @@ use qiongli_project::ProjectId;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-use crate::{BackendId, OrchestrationProfileId, OrchestrationTaskId, RunId};
+use crate::{BackendId, HostReviewResultV1, OrchestrationProfileId, OrchestrationTaskId, RunId};
 
 pub const ORCHESTRATION_SCHEMA_VERSION: u32 = 1;
 pub const ORCHESTRATION_WORKFLOW_SOURCE_PATH: &str = "standards/research-workflow-contract.yaml";
@@ -85,6 +85,14 @@ pub enum OrchestrationFailureCode {
     PrerequisiteUnavailable,
     #[serde(rename = "orchestration-stopped-after-failure")]
     StoppedAfterFailure,
+    #[serde(rename = "orchestration-changes-requested")]
+    ChangesRequested,
+    #[serde(rename = "orchestration-review-blocked")]
+    ReviewBlocked,
+    #[serde(rename = "orchestration-verification-blocked")]
+    VerificationBlocked,
+    #[serde(rename = "orchestration-revision-limit-reached")]
+    RevisionLimitReached,
 }
 
 #[derive(Clone, Copy, Debug, schemars::JsonSchema, Deserialize, Eq, PartialEq, Serialize)]
@@ -584,6 +592,53 @@ impl OrchestrationCheckpointV1 {
         plan.validate_checkpoint(self)
     }
 
+    /// Host verdicts are bound to a validated handoff. Never store candidate prose in checkpoints.
+    pub fn submit_role(
+        &mut self,
+        plan: &OrchestrationPlanV1,
+        expected_generation: u64,
+        task_id: &OrchestrationTaskId,
+        output_sha256: String,
+        verdict: HostReviewResultV1,
+    ) -> Result<(), OrchestrationError> {
+        use HostReviewResultV1::{Blocked, ChangesRequested, NotApplicable, Pass};
+        use OrchestrationFailureCode as Failure;
+        use OrchestrationRole::{Primary, Reviewer, Verifier};
+
+        plan.validate_checkpoint(self)?;
+        self.require_generation(expected_generation)?;
+        if self.status != OrchestrationRunStatus::Running || !valid_sha256(&output_sha256) {
+            return Err(OrchestrationError::InvalidTransition);
+        }
+        let task = self.task_mut(task_id)?;
+        let reason = match (task.active_role, verdict) {
+            (Some(Primary), NotApplicable) | (Some(Reviewer | Verifier), Pass) => {
+                return self.complete_role(plan, expected_generation, task_id, output_sha256);
+            }
+            (Some(Reviewer), ChangesRequested)
+                if task.attempts < plan.profile.max_task_attempts =>
+            {
+                Failure::ChangesRequested
+            }
+            (Some(Reviewer), ChangesRequested) => Failure::RevisionLimitReached,
+            (Some(Reviewer), Blocked) => Failure::ReviewBlocked,
+            (Some(Verifier), Blocked) => Failure::VerificationBlocked,
+            _ => return Err(OrchestrationError::InvalidTransition),
+        };
+        task.role_outputs.clear();
+        task.failure_code = Some(reason);
+        if reason == Failure::ChangesRequested {
+            task.attempts += 1;
+            task.active_role = Some(Primary);
+        } else {
+            task.state = OrchestrationTaskState::Blocked;
+            task.active_role = None;
+        }
+        self.advance_generation()?;
+        plan.recompute(self)?;
+        plan.validate_checkpoint(self)
+    }
+
     pub fn complete_role(
         &mut self,
         plan: &OrchestrationPlanV1,
@@ -1023,6 +1078,11 @@ impl OrchestrationPlanV1 {
                         dependency == DependencyState::Impossible
                     }
                     Some(OrchestrationFailureCode::StoppedAfterFailure) => stopped_after_failure,
+                    Some(
+                        OrchestrationFailureCode::ReviewBlocked
+                        | OrchestrationFailureCode::RevisionLimitReached
+                        | OrchestrationFailureCode::VerificationBlocked,
+                    ) => dependency == DependencyState::Ready,
                     _ => false,
                 },
                 _ => true,
@@ -1207,7 +1267,31 @@ fn valid_task_checkpoint(task: &TaskCheckpointV1, profile: &OrchestrationProfile
         return false;
     }
     let roles = profile.roles();
-    if task.role_outputs.len() > roles.len()
+    let review_state_valid = match task.failure_code {
+        Some(OrchestrationFailureCode::ChangesRequested) => {
+            roles.contains(&OrchestrationRole::Reviewer)
+                && task.attempts > 1
+                && task.active_role == Some(OrchestrationRole::Primary)
+        }
+        Some(OrchestrationFailureCode::RevisionLimitReached) => {
+            roles.contains(&OrchestrationRole::Reviewer)
+                && task.attempts == profile.max_task_attempts
+                && task.state == OrchestrationTaskState::Blocked
+        }
+        Some(OrchestrationFailureCode::ReviewBlocked) => {
+            roles.contains(&OrchestrationRole::Reviewer)
+                && task.attempts > 0
+                && task.state == OrchestrationTaskState::Blocked
+        }
+        Some(OrchestrationFailureCode::VerificationBlocked) => {
+            roles.contains(&OrchestrationRole::Verifier)
+                && task.attempts > 0
+                && task.state == OrchestrationTaskState::Blocked
+        }
+        _ => true,
+    };
+    if !review_state_valid
+        || task.role_outputs.len() > roles.len()
         || task
             .role_outputs
             .iter()
@@ -1238,7 +1322,10 @@ fn valid_task_checkpoint(task: &TaskCheckpointV1, profile: &OrchestrationProfile
                 && task.role_outputs.len() < roles.len()
                 && task.active_role == roles.get(task.role_outputs.len()).copied()
                 && task.output_sha256.is_none()
-                && task.failure_code.is_none()
+                && matches!(
+                    task.failure_code,
+                    None | Some(OrchestrationFailureCode::ChangesRequested)
+                )
         }
         OrchestrationTaskState::Completed => {
             task.attempts > 0
@@ -1561,6 +1648,139 @@ mod tests {
                 OrchestrationRole::Verifier,
             ]
         );
+    }
+
+    // Written by 24ec2f04 using plan(false, 2), revision 4, start, begin_task(A1),
+    // complete_role(digest(1)), and to_canonical_json.
+    fn reviewer_checkpoint(plan: &OrchestrationPlanV1) -> OrchestrationCheckpointV1 {
+        plan.restore_checkpoint(
+            include_bytes!("../tests/fixtures/reviewer-v1.json"),
+            &project_id(),
+            4,
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn base_reviewer_checkpoint_continues_on_pass() {
+        let plan = plan(false, 2);
+        let mut checkpoint = reviewer_checkpoint(&plan);
+        checkpoint
+            .submit_role(
+                &plan,
+                3,
+                &task_id("A1"),
+                digest(2),
+                HostReviewResultV1::Pass,
+            )
+            .unwrap();
+        assert_eq!(checkpoint.tasks[0].state, OrchestrationTaskState::Completed);
+        assert_eq!(checkpoint.next_ready_task(), Some(&task_id("B1")));
+    }
+
+    #[test]
+    fn review_revision_clears_old_outputs_and_blocks_at_attempt_limit() {
+        let plan = plan(false, 2);
+        let mut checkpoint = reviewer_checkpoint(&plan);
+        let task = task_id("A1");
+        checkpoint
+            .submit_role(
+                &plan,
+                3,
+                &task,
+                digest(2),
+                HostReviewResultV1::ChangesRequested,
+            )
+            .unwrap();
+        assert_eq!(checkpoint.tasks[0].attempts, 2);
+        assert_eq!(
+            checkpoint.tasks[0].active_role,
+            Some(OrchestrationRole::Primary)
+        );
+        assert!(checkpoint.tasks[0].role_outputs.is_empty());
+        assert!(checkpoint.next_ready_task().is_none());
+        checkpoint
+            .submit_role(
+                &plan,
+                4,
+                &task,
+                digest(3),
+                HostReviewResultV1::NotApplicable,
+            )
+            .unwrap();
+        checkpoint
+            .submit_role(
+                &plan,
+                5,
+                &task,
+                digest(4),
+                HostReviewResultV1::ChangesRequested,
+            )
+            .unwrap();
+        assert_eq!(checkpoint.tasks[0].state, OrchestrationTaskState::Blocked);
+        assert_eq!(
+            checkpoint.tasks[0].failure_code,
+            Some(OrchestrationFailureCode::RevisionLimitReached)
+        );
+        assert_eq!(checkpoint.status, OrchestrationRunStatus::Failed);
+    }
+
+    #[test]
+    fn blocked_review_cannot_release_dependants() {
+        let plan = plan(false, 2);
+        let mut checkpoint = reviewer_checkpoint(&plan);
+        checkpoint
+            .submit_role(
+                &plan,
+                3,
+                &task_id("A1"),
+                digest(2),
+                HostReviewResultV1::Blocked,
+            )
+            .unwrap();
+        assert_eq!(
+            checkpoint.tasks[0].failure_code,
+            Some(OrchestrationFailureCode::ReviewBlocked)
+        );
+        assert!(
+            checkpoint
+                .tasks
+                .iter()
+                .all(|task| task.state == OrchestrationTaskState::Blocked
+                    && task.output_sha256.is_none())
+        );
+    }
+
+    #[test]
+    fn verification_can_block_a_passed_review() {
+        let mut profile = profile(false, 2);
+        profile.execution_mode = OrchestrationExecutionMode::Triad;
+        profile.verifier_backend = profile.reviewer_backend.clone();
+        let plan = OrchestrationPlanV1::try_new(graph(), profile).unwrap();
+        let mut checkpoint = plan.new_checkpoint(run_id(), project_id(), 4).unwrap();
+        let task = task_id("A1");
+        checkpoint.start(&plan, 0).unwrap();
+        checkpoint.begin_task(&plan, 1, &task).unwrap();
+        checkpoint
+            .submit_role(
+                &plan,
+                2,
+                &task,
+                digest(1),
+                HostReviewResultV1::NotApplicable,
+            )
+            .unwrap();
+        checkpoint
+            .submit_role(&plan, 3, &task, digest(2), HostReviewResultV1::Pass)
+            .unwrap();
+        checkpoint
+            .submit_role(&plan, 4, &task, digest(3), HostReviewResultV1::Blocked)
+            .unwrap();
+        assert_eq!(
+            checkpoint.tasks[0].failure_code,
+            Some(OrchestrationFailureCode::VerificationBlocked)
+        );
+        assert_eq!(checkpoint.tasks[0].state, OrchestrationTaskState::Blocked);
     }
 
     #[test]

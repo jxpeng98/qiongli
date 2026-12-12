@@ -552,11 +552,25 @@ impl FullMcpServer {
                     return json_rpc_error(Some(id), -32602, "Invalid orchestration arguments");
                 }
             };
-        let handoff = match service.current_host_handoff(&reference, host) {
+        let (handoff, reviews) = match service.current_host_handoff(&reference, host) {
             Ok(handoff) => handoff,
             Err(error) => {
                 return tool_error(id, error.reason_code(), "orchestration operation failed");
             }
+        };
+        let Some(handoff) = handoff else {
+            // A terminal read has no active digest. Return only the closed reason and bound.
+            let mut error = tool_error(
+                id,
+                "host-handoff-not-active",
+                "orchestration operation blocked",
+            );
+            if let Some(review) = reviews.first() {
+                let body = &mut error["result"]["structuredContent"];
+                body["reason_code"] = json!(review.reason_code);
+                body["maxAttempts"] = json!(review.max_attempts);
+            }
+            return error;
         };
         if handoff.digest().ok().as_deref() != Some(&handoff_sha256) {
             return tool_error(
@@ -609,7 +623,10 @@ impl FullMcpServer {
                 return tool_error(id, reason_code, "host evidence ledger is unavailable");
             }
         };
-        let visible_result = attach_host_evidence(result, &evidence, &handoff_sha256);
+        let mut visible_result = attach_host_evidence(result, &evidence, &handoff_sha256);
+        if !reviews.is_empty() {
+            visible_result["qiongliOrchestration"]["reviews"] = json!(reviews);
+        }
         tool_result_with_meta(
             id,
             visible_result,

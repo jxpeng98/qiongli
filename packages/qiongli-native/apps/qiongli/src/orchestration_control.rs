@@ -3,9 +3,9 @@
     reason = "direct-provider orchestration is retained only as non-default experimental evidence"
 )]
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, VecDeque};
 use std::fmt::{self, Debug, Formatter};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use qiongli_config::{GlobalSettings, SecretStore};
 use qiongli_content::EmbeddedContent;
@@ -15,11 +15,11 @@ use qiongli_execution::{
     EmbeddedWorkflowRoleInputBuilder, ExecutionProfile, HostCandidateEnvelopeV1,
     HostCandidateKindV1, HostEvidenceReferenceV1, HostExecutionLimitsV1, HostRuntimeDescriptorV1,
     InProcessToolHost, OpenAiBackendConfigV1, OpenAiResponsesBackend, OrchestrationCheckpointStore,
-    OrchestrationExecutionMode, OrchestrationHandoffV1, OrchestrationPlanV1,
-    OrchestrationProfileV1, OrchestrationRole, OrchestrationRunStatus, OrchestrationStepOutcome,
-    OrchestrationTaskExecutor, OrchestrationTaskGraphV1, OrchestrationTaskId,
-    OrchestrationTaskState, ProjectExecutionScope, RedactionPolicyV1, RunId, ToolId,
-    WorkerBarrierFailurePolicy, WorkerBarrierStatus, WorkerMergePolicy,
+    OrchestrationExecutionMode, OrchestrationFailureCode, OrchestrationHandoffV1,
+    OrchestrationPlanV1, OrchestrationProfileV1, OrchestrationRole, OrchestrationRunStatus,
+    OrchestrationStepOutcome, OrchestrationTaskExecutor, OrchestrationTaskGraphV1,
+    OrchestrationTaskId, OrchestrationTaskState, ProjectExecutionScope, RedactionPolicyV1, RunId,
+    ToolId, WorkerBarrierFailurePolicy, WorkerBarrierStatus, WorkerMergePolicy,
     WorkerOrchestrationAgentPhase, WorkerOrchestrationCheckpointStore, WorkerOrchestrationExecutor,
     WorkerOrchestrationMode, WorkerOrchestrationPlanV1, WorkerOrchestrationRunStatus,
     WorkerOrchestrationStepOutcome, WorkerSpecV1, WorkerStatus, openai_backend_status,
@@ -170,6 +170,38 @@ pub(crate) struct HostOrchestrationStepViewV1 {
     pub handoff: Option<OrchestrationHandoffV1>,
     pub handoff_sha256: Option<String>,
     pub accepted_candidate_sha256: Option<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub reviews: Vec<ReviewDecision>,
+}
+
+#[derive(Clone, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ReviewDecision {
+    task_id: OrchestrationTaskId,
+    state: OrchestrationTaskState,
+    pub(crate) reason_code: OrchestrationFailureCode,
+    attempt: u8,
+    pub(crate) max_attempts: u8,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    feedback: Option<String>,
+}
+
+impl Debug for ReviewDecision {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("ReviewDecision")
+            .field("reason_code", &self.reason_code)
+            .finish_non_exhaustive()
+    }
+}
+
+struct ReviewNote {
+    project_id: ProjectId,
+    run_id: RunId,
+    reason: OrchestrationFailureCode,
+    attempt: u8,
+    task_id: OrchestrationTaskId,
+    feedback: String,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
@@ -274,6 +306,8 @@ pub(crate) enum WorkerOrchestrationControlAction {
 #[derive(Clone)]
 pub(crate) struct FullOrchestrationService {
     projects: ProjectStateService,
+    // As with evidence, private review text is local to the current Host session.
+    notes: Arc<Mutex<VecDeque<ReviewNote>>>,
     graph: OrchestrationTaskGraphV1,
     host_input_builder: Arc<EmbeddedWorkflowHostHandoffBuilder>,
     host_allowed_tool_ids: Vec<ToolId>,
@@ -318,6 +352,7 @@ impl FullOrchestrationService {
                 .map_err(|error| FullOrchestrationError::new(error.reason_code()))?;
         Ok(Self {
             projects,
+            notes: Arc::default(),
             graph,
             host_input_builder: Arc::new(host_input_builder),
             host_allowed_tool_ids,
@@ -470,11 +505,62 @@ impl FullOrchestrationService {
         &self,
         reference: &OrchestrationRunReference,
         host: HostRuntimeDescriptorV1,
-    ) -> Result<OrchestrationHandoffV1, FullOrchestrationError> {
+    ) -> Result<(Option<OrchestrationHandoffV1>, Vec<ReviewDecision>), FullOrchestrationError> {
         self.verify_host_ready(&host)?;
         let (plan, persisted) = self.resolve_run(reference)?;
         self.verify_host_binding(&plan, &host)?;
-        self.issue_host_handoff(&plan, &persisted, host)
+        let checkpoint = persisted.checkpoint();
+        let reviews = self.reviews(&plan, checkpoint);
+        if checkpoint.status == OrchestrationRunStatus::Failed && !reviews.is_empty() {
+            return Ok((None, reviews));
+        }
+        let handoff = self.issue_host_handoff(&plan, &persisted, host)?;
+        Ok((Some(handoff), reviews))
+    }
+
+    fn reviews(
+        &self,
+        plan: &OrchestrationPlanV1,
+        checkpoint: &qiongli_execution::OrchestrationCheckpointV1,
+    ) -> Vec<ReviewDecision> {
+        use OrchestrationFailureCode as Failure;
+        let notes = self.notes.lock().ok();
+        checkpoint
+            .tasks
+            .iter()
+            .filter_map(|task| {
+                let reason_code = task.failure_code?;
+                if !matches!(
+                    reason_code,
+                    Failure::ChangesRequested
+                        | Failure::RevisionLimitReached
+                        | Failure::ReviewBlocked
+                        | Failure::VerificationBlocked
+                ) {
+                    return None;
+                }
+                let feedback = notes
+                    .as_ref()
+                    .and_then(|notes| {
+                        notes.iter().rev().find(|note| {
+                            note.project_id == checkpoint.project_id
+                                && note.run_id == checkpoint.run_id
+                                && note.task_id == task.task_id
+                                && note.reason == reason_code
+                                && note.attempt == task.attempts
+                        })
+                    })
+                    .map(|note| note.feedback.clone());
+                Some(ReviewDecision {
+                    task_id: task.task_id.clone(),
+                    state: task.state,
+                    reason_code,
+                    attempt: task.attempts,
+                    max_attempts: plan.profile().max_task_attempts,
+                    feedback,
+                })
+            })
+            .collect()
     }
 
     pub(crate) fn submit_host(
@@ -511,21 +597,51 @@ impl FullOrchestrationService {
             .ok_or_else(|| FullOrchestrationError::new("host-handoff-not-active"))?;
         let mut next_checkpoint = checkpoint.clone();
         next_checkpoint
-            .complete_role(
+            .submit_role(
                 &plan,
                 checkpoint.generation,
                 &active_task.task_id,
                 accepted_candidate_sha256.clone(),
+                candidate.review_result,
             )
             .map_err(|error| FullOrchestrationError::new(error.reason_code()))?;
         let persisted = OrchestrationCheckpointStore::new(self.projects.clone())
             .replace(&plan, &persisted, next_checkpoint)
             .map_err(|error| FullOrchestrationError::new(error.reason_code()))?;
+        let outcome = match persisted
+            .checkpoint()
+            .tasks
+            .iter()
+            .find(|task| task.task_id == candidate.task_id)
+            .and_then(|task| task.failure_code.map(|code| (code, task.attempts)))
+        {
+            Some((reason, attempt)) => {
+                if let Ok(mut notes) = self.notes.lock() {
+                    if notes.len() == 128 {
+                        notes.pop_front();
+                    }
+                    notes.push_back(ReviewNote {
+                        project_id: candidate.project_id.clone(),
+                        reason,
+                        attempt,
+                        run_id: candidate.run_id.clone(),
+                        task_id: candidate.task_id.clone(),
+                        feedback: candidate.content.chars().take(1024).collect(),
+                    });
+                }
+                if reason == OrchestrationFailureCode::ChangesRequested {
+                    "changes-requested"
+                } else {
+                    "blocked"
+                }
+            }
+            None => "candidate-accepted",
+        };
         self.advance_host(
             &plan,
             persisted,
             host,
-            "candidate-accepted",
+            outcome,
             Some(accepted_candidate_sha256),
         )
     }
@@ -606,6 +722,7 @@ impl FullOrchestrationService {
             handoff,
             handoff_sha256,
             accepted_candidate_sha256,
+            reviews: self.reviews(plan, persisted.checkpoint()),
         })
     }
 

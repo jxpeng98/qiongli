@@ -2073,3 +2073,159 @@ fn hidden_compatibility_arguments_match_canonical_results() {
     }
     assert_eq!(checked, 13);
 }
+
+fn host_project(fixture: &Fixture) -> (ProjectStateService, qiongli_project::ProjectId) {
+    let config = resolve_config_root(Some(fixture.config_root.as_os_str()), &fixture.home).unwrap();
+    let projects = ProjectStateService::new(config);
+    let create = projects
+        .preview_create(
+            fixture.root.join("review-project"),
+            ProjectRegistrationOptions::new("Review", ProjectKind::Article),
+            1,
+        )
+        .unwrap();
+    projects
+        .apply(
+            &create,
+            &ApprovedProjectMutation::new(create.preview().plan_digest.clone(), true),
+            1,
+        )
+        .unwrap();
+    (projects, create.preview().project_id.clone())
+}
+
+fn host_reference(step: &Value, revision: u64) -> Value {
+    json!({
+        "projectId": step["handoff"]["projectId"],
+        "expectedProjectRevision": revision,
+        "runId": step["run"]["runId"],
+        "expectedGeneration": step["run"]["generation"],
+        "expectedDocumentSha256": step["run"]["documentSha256"],
+        "host": ready_codex_host(),
+    })
+}
+
+#[test]
+fn host_review_reissues_primary_then_reports_block_in_next_and_read() {
+    use qiongli_execution::HostReviewResultV1::{Blocked, ChangesRequested, NotApplicable};
+    let fixture = Fixture::new();
+    let (projects, project_id) = host_project(&fixture);
+    let mut child =
+        spawn_with_executable_busy_retry(&mut fixture.command_with_profile("full")).unwrap();
+    let mut stdin = child.stdin.take().unwrap();
+    let mut stdout = BufReader::new(child.stdout.take().unwrap());
+    exchange_rpc(&mut stdout, &mut stdin, &rpc(1, "initialize", json!({})));
+    let mut sequence = 1;
+    let mut call = |name: &str, args: Value| {
+        sequence += 1;
+        let message = tool_call(sequence, &format!("qiongli_orchestration_{name}"), args);
+        let reply = exchange_rpc(&mut stdout, &mut stdin, &message);
+        assert!(
+            reply.get("error").is_none() && reply["result"]["isError"] != true,
+            "{reply}"
+        );
+        reply["result"]["structuredContent"].clone()
+    };
+    let mut step = call(
+        "start",
+        json!({
+            "projectId": project_id, "expectedProjectRevision": 1, "executionMode": "duo",
+            "host": ready_codex_host()
+        }),
+    );
+    let mut last_digest = Value::Null;
+    for (task, verdict) in [
+        ("A1", NotApplicable),
+        ("A1", ChangesRequested),
+        ("A1", NotApplicable),
+        ("A1", Blocked),
+        ("L1", NotApplicable),
+        ("L1", Blocked),
+        ("M1", NotApplicable),
+        ("M1", Blocked),
+    ] {
+        step = call("next", host_reference(&step, 1));
+        assert_eq!(step["handoff"]["taskId"], task);
+        last_digest = step["handoffSha256"].clone();
+        let handoff: OrchestrationHandoffV1 =
+            serde_json::from_value(step["handoff"].clone()).unwrap();
+        let mut read = host_reference(&step, 1);
+        read["handoffSha256"] = step["handoffSha256"].clone();
+        read["toolName"] = json!("qiongli_project_read");
+        read["toolArguments"] = json!({"project_id": project_id});
+        let result = call("read", read);
+        if task == "L1" {
+            let review = &result["qiongliOrchestration"]["reviews"][0];
+            assert_eq!(review["state"], "blocked");
+            assert_eq!(review["feedback"], "Blocked detail canary");
+        }
+        let evidence: HostEvidenceReferenceV1 =
+            serde_json::from_value(result["qiongliOrchestration"]["evidence"].clone()).unwrap();
+        let facts = vec![evidence.result_sha256.clone()];
+        let candidate = HostCandidateEnvelopeV1::try_new(
+            &handoff,
+            if verdict == Blocked {
+                "Blocked detail canary"
+            } else {
+                "Review detail canary"
+            },
+            vec![evidence],
+            facts,
+            verdict,
+            vec![],
+            vec![],
+        )
+        .unwrap();
+        let mut submit = host_reference(&step, 1);
+        submit["candidate"] = json!(candidate);
+        step = call("submit", submit);
+        assert_eq!(step["run"]["completedTaskCount"], 0);
+        if verdict == ChangesRequested {
+            let revision = call("next", host_reference(&step, 1));
+            assert_eq!(revision["handoff"]["taskId"], "A1");
+            assert_eq!(revision["handoff"]["role"], "primary");
+            assert_eq!(revision["handoff"]["attempt"], 2);
+            assert_eq!(revision["reviews"][0]["feedback"], "Review detail canary");
+        }
+    }
+    assert_eq!(step["outcome"], "blocked");
+    let mut reference = host_reference(&step, 1);
+    reference["projectId"] = json!(project_id);
+    let next = call("next", reference.clone());
+    assert!(next["handoff"].is_null());
+    assert_eq!(
+        next["reviews"][0]["reasonCode"],
+        "orchestration-review-blocked"
+    );
+    reference["handoffSha256"] = last_digest;
+    reference["toolName"] = json!("qiongli_project_read");
+    reference["toolArguments"] = json!({"project_id": project_id});
+    let read = tool_call(91, "qiongli_orchestration_read", reference.clone());
+    let rejected = exchange_rpc(&mut stdout, &mut stdin, &read);
+    let error = &rejected["result"]["structuredContent"];
+    assert_eq!(error["reason_code"], "orchestration-review-blocked");
+    assert_eq!(error["maxAttempts"], 2);
+    assert_eq!(rejected["result"]["isError"], true);
+    assert!(error.get("qiongliOrchestration").is_none());
+    assert!(!rejected.to_string().contains("canary"));
+    drop(stdin);
+    assert!(child.wait().unwrap().success());
+    let document = projects
+        .read_orchestration_checkpoint(&project_id, 1, step["run"]["runId"].as_str().unwrap())
+        .unwrap()
+        .unwrap();
+    assert!(!String::from_utf8_lossy(document.bytes()).contains("canary"));
+    let (_, restarted) = full_tool_response(
+        &fixture,
+        92,
+        "qiongli_orchestration_read",
+        reference.clone(),
+    );
+    assert_eq!(restarted["result"]["structuredContent"], *error);
+    reference["expectedGeneration"] = json!(1);
+    let (_, stale) = full_tool_response(&fixture, 93, "qiongli_orchestration_read", reference);
+    assert_eq!(
+        stale["result"]["structuredContent"]["reason_code"],
+        "orchestration-run-reference-stale"
+    );
+}
