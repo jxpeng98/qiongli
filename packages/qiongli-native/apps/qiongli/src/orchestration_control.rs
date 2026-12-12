@@ -72,6 +72,15 @@ pub(crate) struct OrchestrationDoctorViewV1 {
     pub reason_codes: Vec<&'static str>,
 }
 
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct McpRunList<T> {
+    #[serde(flatten)]
+    list: T,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    unavailable_runs: Vec<qiongli_execution::UnavailableRun>,
+}
+
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct OrchestrationRunListViewV1 {
@@ -406,19 +415,33 @@ impl FullOrchestrationService {
         project_id: &ProjectId,
         expected_project_revision: u64,
     ) -> Result<OrchestrationRunListViewV1, FullOrchestrationError> {
+        self.list_mcp_runs(project_id, expected_project_revision)
+            .map(|view| view.list)
+    }
+
+    pub(crate) fn list_mcp_runs(
+        &self,
+        project_id: &ProjectId,
+        expected_project_revision: u64,
+    ) -> Result<McpRunList<OrchestrationRunListViewV1>, FullOrchestrationError> {
         self.verify_project(project_id, expected_project_revision)?;
         let store = OrchestrationCheckpointStore::new(self.projects.clone());
-        let runs = store
+        let discovered = store
             .discover(&self.graph, project_id, expected_project_revision)
-            .map_err(|error| FullOrchestrationError::new(error.reason_code()))?
+            .map_err(|error| FullOrchestrationError::new(error.reason_code()))?;
+        let runs = discovered
+            .runs
             .into_iter()
             .map(|run| summarize_run(run.plan(), run.persisted()))
             .collect();
-        Ok(OrchestrationRunListViewV1 {
-            schema_version: ORCHESTRATION_VIEW_SCHEMA_VERSION,
-            project_id: project_id.clone(),
-            expected_project_revision,
-            runs,
+        Ok(McpRunList {
+            list: OrchestrationRunListViewV1 {
+                schema_version: ORCHESTRATION_VIEW_SCHEMA_VERSION,
+                project_id: project_id.clone(),
+                expected_project_revision,
+                runs,
+            },
+            unavailable_runs: discovered.unavailable,
         })
     }
 
@@ -651,18 +674,32 @@ impl FullOrchestrationService {
         project_id: &ProjectId,
         expected_project_revision: u64,
     ) -> Result<WorkerOrchestrationRunListViewV1, FullOrchestrationError> {
+        self.list_mcp_worker_runs(project_id, expected_project_revision)
+            .map(|view| view.list)
+    }
+
+    pub(crate) fn list_mcp_worker_runs(
+        &self,
+        project_id: &ProjectId,
+        expected_project_revision: u64,
+    ) -> Result<McpRunList<WorkerOrchestrationRunListViewV1>, FullOrchestrationError> {
         self.verify_project(project_id, expected_project_revision)?;
-        let runs = WorkerOrchestrationCheckpointStore::new(self.projects.clone())
+        let discovered = WorkerOrchestrationCheckpointStore::new(self.projects.clone())
             .discover(project_id, expected_project_revision)
-            .map_err(|error| FullOrchestrationError::new(error.reason_code()))?
+            .map_err(|error| FullOrchestrationError::new(error.reason_code()))?;
+        let runs = discovered
+            .runs
             .into_iter()
             .map(|run| summarize_worker_run(run.plan(), run.persisted()))
             .collect();
-        Ok(WorkerOrchestrationRunListViewV1 {
-            schema_version: ORCHESTRATION_VIEW_SCHEMA_VERSION,
-            project_id: project_id.clone(),
-            expected_project_revision,
-            runs,
+        Ok(McpRunList {
+            list: WorkerOrchestrationRunListViewV1 {
+                schema_version: ORCHESTRATION_VIEW_SCHEMA_VERSION,
+                project_id: project_id.clone(),
+                expected_project_revision,
+                runs,
+            },
+            unavailable_runs: discovered.unavailable,
         })
     }
 
@@ -1215,6 +1252,8 @@ impl FullOrchestrationService {
                 reference.expected_project_revision,
             )
             .map_err(|error| FullOrchestrationError::new(error.reason_code()))?
+            .available_for(&reference.run_id)
+            .map_err(FullOrchestrationError::new)?
             .into_iter()
             .find(|run| run.persisted().checkpoint().run_id == reference.run_id)
             .ok_or_else(|| FullOrchestrationError::new("orchestration-run-not-found"))?;
@@ -1252,6 +1291,8 @@ impl FullOrchestrationService {
         let run = WorkerOrchestrationCheckpointStore::new(self.projects.clone())
             .discover(&reference.project_id, reference.expected_project_revision)
             .map_err(|error| FullOrchestrationError::new(error.reason_code()))?
+            .available_for(&reference.run_id)
+            .map_err(FullOrchestrationError::new)?
             .into_iter()
             .find(|run| run.persisted().checkpoint().run_id == reference.run_id)
             .ok_or_else(|| FullOrchestrationError::new("worker-orchestration-run-not-found"))?;
@@ -1922,6 +1963,22 @@ mod tests {
             .collect::<Vec<_>>()
             .join("\n");
         assert!(rendered.contains("research-question"));
+    }
+
+    #[test]
+    fn damaged_checkpoints_are_visible_only_in_the_extended_mcp_view() {
+        let f = Fixture::new();
+        let id = format!("run_{}", "a".repeat(32));
+        f.projects
+            .replace_orchestration_checkpoint(&f.project_id, 1, &id, None, b"{}")
+            .unwrap();
+        let desktop = serde_json::to_value(f.service.list_runs(&f.project_id, 1).unwrap()).unwrap();
+        let mut mcp =
+            serde_json::to_value(f.service.list_mcp_runs(&f.project_id, 1).unwrap()).unwrap();
+        assert_eq!(mcp["unavailableRuns"][0]["runId"], id);
+        mcp.as_object_mut().unwrap().remove("unavailableRuns");
+        assert_eq!(desktop, mcp);
+        assert_eq!(desktop.as_object().unwrap().len(), 4);
     }
 
     #[test]

@@ -2229,3 +2229,157 @@ fn host_review_reissues_primary_then_reports_block_in_next_and_read() {
         "orchestration-run-reference-stale"
     );
 }
+
+fn refresh_host_project(
+    fixture: &Fixture,
+    projects: &ProjectStateService,
+    project_id: &qiongli_project::ProjectId,
+) {
+    fs::write(
+        fixture
+            .root
+            .join("review-project/context/research_state.md"),
+        "Updated question\n",
+    )
+    .unwrap();
+    let refresh = projects.preview_refresh(project_id, 2).unwrap();
+    projects
+        .apply(
+            &refresh,
+            &ApprovedProjectMutation::new(refresh.preview().plan_digest.clone(), true),
+            2,
+        )
+        .unwrap();
+}
+
+#[test]
+fn stale_and_invalid_runs_do_not_hide_active_runs_or_accept_mutations() {
+    let fixture = Fixture::new();
+    let (projects, project_id) = host_project(&fixture);
+    let call = |name: &str, args: Value| {
+        let (_, reply) =
+            full_tool_response(&fixture, 1, &format!("qiongli_orchestration_{name}"), args);
+        assert!(reply.get("error").is_none(), "{reply}");
+        reply["result"]["structuredContent"].clone()
+    };
+    let start = |revision: u64| {
+        call(
+            "start",
+            json!({
+                "projectId": project_id, "expectedProjectRevision": revision,
+                "executionMode": "duo", "host": ready_codex_host(),
+            }),
+        )
+    };
+    let first = start(1);
+    let id = first["run"]["runId"].as_str().unwrap();
+    let original = projects
+        .read_orchestration_checkpoint(&project_id, 1, id)
+        .unwrap()
+        .unwrap();
+    let mut read = host_reference(&first, 1);
+    read["handoffSha256"] = first["handoffSha256"].clone();
+    read["toolName"] = json!("qiongli_project_read");
+    read["toolArguments"] = json!({"project_id": project_id});
+    let response = call("read", read);
+    let evidence: HostEvidenceReferenceV1 =
+        serde_json::from_value(response["qiongliOrchestration"]["evidence"].clone()).unwrap();
+    let facts = vec![evidence.result_sha256.clone()];
+    let handoff = serde_json::from_value(first["handoff"].clone()).unwrap();
+    let candidate = HostCandidateEnvelopeV1::try_new(
+        &handoff,
+        "Stale candidate",
+        vec![evidence],
+        facts,
+        qiongli_execution::HostReviewResultV1::NotApplicable,
+        vec![],
+        vec![],
+    )
+    .unwrap();
+    refresh_host_project(&fixture, &projects, &project_id);
+    let invalid_id = format!("run_{}", "b".repeat(32));
+    projects
+        .replace_orchestration_checkpoint(&project_id, 2, &invalid_id, None, b"{")
+        .unwrap();
+    projects
+        .replace_worker_orchestration_checkpoint(&project_id, 2, &invalid_id, None, b"{")
+        .unwrap();
+    let second = start(2);
+    assert_eq!(second["outcome"], "handoff-issued");
+    let query = json!({"projectId": project_id, "expectedProjectRevision": 2});
+    let listing = call("runs", query.clone());
+    assert_eq!(listing["runs"].as_array().unwrap().len(), 1);
+    assert_eq!(listing["runs"][0]["runId"], second["run"]["runId"]);
+    assert_eq!(listing["runs"][0]["status"], "running");
+    let unavailable = listing["unavailableRuns"].as_array().unwrap();
+    assert!(unavailable.contains(&json!({
+        "runId": id, "status": "stale", "reasonCode": "orchestration-checkpoint-binding-mismatch"
+    })));
+    assert!(unavailable.contains(&json!({
+        "runId": invalid_id, "status": "invalid", "reasonCode": "orchestration-json-invalid"
+    })));
+    let (_, worker) = full_tool_response(&fixture, 1, "qiongli_worker_orchestration_runs", query);
+    assert_eq!(
+        worker["result"]["structuredContent"]["unavailableRuns"][0]["status"],
+        "invalid"
+    );
+    for tool in ["next", "submit", "action"] {
+        let mut request = host_reference(&first, 2);
+        if tool == "action" {
+            request.as_object_mut().unwrap().remove("host");
+            request["action"] = json!("cancel");
+        }
+        if tool == "submit" {
+            request["candidate"] = json!(candidate);
+        }
+        assert_eq!(
+            call(tool, request)["reason_code"],
+            "orchestration-checkpoint-binding-mismatch",
+            "{tool}"
+        );
+        let unchanged = projects
+            .read_orchestration_checkpoint(&project_id, 2, id)
+            .unwrap()
+            .unwrap();
+        assert_eq!(unchanged.bytes(), original.bytes());
+    }
+}
+
+#[test]
+fn stale_and_invalid_checkpoints_still_count_towards_limit() {
+    let fixture = Fixture::new();
+    let (projects, project_id) = host_project(&fixture);
+    let start = |revision: u64| {
+        let (_, reply) = full_tool_response(
+            &fixture,
+            1,
+            "qiongli_orchestration_start",
+            json!({
+                "projectId": project_id, "expectedProjectRevision": revision,
+                "executionMode": "duo", "host": ready_codex_host()
+            }),
+        );
+        reply["result"]["structuredContent"].clone()
+    };
+    assert_eq!(start(1)["outcome"], "handoff-issued");
+    refresh_host_project(&fixture, &projects, &project_id);
+    for index in 0..127 {
+        projects
+            .replace_orchestration_checkpoint(
+                &project_id,
+                2,
+                &format!("run_{index:032x}"),
+                None,
+                b"{",
+            )
+            .unwrap();
+    }
+    assert_eq!(start(2)["reason_code"], "project-document-too-large");
+    assert_eq!(
+        projects
+            .list_orchestration_checkpoints(&project_id, 2)
+            .unwrap()
+            .len(),
+        128
+    );
+}

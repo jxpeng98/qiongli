@@ -495,7 +495,7 @@ impl FullMcpServer {
                     }
                 };
                 service
-                    .list_runs(&project_id, revision)
+                    .list_mcp_runs(&project_id, revision)
                     .and_then(serialize_orchestration)
             }
             OrchestrationControlTool::Action => {
@@ -517,7 +517,7 @@ impl FullMcpServer {
                     }
                 };
                 service
-                    .list_worker_runs(&project_id, revision)
+                    .list_mcp_worker_runs(&project_id, revision)
                     .and_then(serialize_orchestration)
             }
             OrchestrationControlTool::WorkerAction => {
