@@ -4,11 +4,11 @@ This stage converts framing into an executable plan: design choices, measurement
 
 ## Canonical outputs (contract paths)
 
-- `C1` → `study_design.md`
+- `C1` → `study_design.md`, `design/method-diagnostic-report.md`, `design/validity-threat-matrix.md`
 - `C1_5` → `design/rival_hypotheses.md`
 - `C2` → `instruments/`
 - `C3` → `analysis_plan.md`, `design/variable_spec.md`
-- `C3_5` → `design/robustness_plan.md`
+- `C3_5` → `design/robustness_plan.md`, `design/method-diagnostic-report.md`, `design/validity-threat-matrix.md`
 - `C4` → `data_management_plan.md`, `design/dataset_plan.md`
 - `C5` → `preregistration.md`
 

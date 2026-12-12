@@ -10,6 +10,8 @@ inputs:
   - type: LearningOutcomeMap
     description: "Learning outcome coverage map"
 outputs:
+  - type: CitationPlan
+    artifact: "coursework/citation_plan.md"
   - type: CourseworkOutline
     artifact: "coursework/outline.md"
   - type: CourseworkClaimEvidencePlan

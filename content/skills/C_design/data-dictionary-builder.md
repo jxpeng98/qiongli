@@ -10,7 +10,7 @@ inputs:
     required: false
 outputs:
   - type: DataDictionary
-    artifact: "data_dictionary.md"
+    artifact: "design/data_dictionary.md"
 constraints:
   - "Every variable must have: name, label, type, valid range, coding scheme"
   - "Must flag derived/computed variables with formula"
@@ -37,7 +37,7 @@ Create structured data dictionaries defining every variable's name, type, range,
 
 ## Output (contract path)
 
-- `RESEARCH/[topic]/data_dictionary.md`
+- `RESEARCH/[topic]/design/data_dictionary.md`
 
 ## When to Use
 
@@ -145,7 +145,7 @@ Create a traceability table:
 
 ## Output Contract
 
-- `DataDictionary`: write `RESEARCH/[topic]/data_dictionary.md`.
+- `DataDictionary`: write `RESEARCH/[topic]/design/data_dictionary.md`.
 - Separate finding, interpretation, and implication in the final artifact.
 - Do not invent citations, data, sample sizes, statistical results, or reviewer comments.
 - Apply `references/academic-output-rubric.md` before finalizing scholarly prose or review artifacts.

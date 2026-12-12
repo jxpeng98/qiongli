@@ -71,7 +71,7 @@ For presentation work, lock audience, slide-evidence, oral-claim, and disclosure
 7. 配置 `references.bib`
 8. 预览：`npx slidev` → 导出 PDF：`npx slidev export`
 
-**输出**: `RESEARCH/[topic]/presentation/slides.md` + `references.bib`
+**输出**: `RESEARCH/[topic]/presentation/slidev/` + `presentation/slides.bib`
 
 ### 4b. LaTeX Beamer（如果选择 Beamer）
 
@@ -84,7 +84,7 @@ For presentation work, lock audience, slide-evidence, oral-claim, and disclosure
 5. 配置 BibLaTeX 引文（\textcite, \parencite）
 6. 编译：`latexmk -pdf slides.tex`
 
-**输出**: `RESEARCH/[topic]/presentation/slides.tex` + `references.bib`
+**输出**: `RESEARCH/[topic]/presentation/beamer/` + `presentation/slides.bib`
 
 ### 4c. PowerPoint（如果选择 PPTX）
 

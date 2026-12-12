@@ -13,9 +13,9 @@ inputs:
     required: false
 outputs:
   - type: BeamerDeck
-    artifact: "presentation/slides.tex"
+    artifact: "presentation/beamer/"
   - type: BibTeXFile
-    artifact: "presentation/references.bib"
+    artifact: "presentation/slides.bib"
 constraints:
   - "Must compile with standard LaTeX distribution (TeX Live / MiKTeX)"
   - "Must use BibLaTeX for citation management"
@@ -42,8 +42,8 @@ Generate a LaTeX Beamer presentation with theme selection, BibLaTeX citations, a
 
 ## Output (contract path)
 
-- `RESEARCH/[topic]/presentation/slides.tex`
-- `RESEARCH/[topic]/presentation/references.bib`
+- `RESEARCH/[topic]/presentation/beamer/`
+- `RESEARCH/[topic]/presentation/slides.bib`
 
 ## When to Use
 
@@ -100,7 +100,7 @@ Generate a LaTeX Beamer presentation with theme selection, BibLaTeX citations, a
 
 % ── Citations ──
 \usepackage[backend=biber,style=authoryear,maxcitenames=2]{biblatex}
-\addbibresource{references.bib}
+\addbibresource{../slides.bib}
 
 % ── Metadata ──
 \title[Short Title]{Full Paper Title: With Subtitle}
@@ -392,8 +392,10 @@ xelatex slides.tex
 
 ## Output Contract
 
-- `BeamerDeck`: write `RESEARCH/[topic]/presentation/slides.tex`.
-- `BibTeXFile`: write `RESEARCH/[topic]/presentation/references.bib`.
+Run deck commands from the deck directory with `slides.tex` as the entry file.
+
+- `BeamerDeck`: write `RESEARCH/[topic]/presentation/beamer/`.
+- `BibTeXFile`: write `RESEARCH/[topic]/presentation/slides.bib`.
 - Separate finding, interpretation, and implication in the final artifact.
 - Do not invent citations, data, sample sizes, statistical results, or reviewer comments.
 - Apply `references/academic-output-rubric.md` before finalizing scholarly prose or review artifacts.
@@ -404,7 +406,7 @@ The Beamer deck is **ready** when:
 
 - [ ] Compiles without errors: `pdflatex` + `biber` + `pdflatex` × 2
 - [ ] Theme selected and consistently applied
-- [ ] All citations resolve via BibLaTeX + `references.bib`
+- [ ] All citations resolve via BibLaTeX + `../slides.bib`
 - [ ] Figures included with correct paths and sizing
 - [ ] Tables use `booktabs` formatting
 - [ ] Math renders correctly (no package conflicts)

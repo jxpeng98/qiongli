@@ -115,26 +115,8 @@ operation; do not interpret every use of “review” as a systematic review or 
 ## Claude Code
 
 - `/qiongli` -> unified entry router that delegates by user intent
-- `A1–A5` -> `/paper` (master router picks framing tasks)
-- `A3` -> `/build-framework`
-- `A4` -> `/find-gap`
-- `B1` -> `/lit-review`
-- `B2` -> `/paper-read`
-- `B4` -> `/academic-write related-work [topic]`
-- `C1–C5` -> `/study-design`
-- `D1–D3` -> `/ethics-check`
-- `E1–E5` -> `/synthesize`
-- `F2` -> `/academic-write [section] [topic]`
-- `F3` -> `/paper-write`
-- `G1–G4` -> `/submission-prep` (reporting checks)
-- `H1` -> `/submission-prep`
-- `H2` -> `/rebuttal`
-- `H3–H4` -> `/paper` (peer-review simulation, fatal-flaw)
-- `I1–I8` -> `/code-build`
-- `J1–J4` -> `/proofread`
-- `K1–K4` -> `/academic-present`
-- `L1–L7` -> `/coursework`
-- `M1–M7` -> `/dissertation`
+- Look up every Task ID in `references/task-routes.md`. Use its workflow
+  and required skills across Hosts, including for direct requests.
 - Natural academic requests should route to the same task IDs even when the user
   does not type the command wrapper.
 - If the request is ambiguous, use the Ambiguity Trigger before drafting.

@@ -5,6 +5,7 @@ description: "Draft or revise a research paragraph, section, or proposal while p
 # Academic Writing
 
 Draft or revise the requested section using the supplied evidence and constraints.
+For `B4` related work or `D2` ethics statements, keep that task’s skills and outputs.
 Canonical Task ID: `F2` single-section writing. A direct paragraph edit can stay
 in chat; it does not require a project or claim completion of a formal F2 run.
 

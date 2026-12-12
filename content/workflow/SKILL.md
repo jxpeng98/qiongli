@@ -92,7 +92,7 @@ For coverage by paper type, see `references/coverage-matrix.md`.
 
 Workflow names below are optional Host shortcuts, not native `qiongli` CLI
 subcommands. For an explicit workflow, read `workflows/<name>.md`. For a Task ID,
-use `workflows/paper.md` and the canonical contract; IDs and paths stay stable.
+read only `references/task-routes.md` for the workflow, required skills and outputs.
 
 Codex Plugins also expose generated `$qiongli-<workflow>` shortcuts, such as
 `$qiongli-paper-read` and `$qiongli-lit-review`. Each loads this shared Skill and
@@ -112,12 +112,13 @@ general entry; skill cards, references and templates are loaded only as needed.
 | Scope/map a literature or prepare another specified review type | `references/stage-B-literature.md`; use the declared review protocol and relevant cards |
 | Synthesize findings or meta-analysis | `workflows/synthesize.md` (E) |
 | Design a study or analysis plan | `workflows/study-design.md` (C) |
-| Ethics, consent or availability statement | `workflows/ethics-check.md` (D) |
-| Draft or revise a section/proposal | `workflows/academic-write.md` (F); full manuscript: `workflows/paper-write.md` |
+| Ethics or de-identification | `workflows/ethics-check.md` (D1, D3) |
+| Draft a section, proposal or availability statement | `workflows/academic-write.md` (F2, D2) |
+| Draft a full manuscript | `workflows/paper-write.md` (F3) |
 | Interpret results or effect sizes | `skills/F_writing/analysis-interpreter.md` or `skills/F_writing/effect-size-interpreter.md` |
 | Build, debug or review analysis code | `workflows/code-build.md` (tasks I1–I9) |
 | Proofread scholarly prose | `workflows/proofread.md` (J); preserve meaning, citations and required disclosure |
-| Submission package or rebuttal | `workflows/submission-prep.md` or `workflows/rebuttal.md` (H) |
+| Submission package or rebuttal | `workflows/submission-prep.md` (H1) or `workflows/rebuttal.md` (H2–H4) |
 | Explore venues early or adapt to a chosen journal/conference | `skills/A_framing/venue-analyzer.md` (A5) |
 | Recommend a journal from an existing draft | `skills/H_submission/journal-fit-recommender.md` (H5) |
 | Academic talk or slides | `workflows/academic-present.md` (K) |

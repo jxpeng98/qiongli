@@ -13,9 +13,9 @@ inputs:
     required: false
 outputs:
   - type: SlidevDeck
-    artifact: "presentation/slides.md"
+    artifact: "presentation/slidev/"
   - type: BibTeXFile
-    artifact: "presentation/references.bib"
+    artifact: "presentation/slides.bib"
 constraints:
   - "Must use slidev-theme-scholarly layouts and components"
   - "Must include working BibTeX citation integration"
@@ -42,8 +42,8 @@ Generate a ready-to-run Slidev presentation using slidev-theme-scholarly with ac
 
 ## Output (contract path)
 
-- `RESEARCH/[topic]/presentation/slides.md`
-- `RESEARCH/[topic]/presentation/references.bib`
+- `RESEARCH/[topic]/presentation/slidev/`
+- `RESEARCH/[topic]/presentation/slides.bib`
 
 ## When to Use
 
@@ -76,9 +76,8 @@ npm i -D @slidev/cli@latest slidev-theme-scholarly
 
 Generated structure:
 ```
-presentation/
+presentation/slidev/
 ├── slides.md            # Main slide deck
-├── references.bib       # BibTeX bibliography
 ├── package.json         # Dependencies
 └── public/              # Static assets (images, figures)
     └── figures/
@@ -392,7 +391,7 @@ layout: references
 
 # References
 
-<!-- Bibliography is auto-generated from references.bib -->
+<!-- Bibliography is auto-generated from ../slides.bib -->
 <!-- Only cited works (@citekey) appear automatically -->
 ```
 
@@ -403,7 +402,7 @@ For custom placement within a slide:
 
 ### Step 9: BibTeX Integration
 
-Create `references.bib` alongside `slides.md`:
+Create `../slides.bib` in the parent presentation directory:
 
 ```bibtex
 @article{smith2020,
@@ -460,8 +459,10 @@ npx sch doctor
 
 ## Output Contract
 
-- `SlidevDeck`: write `RESEARCH/[topic]/presentation/slides.md`.
-- `BibTeXFile`: write `RESEARCH/[topic]/presentation/references.bib`.
+Run deck commands from the deck directory with `slides.md` as the entry file.
+
+- `SlidevDeck`: write `RESEARCH/[topic]/presentation/slidev/`.
+- `BibTeXFile`: write `RESEARCH/[topic]/presentation/slides.bib`.
 - Separate finding, interpretation, and implication in the final artifact.
 - Do not invent citations, data, sample sizes, statistical results, or reviewer comments.
 - Apply `references/academic-output-rubric.md` before finalizing scholarly prose or review artifacts.
@@ -473,7 +474,7 @@ The Slidev deck is **ready** when:
 - [ ] Frontmatter configured: theme, authors, footer, preset
 - [ ] Every slide uses an appropriate scholarly layout
 - [ ] Assertions in titles; evidence in bodies
-- [ ] All inline citations resolve against `references.bib`
+- [ ] All inline citations resolve against `../slides.bib`
 - [ ] References slide uses `layout: references`
 - [ ] Figures in `/public/figures/` and referenced correctly
 - [ ] Speaker notes present for content slides (HTML comments)
@@ -485,7 +486,7 @@ The Slidev deck is **ready** when:
 
 | Pitfall | Problem | Fix |
 |---------|---------|-----|
-| Missing `references.bib` | Citations render as raw `@citekey` | Create bib file alongside slides.md |
+| Missing `../slides.bib` | Citations render as raw `@citekey` | Create the shared parent bibliography |
 | Wrong image path | Figure not found | Use `/figures/name.png` (relative to `public/`) |
 | Overusing `v-clicks` | Slow, clickety presentation | Only animate for comprehension |
 | No speaker notes | Presenter forgets key points | Add `<!-- notes -->` to every content slide |

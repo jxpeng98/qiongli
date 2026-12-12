@@ -8,6 +8,8 @@ inputs:
   - type: RQSet
     description: "Research question set when already drafted"
 outputs:
+  - type: MilestonePlan
+    artifact: "dissertation/milestone_plan.md"
   - type: DissertationPlan
     artifact: "dissertation/dissertation_plan.md"
 constraints:
@@ -53,6 +55,8 @@ Write `dissertation/dissertation_plan.md` with topic, level, research problem, m
 5. Mark missing handbook or supervisor requirements.
 
 ## Output Contract
+
+Also cover `dissertation/milestone_plan.md` for the applicable task.
 
 Write `RESEARCH/[topic]/dissertation/dissertation_plan.md`.
 

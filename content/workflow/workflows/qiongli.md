@@ -19,7 +19,7 @@ answer from the conversation without tools, resource reads, agents or files.
 State missing material; skip routing below until the user explicitly resumes
 execution, unless they limited the choice to one reply.
 
-Read `references/platform-routing.md` and `references/workflow-contract.md`
+For a known ID use `references/task-routes.md`. Otherwise read `references/platform-routing.md`
 before choosing a route. Do not treat this file as a separate workflow contract;
 it is a thin entrypoint that delegates to the existing canonical workflows.
 
@@ -42,7 +42,8 @@ it is a thin entrypoint that delegates to the existing canonical workflows.
    - study design, variables, robustness, or preregistration ->
      `workflows/study-design.md`
    - ethics, IRB, consent, or deidentification -> `workflows/ethics-check.md`
-   - reporting, submission package, or journal materials ->
+   - reporting checks or manuscript consistency -> `workflows/compliance-check.md`
+   - submission package, or journal materials ->
      `workflows/submission-prep.md`
    - reviewer response or revision -> `workflows/rebuttal.md`
    - analysis code, notebooks, replication, or reproducibility ->

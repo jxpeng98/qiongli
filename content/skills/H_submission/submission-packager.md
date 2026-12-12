@@ -9,6 +9,26 @@ inputs:
     description: "Target venue requirements"
     required: false
 outputs:
+  - type: SubmissionChecklist
+    artifact: "submission/submission_checklist.md"
+  - type: TitlePage
+    artifact: "submission/title_page.md"
+  - type: Highlights
+    artifact: "submission/highlights.md"
+  - type: SuggestedReviewers
+    artifact: "submission/suggested_reviewers.md"
+  - type: AuthorContributionsCredit
+    artifact: "submission/author_contributions_credit.md"
+  - type: FundingStatement
+    artifact: "submission/funding_statement.md"
+  - type: CoiStatement
+    artifact: "submission/coi_statement.md"
+  - type: DataAvailability
+    artifact: "submission/data_availability.md"
+  - type: AiDisclosure
+    artifact: "submission/ai_disclosure.md"
+  - type: SupplementaryInventory
+    artifact: "submission/supplementary_inventory.md"
   - type: SubmissionPackage
     artifact: "submission/cover_letter.md"
 constraints:

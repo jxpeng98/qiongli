@@ -11,6 +11,8 @@ inputs:
     description: "Venue profile evidence, venue assumptions, or prior venue analysis"
 outputs:
   - type: JournalFitRecommendation
+    artifact: "submission/journal_fit_recommendation.json"
+  - type: JournalFitRecommendation
     artifact: "submission/journal_fit_recommendation.md"
 constraints:
   - "Must be manuscript-first, not target-first"

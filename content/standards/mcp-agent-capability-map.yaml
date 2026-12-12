@@ -376,6 +376,7 @@ skill_catalog:
     category: "research-continuity"
     focus: "Maintain project-level academic state continuity across major stage transitions."
     default_outputs:
+      - "context/stage_summaries/[summary_id].md"
       - "context/research_state.md"
       - "context/decision_log.md"
   boundary-interviewer:
@@ -383,6 +384,7 @@ skill_catalog:
     category: "research-boundary"
     focus: "Run academic idea-discovery and clarify scholarly boundaries one question at a time before high-risk Qiongli work proceeds."
     default_outputs:
+      - "context/idea_funnel.md"
       - "context/boundary_review.md"
   qualitative-coding:
     file: "skills/E_synthesis/qualitative-coding.md"
@@ -422,6 +424,7 @@ skill_catalog:
     category: "literature-discovery"
     focus: "Own query design, provider-backed retrieval, raw search capture, and deduplicated search bundle outputs."
     default_outputs:
+      - "search_diagnostics.md"
       - "search_strategy.md"
       - "search_results.csv"
       - "search_log.md"
@@ -493,6 +496,7 @@ skill_catalog:
     category: "reference-sync"
     focus: "Sync citation library with Zotero/EndNote/Mendeley workflows."
     default_outputs:
+      - "zotero-import-report.md"
       - "bibliography.bib"
       - "references.ris"
       - "references.json"
@@ -530,6 +534,7 @@ skill_catalog:
     category: "evidence-synthesis"
     focus: "Calculate standard effect sizes from raw statistics to enable meta-analysis synthesis."
     default_outputs:
+      - "analysis/effect_size_calc.py"
       - "effect_size_table.md"
   manuscript-architect:
     file: "skills/F_writing/manuscript-architect.md"
@@ -629,14 +634,6 @@ skill_catalog:
     focus: "Coordinate independent multi-agent execution, disagreement logging, and synthesis across research tasks."
     default_outputs:
       - "logs/model_collab_trace.md"
-
-  academic-context-maintainer:
-    file: "skills/Z_cross_cutting/academic-context-maintainer.md"
-    category: "research-continuity"
-    focus: "Maintain project-level academic state continuity across major stage transitions."
-    default_outputs:
-      - "context/research_state.md"
-      - "context/decision_log.md"
 
   self-critique:
     file: "skills/Z_cross_cutting/self-critique.md"
@@ -838,7 +835,7 @@ skill_catalog:
     category: "submission-readiness"
     focus: "Generate CRediT author contribution statements with ICMJE cross-check."
     default_outputs:
-      - "submission/credit_statement.md"
+      - "submission/author_contributions_credit.md"
   ai-fingerprint-scanner:
     file: "skills/J_proofread/ai-fingerprint-scanner.md"
     category: "proofread"

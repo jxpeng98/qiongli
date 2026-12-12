@@ -6,8 +6,8 @@ This stage turns artifacts into a publishable narrative: outline → draft → c
 
 - `F1` → `manuscript/outline.md`
 - `F2` → `manuscript/manuscript.md` (section-level drafting)
-- `F3` → `manuscript/manuscript.md`, `manuscript/results_interpretation.md`, `manuscript/effect_interpretation.md`
-- `F4` → `manuscript/claims_evidence_map.md`
+- `F3` → `manuscript/manuscript.md`, `manuscript/discussion.md`, `manuscript/discussion_story_spine.md`, `manuscript/results_interpretation.md`, `manuscript/effect_interpretation.md`
+- `F4` → `manuscript/claims_evidence_map.md`, `evidence/claim-evidence-ledger.csv`
 - `F5` → `manuscript/figures_tables_plan.md`, `manuscript/tables/`, `manuscript/figures/`
 - `F6` → `manuscript/meta_optimization.md`
 - Proposal / opening report → `proposal/research_proposal.md` (skill: `proposal-writer`; no separate task ID)

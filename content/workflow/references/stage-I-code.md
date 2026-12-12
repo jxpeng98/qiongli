@@ -6,7 +6,7 @@ This stage makes the computational parts reproducible: implementation, pipelines
 
 - `I1` → `analysis/` (method implementation)
 - `I2` → `analysis/` (reproduction)
-- `I3` → `analysis/` (data pipeline)
+- `I3` → `analysis/`, `data/cleaning_plan.md`, `data/merge_plan.md` (data pipeline)
 - `I4` → `code/reproducibility_audit.md`
 - `I5` → `code/code_specification.md`
 - `I6` → `code/plan.md`

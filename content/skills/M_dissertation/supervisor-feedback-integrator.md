@@ -8,6 +8,8 @@ inputs:
   - type: ReviewComments
     description: "Supervisor feedback or committee comments supplied by the user"
 outputs:
+  - type: RevisionPlan
+    artifact: "dissertation/revision_plan.md"
   - type: DissertationFeedbackLog
     artifact: "dissertation/supervisor_feedback_log.md"
 constraints:

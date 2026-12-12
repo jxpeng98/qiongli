@@ -9,7 +9,7 @@ inputs:
     description: "Author roles and contributions"
 outputs:
   - type: CRediTStatement
-    artifact: "submission/credit_statement.md"
+    artifact: "submission/author_contributions_credit.md"
 constraints:
   - "Must use all 14 CRediT roles"
   - "Must ensure every author has at least one role"
@@ -37,7 +37,7 @@ Generate CRediT (Contributor Roles Taxonomy) author contribution statements with
 
 ## Output (contract path)
 
-- `RESEARCH/[topic]/submission/credit_statement.md`
+- `RESEARCH/[topic]/submission/author_contributions_credit.md`
 
 ## When to Use
 
@@ -159,7 +159,7 @@ L = Lead, E = Equal, S = Supporting, — = Not applicable
 
 ## Output Contract
 
-- `CRediTStatement`: write `RESEARCH/[topic]/submission/credit_statement.md`.
+- `CRediTStatement`: write `RESEARCH/[topic]/submission/author_contributions_credit.md`.
 - Separate finding, interpretation, and implication in the final artifact.
 - Do not invent citations, data, sample sizes, statistical results, or reviewer comments.
 - Apply `references/academic-output-rubric.md` before finalizing scholarly prose or review artifacts.

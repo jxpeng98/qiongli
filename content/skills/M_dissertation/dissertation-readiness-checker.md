@@ -8,6 +8,8 @@ inputs:
   - type: DissertationChapterMap
     description: "Chapter map and status"
 outputs:
+  - type: DefensePrep
+    artifact: "dissertation/defense_prep.md"
   - type: DissertationReadinessReport
     artifact: "dissertation/final_readiness.md"
 constraints:

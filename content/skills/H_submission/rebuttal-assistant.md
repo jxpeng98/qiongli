@@ -8,8 +8,8 @@ inputs:
   - type: Manuscript
     description: "Original submitted manuscript"
 outputs:
-  - type: RevisionPlan
-    artifact: "revision/revision_plan.md"
+  - type: ResponseMatrix
+    artifact: "revision/response_matrix.md"
   - type: ResponseLetter
     artifact: "revision/response_letter.md"
 constraints:
@@ -39,7 +39,7 @@ Convert reviewer comments into an actionable revision plan, point-by-point respo
 
 ## Output (contract path)
 
-- `RESEARCH/[topic]/revision/revision_plan.md`
+- `RESEARCH/[topic]/revision/response_matrix.md`
 - `RESEARCH/[topic]/revision/response_letter.md`
 
 ## When to Use
@@ -182,7 +182,9 @@ Sincerely,
 
 ## Output Contract
 
-- `RevisionPlan`: write `RESEARCH/[topic]/revision/revision_plan.md`.
+Keep `revision/revision_plan.md` optional.
+
+- `ResponseMatrix`: write `RESEARCH/[topic]/revision/response_matrix.md`.
 - `ResponseLetter`: write `RESEARCH/[topic]/revision/response_letter.md`.
 - Separate finding, interpretation, and implication in the final artifact.
 - Do not invent citations, data, sample sizes, statistical results, or reviewer comments.

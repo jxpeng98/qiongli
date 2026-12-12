@@ -6,6 +6,8 @@ inputs:
   - type: DissertationPlan
     description: "Project plan and dissertation type"
 outputs:
+  - type: ChapterStatus
+    artifact: "dissertation/chapter_status.md"
   - type: DissertationChapterMap
     artifact: "dissertation/chapter_map.md"
 constraints:
