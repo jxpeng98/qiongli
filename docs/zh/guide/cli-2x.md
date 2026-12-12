@@ -1,6 +1,6 @@
 # Qiongli 2 CLI：安装与直接下载
 
-本文对应从 `main` 构建的原生 CLI 首个正式版 **2.0.0**。
+本文对应原生 CLI **2.1.1**。
 与 Python 版本的区别及迁移步骤，见 [1.x / 2.0 对比指南](whats-new-2.md)。
 
 Qiongli 2 以原生 CLI 为入口，不需要打开或安装 Qiongli App。
@@ -12,9 +12,10 @@ Qiongli 2 以原生 CLI 为入口，不需要打开或安装 Qiongli App。
 在终端中运行 `qiongli install` 或 `qiongli upgrade` 即可打开向导。
 `qiongli install plugin` 同时负责安装和更新，`upgrade plugin`、`update plugin`
 使用相同流程。向导选择 Host，并复用它已经登记的源目录。也可以加
-`--target codex`、`--target claude` 或 `--target all`。all 对两个 Host 分别确认，
-取消或失败就停止后续步骤；新源目录必须各自独立，且父目录已经存在。
-单个 Host 仍可指定 `--destination`。脚本保留参数明确的 `--dry-run` 预览，
+`--target codex`、`--target claude` 或 `--target deepseek`，也可用逗号分隔多个目标。
+`--target all` 对 Codex、Claude Code 和 DeepSeek Harness 分别确认，取消或失败会停止后续步骤。
+仅选择 Codex 或 Claude Code 时可指定单个 `--destination`，其父目录必须已存在。
+脚本保留参数明确的 `--dry-run` 预览，
 重定向输出时的裸 `install` 仍返回只读清单。
 
 Plugin 源文件不需要放进 `~/.agents/skills`。完成官方注册后，Host 会从自己的
@@ -49,7 +50,7 @@ qiongli install skills --language en
 切换语言后需要刷新客户端或开启新会话；仅修改客户端语言不会重写已安装的技能。
 DeepSeek 会在所选 profile 中保存语言偏好，切换后需重启该 profile 或桌面客户端；
 直接通过 npm 或桌面版安装时默认自动识别，
-也可通过原生安装器保存明确选择。这些是 2.1.0 发布后的本地修改，需新版本才能分发。
+也可通过原生安装器保存明确选择。
 
 ## 正式版与 Next 的插件标识
 
@@ -74,8 +75,9 @@ Marketplace 平台包相应使用 `qiongli-macos-arm64` 等正式版 ID，以及
 ## 从安装到首次使用 {#first-use}
 
 在终端运行 `qiongli install`（仍支持 `--interactive`）。先选择 Plugin，再多选要安装的 Host（例如 `1,2,4`），然后选择描述语言。
-默认导出目录是用户主目录下的 `qiongli-next`，可填写其他绝对路径；父目录必须已存在。
-升级时自动复用已登记且通过核验的源目录，第二个 Host 使用单独的目录。选择菜单不会写文件，后续仍需
+Codex 和 Claude Code 正式版默认导出到用户主目录下的 `qiongli`，各自需要独立目录。
+升级会复用已登记且通过核验的源目录。DeepSeek 使用所选 profile 和 npm 包。
+选择菜单不会写文件，后续仍需
 分别确认文件计划和 Host 注册。只需要指导文件时选 Skills；已有接入时可查看 MCP 配置。
 
 | 入口 | 内容与接入 |
@@ -146,14 +148,14 @@ qiongli doctor --text > qiongli-doctor.txt
 **推荐直接下载：解压后就能运行，不用先安装 Python、Node.js、Rust 或包管理器。**
 你可以直接在解压目录使用，PATH 配置是可选项。
 
-从 [GitHub Release v2.0.0](https://github.com/jxpeng98/qiongli/releases/tag/v2.0.0)
+从 [GitHub Release v2.1.1](https://github.com/jxpeng98/qiongli/releases/tag/v2.1.1)
 选择与你的操作系统和 CPU 对应的压缩包：
 
 | 平台 | 完整 CLI 二进制包 |
 |---|---|
-| macOS Apple Silicon / ARM64 | [qiongli-2.0.0-aarch64-apple-darwin.tar.gz](https://github.com/jxpeng98/qiongli/releases/download/v2.0.0/qiongli-2.0.0-aarch64-apple-darwin.tar.gz) |
-| Windows x64 | [qiongli-2.0.0-x86_64-pc-windows-msvc.zip](https://github.com/jxpeng98/qiongli/releases/download/v2.0.0/qiongli-2.0.0-x86_64-pc-windows-msvc.zip) |
-| Linux x64 / glibc 2.35+ | [qiongli-2.0.0-x86_64-unknown-linux-gnu.tar.gz](https://github.com/jxpeng98/qiongli/releases/download/v2.0.0/qiongli-2.0.0-x86_64-unknown-linux-gnu.tar.gz) |
+| macOS Apple Silicon / ARM64 | [qiongli-2.1.1-aarch64-apple-darwin.tar.gz](https://github.com/jxpeng98/qiongli/releases/download/v2.1.1/qiongli-2.1.1-aarch64-apple-darwin.tar.gz) |
+| Windows x64 | [qiongli-2.1.1-x86_64-pc-windows-msvc.zip](https://github.com/jxpeng98/qiongli/releases/download/v2.1.1/qiongli-2.1.1-x86_64-pc-windows-msvc.zip) |
+| Linux x64 / glibc 2.35+ | [qiongli-2.1.1-x86_64-unknown-linux-gnu.tar.gz](https://github.com/jxpeng98/qiongli/releases/download/v2.1.1/qiongli-2.1.1-x86_64-unknown-linux-gnu.tar.gz) |
 
 Windows 2.0 版本已将 C 运行库编入程序，不需要另装 Visual C++ 运行库。
 Linux 使用系统自带库，要求 glibc 2.35+。
@@ -168,19 +170,19 @@ Linux 使用系统自带库，要求 glibc 2.35+。
 
 ### 1. 校验下载文件
 
-下载同一 Release 的 [SHA256SUMS](https://github.com/jxpeng98/qiongli/releases/download/v2.0.0/SHA256SUMS)。
+下载同一 Release 的 [SHA256SUMS](https://github.com/jxpeng98/qiongli/releases/download/v2.1.1/SHA256SUMS)。
 在下载目录中，运行与你的平台对应的命令，将结果与 `SHA256SUMS` 中该文件名对应的摘要比较；一致后再继续。
 
 ```sh
 # macOS
-shasum -a 256 qiongli-2.0.0-aarch64-apple-darwin.tar.gz
+shasum -a 256 qiongli-2.1.1-aarch64-apple-darwin.tar.gz
 # Linux
-sha256sum qiongli-2.0.0-x86_64-unknown-linux-gnu.tar.gz
+sha256sum qiongli-2.1.1-x86_64-unknown-linux-gnu.tar.gz
 ```
 
 ```powershell
 # Windows
-Get-FileHash .\qiongli-2.0.0-x86_64-pc-windows-msvc.zip -Algorithm SHA256
+Get-FileHash .\qiongli-2.1.1-x86_64-pc-windows-msvc.zip -Algorithm SHA256
 ```
 
 ### 2. 解压后直接运行
@@ -188,9 +190,9 @@ Get-FileHash .\qiongli-2.0.0-x86_64-pc-windows-msvc.zip -Algorithm SHA256
 使用一个新目录，保留已有安装和研究文件。在 macOS 终端中：
 
 ```sh
-mkdir qiongli-2.0.0-macos-arm64
-tar -xzf qiongli-2.0.0-aarch64-apple-darwin.tar.gz -C qiongli-2.0.0-macos-arm64
-cd qiongli-2.0.0-macos-arm64
+mkdir qiongli-2.1.1-macos-arm64
+tar -xzf qiongli-2.1.1-aarch64-apple-darwin.tar.gz -C qiongli-2.1.1-macos-arm64
+cd qiongli-2.1.1-macos-arm64
 ./qiongli --version
 ./qiongli --help
 ./qiongli content list
@@ -199,9 +201,9 @@ cd qiongli-2.0.0-macos-arm64
 在 Linux 终端中：
 
 ```sh
-mkdir qiongli-2.0.0-linux-x64
-tar -xzf qiongli-2.0.0-x86_64-unknown-linux-gnu.tar.gz -C qiongli-2.0.0-linux-x64
-cd qiongli-2.0.0-linux-x64
+mkdir qiongli-2.1.1-linux-x64
+tar -xzf qiongli-2.1.1-x86_64-unknown-linux-gnu.tar.gz -C qiongli-2.1.1-linux-x64
+cd qiongli-2.1.1-linux-x64
 ./qiongli --version
 ./qiongli --help
 ./qiongli content list
@@ -210,14 +212,14 @@ cd qiongli-2.0.0-linux-x64
 Windows 用户在下载目录打开 PowerShell：
 
 ```powershell
-Expand-Archive -Path .\qiongli-2.0.0-x86_64-pc-windows-msvc.zip -DestinationPath .\qiongli-2.0.0-windows-x64
-Set-Location .\qiongli-2.0.0-windows-x64
+Expand-Archive -Path .\qiongli-2.1.1-x86_64-pc-windows-msvc.zip -DestinationPath .\qiongli-2.1.1-windows-x64
+Set-Location .\qiongli-2.1.1-windows-x64
 .\qiongli.exe --version
 .\qiongli.exe --help
 .\qiongli.exe content list
 ```
 
-版本应显示 `qiongli 2.0.0`。独立包只提供 `qiongli` 可执行文件；`ql` 别名由 npm / PyPI / Cargo 安装提供。
+版本应显示 `qiongli 2.1.1`。独立包只提供 `qiongli` 可执行文件；`ql` 别名由 npm / PyPI / Cargo 安装提供。
 
 ### 3. 可选：加入 PATH
 
@@ -299,8 +301,8 @@ Claude Code 使用 `--target claude`，并另建一个导出父目录，例如
 qiongli install plugin --target codex
 ```
 
-命令会从 Host 中发现源目录，无需重新填写。`--target all` 分别处理两个 Host，
-每个新 Host 使用独立目录；此时不要指定 `--destination`。
+命令会从 Host 中发现源目录，无需重新填写。`--target all` 会逐个处理所有 Host，
+此时不要指定 `--destination`。
 
 `update plugin` 与 `upgrade plugin` 等效。重复运行 `install plugin` 也会核对并更新
 已有的完整导出。更新 Host 缓存前会校验收据，只有完全匹配的旧插件才会通过官方命令
@@ -352,14 +354,14 @@ Codex Plugin 同时提供 `$qiongli` 总入口和
 本地 CLI 导出和 Marketplace 打包都会自动生成它们；已经安装的旧 Plugin
 需要更新来源或插件包，并通过 Codex 刷新后才能显示新增入口。
 
-两个 Host 的 Plugin 也都包含独立的 `no-qiongli` Skill。可以在 Codex 中使用
+三个 Host 的 Plugin 都包含独立的 `no-qiongli` Skill。可以在 Codex 中使用
 `$no-qiongli`，或自然地说“NoQ问理，仅回复”。入口不调用工具，使用范围和安装说明见
 [仅回复入口](../advanced/agent-skill-collaboration.md#reply-only)。
 
 ## 包管理器安装 {#package-managers}
 
 如果更习惯包管理器，可任选一个入口。npm 正式渠道使用 `latest`，
-`next` 可能仍指向之前的 Beta；固定本次 npm 版本可使用 `qiongli@2.0.0`：
+`next` 可能仍指向之前的 Beta；固定本次 npm 版本可使用 `qiongli@2.1.1`：
 
 ```sh
 npm install --global qiongli@latest
@@ -368,7 +370,7 @@ npm install --global qiongli@latest
 或者在 Python 虚拟环境中运行：
 
 ```sh
-python -m pip install --upgrade "qiongli==2.0.0"
+python -m pip install --upgrade "qiongli==2.1.1"
 ```
 
 npm 需要 Node 18+，PyPI 需要 Python 3.9+；两者都提供 `qiongli` 和 `ql`。
@@ -377,7 +379,7 @@ npm 需要 Node 18+，PyPI 需要 Python 3.9+；两者都提供 `qiongli` 和 `q
 Cargo 从源码构建同一个 CLI，需要 Rust 1.97+ 和本机链接器。
 
 ```sh
-cargo install qiongli --version 2.0.0 --locked
+cargo install qiongli --version 2.1.1 --locked
 ```
 
 安装后可使用 `qiongli` 和 `ql`。Cargo 没有 `next` 渠道，预发布版需指定完整版本号。

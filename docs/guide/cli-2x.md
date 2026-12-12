@@ -1,7 +1,6 @@
 # Qiongli 2 CLI: installation and command boundaries
 
-This guide covers **2.1.0** and the subsequent local installer fix, building on
-the first stable native CLI release 2.0.0 from `main`.
+This guide covers the native CLI **2.1.1**.
 For changes from the Python-based line, see [the 1.x / 2.0 comparison and migration guide](whats-new-2.md).
 
 Qiongli 2 is CLI-first. GitHub binary archives, npm and PyPI distribute the same
@@ -61,7 +60,7 @@ new session; changing the client's language alone does not translate an installe
 Skill. DeepSeek saves the choice for the selected profile; restart that profile
 or the Desktop app to reload it. Direct npm/Desktop
 installation uses automatic detection; the native installer can save an explicit
-choice. These changes are local development after 2.1.0 and require a new release.
+choice.
 
 ## Stable and Next Plugin identities
 
@@ -92,7 +91,7 @@ Platform selection and Lite/Full tool scopes keep their existing contracts.
 ## DeepSeek Harness installation (2.1+)
 
 In the official Desktop Add plugin dialog, select **Official npm registry** and
-enter **`qiongli@2.1.0`**. The existing npm package includes the DSH Cordis bundle,
+enter **`qiongli@2.1.1`**. The existing npm package includes the DSH Cordis bundle,
 22 Skill entries matching Codex, Full MCP and the native executable for macOS
 ARM64, Linux x64 or Windows x64. DSH loads that executable directly; no global
 Qiongli installation or npm installation script is needed for the Plugin.
@@ -100,11 +99,11 @@ Qiongli installation or npm installation script is needed for the Plugin.
 The official local DSH CLI installs the same package:
 
 ```sh
-dsh plugin --profile desktop add qiongli@2.1.0
+dsh plugin --profile desktop add qiongli@2.1.1
 ```
 
 Use your own profile name in place of `desktop`. To install a local release npm
-archive, replace `qiongli@2.1.0` with its absolute `.tgz` path. To build a local
+archive, replace `qiongli@2.1.1` with its absolute `.tgz` path. To build a local
 directory bundle, follow [the existing native exporter](../advanced/external-host-coordination.md).
 `qiongli install plugin --target deepseek` (also `upgrade`/`update`) now selects
 a profile, previews the exact official commands and asks for trust before running
@@ -219,7 +218,7 @@ retain their full plan values; `--json` is the exact machine-readable representa
 Rust or package-manager setup is needed.** You can run from the extracted folder;
 adding it to PATH is optional.
 
-Download a platform archive from [Release v2.1.0](https://github.com/jxpeng98/qiongli/releases/tag/v2.1.0).
+Download a platform archive from [Release v2.1.1](https://github.com/jxpeng98/qiongli/releases/tag/v2.1.1).
 It contains `qiongli` (Windows: `qiongli.exe`), `README.md` and `LICENSE`.
 The executable embeds the research Skills, templates and Lite/Full MCP resources;
 you do not need a separate resource directory or a checkout of this repository.
@@ -227,9 +226,9 @@ Configure models, Host applications and online literature services separately.
 
 | Your platform | Complete CLI archive |
 |---|---|
-| macOS Apple Silicon / ARM64 | [qiongli-2.1.0-aarch64-apple-darwin.tar.gz](https://github.com/jxpeng98/qiongli/releases/download/v2.1.0/qiongli-2.1.0-aarch64-apple-darwin.tar.gz) |
-| Windows x64 | [qiongli-2.1.0-x86_64-pc-windows-msvc.zip](https://github.com/jxpeng98/qiongli/releases/download/v2.1.0/qiongli-2.1.0-x86_64-pc-windows-msvc.zip) |
-| Linux x64 / glibc 2.35+ | [qiongli-2.1.0-x86_64-unknown-linux-gnu.tar.gz](https://github.com/jxpeng98/qiongli/releases/download/v2.1.0/qiongli-2.1.0-x86_64-unknown-linux-gnu.tar.gz) |
+| macOS Apple Silicon / ARM64 | [qiongli-2.1.1-aarch64-apple-darwin.tar.gz](https://github.com/jxpeng98/qiongli/releases/download/v2.1.1/qiongli-2.1.1-aarch64-apple-darwin.tar.gz) |
+| Windows x64 | [qiongli-2.1.1-x86_64-pc-windows-msvc.zip](https://github.com/jxpeng98/qiongli/releases/download/v2.1.1/qiongli-2.1.1-x86_64-pc-windows-msvc.zip) |
+| Linux x64 / glibc 2.35+ | [qiongli-2.1.1-x86_64-unknown-linux-gnu.tar.gz](https://github.com/jxpeng98/qiongli/releases/download/v2.1.1/qiongli-2.1.1-x86_64-unknown-linux-gnu.tar.gz) |
 
 Windows 2.x releases statically link the C runtime, so you do not need to install the
 Visual C++ runtime separately. Linux uses system libraries, including glibc 2.35+.
@@ -241,21 +240,21 @@ Windows ARM builds are not part of this release.
 
 ### 1. Verify the download
 
-Download [SHA256SUMS](https://github.com/jxpeng98/qiongli/releases/download/v2.1.0/SHA256SUMS)
+Download [SHA256SUMS](https://github.com/jxpeng98/qiongli/releases/download/v2.1.1/SHA256SUMS)
 from the same release. In the directory containing your download, run the command
 for your platform and compare its hash with the line for that exact filename in
 `SHA256SUMS`. Continue only if they match.
 
 ```sh
 # macOS
-shasum -a 256 qiongli-2.1.0-aarch64-apple-darwin.tar.gz
+shasum -a 256 qiongli-2.1.1-aarch64-apple-darwin.tar.gz
 # Linux
-sha256sum qiongli-2.1.0-x86_64-unknown-linux-gnu.tar.gz
+sha256sum qiongli-2.1.1-x86_64-unknown-linux-gnu.tar.gz
 ```
 
 ```powershell
 # Windows
-Get-FileHash .\qiongli-2.1.0-x86_64-pc-windows-msvc.zip -Algorithm SHA256
+Get-FileHash .\qiongli-2.1.1-x86_64-pc-windows-msvc.zip -Algorithm SHA256
 ```
 
 ### 2. Extract and run
@@ -264,9 +263,9 @@ Extract into a new directory, keeping existing installations and research files
 intact. On macOS:
 
 ```sh
-mkdir qiongli-2.1.0-macos-arm64
-tar -xzf qiongli-2.1.0-aarch64-apple-darwin.tar.gz -C qiongli-2.1.0-macos-arm64
-cd qiongli-2.1.0-macos-arm64
+mkdir qiongli-2.1.1-macos-arm64
+tar -xzf qiongli-2.1.1-aarch64-apple-darwin.tar.gz -C qiongli-2.1.1-macos-arm64
+cd qiongli-2.1.1-macos-arm64
 ./qiongli --version
 ./qiongli --help
 ./qiongli content list
@@ -275,9 +274,9 @@ cd qiongli-2.1.0-macos-arm64
 On Linux:
 
 ```sh
-mkdir qiongli-2.1.0-linux-x64
-tar -xzf qiongli-2.1.0-x86_64-unknown-linux-gnu.tar.gz -C qiongli-2.1.0-linux-x64
-cd qiongli-2.1.0-linux-x64
+mkdir qiongli-2.1.1-linux-x64
+tar -xzf qiongli-2.1.1-x86_64-unknown-linux-gnu.tar.gz -C qiongli-2.1.1-linux-x64
+cd qiongli-2.1.1-linux-x64
 ./qiongli --version
 ./qiongli --help
 ./qiongli content list
@@ -286,14 +285,14 @@ cd qiongli-2.1.0-linux-x64
 On Windows, open PowerShell in your download directory:
 
 ```powershell
-Expand-Archive -Path .\qiongli-2.1.0-x86_64-pc-windows-msvc.zip -DestinationPath .\qiongli-2.1.0-windows-x64
-Set-Location .\qiongli-2.1.0-windows-x64
+Expand-Archive -Path .\qiongli-2.1.1-x86_64-pc-windows-msvc.zip -DestinationPath .\qiongli-2.1.1-windows-x64
+Set-Location .\qiongli-2.1.1-windows-x64
 .\qiongli.exe --version
 .\qiongli.exe --help
 .\qiongli.exe content list
 ```
 
-The version output should be `qiongli 2.1.0`. The archive supplies the
+The version output should be `qiongli 2.1.1`. The archive supplies the
 `qiongli` executable; npm/PyPI/Cargo additionally provide the `ql` command alias.
 
 ### 3. Optional PATH and Host setup
@@ -362,7 +361,7 @@ standalone release bundle is suitable for a separate, checksum-verified copy.
 
 Alternatively, choose one package manager for the command on your PATH.
 For stable npm releases use `latest`; `next` may still point to the previous Beta.
-Use `qiongli@2.1.0` to pin this exact npm version:
+Use `qiongli@2.1.1` to pin this exact npm version:
 
 ```sh
 npm install --global qiongli@latest
@@ -371,7 +370,7 @@ npm install --global qiongli@latest
 Or install in a Python virtual environment:
 
 ```sh
-python -m pip install --upgrade "qiongli==2.1.0"
+python -m pip install --upgrade "qiongli==2.1.1"
 ```
 
 Both expose `qiongli` and `ql`. Check both with `--version` before comparing
@@ -382,7 +381,7 @@ Cargo builds the CLI from source and requires Rust 1.97+ and the target's native
 linker. It provides both `qiongli` and `ql`.
 
 ```sh
-cargo install qiongli --version 2.1.0 --locked
+cargo install qiongli --version 2.1.1 --locked
 ```
 
 The command pins this release; Cargo has no `next` channel. Choose the

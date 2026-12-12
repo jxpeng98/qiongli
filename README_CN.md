@@ -19,17 +19,18 @@
 
 ## 穷理 2.x
 
-`2.0.0` 是从 `main` 构建的原生 CLI 首个正式版，`2.x` 继续用于开发与预发布。
-本次发布范围与升级步骤见[发布说明](tooling/release/v2.0.0.md)。
+原生 CLI **2.1.1** 的更新内容与升级步骤见[发布说明](tooling/release/v2.1.1.md)。
+`2.x` 继续用于开发与预发布。
 
 穷理是面向学术研究的 Rust 原生 CLI，随包提供 Skills、模板和 Lite/Full MCP。
-你可以继续使用自己的 Codex、Claude Code 和模型设置，穷理负责研究记录、来源、
+你可以继续使用自己的 Codex、Claude Code 或 DeepSeek Harness 及模型设置，穷理负责研究记录、来源、
 可审阅的修改以及阶段交接。使用 CLI 不需要安装穷理桌面 App。
 
 安装与更新使用同一套向导：在终端运行 `qiongli install` 打开向导，
 或用 `qiongli install plugin` 复用已有 Host 注册。`qiongli mcp check` 检查本地协议。
 推荐安装的 Plugin 已包含研究 Skills 和 MCP；独立 Skills 是可选的文件导出。
 [2.x 使用指南](docs/zh/guide/cli-2x.md)说明了各入口与首次 Host 会话的检查方法。
+指定 Host 时可用 `--target codex`、`--target claude` 或 `--target deepseek`。
 
 可以先查看离线 [Research Graph 示例页面](docs/zh/examples/research-graph.md)，
 再按需要使用研究指导、仅回复入口和可选上下文 Hook。
@@ -52,21 +53,21 @@
 
 **下载、解压、运行。不用先安装 Python、Node.js、Rust 或包管理器。**
 
-在 [GitHub Release v2.0.0](https://github.com/jxpeng98/qiongli/releases/tag/v2.0.0)
+在 [GitHub Release v2.1.1](https://github.com/jxpeng98/qiongli/releases/tag/v2.1.1)
 中选择对应平台的完整 CLI，解压后运行 `./qiongli --help`（Windows PowerShell 使用 `.\qiongli.exe --help`）。
 研究 Skills、模板和 Lite/Full MCP 资源都在程序里，不需要额外安装。
 你可以直接在解压目录使用，安装 App 或配置 PATH 都不是前提。
 
 | 平台 | 二进制压缩包 |
 |---|---|
-| macOS Apple Silicon（ARM64） | [下载 `.tar.gz`](https://github.com/jxpeng98/qiongli/releases/download/v2.0.0/qiongli-2.0.0-aarch64-apple-darwin.tar.gz) |
-| Windows x64 | [下载 `.zip`](https://github.com/jxpeng98/qiongli/releases/download/v2.0.0/qiongli-2.0.0-x86_64-pc-windows-msvc.zip) |
-| Linux x64（glibc 2.35+） | [下载 `.tar.gz`](https://github.com/jxpeng98/qiongli/releases/download/v2.0.0/qiongli-2.0.0-x86_64-unknown-linux-gnu.tar.gz) |
+| macOS Apple Silicon（ARM64） | [下载 `.tar.gz`](https://github.com/jxpeng98/qiongli/releases/download/v2.1.1/qiongli-2.1.1-aarch64-apple-darwin.tar.gz) |
+| Windows x64 | [下载 `.zip`](https://github.com/jxpeng98/qiongli/releases/download/v2.1.1/qiongli-2.1.1-x86_64-pc-windows-msvc.zip) |
+| Linux x64（glibc 2.35+） | [下载 `.tar.gz`](https://github.com/jxpeng98/qiongli/releases/download/v2.1.1/qiongli-2.1.1-x86_64-unknown-linux-gnu.tar.gz) |
 
 Windows 2.0 版本已将 C 运行库编入程序，无需另外安装 Visual C++ 运行库。
 Linux 使用系统自带库，要求 glibc 2.35+。
 
-运行前使用同一 Release 的 [SHA256SUMS](https://github.com/jxpeng98/qiongli/releases/download/v2.0.0/SHA256SUMS)
+运行前使用同一 Release 的 [SHA256SUMS](https://github.com/jxpeng98/qiongli/releases/download/v2.1.1/SHA256SUMS)
 核对文件；[完整指南](docs/zh/guide/cli-2x.md)说明解压、PATH 和 MCP 接入步骤。
 请在 **Assets** 中选择上述平台包，GitHub 自动生成的 **Source code** 是源码。
 模型 Host 和在线文献服务仍需单独配置。
@@ -76,7 +77,7 @@ Linux 使用系统自带库，要求 glibc 2.35+。
 这两个渠道都自带原生程序。已有 Rust 1.97+ 和本机链接器时，也可以通过 Cargo 从源码安装。
 
 ```sh
-cargo install qiongli --version 2.0.0 --locked
+cargo install qiongli --version 2.1.1 --locked
 ```
 
 Cargo 提供 `qiongli` 和 `ql`。如果不想编译，直接下载上方二进制包即可。
@@ -127,7 +128,7 @@ qiongli help install plugin
 | 阶段总结 | 保留主要内容、来源、前序和变化记录；只在用户要求时列出逐文件保留建议，删除由用户亲自完成 |
 
 新构建的 Codex Plugin 提供 20 个工作流快捷入口和 `$qiongli` 主入口，
-82 张内部技能卡按需读取。Claude 保留研究主 Skill；两个 Host 均包含独立的
+82 张内部技能卡按需读取。Claude 保留研究主 Skill；三个 Host 均包含独立的
 `no-qiongli` 入口。原生 Marketplace 平台包默认
 运行 Lite MCP；CLI 导出的本地 Plugin 运行 Full MCP。相同的 Skill 名称不代表
 相同的工具可用性。

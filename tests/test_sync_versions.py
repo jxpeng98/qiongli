@@ -4,6 +4,7 @@ import contextlib
 import importlib.util
 import io
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -398,3 +399,62 @@ channel = "alpha"
                 sync_versions_module.sync_versions(root, "v2.0.0-alpha.2")
 
             self.assertEqual(manifest.read_text(encoding="utf-8"), original_manifest)
+
+    def test_check_reports_all_drift_without_writes(self) -> None:
+        module = sync_versions_module
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            native = module.NATIVE_ROOT
+            members = tomllib.loads((REPO_ROOT / native / "Cargo.toml").read_text())["workspace"]["members"]
+            files = [
+                *module.PIN_DOCS, module.HOST_SOURCE, module.CONTENT_LOCK,
+                "content/.codex-plugin/plugin.json", "content/.claude-plugin/plugin.json",
+                "packages/qiongli-full-mcpb/manifest.json", "content/skills/registry.yaml",
+                "content/workflow/VERSION", "content/workflow/SKILL.md", native / "Cargo.lock",
+                native / "Cargo.toml", *(native / member / "Cargo.toml" for member in members),
+            ]
+            for path in files:
+                (root / path).parent.mkdir(parents=True, exist_ok=True)
+                (root / path).write_bytes((REPO_ROOT / path).read_bytes())
+            self.assertEqual(module.check_native_versions(root), [])
+            for path, old, new in (
+                ("README.md", "releases/tag/v", "releases/tag/v99."),
+                ("README_CN.md", "--target deepseek", "--target missing"),
+                (module.CONTENT_LOCK, '"content_version":"', '"content_version":"99.'),
+            ):
+                file = root / path
+                file.write_text(file.read_text().replace(old, new))
+            before = {path: (root / path).read_bytes() for path in files}
+            errors = io.StringIO()
+            with contextlib.redirect_stderr(errors):
+                self.assertEqual(module.main(["--root", str(root), "--check"]), 1)
+            for path in ("README.md", "README_CN.md", str(module.CONTENT_LOCK)):
+                self.assertIn(path, errors.getvalue())
+            self.assertEqual(before, {path: (root / path).read_bytes() for path in files})
+
+    def test_prerelease_keeps_stable_downloads(self) -> None:
+        module = sync_versions_module
+        beta = module.parse_release_version("2.3.0-beta.1")
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "README.md").write_text("tooling/release/v2.2.0.md")
+            release = module._doc_release(root, "docs/guide/cli-2x.md", beta)
+            url = "releases/download/v2.2.0/qiongli-2.2.0-linux"
+            self.assertEqual(module._doc_pins(url, release), (url, 2))
+            self.assertEqual(module._doc_release(root, "docs/advanced/publish-pypi.md", beta), beta)
+            stable = module.parse_release_version("2.3.0")
+            self.assertEqual(module._doc_release(root, "README.md", stable), stable)
+
+    def test_write_refuses_cross_line_before_editing(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            version_file = root / "pyproject.toml"
+            version_file.write_text('version = "1.19.0"\n')
+            with self.assertRaisesRegex(ValueError, "release line"):
+                sync_versions_module.sync_versions(root, "2.0.0")
+            manifest = root / sync_versions_module.NATIVE_ROOT / "Cargo.toml"
+            manifest.parent.mkdir(parents=True)
+            manifest.write_text('[workspace.package]\nversion = "2.1.1"\n')
+            with self.assertRaisesRegex(ValueError, "release line"):
+                sync_versions_module.sync_versions(root, "1.19.1")
+            self.assertEqual(version_file.read_text(), 'version = "1.19.0"\n')

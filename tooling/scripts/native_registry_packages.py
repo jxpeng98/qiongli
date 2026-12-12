@@ -291,9 +291,23 @@ def requires_deepseek_npm(version: str) -> bool:
     return tuple(map(int, version.split('-')[0].split('.'))) >= (2, 1, 0)
 
 
+def npm_manifest(version: str, targets) -> dict:
+    identity = parse_release_version(version)
+    # ponytail: bundle three binaries in one package; split only if download size becomes a problem.
+    return {
+        'name': 'qiongli', 'version': identity.npm_version, 'description': cli_description(),
+        'type': 'module', 'license': 'MIT',
+        'repository': {'type': 'git', 'url': 'git+https://github.com/jxpeng98/qiongli.git'},
+        'bin': {'qiongli': 'bin/qiongli.mjs', 'ql': 'bin/qiongli.mjs'},
+        'os': sorted({TARGETS[t][0] for t in targets}), 'cpu': sorted({TARGETS[t][1] for t in targets}),
+        'scripts': {'postinstall': 'node bin/install.mjs'},
+        'engines': {'node': '>=18'}, 'files': ['bin/', 'native/', 'README.md', 'LICENSE'],
+        'publishConfig': {'access': 'public', 'tag': identity.npm_dist_tag},
+    }
+
+
 def npm_package(out: Path, binaries: dict[str, Path], version: str,
                 *, plugin_content: tuple[dict, dict[str, bytes]] | None = None) -> Path:
-    identity = parse_release_version(version)
     if requires_deepseek_npm(version) and plugin_content is None:
         raise ValueError('2.1+ npm packages require source-bound Plugin content')
     npm = out / 'npm'
@@ -310,17 +324,7 @@ def npm_package(out: Path, binaries: dict[str, Path], version: str,
         dest.chmod(0o755)
     (npm / 'README.md').write_text(package_readme(version, 'npm'))
     shutil.copyfile(ROOT / 'LICENSE', npm / 'LICENSE')
-    # ponytail: bundle three binaries in one package; split only if download size becomes a problem.
-    manifest = {
-        'name': 'qiongli', 'version': identity.npm_version, 'description': cli_description(),
-        'type': 'module', 'license': 'MIT',
-        'repository': {'type': 'git', 'url': 'git+https://github.com/jxpeng98/qiongli.git'},
-        'bin': {'qiongli': 'bin/qiongli.mjs', 'ql': 'bin/qiongli.mjs'},
-        'os': sorted({TARGETS[t][0] for t in binaries}), 'cpu': sorted({TARGETS[t][1] for t in binaries}),
-        'scripts': {'postinstall': 'node bin/install.mjs'},
-        'engines': {'node': '>=18'}, 'files': ['bin/', 'native/', 'README.md', 'LICENSE'],
-        'publishConfig': {'access': 'public', 'tag': identity.npm_dist_tag},
-    }
+    manifest = npm_manifest(version, binaries)
     if requires_deepseek_npm(version):
         try:
             from .native_marketplace_plugins import deepseek_npm_files, verify_deepseek_npm

@@ -33,7 +33,7 @@ not every difference below applies to every old installation.
 ## Install the program, then connect your Host
 
 For the fewest prerequisites, download the matching **complete CLI archive** from
-[Release v2.0.0](https://github.com/jxpeng98/qiongli/releases/tag/v2.0.0), verify
+[Release v2.1.1](https://github.com/jxpeng98/qiongli/releases/tag/v2.1.1), verify
 `SHA256SUMS`, extract it and run `./qiongli --help` (PowerShell:
 `.\qiongli.exe --help`). Supported targets are macOS ARM64, Windows x64 and
 Linux x64 with glibc 2.35+. Windows includes the C runtime in the executable.
@@ -155,7 +155,7 @@ overwrite research files.
    `Get-Command qiongli,ql -All` in PowerShell to see which command runs. npm, pip
    and Cargo do not overwrite one another's installations. `qiongli setup` offers
    manual cleanup guidance; you decide which files or packages to remove.
-3. Install 2.0.0, check `qiongli --version`, then run `qiongli install plugin`.
+3. Install 2.1.1, check `qiongli --version`, then run `qiongli install plugin`.
    Keep the registered source directory when refreshing a Plugin.
 4. Open a new Host session and check the tools. Try a copied project before moving
    important work. Old shell commands are not universally compatible; use the
@@ -165,7 +165,7 @@ overwrite research files.
    files stay in place; restore a data backup separately if a migration changed them.
 
 Stable npm installation uses `qiongli@latest`; `next` can remain on the earlier
-Beta. PyPI and Cargo can pin `2.0.0`. `upgrade cli` explains the original channel's
+Beta. PyPI and Cargo can pin `2.1.1`. `upgrade cli` explains the original channel's
 update command; it does not run a package manager or convert installations.
 
 ## What the release checks establish

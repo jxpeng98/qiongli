@@ -28,7 +28,7 @@ Qiongli 2.0.0 是 Rust 原生 CLI 的第一个正式版。程序、研究内容�
 
 ## 先装程序，再接入常用 Host
 
-希望安装步骤最少，可以从 [Release v2.0.0](https://github.com/jxpeng98/qiongli/releases/tag/v2.0.0)
+希望安装步骤最少，可以从 [Release v2.1.1](https://github.com/jxpeng98/qiongli/releases/tag/v2.1.1)
 下载对应平台的**完整 CLI 压缩包**，核对 `SHA256SUMS`，解压后运行 `./qiongli --help`。
 Windows PowerShell 使用 `.\qiongli.exe --help`。支持 macOS ARM64、Windows x64 和
 Linux x64；Linux 需要 glibc 2.35+，Windows 的 C 运行库已编入程序。
@@ -122,7 +122,7 @@ qiongli project graph view --project-id <prj_id> --open
 2. 选择一个常用 CLI 渠道。在 Unix 上用 `type -a qiongli ql`，或在 PowerShell 中用
    `Get-Command qiongli,ql -All`，检查实际执行哪个程序。npm、pip 和 Cargo 不会相互
    覆盖；`qiongli setup` 只提供清理建议，由你决定移除哪些文件或包。
-3. 安装 2.0.0，用 `qiongli --version` 核对，再运行 `qiongli install plugin`。
+3. 安装 2.1.1，用 `qiongli --version` 核对，再运行 `qiongli install plugin`。
    更新 Plugin 时复用已登记的源目录。
 4. 新开 Host 会话检查工具，先用项目副本试运行，再迁移重要工作。旧 shell 命令并非
    全部兼容，请对照 [2.x 命令指南](cli-2x.md)和保留的 [1.x 参考](../reference/cli.md)。
@@ -130,7 +130,7 @@ qiongli project graph view --project-id <prj_id> --open
    Plugin。研究文件留在原处；如果迁移改变了数据，需要单独恢复备份。
 
 npm 正式渠道使用 `qiongli@latest`，`next` 可能仍指向之前的 Beta；PyPI 和 Cargo 可固定
-`2.0.0`。`upgrade cli` 说明原渠道的升级命令，不会代你运行包管理器或转换安装方式。
+`2.1.1`。`upgrade cli` 说明原渠道的升级命令，不会代你运行包管理器或转换安装方式。
 
 ## 发布检查能说明什么
 

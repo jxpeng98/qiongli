@@ -240,6 +240,108 @@ def _native_workspace_package_names(manifest: dict[str, object], native_root: Pa
     return tuple(sorted(names))
 
 
+NATIVE_ROOT = Path("packages/qiongli-native")
+CONTENT_LOCK = NATIVE_ROOT / "crates/qiongli-content/resources/qiongli-core.lock.json"
+HOST_SOURCE = NATIVE_ROOT / "apps/qiongli/src/cli_content.rs"
+HOST_DOCS = ("README.md", "README_CN.md", "docs/guide/cli-2x.md", "docs/zh/guide/cli-2x.md")
+PIN_DOCS = (
+    *HOST_DOCS,
+    "docs/advanced/publish-pypi.md", "docs/zh/advanced/publish-pypi.md",
+    "docs/guide/whats-new-2.md", "docs/zh/guide/whats-new-2.md",
+    "docs/advanced/external-host-coordination.md",
+)
+# Match actionable pins, not historical releases, migration notes or format examples.
+DOC_PIN = re.compile(
+    r"(Release v|releases/(?:tag|download)/v|tooling/release/v|qiongli[-@ ]|qiongli==|"
+    r"--version |source version is `|源码版本为 `|native CLI \*\*|原生 CLI \*\*|"
+    r"Install |安装 |Cargo can pin `|Cargo 可固定\s*`)"
+    r"\d+\.\d+\.\d+(?:-(?:alpha|beta)\.\d+|[ab]\d+)?"
+)
+
+
+def _keep_stable_pins(path: str, identity: ReleaseIdentity) -> bool:
+    return identity.channel != "stable" and "/advanced/" not in path
+
+
+def _doc_release(root: Path, path: str, identity: ReleaseIdentity) -> ReleaseIdentity:
+    # Prerelease builds keep user-facing install instructions on the published release.
+    if not _keep_stable_pins(path, identity):
+        return identity
+    link = re.search(r"tooling/release/v(2\.\d+\.\d+)\.md", (root / "README.md").read_text())
+    if not link:
+        raise ValueError("README.md must link the current stable release notes")
+    return parse_release_version(link[1])
+
+
+def _doc_pins(text: str, identity: ReleaseIdentity) -> tuple[str, int]:
+    def update(match: re.Match[str]) -> str:
+        prefix = match[1]
+        return prefix + (identity.package_version if prefix == "qiongli==" else identity.version)
+
+    return DOC_PIN.subn(update, text)
+
+
+def check_native_versions(root: Path) -> list[str]:
+    """Compare release inputs without materializing packages or changing the checkout."""
+    native = root / NATIVE_ROOT
+    workspace = tomllib.loads((native / "Cargo.toml").read_text(encoding="utf-8"))["workspace"]
+    version = workspace["package"]["version"]
+    identity = parse_release_version(version)
+    failures = []
+
+    def check(path: Path | str, valid: bool, expected: str = version) -> None:
+        if not valid:
+            failures.append(f"{path}: expected {expected}")
+
+    check(NATIVE_ROOT / "Cargo.toml", identity.release_line == "native-2x", "a 2.x version")
+    check(NATIVE_ROOT / "Cargo.toml", workspace["metadata"]["qiongli"]["channel"] == identity.channel,
+          f"channel {identity.channel}")
+    names = _native_workspace_package_names({"workspace": workspace}, native)
+    locked = tomllib.loads((native / "Cargo.lock").read_text(encoding="utf-8"))["package"]
+    for name in names:
+        versions = [item["version"] for item in locked if item["name"] == name]
+        check(NATIVE_ROOT / "Cargo.lock", versions == [version], f"{name} {version}")
+
+    # The native npm package has no tracked package.json. Inspect the actual packer's manifest.
+    from tooling.scripts.native_registry_packages import TARGETS, npm_manifest
+    check("tooling/scripts/native_registry_packages.py",
+          npm_manifest(version, TARGETS)["version"] == version, f"npm {version}")
+
+    for path in ("content/.claude-plugin/plugin.json", "content/.codex-plugin/plugin.json",
+                 "packages/qiongli-full-mcpb/manifest.json", CONTENT_LOCK):
+        key = "content_version" if path == CONTENT_LOCK else "version"
+        check(path, json.loads((root / path).read_text(encoding="utf-8")).get(key) == version,
+              f"{key} {version}")
+
+    registry = "content/skills/registry.yaml"
+    pins = re.findall(r'(?m)^\s*version:\s*"?([^"\n]+)"?$', (root / registry).read_text(encoding="utf-8"))
+    check(registry, set(pins) == {version})
+    workflow = Path("content/workflow")
+    tag = identity.repo_tag
+    check(workflow / "VERSION", (root / workflow / "VERSION").read_text(encoding="utf-8").strip() == tag, tag)
+    skill = (root / workflow / "SKILL.md").read_text(encoding="utf-8")
+    check(workflow / "SKILL.md",
+          re.findall(r"Qiongli(?: Next)? version: (\S+)\. ", skill) == [tag]
+          and f"Installed Qiongli workflow version: `{tag}`" in skill, tag)
+
+    source = (root / HOST_SOURCE).read_text(encoding="utf-8")
+    table = source.partition("const PLUGIN_HOSTS:")[2].partition("];")[0]
+    hosts = re.findall(r'\(\s*"\d+",\s*"([^"]+)",\s*"([^"]+)"', table)
+    check(HOST_SOURCE, bool(hosts), "native Plugin Host entries")
+    for path in PIN_DOCS:
+        text = (root / path).read_text(encoding="utf-8")
+        release = _doc_release(root, path, identity)
+        updated, count = _doc_pins(text, release)
+        check(path, count > 0 and updated == text, release.version)
+        if path in HOST_DOCS:
+            targets = next((line for line in text.splitlines() if "`--target " in line), "")
+            actual = re.findall(r"`--target ([\w-]+)`", targets)
+            expected = [name for name, _ in hosts]
+            check(path, actual == expected and all(label in text for _, label in hosts),
+                  f"Plugin Hosts {', '.join(expected)}")
+    return failures
+
+
 def _replace_native_content_versions(root: Path, identity: ReleaseIdentity) -> list[Path]:
     changed: list[Path] = []
     content_root = root / "content"
@@ -335,13 +437,24 @@ def _sync_native_versions(root: Path, identity: ReleaseIdentity) -> list[Path]:
             path.write_text(updated, encoding="utf-8")
             changed.append(path)
     changed.extend(_replace_native_content_versions(root, identity))
+    for relative in PIN_DOCS:
+        doc = root / relative
+        if doc.is_file() and not _keep_stable_pins(relative, identity):
+            text = doc.read_text(encoding="utf-8")
+            updated, _ = _doc_pins(text, identity)
+            if updated != text:
+                doc.write_text(updated, encoding="utf-8")
+                changed.append(doc)
     return changed
 
 
 def sync_versions(root: Path, raw_version: str) -> list[Path]:
     root = root.resolve()
     identity = parse_release_version(raw_version)
-    if identity.release_line == "native-2x":
+    native = (root / NATIVE_ROOT / "Cargo.toml").is_file()
+    if native != (identity.release_line == "native-2x"):
+        raise ValueError(f"{raw_version} belongs to a different release line from {root}")
+    if native:
         return _sync_native_versions(root, identity)
 
     package_version = identity.package_version
@@ -444,7 +557,7 @@ def main(argv: list[str]) -> int:
         description="Sync the version sources owned by one Qiongli release line."
     )
     parser.add_argument(
-        "version",
+        "version", nargs="?",
         help="Stable, beta, or native alpha version, e.g. 1.19.1b1 or 2.0.0-alpha.3",
     )
     parser.add_argument(
@@ -458,7 +571,20 @@ def main(argv: list[str]) -> int:
         type=Path,
         help="Repository root (defaults to current repo root)",
     )
+    parser.add_argument("--check", action="store_true", help="Check native version pins and Plugin Hosts without writing.")
     args = parser.parse_args(argv)
+    if args.check:
+        if args.version or args.print_field:
+            parser.error("--check reads the native workspace version and takes no version or --print-field")
+        failures = check_native_versions(args.root.resolve())
+        for failure in failures:
+            print(f"[sync-versions] {failure}", file=sys.stderr)
+        if failures:
+            return 1
+        print("[sync-versions] Native release pins and Plugin Hosts agree")
+        return 0
+    if not args.version:
+        parser.error("a version is required unless using --check")
 
     package_version, skill_version, repo_version, npm_version = parse_version(args.version)
     if args.print_field:
@@ -489,6 +615,6 @@ def main(argv: list[str]) -> int:
 if __name__ == "__main__":
     try:
         raise SystemExit(main(sys.argv[1:]))
-    except ValueError as exc:
+    except (ValueError, OSError) as exc:
         print(f"[sync-versions] {exc}", file=sys.stderr)
         raise SystemExit(2)

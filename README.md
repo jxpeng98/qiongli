@@ -19,12 +19,11 @@
 
 ## Qiongli 2.x
 
-`2.0.0` is the first stable release of the native CLI, built from `main`.
-`2.x` remains the development and prerelease branch. See the
-[release notes](tooling/release/v2.0.0.md) for this release's scope and upgrade steps.
+See the [release notes](tooling/release/v2.1.1.md) for upgrade steps and changes in
+the native CLI **2.1.1**. Development and prereleases continue on `2.x`.
 
 Native academic research CLI with embedded Skills, templates and Lite/Full MCP.
-Keep your chosen Codex or Claude Code Host and model settings. Qiongli supplies
+Keep your Codex, Claude Code or DeepSeek Harness model settings. Qiongli supplies
 research records, source links, reviewable changes and stage handoffs; no Qiongli
 desktop App is required.
 
@@ -33,6 +32,7 @@ or `qiongli install plugin` to reuse an existing Host registration. Check the lo
 MCP protocol with `qiongli mcp check`. A Plugin includes the research Skills and its
 MCP runtime; standalone Skills are an optional export. The [2.x guide](docs/guide/cli-2x.md)
 explains the choices and how to verify the first Host session.
+To select a Host, use `--target codex`, `--target claude` or `--target deepseek`.
 
 Explore the offline [Research Graph example](docs/examples/research-graph.md),
 then choose the research guidance, reply-only entry or optional context hooks you need.
@@ -56,21 +56,21 @@ migration guide](docs/guide/whats-new-2.md), including compatibility limits and 
 
 **Download, extract, and run. You do not need Python, Node.js, Rust or a package manager.**
 
-Choose the complete CLI from [GitHub Release v2.0.0](https://github.com/jxpeng98/qiongli/releases/tag/v2.0.0).
+Choose the complete CLI from [GitHub Release v2.1.1](https://github.com/jxpeng98/qiongli/releases/tag/v2.1.1).
 After extraction, run `./qiongli --help` (PowerShell: `.\qiongli.exe --help`).
 The program already includes the research Skills, templates and Lite/Full MCP
 resources. You can use it from that folder; installing an App or changing PATH is optional.
 
 | Platform | Binary archive |
 |---|---|
-| macOS Apple Silicon (ARM64) | [Download `.tar.gz`](https://github.com/jxpeng98/qiongli/releases/download/v2.0.0/qiongli-2.0.0-aarch64-apple-darwin.tar.gz) |
-| Windows x64 | [Download `.zip`](https://github.com/jxpeng98/qiongli/releases/download/v2.0.0/qiongli-2.0.0-x86_64-pc-windows-msvc.zip) |
-| Linux x64 (glibc 2.35+) | [Download `.tar.gz`](https://github.com/jxpeng98/qiongli/releases/download/v2.0.0/qiongli-2.0.0-x86_64-unknown-linux-gnu.tar.gz) |
+| macOS Apple Silicon (ARM64) | [Download `.tar.gz`](https://github.com/jxpeng98/qiongli/releases/download/v2.1.1/qiongli-2.1.1-aarch64-apple-darwin.tar.gz) |
+| Windows x64 | [Download `.zip`](https://github.com/jxpeng98/qiongli/releases/download/v2.1.1/qiongli-2.1.1-x86_64-pc-windows-msvc.zip) |
+| Linux x64 (glibc 2.35+) | [Download `.tar.gz`](https://github.com/jxpeng98/qiongli/releases/download/v2.1.1/qiongli-2.1.1-x86_64-unknown-linux-gnu.tar.gz) |
 
 Windows 2.0 releases include the C runtime in the executable; no Visual C++ runtime
 installation is needed. Linux uses system libraries with glibc 2.35+.
 
-Verify with the release's [SHA256SUMS](https://github.com/jxpeng98/qiongli/releases/download/v2.0.0/SHA256SUMS)
+Verify with the release's [SHA256SUMS](https://github.com/jxpeng98/qiongli/releases/download/v2.1.1/SHA256SUMS)
 before running. See [extraction, PATH and MCP setup](docs/guide/cli-2x.md#standalone-binary-download)
 for step-by-step instructions. Choose these platform archives from **Assets**, rather than
 GitHub's automatic **Source code** downloads. Host applications and online services remain separate.
@@ -81,7 +81,7 @@ Both distribute the native executable. Cargo builds it from source with Rust 1.9
 and a native linker.
 
 ```sh
-cargo install qiongli --version 2.0.0 --locked
+cargo install qiongli --version 2.1.1 --locked
 ```
 
 Cargo provides `qiongli` and `ql`. Choose the archives above to skip compilation.
@@ -147,7 +147,7 @@ Search snippets, parsed text and actually inspected passages remain distinct.
 | Stage summaries | Keep substantive findings, sources, predecessors and changes; optional retention review lists individual files for the user to select and delete personally |
 
 New Codex Plugin builds have 20 workflow shortcuts and the general `$qiongli` entry;
-82 internal skill cards stay available on demand. Both Codex and Claude also
+82 internal skill cards stay available on demand. All three Hosts also
 include the independent `no-qiongli` entry; Claude retains the main research Skill.
 Native Marketplace platform packages start Lite MCP; CLI-exported local Plugins
 start Full MCP. A shared Skill name does not imply the same available tools.
