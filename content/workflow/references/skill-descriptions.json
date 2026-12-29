@@ -1,13 +1,13 @@
 {
   "qiongli": {
     "en": {
-      "description": "Read papers, plan studies, write manuscripts, and prepare research outputs from the evidence you provide.",
+      "description": "Apply research standards to academic search, study design, analysis, writing, review, and submission.",
       "display_name": "Qiongli",
       "short_description": "Read, plan, and write academic research",
       "default_prompt": "Use $qiongli to help with my research task using the materials I provide."
     },
     "zh": {
-      "description": "依据你提供的证据，阅读论文、设计研究、撰写文稿并准备研究成果。",
+      "description": "依据学术规范处理文献检索、研究设计、分析、写作、审稿与投稿任务。",
       "display_name": "Qiongli 问理",
       "short_description": "阅读论文、设计研究与撰写学术文稿",
       "default_prompt": "使用 $qiongli，根据我提供的材料协助完成当前研究任务。"
@@ -103,10 +103,10 @@
   },
   "qiongli-paper": {
     "en": {
-      "description": "Choose a paper type and the stage or section you want to work on."
+      "description": "Define a paper’s research question, contribution, and success criteria for the project or its next milestone."
     },
     "zh": {
-      "description": "选择论文类型，以及当前要处理的阶段或部分。"
+      "description": "明确论文的研究问题、贡献，以及整个项目或下一阶段的完成标准。"
     }
   },
   "qiongli-paper-lifecycle": {
@@ -119,10 +119,10 @@
   },
   "qiongli-paper-read": {
     "en": {
-      "description": "Read a paper or excerpt, explain its findings, and create notes linked to the source."
+      "description": "Read a paper or excerpt, check a claim against the source, or prepare evidence-linked notes."
     },
     "zh": {
-      "description": "阅读单篇论文或所给片段，解释研究发现并整理可追溯至原文的笔记。"
+      "description": "解读论文或片段，对照原文核验主张，或整理带出处的阅读笔记。"
     }
   },
   "qiongli-paper-write": {

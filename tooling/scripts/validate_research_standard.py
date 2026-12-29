@@ -85,7 +85,7 @@ EXPECTED_EXECUTION_CHAIN = [
     "validator-gate",
 ]
 WORKFLOW_TASK_EXPECTATIONS = {
-    ".agent/workflows/paper.md": EXPECTED_TASK_IDS,
+    ".agent/workflows/paper.md": set(),  # All IDs are checked in the shared lookup.
     ".agent/workflows/academic-write.md": {"F2"},
     ".agent/workflows/build-framework.md": {"A3"},
     ".agent/workflows/code-build.md": {"I1", "I2", "I3"},
@@ -1616,16 +1616,20 @@ def validate_cross_file_consistency(root: Path, report: ValidationReport) -> Non
 
     paper_workflow_content = read_text(root, ".agent/workflows/paper.md", report)
     if paper_workflow_content:
-        paper_ids = {
-            found for found in re.findall(r"\*\*([A-M][0-9_]+)\b", paper_workflow_content)
-        }
+        routes = read_text(root, "qiongli-workflow/references/task-routes.md", report)
+        paper_ids = re.findall(r"^\| (\w+) \| /[a-z0-9-]+ \|", routes, re.M)
         report.check(
-            paper_ids == EXPECTED_TASK_IDS,
-            "paper.md menu covers all canonical Task IDs",
+            "`references/task-routes.md`" in paper_workflow_content,
+            "paper.md links the shared task lookup",
+            "content/workflow/workflows/paper.md must link references/task-routes.md",
+        )
+        report.check(
+            sorted(paper_ids) == sorted(EXPECTED_TASK_IDS),
+            "task-routes.md has a unique route for every canonical Task ID",
             (
-                "paper.md Task ID coverage mismatch. Missing: "
-                f"{ids_to_text(EXPECTED_TASK_IDS - paper_ids) or 'none'}; "
-                f"Extra: {ids_to_text(paper_ids - EXPECTED_TASK_IDS) or 'none'}"
+                "content/workflow/references/task-routes.md has duplicate or missing routes. Missing IDs: "
+                f"{ids_to_text(EXPECTED_TASK_IDS - set(paper_ids)) or 'none'}; "
+                f"Extra: {ids_to_text(set(paper_ids) - EXPECTED_TASK_IDS) or 'none'}"
             ),
         )
         report.check(

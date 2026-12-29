@@ -67,33 +67,9 @@ and rationale; otherwise proceed using the existing evidence and decisions. Esca
 stage-aware grill loop when the user explicitly asks to be grilled, stress-tested,
 challenged like Reviewer 2, or checked for fatal flaws.
 
-## Natural Request Routing Examples
-
-| User intent | Route |
-|---|---|
-| "Read this paper / PDF / DOI" | `B2` or `/paper-read` |
-| "Find gaps / I don't know where to start" | Stage A + ambiguity grill, then `A4` or `/find-gap` |
-| "Find a few relevant papers" | Bounded `academic-searcher` lookup |
-| "Run a systematic literature review" | Formal `B1` or `/lit-review` |
-| "Write a literature-review section from these sources" | `/academic-write literature-review`; reuse the supplied corpus |
-| "Improve related work" | `B4` or `/academic-write related-work` |
-| "Design the study / variables / robustness" | `C1`, `C3`, `C3_5`, or `/study-design` |
-| "Interpret these results" | `F3`, `F4`, `F5`, or `stats-engine` depending on artifact |
-| "Modify this analysis script / notebook" | Stage I at the requested focus; reuse existing decisions and check affected behavior. Use `I5 -> I6 -> I7 -> I8` for an explicit full workflow |
-| "Proofread this passage / improve its voice" | Selected J task or `/proofread`; preserve meaning and disclosure |
-| "Prepare submission / cover letter" | `H1` or `/submission-prep` |
-| "Reply to reviewer comments" | `H2`, `H2_5`, or `/rebuttal` |
-| "Make slides" | Stage K or `/academic-present` |
-| "Analyze this assignment brief / coursework rubric" | Stage L or `/coursework` |
-| "Plan my coursework essay/report/case analysis" | Selected planning task in `/coursework` |
-| "Revise this coursework against the rubric" | `L6`, reusing supplied criteria; a language-only edit enters J directly |
-| "Plan my dissertation / thesis / capstone" | Stage M or `/dissertation` |
-| "Integrate supervisor feedback / prepare viva questions" | `M4`, `M7`, or `/dissertation` |
-
-Use the adjacent-intent distinctions in `SKILL.md`. A project/degree label
-supplies context; load its wrapper only for a required project-level decision or
-formal L/M task. Ask about an ambiguous review only when the answer changes the
-operation; do not interpret every use of “review” as a systematic review or panel.
+Use the Route by intent table in `SKILL.md` for academic requests. For explicit
+Task IDs follow `references/task-routes.md` across Hosts. The Host-specific
+instructions below govern access and execution.
 
 ## Claude Desktop / Claude.ai
 
@@ -102,7 +78,7 @@ operation; do not interpret every use of “review” as a systematic review or 
   not type a command.
 - When a direct Desktop plugin exposes workflow command wrappers, `/qiongli` is
   the unified entry router and should delegate to the same canonical workflow
-  files listed below.
+  files selected by the shared Skill.
 - Treat the direct Desktop plugin as the preferred install when available. Treat
   focused Desktop/Web skill ZIPs as fallback skill-only packages for manual skill
   upload.

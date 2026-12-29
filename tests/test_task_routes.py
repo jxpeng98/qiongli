@@ -68,7 +68,13 @@ class TaskRoutes(unittest.TestCase):
             self.assertIn("references/task-routes.md", page.read_text())
         menu = self.flows["paper"]
         self.assertIn("references/task-routes.md", menu)
-        self.assertCountEqual(re.findall(r"^\d+\. \*\*(\w+\d)\b", menu, re.M), routes.keys())
+        self.assertIn("references/workflow-contract.md", menu)
+        # The shared entry is the intent index, even for explicit-only wrappers.
+        root = (WORKFLOW / "SKILL.md").read_text()
+        self.assertEqual(set(re.findall(r"`workflows/([\w-]+)\.md`", root)), self.flows.keys() - {"qiongli"})
+        for card in re.findall(r"`(skills/[\w_]+/[\w-]+\.md)`", root):
+            self.assertTrue((CONTENT / card).is_file(), card)
+        self.assertIn("SKILL.md", self.flows["qiongli"])
         for line in (REFS / "platform-routing.md").read_text().splitlines():
             command = re.search(r"`(/[\w-]+)", line)
             if command:

@@ -1,10 +1,8 @@
 ---
-description: "Read a paper or excerpt, explain its findings, and create notes linked to the source."
+description: "Read a paper or excerpt, check a claim against the source, or prepare evidence-linked notes."
 ---
 
 # Paper Reading
-
-See `references/stage-B-literature.md`.
 
 Explain the supplied paper at the requested depth or produce a formal targeted
 reading record. Canonical Task ID: `B2` targeted paper reading.
@@ -13,6 +11,15 @@ reading record. Canonical Task ID: `B2` targeted paper reading.
 
 $ARGUMENTS
 
+## Check the claim the user cares about
+
+For a proposed claim, identify what observation would support it and what would
+weaken it. Compare the actual method, population, result and uncertainty with
+that threshold. Cite the decisive passage or table, including contrary evidence.
+If the test cannot be made, say what is missing. For a draft or changed source
+use `references/evidence-verification.md` and revisit only dependent conclusions.
+A request to explain a passage needs no separate audit.
+
 ## Scope and access
 
 Reuse the supplied paper and selected project. A question about an excerpt can
@@ -20,8 +27,8 @@ be answered in chat without retrieval, a search plan or a project folder. State
 what was actually read: full text, abstract, metadata or supplied excerpt.
 Do not claim a completed B2 run for a direct answer.
 
-For a formal B2 run or external lookup, follow
-`references/literature-provider-routing.md`. Create or update
+For a formal B2 run or external lookup, follow `references/stage-B-literature.md`
+and `references/literature-provider-routing.md`. Create or update
 `qiongli_search_plan` before retrieval; attempt visible
 `qiongli_literature_status` to establish capability. If the plan tool is absent,
 record the plan in the response or proposed artifact without claiming a call.
