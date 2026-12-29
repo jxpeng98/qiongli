@@ -348,11 +348,9 @@ Alpha.8 也支持将当前可执行文件、Full MCP 与研究资源导出为用
 再通过 Host 的插件机制注册；详见[本地 Plugin 导出步骤](../../guide/cli-2x.md#export-a-local-plugin-source)。
 现有项目写入仍需要对应的预览、批准和修订检查，安装不改变这些要求。
 
-Codex Plugin 同时提供 `$qiongli` 总入口和
-`$qiongli-paper-read`、`$qiongli-lit-review`、`$qiongli-academic-write` 等 workflow 入口。
-这些入口共享同一套研究流程，底层技能卡与模板按需加载，无需手动创建 wrapper。
-本地 CLI 导出和 Marketplace 打包都会自动生成它们；已经安装的旧 Plugin
-需要更新来源或插件包，并通过 Codex 刷新后才能显示新增入口。
+Codex 和 DSH 默认自动选择[三个研究入口](using-agent-skills.md)，分别处理通用学术任务、研究目标和原文核验。
+全部 20 个工作流快捷方式仍可手动调用，包括 Codex 中的 `$qiongli-lit-review` 和
+`$qiongli-academic-write`。更新插件来源或安装包并刷新 Host 后，新规则才会生效。
 
 三个 Host 的 Plugin 都包含独立的 `no-qiongli` Skill。可以在 Codex 中使用
 `$no-qiongli`，或自然地说“NoQ问理，仅回复”。入口不调用工具，使用范围和安装说明见

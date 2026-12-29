@@ -227,17 +227,25 @@ Native Codex local exports and Marketplace archives generate workflow Skills fro
 `workflow/references/codex-workflow-wrapper.md` template. Use the canonical English description by default, or the selected translation
 from `workflow/references/skill-descriptions.json`; preserve the stable `qiongli-<workflow>` name. Exclude
 the duplicate `qiongli` router; the main `$qiongli` Skill remains available.
-Skill cards, references and templates do not get independent wrappers. Each
-entry loads the shared Skill before its workflow, preserving Host tool limits,
-request scope and preview/approval/CAS. Wrapper paths permit only bounded
-lowercase slug names and `SKILL.md`; receipt validation covers their bytes.
-Claude retains the main research Skill and the independent reply-only entry.
-Old packs without the template
-retain their historical projection, so existing archives remain verifiable.
+Skill cards, references and templates do not get independent wrappers.
+`workflow/references/implicit-workflows.json` names the two workflow slugs
+(`paper`, `paper-read`) that join the main Skill for automatic research
+selection. Keep the independent reply-only entry available. All shortcuts
+remain user-invocable. The root owns natural intent routing, project goals use
+`paper.md`, and `paper-read.md` checks source support. Use the shared
+`references/task-routes.md` for exact task coverage instead of copying a menu.
 
-The opt-in DeepSeek Cordis bundle reuses this same wrapper generator and exact
-entry bodies. Its provider registers every generated workflow entry plus `qiongli`
-and `no-qiongli` in `skills.json`, with both model and user invocation enabled.
+Each wrapper applies the shared Skill before its workflow, preserving Host tool
+limits, request scope and preview/approval/CAS. Codex wrappers accept only
+bounded lowercase slugs with `SKILL.md` and a fixed `agents/openai.yaml`
+for explicit-only shortcuts. Receipts cover both files. Claude retains the main
+research Skill and independent reply-only entry. Packs without a discovery policy
+keep their original projection. Reject a malformed, duplicate or unknown selection.
+
+The opt-in DeepSeek Cordis bundle reuses the same entry bodies and catalog.
+Its provider sets `modelInvocable` from the same selection and keeps
+`userInvocable` true. Older packs retain their historical invocation flags.
+
 Each entry's directory is its resource base. New DeepSeek archive receipts use
 schema 4, which requires the complete generated catalog and wrappers; schema 3
 retains the historical two-entry projection. Codex/Claude receipt schemas and

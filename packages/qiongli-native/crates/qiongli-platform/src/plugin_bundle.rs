@@ -835,10 +835,28 @@ fn workflow_slug_is_valid(slug: &str) -> bool {
 fn add_workflow_wrapper_skills(
     files: &mut BTreeMap<String, BundleFile>,
 ) -> Result<(), PluginBundleError> {
+    // Historical packs have no discovery policy and retain their exact projection.
+    let implicit = files
+        .get(&format!("{SKILL_ROOT}/references/implicit-workflows.json"))
+        .map(|file| serde_json::from_slice::<[String; 2]>(&file.bytes))
+        .transpose()
+        .map_err(|_| PluginBundleError::ProjectionInvalid)?;
+    if let Some(slugs) = &implicit
+        && (slugs[0] == slugs[1]
+            || slugs.iter().any(|slug| {
+                !workflow_slug_is_valid(slug)
+                    || !files.contains_key(&format!("{SKILL_ROOT}/workflows/{slug}.md"))
+            }))
+    {
+        return Err(PluginBundleError::ProjectionInvalid);
+    }
     let Some(template) = files.get(&format!(
         "{SKILL_ROOT}/references/codex-workflow-wrapper.md"
     )) else {
         // Older verified packs predate workflow entry generation.
+        if implicit.is_some() {
+            return Err(PluginBundleError::ProjectionInvalid);
+        }
         return Ok(());
     };
     let template =
@@ -883,6 +901,18 @@ fn add_workflow_wrapper_skills(
                 bytes,
             },
         ));
+        if implicit
+            .as_ref()
+            .is_some_and(|slugs| !slugs.iter().any(|s| s == slug))
+        {
+            wrappers.push((
+                format!("skills/qiongli-{slug}/agents/openai.yaml"),
+                BundleFile {
+                    mode: LogicalMode::Regular,
+                    bytes: b"policy:\n  allow_implicit_invocation: false\n".to_vec(),
+                },
+            ));
+        }
     }
     for (path, wrapper) in wrappers {
         if files.insert(path, wrapper).is_some() {
@@ -1462,7 +1492,10 @@ fn validate_bundle_path(path: &str) -> Result<(), PluginBundleError> {
         || WRAPPERS
             && path
                 .strip_prefix("skills/qiongli-")
-                .and_then(|path| path.strip_suffix("/SKILL.md"))
+                .and_then(|path| {
+                    path.strip_suffix("/SKILL.md")
+                        .or_else(|| path.strip_suffix("/agents/openai.yaml"))
+                })
                 .is_some_and(workflow_slug_is_valid);
     if !allowed {
         return Err(PluginBundleError::ProjectionInvalid);
@@ -2257,10 +2290,38 @@ mod tests {
             validate_bundle_path("skills/qiongli-paper-read/SKILL.md").is_ok(),
             WRAPPERS
         );
+        assert_eq!(
+            validate_bundle_path("skills/qiongli-proofread/agents/openai.yaml").is_ok(),
+            WRAPPERS
+        );
+        assert!(!files.contains_key("skills/qiongli-paper-read/agents/openai.yaml"));
+        for policy in [
+            r#"["paper-read","paper-read"]"#,
+            r#"["paper-read","missing"]"#,
+            r#"["paper-read","../bad"]"#,
+            r#"["paper-read"]"#,
+            "null",
+        ] {
+            let mut invalid = files.clone();
+            invalid.remove("skills/qiongli-paper-read/SKILL.md");
+            invalid.insert(
+                format!("{SKILL_ROOT}/references/implicit-workflows.json"),
+                BundleFile {
+                    mode: LogicalMode::Regular,
+                    bytes: policy.as_bytes().to_vec(),
+                },
+            );
+            assert_eq!(
+                add_workflow_wrapper_skills(&mut invalid).unwrap_err(),
+                PluginBundleError::ProjectionInvalid
+            );
+        }
         for path in [
             "skills/qiongli-../SKILL.md",
             "skills/qiongli-bad/name/SKILL.md",
             "skills/qiongli-paper-read/script.sh",
+            "skills/qiongli-paper-read/agents/script.sh",
+            "skills/qiongli-paper-read/nested/agents/openai.yaml",
             "skills/qiongli-/SKILL.md",
             "skills/qiongli-bad--name/SKILL.md",
             "skills/qiongli-qiongli/SKILL.md",

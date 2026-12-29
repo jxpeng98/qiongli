@@ -489,13 +489,11 @@ Plugin uses its own executable; check the Plugin version independently of PATH.
 The native Plugin source is projected from `content/`; installed caches are
 derived outputs and must not be edited as source.
 
-The Codex Plugin includes the general `$qiongli` entry and workflow
-shortcuts such as `$qiongli-paper-read`, `$qiongli-lit-review` and
-`$qiongli-academic-write`. These entries share the same research instructions;
-internal skill cards and templates are loaded as needed. CLI exports and
-Marketplace packages generate the shortcuts automatically. An already installed
-older Plugin gains them only after updating its source/package and refreshing
-it through Codex.
+The Codex and DSH Plugins use [three automatic research entries](using-agent-skills.md#three-research-entries)
+for general academic work, paper goals and source checks. All 20 workflow
+shortcuts are still available manually, including `$qiongli-lit-review` and
+`$qiongli-academic-write` in Codex. Update the Plugin source or package and
+refresh your Host to pick up the selection policy.
 
 Both Hosts also receive the independent `no-qiongli` Skill for replies without
 tool calls. Use `$no-qiongli` in Codex or say “reply only”. See

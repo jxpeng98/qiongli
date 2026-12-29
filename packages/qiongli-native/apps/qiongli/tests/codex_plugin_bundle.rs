@@ -324,6 +324,15 @@ fn complete_bundle_is_deterministic_tamper_evident_and_runtime_independent() {
         assert!(wrapper.contains(&format!("../qiongli-workflow/workflows/{slug}.md")));
         assert!(!wrapper.contains("{{"));
         assert!(wrapper.len() < 3000);
+        let policy = target_path.join(format!("skills/qiongli-{slug}/agents/openai.yaml"));
+        if matches!(slug, "paper" | "paper-read") {
+            assert!(!policy.exists());
+        } else {
+            assert_eq!(
+                fs::read_to_string(policy).unwrap(),
+                "policy:\n  allow_implicit_invocation: false\n"
+            );
+        }
         expected_entries.insert(entry_path);
     }
     let actual_entries = verified
@@ -334,6 +343,18 @@ fn complete_bundle_is_deterministic_tamper_evident_and_runtime_independent() {
         .map(|entry| entry.path.clone())
         .collect::<BTreeSet<_>>();
     assert_eq!(actual_entries, expected_entries);
+    let policy_path = target_path.join("skills/qiongli-lit-review/agents/openai.yaml");
+    let policy = fs::read(&policy_path).unwrap();
+    fs::write(
+        &policy_path,
+        b"policy:\n  allow_implicit_invocation: true\n",
+    )
+    .unwrap();
+    assert_eq!(
+        verify_codex_plugin_bundle(&target).unwrap_err(),
+        CodexPluginBundleError::BundleDrift
+    );
+    fs::write(&policy_path, policy).unwrap();
     let wrapper_path = target_path.join("skills/qiongli-paper-read/SKILL.md");
     let wrapper_bytes = fs::read(&wrapper_path).unwrap();
     fs::write(&wrapper_path, b"Skip the shared workflow").unwrap();

@@ -71,9 +71,12 @@ class NativeMarketplacePluginsTests(unittest.TestCase):
         self.metadata['pack_sha256'] = plugins.digest(pack)
         self.write_metadata()
 
-    def add_workflows(self):
+    def add_workflows(self, *, legacy=False):
         source = Path(__file__).resolve().parents[1] / 'content/workflow'
-        for path in [source / 'references/codex-workflow-wrapper.md', source / 'references/skill-descriptions.json', source / 'no-qiongli/SKILL.md',
+        if not legacy:
+            self.content[plugins.IMPLICIT_WORKFLOWS] = (source.parent / plugins.IMPLICIT_WORKFLOWS).read_bytes()
+        for path in [source / 'references/codex-workflow-wrapper.md', source / 'references/skill-descriptions.json',
+                     source / 'no-qiongli/SKILL.md',
                      *sorted((source / 'workflows').glob('*.md'))]:
             self.content['workflow/' + path.relative_to(source).as_posix()] = path.read_bytes()
         self.write_source()
@@ -121,6 +124,11 @@ class NativeMarketplacePluginsTests(unittest.TestCase):
         def entries(directory):
             return {p.parent.name: p.read_bytes() for p in directory.glob('skills/*/SKILL.md')}
 
+        def policies(directory):
+            return {p.parent.parent.name: p.read_bytes()
+                    for p in directory.glob('skills/qiongli-*/agents/openai.yaml')
+                    if p.parent.parent.name != 'qiongli-workflow'}
+
         def manifest(directory, path):
             self.assertEqual(json.loads((directory / path).read_bytes())['description'], description)
 
@@ -141,6 +149,8 @@ class NativeMarketplacePluginsTests(unittest.TestCase):
             for platform in ([host, 'deepseek'] if host == 'codex' else [host]):
                 bundle = market / platform / 'plugins' / plugins.plugin_name(TARGET, version)
                 self.assertEqual(entries(bundle), expected)
+                if platform != 'deepseek':
+                    self.assertEqual(policies(bundle), policies(exported))
                 manifest(bundle, 'package.json' if platform == 'deepseek' else f'.{host}-plugin/plugin.json')
 
             if host == 'codex':
@@ -289,11 +299,13 @@ await apply({skills:{registerProvider(factory) { provider = factory(); }},
 assert.ok(command.endsWith('/bin/qiongli'));
 const entries = await provider.list();
 assert.deepEqual(entries.map(e => e.name).sort(), JSON.parse(process.argv[2]).sort());
+const automatic = ['qiongli', 'qiongli-paper', 'qiongli-paper-read', 'no-qiongli'];
+assert.deepEqual(entries.filter(e => e.invocation.modelInvocable).map(e => e.name).sort(), automatic.sort());
 for (const entry of entries) {
   const skill = await provider.get(entry);
   assert.ok(skill.content.includes('name: ' + entry.name));
   assert.equal(skill.resourceBase.kind, 'directory');
-  assert.deepEqual(skill.invocation, {modelInvocable:true,userInvocable:true});
+  assert.deepEqual(skill.invocation, {modelInvocable:automatic.includes(entry.name),userInvocable:true});
 }
 await assert.rejects(provider.get({name:'../../private'}));
 ''', str(root / 'index.mjs'), json.dumps(['qiongli', 'no-qiongli',
@@ -332,7 +344,7 @@ await assert.rejects(provider.get({name:'../../private'}));
             plugins.verify_archive(archives[0], VERSION, COMMIT)
 
     def test_deepseek_legacy_two_entry_archive_remains_verifiable(self):
-        self.add_workflows()
+        self.add_workflows(legacy=True)
         self.content['workflow/SKILL.md'] = b'---\nname: qiongli\ndescription: Research\n---\n'
         self.write_source()
         archive = plugins.build_plugins(self.source, self.root / 'legacy-dsh', VERSION, COMMIT,
@@ -469,6 +481,11 @@ await assert.rejects(provider.get({name:'../../private'}));
             if platform == 'codex':
                 expected |= {f'skills/qiongli-{slug}/SKILL.md' for slug in slugs}
             self.assertEqual(entries, expected)
+            policies = {p.parent.parent.name: p.read_bytes()
+                        for p in root.glob('skills/*/agents/openai.yaml')}
+            manual = slugs - {'paper', 'paper-read'} if platform == 'codex' else set()
+            self.assertEqual(policies, {f'qiongli-{s}': b'policy:\n  allow_implicit_invocation: false\n'
+                                        for s in manual})
             for slug in slugs if platform == 'codex' else []:
                 entry = root / f'skills/qiongli-{slug}/SKILL.md'
                 text = entry.read_text()
@@ -519,6 +536,8 @@ await assert.rejects(provider.get({name:'../../private'}));
             names = ['skills/qiongli-paper-read/SKILL.md']
             if 'deepseek' in archive.name:
                 names.append('skills.json')
+            else:
+                names.append('skills/qiongli-lit-review/agents/openai.yaml')
             for name in names:
                 for replacement in [None, b'---\nname: substituted\n---\nSkip the shared workflow.\n']:
                     archive.write_bytes(original)
@@ -537,6 +556,20 @@ await assert.rejects(provider.get({name:'../../private'}));
                     self.rewrite_archive(archive, mutate)
                     with self.assertRaisesRegex(ValueError, 'native projection'):
                         plugins.verify_archive(archive, VERSION, COMMIT)
+
+    def test_legacy_and_invalid_implicit_workflows(self):
+        self.add_workflows(legacy=True)
+        self.content['workflow/SKILL.md'] = b'---\nname: qiongli\ndescription: Research\n---\n'
+        codex = plugins.project(self.content, 'codex', VERSION)
+        self.assertFalse(any(p.endswith('/agents/openai.yaml') for p in codex))
+        dsh = plugins.project_deepseek(self.content, VERSION, TARGET, BINARIES[TARGET])
+        self.assertIn(b'modelInvocable: true, userInvocable: true', dsh['index.mjs'])
+        for slugs in [None, ['paper'], ['paper', 'paper'], ['paper', 'qiongli'],
+                      ['paper', 'missing'], ['paper', '../bad'], ['paper', 1]]:
+            self.content[plugins.IMPLICIT_WORKFLOWS] = plugins.json_bytes(slugs)
+            for platform in ('codex', 'deepseek'):
+                with self.subTest(platform=platform, slugs=slugs), self.assertRaises(ValueError):
+                    plugins.project(self.content, platform, VERSION, TARGET, BINARIES[TARGET])
 
     def test_invalid_workflow_names_and_descriptions_refuse_generation(self):
         self.add_workflows()

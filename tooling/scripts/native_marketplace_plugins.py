@@ -199,6 +199,21 @@ def skill_path(source: str) -> str:
 
 DESCRIPTION = 'distribution/native-plugin-description.txt'
 ROOT_SKILL = 'workflow/SKILL.md'
+IMPLICIT_WORKFLOWS = 'workflow/references/implicit-workflows.json'
+
+
+def implicit_workflows(content: dict[str, bytes]) -> list[str] | None:
+    """Older packs predate discovery filtering. Keep their projections byte-identical."""
+    if IMPLICIT_WORKFLOWS not in content:
+        return None
+    slugs = json.loads(content[IMPLICIT_WORKFLOWS].decode('utf-8'))
+    if (not isinstance(slugs, list) or len(slugs) != 2 or slugs[0] == slugs[1]
+            or 'workflow/references/codex-workflow-wrapper.md' not in content
+            or any(not isinstance(s, str) or s == 'qiongli'
+                   or not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', s)
+                   or f'workflow/workflows/{s}.md' not in content for s in slugs)):
+        raise ValueError('invalid implicit workflows')
+    return slugs
 
 
 def project_skills(content: dict[str, bytes], platform: str, files: dict[str, bytes]) -> None:
@@ -262,7 +277,14 @@ def project(content: dict[str, bytes], platform: str, version: str,
     files.update({binary_path(target): binary} if target else {BRIDGE: bridge(version)})
     project_skills(content, platform, files)
     if platform == 'codex':
-        files.update(workflow_wrapper_skills(content))
+        wrappers = workflow_wrapper_skills(content)
+        files.update(wrappers)
+        implicit = implicit_workflows(content)
+        if implicit is not None:
+            automatic = {f'skills/qiongli-{slug}/SKILL.md' for slug in implicit}
+            for entry in wrappers.keys() - automatic:
+                files[entry.removesuffix('SKILL.md') + 'agents/openai.yaml'] = (
+                    b'policy:\n  allow_implicit_invocation: false\n')
     return files
 
 
@@ -310,11 +332,11 @@ def project_deepseek(content: dict[str, bytes], version: str, target: str,
         '        command: !!js ctx.qiongliBundle.command\n'
         '        args: [mcp, serve, --profile, full, --transport, stdio]\n'
     ).encode()
-    files['index.mjs'] = deepseek_entry_module(json.dumps('./' + binary_path(target)), localized='workflow/references/skill-descriptions.json' in content)
+    files['index.mjs'] = deepseek_entry_module(json.dumps('./' + binary_path(target)), content)
     return files
 
 
-def deepseek_entry_module(command_url: str, *, localized: bool = False) -> bytes:
+def deepseek_entry_module(command_url: str, content: dict[str, bytes]) -> bytes:
     source = ('''import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
@@ -340,7 +362,12 @@ export async function apply(ctx) {
         command_url + ''', import.meta.url)) });
 }
 ''')
-    if localized:
+    implicit = implicit_workflows(content)
+    if implicit is not None:
+        automatic = ['qiongli', 'no-qiongli', *('qiongli-' + slug for slug in implicit)]
+        source = source.replace('modelInvocable: true',
+                                f'modelInvocable: {json.dumps(automatic)}.includes(name)')
+    if 'workflow/references/skill-descriptions.json' in content:
         source = source.replace("import { readFile }", "import { lstat, readFile }")
         source = source.replace("import { fileURLToPath }", "import { join } from 'node:path';\nimport { fileURLToPath, pathToFileURL }")
         source = source.replace("export const inject = ['skills'];", "export const inject = ['skills', 'profileContext'];")
@@ -384,7 +411,7 @@ def deepseek_npm_files(metadata: dict, content: dict[str, bytes], version: str,
         paths[os_name + ':' + arch] = '../native/' + target + '/' + executable
     command_url = ('(() => { const path = ' + json.dumps(paths, sort_keys=True) +
                    "[process.platform + ':' + process.arch]; if (!path) throw new Error('Unsupported Qiongli platform'); return path; })()")
-    files['index.mjs'] = deepseek_entry_module(command_url, localized='workflow/references/skill-descriptions.json' in content)
+    files['index.mjs'] = deepseek_entry_module(command_url, content)
     files[RECEIPT] = json_bytes({
         'schema_version': 1, 'platform': 'deepseek-npm', 'source': metadata,
         'source_manifest_bytes': {name: content[name].decode() for name in

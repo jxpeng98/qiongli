@@ -18,11 +18,22 @@ and any requirements that must stay in force. Formal deliverables still require
 their evidence and checks; a preregistration draft is not a registered study.
 If you use an older build, update the CLI and refresh the Plugin.
 
-Qiongli 2.0 Codex Plugins expose `$qiongli` and 20 workflow shortcuts, including
-`$qiongli-paper-read`, `$qiongli-lit-review` and `$qiongli-stage-close`. Each reads
-the shared Skill before its workflow. The 82 internal skill cards are not wrapped
-separately. Claude retains one main Skill and also accepts natural-language
-requests. Update an older cache before expecting the new entries to appear.
+## Three research entries
+
+Codex and DeepSeek Harness (DSH) offer three research entries for automatic
+selection. Describe your task naturally or use the Codex names below.
+
+| Entry | Use it to | Example |
+|---|---|---|
+| `$qiongli` | Apply research principles to a specific task | “Revise this discussion without overstating causality.” |
+| `$qiongli-paper` | Define the contribution and milestone criteria | “What evidence would make this question answerable by June?” |
+| `$qiongli-paper-read` | Check a claim against the original material | “Does Table 2 support the effect size in my abstract?” |
+
+You can still invoke the other 18 shortcuts manually, including
+`$qiongli-lit-review` and `$qiongli-stage-close`. They can appear in the picker.
+The main Skill can use their workflows directly for a natural-language request.
+All 82 specialist cards remain available on demand. Claude uses the same guidance
+through its main Skill. The independent `no-qiongli` entry is for reply-only requests.
 
 ## Tools and saved changes
 

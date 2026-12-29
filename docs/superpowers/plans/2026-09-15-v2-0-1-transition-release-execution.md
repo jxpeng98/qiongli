@@ -3203,3 +3203,48 @@ fails under system Python 3.9 because its `Path.write_text` lacks the `newline`
 argument; the existing Python 3.12.15 environment generates and checks it
 successfully without a tooling change. The frozen-source guard remains required
 before the authorized local fast-forward integration; no remote action occurs.
+
+## December 29 — reduce automatic Skill selection
+
+The maintainer chose three automatic research entries with all shortcuts still
+available manually. Apply the [principles, goals and evidence approach](https://x.com/poteto/status/2137630422595231887)
+through the existing names. `qiongli` owns research principles and routing,
+`qiongli-paper` identifies project and milestone success criteria, and
+`qiongli-paper-read` checks claims against source observations. Keep the
+independent reply-only choice. Canonical content at `77027a25` reduces the root
+from 17,239 to 8,382 bytes and the paper workflow from 11,057 to 2,457 bytes.
+These are file sizes. No latency or research quality gain is inferred.
+
+The lookup still covers 76 tasks with 82 cards. Codex and DSH project the same
+selection from the content pack. The updated lock binds 453 resources. No
+manual edits to installed clients, model settings or private research data.
+
+- Codex CLI 0.180.0 in disposable homes on macOS ARM64 showed 21 research
+  entries before and three after in `debug prompt-input` with projected Skills.
+  A separate local installation of the 2.1.1 Marketplace projection showed the
+  same three and `no-qiongli`. App-server `skills/list` returned 22 enabled
+  entries, no errors and matching cached Skill bytes. The probe counted entry
+  lines only after its first pass also counted the directory alias.
+  The clean Codex registration, cache and MCP integration test passed.
+- Two isolated Chinese trials used supplied synthetic material. The planning
+  response separated attendance changes from attribution and identified what
+  to check before the next meeting. The reading response distinguished a 20%
+  relative difference from 12.5 percentage points, rejected causal and
+  population overreach and preserved the unknown reminder medium.
+- All 22 projected entries passed Skill Creator validation. The 82 focused
+  routing, guidance and evaluation tests, two native wrapper checks and seven
+  roadmap tests passed. CLI-405 progress alone changed in the ledger. All 249
+  task states and dependencies and 46 accepted rows remain unchanged.
+- `scripts/check_research_2x.py` passed with direct virtualenv, Rust and Node
+  paths after mise declined to trust configuration under the isolated home.
+  No trust settings changed. The gate included 6,547 strict checks, 12 quality
+  cases, capability validation, 93 MCP/orchestration tests, locked CLI build
+  and 204 content/distribution tests. The existing coverage audit reports
+  74/82 complete cards. Native Codex and Claude bundle tests passed (4 and 5),
+  including drift refusal and verified removal. The existing activation.rs
+  deprecation warning remains.
+
+DSH checks exercised the generated provider and npm fixture. No live DSH or
+Claude session, authenticated model selection, publication or program acceptance
+is claimed. The next roadmap increment remains reviewed retrieval history in
+`retrieval_manifest.csv` through existing preview, approval and revision checks.
