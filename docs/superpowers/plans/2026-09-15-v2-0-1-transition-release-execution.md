@@ -3399,3 +3399,37 @@ references across native exports, Marketplace and DSH npm. The existing
 
 No installation, upload, publication or change to acceptance. The next
 program increment remains reviewed retrieval history in `retrieval_manifest.csv`.
+
+## December 30 — consolidate templates by research deliverable
+
+CLI-405 local content `ba760ea4` reduces the 87 top-level deliverable forms
+to 57 (145,538 to 67,329 bytes, excluding the project setup file and code
+directory). Shared forms keep separate output paths. C2, D1/D2, E1–E5,
+G1/G2, H1/H2, L and M use the relevant section only. Study appraisal, result
+bias and outcome certainty remain distinct. A project A–E rubric is optional.
+The forms retain 42 PRISMA rows, 22 RoB 2 prompts and 14 CRediT roles.
+All six CSV/JSON files, the query-plan YAML, task tables and discovery
+contracts are unchanged. The 432-entry native lock pins this source.
+
+The Desktop core archive has 158 files, 31 standalone templates and 26
+verbatim forms in seven books. All template and guide links resolve in core.
+The seven focused subject directories now include 26 previously omitted
+linked forms each (168–174 files). Outside templates, the existing focused
+selection still omits some cards and neighboring profiles named by shared
+guidance. The six focused ZIPs, core and compatibility copy pass local
+archive validation. `ebe1fd20` enables fallback imports without PyYAML.
+All five supported fallback subjects match the normal cards and templates
+byte for byte. A fresh core build matched all 158 saved ZIP entries.
+
+The two isolated reads used only the relevant form sections. The H2 letter
+kept a proposed analysis separate from a completed change. E2 recovered a
+standard error from a compatible interval while keeping the threshold-only
+case unresolved. Passed 321 focused checks, 48 native content tests and nine
+targeted packaging checks after the import fix. The 2.x gate passed
+6,413 strict checks, 11 route tests, 12 academic cases, capability validation,
+93 MCP and orchestration tests, the locked CLI build and 206 content and
+distribution tests with template comparisons across native, Marketplace
+and DSH npm exports. The existing `activation.rs` deprecation warning remains.
+
+No live installation, upload, publication or change to acceptance. The next
+program increment remains reviewed retrieval history in `retrieval_manifest.csv`.
