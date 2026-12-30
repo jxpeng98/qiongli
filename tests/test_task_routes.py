@@ -163,13 +163,16 @@ class TaskRoutes(unittest.TestCase):
 
     def test_shared_forms_preserve_distinct_outputs(self):
         forms = CONTENT / "templates"
-        h1 = self.flows["submission-prep"]
-        files = re.findall(r"^\| `(templates/[\w-]+\.md)` \| (.+) \|$", h1, re.M)
+        guide = "references/stage-H-submission.md"
+        self.assertIn(f"`{guide}`", self.flows["submission-prep"])
+        h1 = (WORKFLOW / guide).read_text().split("### H1 —", 1)[1].split("\n### H2 —", 1)[0]
+        # Resolve each form from its owning section. The contract independently
+        # checks all delivered paths, including missing or duplicated outputs.
         routed = []
-        for path, outputs in files:
-            actual = re.findall(r"`(submission/[\w_]+\.md)`", (CONTENT / path).read_text())
-            self.assertCountEqual(re.findall(r"`([^`]+)`", outputs), actual, path)
-            routed.extend(actual)
+        for path in re.findall(r"`(templates/[\w-]+\.md)`", h1):
+            outputs = re.findall(r"`(submission/[\w_]+\.md)`", (CONTENT / path).read_text())
+            self.assertTrue(outputs, path)
+            routed.extend(outputs)
         self.assertCountEqual(routed, self.tasks["H1"]["outputs"])
         declarations = (forms / "disclosures.md").read_text()
         roles = declarations.split("Role vocabulary · ")[1].split(".\n")[0]
@@ -276,6 +279,36 @@ class TaskRoutes(unittest.TestCase):
             for task in self.expand(block):
                 self.assertEqual("/" + slug, routes[task], task)
 
+    def test_each_shortcut_is_selectable_once_and_handles_its_task_ids(self):
+        root = (WORKFLOW / "SKILL.md").read_text()
+        menu = root.split("## Route by intent\n", 1)[1].split("\n## ", 1)[0]
+        rows = re.findall(r"^\| [^|]+ \| (.*) \|$", menu, re.M)[1:]
+        entries = re.findall(r"`workflows/([\w-]+)\.md`", "\n".join(rows))
+        self.assertCountEqual(entries, self.flows.keys() - {"qiongli"})
+        routes = self.check_index(ROUTES.read_text())
+        for slug in entries:
+            with self.subTest(shortcut=slug):
+                body = self.flows[slug].split("---\n", 2)[2]
+                self.assertEqual(body.count("$ARGUMENTS"), 1)
+                self.assertNotRegex(body, r"`workflows/[\w-]+\.md`")
+                required = {task for task, command in routes.items() if command == "/" + slug}
+                mentioned = set(self.expand(body))
+                self.assertFalse(required - mentioned, required - mentioned)
+                for stage in {task[0] for task in required}:
+                    self.assertIn(f"`references/stage-{stage}-", body)
+
+    def test_native_reading_saves_are_scoped_to_the_linked_method(self):
+        workflow = self.flows["paper-read"]
+        guide = "references/methods/reading-notes.md"
+        self.assertIn(f"`{guide}`", workflow)
+        save = (WORKFLOW / guide).read_text().split("## Save packets and notes\n", 1)[1]
+        for token in ("--source-packet-file", "--paper-note-file", "sourcePacketContent",
+                      "paperNoteContent", "previousSha256", "relativePath", "schemaVersion: 1",
+                      "4 MiB", "1–64", "academic-review and filesystem-write approvals",
+                      "new capture at the resulting revision"):
+            self.assertIn(token, save)
+            self.assertNotIn(token, workflow)
+
     def test_inline_and_range_conflicts(self):
         routes = self.check_index(ROUTES.read_text())
         with self.assertRaisesRegex(AssertionError, "G1"):
@@ -310,7 +343,6 @@ class TaskRoutes(unittest.TestCase):
             card = yaml.safe_load(text.split("---", 2)[1])
             self.assertEqual(name, card["id"])
             self.assertCountEqual([x["artifact"] for x in card["outputs"]], entry["default_outputs"], name)
-        for task in ("K3", "K4", "H1"):
-            slug = "submission-prep" if task == "H1" else "academic-present"
+        for task in ("K3", "K4"):
             for path in self.tasks[task]["outputs"]:
-                self.assertIn(path, self.flows[slug])
+                self.assertIn(path, self.flows["academic-present"])

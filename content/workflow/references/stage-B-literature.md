@@ -40,7 +40,10 @@ Keep provenance separate. Manual spot checks are supplemental evidence.
 ## B1 — Systematic review
 
 1. Fix the question, eligibility, protocol and amendments in `protocol.md`
-   using `templates/protocol-template.md`.
+   using `templates/protocol-template.md`. Verify registration status and prior
+   access. External registration requires separate authorization. Date each
+   amendment and give its reason. Include citation tracing (B3) and grey
+   literature according to the protocol.
    Record actual searches in `templates/search-log.md` for `search_log.md`.
    Reconcile duplicates. Apply the mode-aware gates in
    `references/methods/search-execution.md` to `search_diagnostics.md`
@@ -52,6 +55,8 @@ Keep provenance separate. Manual spot checks are supplemental evidence.
    included study to notes, `extraction_table.md` and `quality_table.md`.
    Cross-check the bibliography and `synthesis_matrix.md` before drawing
    conclusions in `synthesis.md`. Follow E4 for appraisal and E5 for integration.
+   Use B5 for bibliographic verification. Reconcile records, reports and
+   studies with the flow diagram and reporting checklist at G2.
 
 ### Record schemas
 

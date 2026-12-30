@@ -108,6 +108,7 @@ class ClaudeDesktopSkillArtifactTests(unittest.TestCase):
                 self.assertEqual([], detailed_skill_specs)
 
                 skill_text = archive.read(f"{skill_name}/SKILL.md").decode("utf-8")
+                provider = archive.read(f"{skill_name}/references/literature-provider-routing.md").decode("utf-8")
                 subject_text = archive.read(f"{skill_name}/SUBJECT").decode("utf-8").strip()
                 version_text = archive.read(f"{skill_name}/VERSION").decode("utf-8").strip()
 
@@ -117,17 +118,15 @@ class ClaudeDesktopSkillArtifactTests(unittest.TestCase):
         self.assertIn("Core Workflow Map", skill_text)
         self.assertIn("provider_connected", skill_text)
         self.assertIn("strategy_only", skill_text)
-        self.assertIn("MCP settings UI", skill_text)
-        self.assertIn("qiongli_config_status", skill_text)
-        self.assertIn("qiongli_configure_provider", skill_text)
-        self.assertIn("qiongli_save_provider_config", skill_text)
-        self.assertIn("qiongli-literature-provider", skill_text)
-        self.assertIn(".mcpb", skill_text)
-        self.assertIn("manual Desktop install", skill_text)
-        self.assertIn("manual MCP install", skill_text)
-        self.assertIn("qiongli mcp serve --transport stdio", skill_text)
-        self.assertIn("qiongli_task_run", skill_text)
-        self.assertIn("agent runtime", skill_text)
+        self.assertIn("`references/literature-provider-routing.md`", skill_text)
+        for detail in ("MCP settings UI", "qiongli_config_status", "qiongli_configure_provider",
+                       "qiongli_save_provider_config", "qiongli-literature-provider.mcpb",
+                       "manual Desktop install", "manual MCP install", "workflows/prompts/templates",
+                       "qiongli mcp serve --transport stdio --profile full", "unavailable writes",
+                       "never launches model processes itself"):
+            self.assertIn(detail, provider)
+        self.assertNotIn("qiongli_task_run", skill_text)
+        self.assertNotIn("qiongli provider setup", skill_text)
         self.assertIn("OpenAlex", skill_text)
         self.assertIn("Semantic Scholar", skill_text)
         self.assertIn("Crossref", skill_text)
@@ -136,7 +135,6 @@ class ClaudeDesktopSkillArtifactTests(unittest.TestCase):
         self.assertNotIn("provider for OpenAlex and Semantic Scholar configuration", skill_text)
         self.assertIn("Platform-native search alone is `native_only`, not `provider_connected`", skill_text)
         self.assertIn("if no provider MCP/MCPB and no platform-native search is available", skill_text)
-        self.assertIn("workflows/prompts/templates", skill_text)
         self.assertNotIn("skills/[stage]/[skill-name].md", skill_text)
         self.assertEqual("core", subject_text)
         self.assertEqual(tag, version_text)

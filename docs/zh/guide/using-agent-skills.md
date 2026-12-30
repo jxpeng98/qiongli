@@ -28,6 +28,27 @@ Codex 和 DeepSeek Harness（DSH）默认让模型从三个研究入口中选择
 每张主卡只在需要时指向具体方法。完整包保留全部 82 个名称。
 Claude 继续通过主入口使用同一套说明。`no-qiongli` 单独处理“仅回复”请求。
 
+### 按交付物选工作流
+
+`SKILL.md` 将 20 个工作流按 8 类需求归组。选定一个交付物后，只读相关指南或表单小节。
+表内是可单独调用的快捷方式，不需要依次执行。正式任务按 `references/task-routes.md` 对应行保留必要产物和检查。
+
+| 当前需要 | 手动快捷方式（省略 `$qiongli-` 前缀） |
+|---|---|
+| 定目标、建理论、找缺口 | `paper`、`build-framework`、`find-gap` |
+| 精读、检索与证据综合 | `paper-read`、`lit-review`、`synthesize` |
+| 研究设计与伦理 | `study-design`、`ethics-check` |
+| 分析代码与复现 | `code-build` |
+| 写作、校订与演示 | `academic-write`、`paper-write`、`proofread`、`academic-present` |
+| 报告检查、投稿与返修 | `compliance-check`、`submission-prep`、`rebuttal` |
+| 课程作业与学位论文 | `coursework`、`dissertation` |
+| 全程规划与阶段收尾 | `paper-lifecycle`、`stage-close` |
+
+例如，已有提取表、只想判断研究能否合并时，直接用 `$qiongli-synthesize`。
+手里只有一段摘要、只想核对原文主张时，用 `$qiongli-paper-read`。两者都不必重启系统综述。
+
+### 按需读取学科检查与表单
+
 7 个学科精简包均可独立使用。先选一张共用主卡，再按需查阅包内 `SKILL.md` 列出的学科配置和审查卡。
 旧名称只保留带有本学科检查的部分。例如，经会联合审查要核对因果识别和会计测量能否支持同一样本、同一报告期的同一主张。
 借用其他学科的方法时，若包内没有相应配置，应说明这一限制，按需读取 `references/discipline-guidance.md` 的对应小节，保留项目原有学科。

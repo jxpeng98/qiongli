@@ -68,8 +68,17 @@ class CommandWorkflowAlignmentTests(unittest.TestCase):
         skill = CONTENT_ROOT / "skills" / "H_submission" / "journal-fit-recommender.md"
         self.assertTrue(skill.exists(), "missing journal-fit-recommender skill")
         text = skill.read_text(encoding="utf-8")
-        self.assertIn("manuscript-first", text)
-        self.assertIn("do_not_submit", text)
+        owner = "skills/H_submission/submission-packager.md"
+        guide = "references/stage-H-submission.md"
+        self.assertIn(f"`{owner}`", text)
+        self.assertIn(f"`{guide}`", (CONTENT_ROOT / owner).read_text(encoding="utf-8"))
+        section = (LAYOUT.workflow / guide).read_text(encoding="utf-8").split("### H5 —", 1)[1]
+        self.assertIn("manuscript-first", section.lower())
+        self.assertIn("do_not_submit", section)
+        for suffix in ("md", "json"):
+            path = f"submission/journal_fit_recommendation.{suffix}"
+            self.assertIn(path, text)
+            self.assertIn(path, section)
 
 
 if __name__ == "__main__":

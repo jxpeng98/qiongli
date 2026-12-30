@@ -56,13 +56,17 @@ secondary ones and non-goals. State the thesis in one sentence.
 
 Justify the framework, relationships, mechanism and conditions where it may
 fail. Map constructs to measures or propositions. Draw a conceptual model
-only when it clarifies the argument.
+only when it clarifies the argument. For a requested diagram, label the
+constructs, direction, mediators or moderators and whether an arrow is
+a hypothesis or an evidenced effect. Cite the theoretical origin.
 
 ## A4 — Gap analysis
 
 For each gap give its type, supporting passages, coverage limits, the question
 existing evidence cannot answer and how this design could address it. Rank
-by feasibility and consequence. An untested combination alone is insufficient.
+by feasibility and consequence. Distinguish a conflict in theory, a design
+limit, missing observations, an unresolved relationship and a population
+coverage gap. An untested combination alone is insufficient.
 
 ## A5 — Venue Analysis
 

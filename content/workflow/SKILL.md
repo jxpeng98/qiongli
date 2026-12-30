@@ -51,45 +51,33 @@ Use these decisions at the scale of the request. Skip any already settled.
 
 ## Route by intent
 
-Use the requested workflow or the closest row below. Workflow names are Host
-shortcuts, never CLI subcommands. An explicit `$qiongli-<workflow>` selects
-`workflows/<workflow>.md`. For a Task ID, look up its row in
-`references/task-routes.md`. For a formal run keep its required scenarios, outputs and gates.
-For direct work, choose the closest outcome below or in `skills-summary.md`.
-Use one scenario. Read only the method section needed for an unresolved choice.
-For a structured output, take only its section from the linked template.
-Keep separate project files even when they share a form.
-A supplied passage or simple answer may need no additional reads. Paths and
-inputs in individual examples or card metadata apply only to that operation.
-They do not add deliverables to the selected task or authorize writes. Old component
-names redirect to these scenarios. Do not load the registry, all references or
-adjacent workflows. For paper types see Coverage by paper type in
-`references/full-cycle-workflow-harness.md`.
+Pick the requested result within one row. The choices are alternatives.
+Use the smallest relevant part. A direct answer may need no further reads.
+Explicit `$qiongli-<workflow>` shortcuts select `workflows/<workflow>.md`
+once. These are Host shortcuts, not CLI commands.
 
-| Requested outcome | Resource |
+| Research decision | Choose by deliverable |
 |---|---|
-| Set a question or goal, find a gap, build theory | `workflows/paper.md`, `workflows/find-gap.md` or `workflows/build-framework.md` |
-| Plan the whole lifecycle or consolidate a completed stage | `workflows/paper-lifecycle.md` or `workflows/stage-close.md` |
-| Explain a paper, PDF, DOI or excerpt | `workflows/paper-read.md` (B2) |
-| Check a draft against original sources | Verify a claim in `references/evidence-ledger-contract.md` |
-| Find a few papers | `skills/B_literature/academic-searcher.md` |
-| Systematic review or other specified review protocol | `workflows/lit-review.md` (B1) for systematic review, otherwise `references/stage-B-literature.md` |
-| Synthesis or meta-analysis | `workflows/synthesize.md` (E) |
-| Design or assess a study, plan analysis | `workflows/study-design.md` (C) |
-| Choose a measure vs define columns, units and derivations | `skills/C_design/study-designer.md` → measurement or variable specification |
-| Ethics or de-identification | `workflows/ethics-check.md` (D1, D3) |
-| Draft or revise an argument, section, proposal or statement | `workflows/academic-write.md` (B4, F2, D2) |
-| Outline, assemble a manuscript or map claims | `workflows/paper-write.md` (F1, F3–F6) |
-| Interpret results or effect sizes | `skills/F_writing/manuscript-architect.md` → interpretation |
-| Reporting checks or scholarly language edits | `workflows/compliance-check.md` (G) or `workflows/proofread.md` (J) |
-| Adapt to a chosen venue or recommend venues from a draft | `skills/H_submission/submission-packager.md` (A5 or H5) |
-| Submission package or reviewer response | `workflows/submission-prep.md` (H1) or `workflows/rebuttal.md` (H2–H4) |
-| Critique weaknesses or simulate a referee report | `skills/Z_cross_cutting/self-critique.md` or `skills/H_submission/peer-review-simulation.md` respectively |
-| Independent review, delegation or cross-Host proposal | `skills/Z_cross_cutting/model-collaborator.md` |
-| Analysis code or reproducibility | `workflows/code-build.md` (I) |
-| Academic talk or slides | `workflows/academic-present.md` (K) |
-| Assignment rubric or dissertation requirements | `workflows/coursework.md` (L) or `workflows/dissertation.md` (M). A degree label alone does not expand a narrow edit. |
-| Graph, evidence gaps or continuity | `references/academic-graph-continuity.md` |
+| Frame the project | Goals or contribution → `workflows/paper.md`. Compare explanations → `workflows/build-framework.md` (A3). Identify a gap → `workflows/find-gap.md` (A4). |
+| Read or synthesize literature | Paper or excerpt → `workflows/paper-read.md` (B2). Formal search or review → `workflows/lit-review.md`. Synthesis from existing evidence → `workflows/synthesize.md` (E). |
+| Design a study | Design or analysis plan → `workflows/study-design.md` (C). Ethics or de-identification → `workflows/ethics-check.md` (D1, D3). |
+| Implement or verify an analysis | Code, reproduction, audit or release → `workflows/code-build.md` (I). Interpret an existing result → `skills/F_writing/manuscript-architect.md`. |
+| Write or present | Passage, section or proposal → `workflows/academic-write.md` (B4, F2, D2). Manuscript, outline or exhibits → `workflows/paper-write.md`. Language or attribution → `workflows/proofread.md` (J). Talk or slides → `workflows/academic-present.md` (K). |
+| Review or submit | Reporting and consistency → `workflows/compliance-check.md` (G). Venue fit → `skills/H_submission/submission-packager.md` (A5, H5). Submission files → `workflows/submission-prep.md` (H1). Reviews and responses → `workflows/rebuttal.md` (H2–H4). |
+| Meet academic requirements | Assignment or rubric → `workflows/coursework.md` (L). Thesis, supervision or viva → `workflows/dissertation.md` (M). A degree label alone leaves a narrow edit in scope. |
+| Manage progress | Whole project → `workflows/paper-lifecycle.md`. Completed stage or retention review → `workflows/stage-close.md`. Graph or continuity → `references/academic-graph-continuity.md`. |
+
+For a few papers use `skills/B_literature/academic-searcher.md`. To verify a
+claim against a source use Verify a claim in `references/evidence-ledger-contract.md`.
+For an ordinary critique use `skills/Z_cross_cutting/self-critique.md`.
+For independent review use `skills/Z_cross_cutting/model-collaborator.md`.
+
+For other direct work choose one outcome in `skills-summary.md`. For a
+formal Task ID use its row in `references/task-routes.md`. Follow the
+listed scenarios, outputs and gates. Read only the method or form section
+needed for the decision. A shared form keeps separate output paths.
+Use Coverage by paper type in `references/full-cycle-workflow-harness.md`
+only when the paper type affects scope.
 
 ## Evidence and review when applicable
 

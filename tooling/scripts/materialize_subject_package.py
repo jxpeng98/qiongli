@@ -38,7 +38,7 @@ def materialize_subject_package(options: MaterializeOptions) -> None:
                           desktop=options.flavor == "desktop")
         if options.flavor == "desktop":
             if options.subject == "core":
-                compact_core_desktop(root, layout.skills)
+                compact_core_desktop(root, layout.skills, layout.workflow)
             check_desktop_budget(root, options.subject)
     except (OSError, ValueError) as exc:
         raise SubjectMaterializationError(f"Cannot assemble {options.flavor} {options.subject}: {exc}") from exc

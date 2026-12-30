@@ -95,7 +95,9 @@ access denial still applies and must not be bypassed on another surface.
 
 ### Record access through the existing owners
 
-Use the existing preview/approval/CAS path for project writes. Do not overwrite
+For requested local retention see Save packets and notes in
+`references/methods/reading-notes.md`. Use the existing preview/approval/CAS
+path for project writes. Do not overwrite
 search or bibliography artifacts. Minimum `retrieval_manifest.csv` schema:
 
 ```csv

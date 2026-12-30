@@ -105,6 +105,8 @@ citations and check consistency with nearby passages and settled decisions.
 
 ## F3 — Full draft
 
+Use `templates/manuscript-skeleton.md` for the structure. Follow the complete
+F3 row in `references/task-routes.md`, including the discussion and its Story Spine.
 Include required sections. Make sampling, access, data sources, procedures
 and any researcher reflexivity auditable. In qualitative work distinguish
 participants' accounts, anchored themes and the author's interpretation.

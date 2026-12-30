@@ -830,6 +830,11 @@ class SubjectMaterializerTests(unittest.TestCase):
                 self.assertFalse((out / "templates/CLAUDE.project.md").exists())
                 self.assertFalse((out / "templates/context-manifest.json").exists())
 
+    def assert_workflow_menu(self, entry: str) -> None:
+        names = {path.name for path in (REPO_ROOT / "content/workflow/workflows").glob("*.md")}
+        self.assertCountEqual(re.findall(r"`workflows/([\w-]+\.md)`", entry), names - {"qiongli.md"})
+        self.assertLess(entry.index("## Reply only comes first"), entry.index("## Route by intent"))
+
     def test_focused_routes_and_configs_resolve_with_only_selected_subjects(self) -> None:
         content = REPO_ROOT / "content"
         catalog = yaml.safe_load((content / "subjects/catalog.yaml").read_text())["subjects"]
@@ -847,7 +852,7 @@ class SubjectMaterializerTests(unittest.TestCase):
                     ))
                     self.assertEqual(audit_package_resource_links(out), [])
                     entry = (out / "SKILL.md").read_text()
-                    self.assertIn("## Reply only comes first", entry)
+                    self.assert_workflow_menu(entry)
                     self.assertNotIn("active_subject: auto", entry)
                     self.assertIn("references/discipline-guidance.md", entry)
                     profiles = {p.stem for p in (out / "skills/domain-profiles").glob("*.yaml")}
@@ -942,6 +947,7 @@ class SubjectMaterializerTests(unittest.TestCase):
             self.assertEqual(audit_package_resource_links(out), [])
             index = (out / "skills-core.md").read_text(encoding="utf-8")
             summary = (out / "skills-summary.md").read_text(encoding="utf-8")
+            self.assert_workflow_menu((out / "SKILL.md").read_text())
             self.assertEqual(summary.count("`skills-core.md` (§ "), 20)
             guides = {p.name for p in (out / "references/methods").glob("*.md")}
             source_guides = REPO_ROOT / "content/workflow/references/methods"

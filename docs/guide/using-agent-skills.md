@@ -37,6 +37,29 @@ The selected card points to specific methods when further detail is needed.
 All 82 names resolve in complete packages. Claude uses the same guidance
 through its main Skill. The independent `no-qiongli` entry is for reply-only requests.
 
+### Select the requested outcome
+
+The main Skill groups 20 shortcuts by eight research decisions. Choose the
+requested result within a row. Formal tasks retain the outputs and checks
+in the matching row of `references/task-routes.md`.
+
+| Need | Shortcut after `$qiongli-` |
+|---|---|
+| Goals, theory or research gap | `paper`, `build-framework`, `find-gap` |
+| Reading, search or synthesis | `paper-read`, `lit-review`, `synthesize` |
+| Study design and ethics | `study-design`, `ethics-check` |
+| Analysis code and reproduction | `code-build` |
+| Writing, editing and presentation | `academic-write`, `paper-write`, `proofread`, `academic-present` |
+| Reporting, submission or review | `compliance-check`, `submission-prep`, `rebuttal` |
+| Coursework and degree requirements | `coursework`, `dissertation` |
+| Project planning and stage closure | `paper-lifecycle`, `stage-close` |
+
+For example, choose `$qiongli-synthesize` to assess pooling from an extraction
+table, or `$qiongli-paper-read` to verify a claim in a supplied abstract.
+Neither request starts a systematic review.
+
+### Use field checks and forms on demand
+
 Each focused subject package stands alone. Start with one of the 20 shared
 cards. Use the profiles and reviewer checks listed in its `SKILL.md` only when
 relevant. Only aliases carrying local checks are included. For example, the

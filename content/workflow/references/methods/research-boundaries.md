@@ -2,7 +2,7 @@
 
 ## Academic Idea Funnel
 
-When the user is brainstorming, comparing possible topics, running `/find-gap`, or starting Stage A without a settled idea, first write `RESEARCH/[topic]/context/idea_funnel.md` using `templates/idea-funnel.md`. The Academic Idea Funnel is the structured record of idea discovery before boundary locking: it ranks candidate ideas, names the recommended idea, states the core claim, research question, candidate gap, contribution type, evidence plan, weakest assumption, rival explanation, reviewer risk, `next_stage_recommendation`, and `boundary_review_handoff`.
+For brainstorming, competing topics or an open-ended `/find-gap`, triage ideas before starting formal Stage A work. Reuse the settled choice for a defined question. For a formal record, propose `RESEARCH/[topic]/context/idea_funnel.md` using `templates/idea-funnel.md` through the approved write path. The Academic Idea Funnel is the structured record of idea discovery before boundary locking: it ranks candidate ideas, names the recommended idea, states the core claim, research question, candidate gap, contribution type, evidence plan, weakest assumption, rival explanation, reviewer risk, `next_stage_recommendation`, and `boundary_review_handoff`.
 
 Use `context/idea_funnel.md` to decide which idea is worth turning into `A1`, `A2`, `A4`, or `A5` artifacts. Then use `context/boundary_review.md` to lock the selected idea's scholarly boundaries, especially claim strength, evidence threshold, generalizability, method validity, and venue risk. The funnel may recommend narrowing or rejecting an idea before a boundary review is needed.
 

@@ -81,7 +81,24 @@ def _group_templates(root: Path) -> dict[str, str]:
     return destinations
 
 
-def compact_core_desktop(root: Path, source_skills: Path) -> None:
+def _entry_sections(workflow: Path) -> tuple[str, str, str]:
+    """Use the same guard, intent choices and write rules as the shared Skill."""
+    core = (workflow / "SKILL.md").read_text(encoding="utf-8")
+    principles = core[core.index("## Reply only comes first"):core.index("## Goals and evidence")]
+    routing = core[core.index("## Route by intent"):core.index("## Evidence and review when applicable")]
+    persistence = core[core.index("## Tools and persistence"):core.index("On continuation reuse")]
+    provider_limit = (
+        "This package alone cannot search OpenAlex, Semantic Scholar, Crossref, PubMed, and arXiv. "
+        "Do not use `qiongli_collect_evidence` to judge built-in literature provider configuration. "
+        "Platform-native search alone is `native_only`, not `provider_connected`. "
+        "Use `strategy_only` if no provider MCP/MCPB and no platform-native search is available. "
+        "Work from supplied sources or draft a strategy and do not claim review-grade external "
+        "provider or native-search coverage."
+    )
+    return principles.strip(), routing.strip(), persistence.strip() + "\n\n" + provider_limit
+
+
+def compact_core_desktop(root: Path, source_skills: Path, workflow: Path) -> None:
     """Only operate on the newly staged core package, never on the source."""
     # This flavor deliberately omits individual cards. Give it a usable route
     # to each method instead of shipping links to those missing cards.
@@ -106,19 +123,23 @@ def compact_core_desktop(root: Path, source_skills: Path) -> None:
     with core.open("a", encoding="utf-8") as out:
         out.write("\n" + "\n\n".join(routes) + "\n")
     _template_index(core, destinations)
-    _project_links(root, sections, destinations)
     entry = root / "SKILL.md"
-    instructions = entry.read_text(encoding="utf-8").replace(
-        "Use `skills/registry.yaml` as the active skill list for this subject package.",
-        "Use `skills-summary.md` to select one scenario. Consult `skills/registry.yaml` "
-        "only for a historical name or typed output.",
-    )
-    entry.write_text(
-        instructions.rstrip() + "\n\nRead the selected scenario in `skills-core.md` and only the "
-        "relevant section in the linked guide or form. Locate a grouped template by its "
-        "Template heading and end marker. Keep the requested project output path.\n",
-        encoding="utf-8",
-    )
+    instructions = entry.read_text(encoding="utf-8")
+    header = instructions.split("\n## ", 1)[0]
+    # The legacy assembler's hard-coded command menu omits newer shortcuts.
+    # Use the shared selector before projecting card links to the core digest.
+    principles, routing, persistence = _entry_sections(workflow)
+    entry.write_text("\n\n".join([
+        header.rstrip(), principles, routing,
+        "## Core Workflow Map",
+        "Use the selected scenario in `skills-core.md` and only the relevant guide "
+        "or form section. Locate a grouped template by its Template heading and "
+        "end marker. Keep the requested project output path.",
+        "When adaptive refinement is enabled in `SUBJECT_MANIFEST.json`, use Runtime "
+        "Subject Refinement in `references/platform-routing.md`. Keep borrowed methods temporary.",
+        persistence,
+    ]) + "\n", encoding="utf-8")
+    _project_links(root, sections, destinations)
 
     missing = audit_package_resource_links(root)
     if missing:
@@ -209,9 +230,7 @@ def _focus_entry(root: Path, workflow: Path) -> None:
         entry.write_text(text, encoding="utf-8")
         return
 
-    core = (workflow / "SKILL.md").read_text(encoding="utf-8")
-    principles = core[core.index("## Reply only comes first"):core.index("## Goals and evidence")]
-    persistence = core[core.index("## Tools and persistence"):core.index("On continuation reuse")]
+    principles, routing, persistence = _entry_sections(workflow)
     header = text.split("\n## ", 1)[0]
     mapping = re.search(r"(?ms)^## [^\n]+ Workflow Map\n.*?(?=^## |\Z)", text)
     if not mapping:
@@ -221,13 +240,7 @@ def _focus_entry(root: Path, workflow: Path) -> None:
     checks = [p for p in auditors if p.stem != "reproducibility-auditor"]
     routes = [
         header.rstrip(), "",
-        principles.rstrip(), "",
-        "## Route by intent", "",
-        "Select one outcome in `skills-summary.md` and the method needed for the open question. "
-        "For an explicit shortcut use `workflows/<command-name>.md`. For formal tasks read the "
-        "matching row in `references/task-routes.md` and preserve the outputs and gates in "
-        "`references/workflow-contract.md`.",
-        "",
+        principles, "", routing, "",
         "Use only the relevant local profile or reviewer check for the selected card.", "",
         *(f"- `{p.relative_to(root).as_posix()}`" for p in profiles + checks),
         "",
@@ -240,13 +253,7 @@ def _focus_entry(root: Path, workflow: Path) -> None:
                        "Read the named section and keep the requested project output path."])
     routes.extend([
         "", mapping[0].strip(), "",
-        persistence.rstrip(), "",
-        "This package alone cannot search OpenAlex, Semantic Scholar, Crossref, PubMed, and arXiv. "
-        "Do not use `qiongli_collect_evidence` to judge built-in literature provider configuration. "
-        "Platform-native search alone is `native_only`, not `provider_connected`. "
-        "Use `strategy_only` if no provider MCP/MCPB and no platform-native search is available. "
-        "Work from supplied sources or draft a strategy and do not claim review-grade external "
-        "provider or native-search coverage.",
+        persistence, "",
     ])
     entry.write_text("\n".join(routes) + "\n", encoding="utf-8")
 

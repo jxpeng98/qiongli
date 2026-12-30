@@ -2,57 +2,19 @@
 description: "Write a full paper from existing research materials, linking claims to evidence and checking reporting requirements."
 ---
 
-# Paper Writing
-
-Draft the requested manuscript from existing research artifacts. Canonical Task
-IDs: `F1` outline, `F3` full draft, `F4` claim-evidence map, `F5` figures/tables.
-An outline-only request stops at F1; use `/academic-write` for a single section.
-
-## Target
+# Assemble a manuscript
 
 $ARGUMENTS
 
-## Inputs and scope
+Use the shared Writing Harness Contract in `references/stage-F-writing.md`.
+Map the supplied material to the paper type and argument. Keep missing
+methods, citations and results explicit. Do not start an upstream study.
 
-Reuse the selected `RESEARCH/[topic]/` folder, paper type, venue constraints and
-citation style. Ask only for a consequential missing decision. Do not assume an
-empirical design when the supplied materials do not establish the paper type.
+Choose F1 for an outline, F3 for a full draft, F4 for the claim map,
+F5 for tables and figures, or F6 for title and abstract. Stop at the
+requested output. An authorized full draft can proceed past the outline.
 
-Read the artifacts needed for the manuscript: study design and analysis/results
-for empirical work; synthesis and available review records for a systematic
-review; the relevant argument and source materials for other paper types.
-Keep missing results, citations and procedures as gaps. Continue supported
-sections; ask before an unresolved choice changes the scope or central claim.
-Starting an upstream study or review needs its own task scope.
-
-## Draft and check
-
-Use `manuscript-architect` and the shared Writing Harness Contract in
-`references/stage-F-writing.md`. Reuse or refine the Story Spine and outline;
-choose drafting order and chunk size from the task's length, dependencies and
-evidence risks. An authorized full-draft request does not require another user
-confirmation after the outline. Explicit review protocols and project write
-approvals still apply.
-
-For the requested formal tasks, use the canonical output paths:
-
-| Task | Output / template |
-|---|---|
-| F1 | `manuscript/outline.md`; `templates/manuscript-outline.md` |
-| F3 | `manuscript/manuscript.md`, `manuscript/results_interpretation.md`, `manuscript/effect_interpretation.md`; `templates/manuscript-skeleton.md` |
-| F4 | `manuscript/claims_evidence_map.md`; `templates/claim-evidence-map.md` |
-| F5 | `manuscript/figures_tables_plan.md`, `manuscript/tables/`, `manuscript/figures/`; `templates/figures-tables-plan.md` |
-
-Preserve existing prose, stable claim IDs and citation keys. A full paper's
-central claims need the F4 integrity check; use F5 when figures/tables belong
-to the requested deliverable. Mark non-applicable interpretation outputs with
-their basis rather than inventing analyses to populate them.
-
-For formal readiness, check G1 or G2 (PRISMA) in
-`references/stage-G-compliance.md`. Record unresolved requirements. The shared
-Stage F contract owns Q1/Q2 checks. Return the draft and its material gaps.
-Claim readiness only with the
-required evidence. Submission packaging remains a separate requested outcome.
-
-Proposed artifacts are not saved files. Apply registered project changes only
-through preview/approval/CAS and verify the write result.
+For a full manuscript check central claims against evidence with F4,
+including uncertainty and contrary results. Preserve existing prose, claim
+IDs and citation keys. Use G1 or G2 in `references/stage-G-compliance.md`
+before claiming readiness. Flag remaining gaps and keep submission separate.

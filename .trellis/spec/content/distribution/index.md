@@ -294,6 +294,18 @@ remain user-invocable. The root owns natural intent routing, project goals use
 `paper.md`, and `paper-read.md` checks source support. Use the shared
 `references/task-routes.md` for exact task coverage instead of copying a menu.
 
+Group the 20 shortcuts by eight research decisions in the shared Skill's
+Route by intent section. Project that section into the Desktop core and focused
+entries, including the dependency-free builds. Keep one description-only
+frontmatter block and one `$ARGUMENTS` slot per shortcut. Each shortcut
+selects scope and links to the owning guide. Never chain shortcuts or copy
+form bodies, task output inventories or provider procedures into them.
+
+B1 and B2 both consult the provider routing guide for actual searches. B2
+excerpt answers need no retrieval. The reading-notes method owns optional
+native packet and note persistence, including separate reviews and revisions.
+Check H1 form coverage through the Stage H links against the task contract.
+
 Each wrapper applies the shared Skill before its workflow, preserving Host tool
 limits, request scope and preview/approval/CAS. Codex wrappers accept only
 bounded lowercase slugs with `SKILL.md` and a fixed `agents/openai.yaml`

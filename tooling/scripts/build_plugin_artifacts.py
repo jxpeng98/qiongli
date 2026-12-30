@@ -586,7 +586,7 @@ def _copy_claude_desktop_skill_without_pyyaml(
         _copy_path(source / "venue-profiles", skill_dest / "venue-profiles")
         _copy_path(source / "skills" / "registry.yaml", skill_dest / "skills" / "registry.yaml")
         _copy_path(source / "skills" / "domain-profiles", skill_dest / "skills" / "domain-profiles")
-        compact_core_desktop(skill_dest, source / "skills")
+        compact_core_desktop(skill_dest, source / "skills", source)
         return
 
     _write_fallback_skill_md(skill_dest, *_subject_definitions(root)[subject], skill_name=skill_name)
@@ -659,19 +659,6 @@ def _write_fallback_skill_md(
             f"## {display_name.removeprefix('Qiongli ')} Workflow Map",
             "",
             f"Use `${skill_name}`, `workflows/`, `references/`, `templates/`, and `skills/registry.yaml` as the active subject contract.",
-            "",
-            "## Literature Provider Configuration",
-            "",
-            "- CLI, Codex, Claude Code, Antigravity, and Hermes installs can configure external literature providers with `qiongli provider setup` and audit them with `qiongli provider doctor`.",
-            "- In bundled MCP installs, do not expect the client MCP settings UI to inject provider keys into the plugin-bundled MCP server. Use `qiongli_config_status` to find the shared provider config path, then use `qiongli_configure_provider` to open a local browser setup page. Use `qiongli_save_provider_config` only for explicit scripted writes.",
-            "- Keep provider secrets out of `.mcp.json`, plugin manifests, release ZIPs, and research artifacts. The bundled provider server reads the shared provider config or explicit provider environment variables at runtime.",
-            "- Do not use `qiongli_collect_evidence` to judge built-in literature provider configuration. That tool is a filesystem/builtin/external-command evidence adapter; direct provider names such as `openalex` require a separate `RESEARCH_MCP_OPENALEX_CMD`. Use `qiongli_literature_status`, `qiongli_config_status`, `qiongli_test_provider`, and `qiongli_literature_search` to judge OpenAlex, Semantic Scholar, Crossref, PubMed, and arXiv provider availability.",
-            "- Treat `provider_connected` as the only mode where configured external academic provider credentials are available to the local runtime.",
-            "- Treat `strategy_only` as a constrained mode: draft the search strategy or use user-supplied corpus, record the limitation, and do not claim review-grade external provider or native-search coverage.",
-            "- Claude Desktop/Web focused ZIPs are skill-only packages kept within the 180-file upload budget. They contain workflows/prompts/templates, store no secrets, and cannot execute OpenAlex, Semantic Scholar, Crossref, PubMed, or arXiv API calls by themselves.",
-            "- For a manual Desktop install, upload the `qiongli-claude-desktop-skill-*.zip` first, then add a manual MCP install when provider calls or local orchestration are required. The skill ZIP supplies agent instructions, workflows/prompts/templates, and subject overlays; MCP supplies tool calls.",
-            "- Desktop/Web users need the Qiongli Literature Provider `.mcpb` (`qiongli-literature-provider.mcpb`) or another configured provider MCP before claiming `provider_connected` literature search. The MCPB is the separate local Claude Desktop provider for OpenAlex, Semantic Scholar, Crossref, PubMed, and arXiv configuration/search. Its primary package uses the Rust Lite MCP executable, not a user-installed Node or Python runtime. arXiv is enabled without credentials. Platform-native search alone is `native_only`, not `provider_connected`; if no provider MCP/MCPB and no platform-native search is available, record the run as `strategy_only`.",
-            "- The literature MCPB provides literature MCP tools only. It does not expose project orchestration. To add orchestration, install the native Full MCP server with `qiongli mcp serve --transport stdio --profile full`; the active Codex or Claude host executes each returned handoff and submits a bounded candidate back to Qiongli.",
             "",
         ]
     )

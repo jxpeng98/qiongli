@@ -6,41 +6,25 @@ description: "Define a paper’s research question, contribution, and success cr
 
 $ARGUMENTS
 
-Reuse the selected project, paper type, prior decisions and protocol. For a
-clear task, go directly to its route. For coursework or a dissertation use
-`workflows/coursework.md` or `workflows/dissertation.md` for project requirements.
+For a known task, use its row in `references/task-routes.md`. Use the
+listed cards directly for /paper rows. For a menu, show only relevant
+purposes from `references/workflow-contract.md`. When a
+quality gate applies (`Q1`-`Q4`), report the evidence or missing check.
 
-## Define success
+For A1, A1_5 or A2 use the question, hypothesis or contribution section
+of Stage A. For a chosen venue (A5) or recommendations from a manuscript
+(H5) use the relevant section of `references/stage-H-submission.md`.
 
-When setting goals, distinguish the paper's contribution from the next decision.
-Name the question, scope, evidence threshold and what would warrant narrowing
-or abandoning the claim. For the current milestone, identify the deliverable,
-an observable completion check and the next decision it enables. Use existing
-requirements before proposing new ones. Confirm consequential unresolved
-choices with the user. Never make a positive finding a condition of success.
-
-For example, a project may ask whether tutoring improves retention. The next
-milestone might be to verify that both groups have comparable follow-up and a
-credible assignment mechanism. If assignment is unknown, a descriptive contrast
-can proceed while causal attribution remains open.
+For planning, distinguish the contribution from the next milestone. Give
+the question, what would change the answer, one observable completion
+criterion and the decision it enables. A negative finding can succeed.
+For example, comparable follow-up may support a retention comparison
+while unknown assignment still rules out attributing it to tutoring.
 
 ## Academic Boundary Review Trigger
 
-For idea-discovery use the `references/methods/research-boundaries.md` Academic Idea Funnel before
-Stage A artifacts. Reuse `context/idea_funnel.md` and `context/boundary_review.md`.
-Carry the chosen idea, gap, evidence plan, weakest assumption, rival explanation
-and reviewer risk forward. For A/C/F/H/I decisions with unresolved claim strength,
-feasibility, validity or commitments, apply the Academic Grill Loop. Inspect
-available material first. Ask one scholarly question at a time with a recommended answer,
-evidence threshold and downstream impact. Keep settled decisions until evidence changes.
-
-## Route the chosen work
-
-- For a planning request, return the goal, criterion and next step. Stop there.
-- For a menu, show just the relevant purposes in `references/workflow-contract.md`.
-  Resolve the selected ID through `references/task-routes.md`. For `/paper` rows
-  use the listed cards directly. Otherwise load the selected workflow once.
-- For formal work preserve the existing project folder and canonical paths under
-  `RESEARCH/[topic]/`. Ask only for a missing required destination. Use the
-  preview/approval/CAS owner for writes and verify actual outputs. If a quality gate applies (`Q1`-`Q4`),
-  report its result or the missing check.
+For idea-discovery follow the Academic Idea Funnel in `references/stage-A-framing.md`.
+Reuse `context/idea_funnel.md` and `context/boundary_review.md`. If claim strength
+or the evidence threshold remains open, use the Academic Grill Loop in
+`references/methods/research-boundaries.md`. Ask one scholarly question at a time
+with a recommended answer and its consequences. Stop at the agreed milestone.

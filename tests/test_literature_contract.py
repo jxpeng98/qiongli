@@ -35,8 +35,8 @@ DESKTOP_MCPB_PROVIDER_BULLET = (
 class LiteratureContractTests(unittest.TestCase):
     def routed_workflow_content(self, path: Path) -> str:
         content = path.read_text(encoding="utf-8")
-        # Paper reading delegates provider details to this canonical owner.
-        if path.name == "paper-read.md":
+        # Both entry points must route to the shared provider contract.
+        if path.name in {"paper-read.md", "lit-review.md"}:
             self.assertIn("references/literature-provider-routing.md", content)
             content += (
                 LAYOUT.workflow / "references" / "literature-provider-routing.md"
