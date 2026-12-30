@@ -6,8 +6,10 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 from qiongli.source_layout import RepoLayout
+from scripts.validate_marketplace_install import _validate_claude_desktop_artifact
 
 from tests._isolation import isolate_legacy_build as setUpModule
 
@@ -41,7 +43,16 @@ class ClaudeDesktopSkillArtifactTests(unittest.TestCase):
         core_artifact_name = f"{artifact_prefix}-claude-desktop-skill-core-{tag}.zip"
 
         with tempfile.TemporaryDirectory() as tmp:
-            artifacts = self.build_module.build_artifacts(REPO_ROOT, tag, Path(tmp))
+            if self.build_module.parse_release_version(tag).release_line == "native-2x":
+                # Legacy plugin releases remain disabled. Exercise the same standalone
+                # Desktop ZIP builder against the current content and tag.
+                with self.assertRaisesRegex(ValueError, "does not support release line native-2x"):
+                    self.build_module.build_artifacts(REPO_ROOT, tag, Path(tmp))
+                artifacts = self.build_module._build_claude_desktop_skills(
+                    REPO_ROOT, tag, Path(tmp), Path(tmp) / "work"
+                )
+            else:
+                artifacts = self.build_module.build_artifacts(REPO_ROOT, tag, Path(tmp))
 
             desktop_artifacts = {
                 artifact.name: artifact
@@ -61,6 +72,11 @@ class ClaudeDesktopSkillArtifactTests(unittest.TestCase):
                 sorted(desktop_artifacts),
             )
 
+            for artifact in desktop_artifacts.values():
+                with zipfile.ZipFile(artifact) as archive:
+                    subject = archive.read(f"{skill_name}/SUBJECT").decode("utf-8").strip()
+                _validate_claude_desktop_artifact(artifact, tag, subject, skill_name=skill_name)
+
             with zipfile.ZipFile(desktop_artifacts[core_artifact_name]) as archive:
                 names = set(archive.namelist())
                 file_names = [name for name in names if not name.endswith("/")]
@@ -70,6 +86,12 @@ class ClaudeDesktopSkillArtifactTests(unittest.TestCase):
                 self.assertIn(f"{skill_name}/SUBJECT", names)
                 self.assertIn(f"{skill_name}/skills-core.md", names)
                 self.assertIn(f"{skill_name}/skills-summary.md", names)
+                self.assertEqual(len(names), len(archive.namelist()))
+                self.assertIsNone(archive.testzip())
+                self.assertIn(f"{skill_name}/references/methods/variables.md", names)
+                self.assertIn(f"{skill_name}/templates/sets/design.md", names)
+                self.assertIn(b"## Template preregistration-template\n",
+                              archive.read(f"{skill_name}/templates/sets/design.md"))
                 self.assertIn(f"{skill_name}/skills/registry.yaml", names)
                 self.assertIn(f"{skill_name}/workflows/paper.md", names)
                 self.assertNotIn(f"{skill_name}/.claude-plugin/plugin.json", names)
@@ -118,6 +140,15 @@ class ClaudeDesktopSkillArtifactTests(unittest.TestCase):
         self.assertNotIn("skills/[stage]/[skill-name].md", skill_text)
         self.assertEqual("core", subject_text)
         self.assertEqual(tag, version_text)
+
+    def test_core_desktop_without_pyyaml_uses_the_same_compact_layout(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp, patch.object(self.build_module, "materialize_subject_package", None):
+            out = Path(tmp) / "qiongli"
+            self.build_module._copy_claude_desktop_skill(REPO_ROOT, out, "core")
+            self.assertLessEqual(sum(p.is_file() for p in out.rglob("*")), self.DESKTOP_FILE_BUDGET)
+            self.assertTrue((out / "templates/sets/design.md").is_file())
+            self.assertTrue((out / "references/methods/variables.md").is_file())
+            self.assertFalse((out / "templates/code").exists())
 
     def test_build_artifacts_creates_economics_desktop_skill_zip(self) -> None:
         tag = (RepoLayout(REPO_ROOT).workflow / "VERSION").read_text(encoding="utf-8").strip()

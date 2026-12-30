@@ -22,6 +22,7 @@ from qiongli.distribution_metadata import PluginDefinition, load_plugin_distribu
 from qiongli.platform_targets import load_platform_targets, remove_path_pattern
 from qiongli.workflow_wrapper_skills import write_codex_workflow_wrapper_skills
 from tooling.scripts.release_version import parse_release_version
+from tooling.scripts.desktop_skill import check_desktop_budget, compact_core_desktop
 from tooling.scripts.build_lite_mcp import (
     build_current_platform,
     read_target_identity,
@@ -29,7 +30,8 @@ from tooling.scripts.build_lite_mcp import (
 )
 
 try:
-    from qiongli.subject_materializer import MaterializeOptions, materialize_subject_package, validate_subject_catalog
+    from qiongli.subject_materializer import validate_subject_catalog
+    from tooling.scripts.materialize_subject_package import MaterializeOptions, materialize_subject_package
 except ModuleNotFoundError as exc:
     if exc.name != "yaml":
         raise
@@ -52,7 +54,6 @@ NEXT_PLUGIN_DESCRIPTION = (
 )
 LITE_MCP_BIN_NAME = "qiongli-literature-provider"
 _LITE_MCP_BINARY_CACHE: dict[str, Path] = {}
-DESKTOP_SKILL_FILE_BUDGET = 180
 FALLBACK_SUBJECT_LAYERS = {
     "core": ["core"],
     "business": ["core", "business"],
@@ -683,12 +684,7 @@ def _copy_claude_desktop_skill(
         else:
             _copy_claude_desktop_skill_without_pyyaml(materialize_root, skill_dest, subject, skill_name=skill_name)
     _rewrite_skill_entrypoint(skill_dest, skill_name)
-    file_count = sum(1 for item in skill_dest.rglob("*") if item.is_file())
-    if file_count > DESKTOP_SKILL_FILE_BUDGET:
-        raise ValueError(
-            f"Claude Desktop {subject} skill package has {file_count} files; "
-            f"limit is {DESKTOP_SKILL_FILE_BUDGET}"
-        )
+    check_desktop_budget(skill_dest, subject)
 
 
 def _copy_claude_desktop_skill_without_pyyaml(
@@ -731,10 +727,11 @@ def _copy_claude_desktop_skill_without_pyyaml(
             "General-purpose Qiongli academic workflow.",
             skill_name=skill_name,
         )
-        _copy_path(source / "templates", skill_dest / "templates")
+        _copy_path_excluding(source / "templates", skill_dest / "templates", {"code"})
         _copy_path(source / "venue-profiles", skill_dest / "venue-profiles")
         _copy_path(source / "skills" / "registry.yaml", skill_dest / "skills" / "registry.yaml")
         _copy_path(source / "skills" / "domain-profiles", skill_dest / "skills" / "domain-profiles")
+        compact_core_desktop(skill_dest, source / "skills")
         return
 
     if subject == "business":
@@ -1404,6 +1401,24 @@ def _desktop_subjects(root: Path) -> list[str]:
     ]
 
 
+def _build_claude_desktop_skills(root: Path, repo_tag: str, dist_dir: Path, work_dir: Path) -> list[Path]:
+    """Assemble standalone skill ZIPs independently of marketplace plugin binaries."""
+    if _is_prerelease_tag(repo_tag):
+        return [
+            _build_claude_desktop_skill(
+                root, repo_tag, dist_dir, work_dir, "core",
+                artifact_prefix=NEXT_PLUGIN_NAME, skill_name=NEXT_SKILL_NAME,
+            ),
+        ]
+    desktop_artifacts = [
+        _build_claude_desktop_skill(root, repo_tag, dist_dir, work_dir, subject)
+        for subject in _desktop_subjects(root)
+    ]
+    legacy_desktop_artifact = dist_dir / f"{PLUGIN_NAME}-claude-desktop-skill-{repo_tag}.zip"
+    shutil.copy2(dist_dir / f"{PLUGIN_NAME}-claude-desktop-skill-core-{repo_tag}.zip", legacy_desktop_artifact)
+    return [*desktop_artifacts, legacy_desktop_artifact]
+
+
 def build_artifacts(root: Path, raw_tag: str, dist_dir: Path) -> list[Path]:
     root = root.resolve()
     layout = RepoLayout(root)
@@ -1440,23 +1455,10 @@ def build_artifacts(root: Path, raw_tag: str, dist_dir: Path) -> list[Path]:
                     artifact_prefix=NEXT_PLUGIN_NAME,
                     next_channel=True,
                 ),
-                _build_claude_desktop_skill(
-                    root,
-                    repo_tag,
-                    dist_dir,
-                    work_dir,
-                    "core",
-                    artifact_prefix=NEXT_PLUGIN_NAME,
-                    skill_name=NEXT_SKILL_NAME,
-                ),
+                *_build_claude_desktop_skills(root, repo_tag, dist_dir, work_dir),
             ]
 
-        desktop_artifacts = [
-            _build_claude_desktop_skill(root, repo_tag, dist_dir, work_dir, subject)
-            for subject in _desktop_subjects(root)
-        ]
-        legacy_desktop_artifact = dist_dir / f"{PLUGIN_NAME}-claude-desktop-skill-{repo_tag}.zip"
-        shutil.copy2(dist_dir / f"{PLUGIN_NAME}-claude-desktop-skill-core-{repo_tag}.zip", legacy_desktop_artifact)
+        desktop_artifacts = _build_claude_desktop_skills(root, repo_tag, dist_dir, work_dir)
         subject_marketplace_artifacts = _build_subject_marketplace_plugins(root, repo_tag, dist_dir, work_dir)
         artifacts = [
             *_build_codex(root, repo_tag, dist_dir, work_dir),
@@ -1464,7 +1466,6 @@ def build_artifacts(root: Path, raw_tag: str, dist_dir: Path) -> list[Path]:
             *subject_marketplace_artifacts,
             _build_claude_desktop_plugin(root, repo_tag, dist_dir, work_dir),
             *desktop_artifacts,
-            legacy_desktop_artifact,
         ]
     return artifacts
 

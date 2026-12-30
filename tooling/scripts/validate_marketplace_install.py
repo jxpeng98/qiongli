@@ -31,6 +31,7 @@ from qiongli.platform_targets import (
     plugin_manifest_platform,
 )
 from qiongli.source_layout import RepoLayout
+from tooling.scripts.desktop_skill import DESKTOP_SKILL_FILE_BUDGET as CLAUDE_DESKTOP_FILE_BUDGET
 from tooling.scripts.build_lite_mcp import (
     TARGETS as LITE_MCP_TARGETS,
     TARGET_IDENTITY_FILENAME,
@@ -47,7 +48,6 @@ SKILL_NAME = "qiongli"
 NEXT_SKILL_NAME = "qiongli-next"
 MCP_SERVER_NAME = "qiongli"
 NEXT_MCP_SERVER_NAME = "qiongli-next"
-CLAUDE_DESKTOP_FILE_BUDGET = 180
 LITE_MCP_BIN_NAME = "qiongli-literature-provider"
 LITE_TOOL_SMOKE_FIXTURE_RELATIVE = (
     Path("content") / "mcp-contracts" / "fixtures" / "lite-tool-smoke-calls.json"
@@ -239,10 +239,14 @@ def _assert_economics_desktop_package(skill_root: Path) -> None:
     _assert_subject_marker(skill_root, "economics")
     _assert_subject_manifest(skill_root, "economics", "focused")
     registry_ids = _load_registry_ids(skill_root)
-    for expected in ("econ-identification-auditor", "stats-engine", "manuscript-architect"):
+    expected_ids = {"econ-identification-auditor", "stats-engine", "manuscript-architect"}
+    if _has_pyyaml():
+        # The scenario catalog uses this owner for citation and library operations.
+        expected_ids.add("citation-formatter")
+    for expected in sorted(expected_ids):
         if expected not in registry_ids:
             raise ValueError(f"economics registry missing selected skill: {expected}")
-    for excluded in ("citation-formatter", "prisma-checker", "beamer-builder", "ai-fingerprint-scanner"):
+    for excluded in ("prisma-checker", "beamer-builder", "ai-fingerprint-scanner"):
         if excluded in registry_ids:
             raise ValueError(f"economics registry includes unselected generic skill: {excluded}")
 

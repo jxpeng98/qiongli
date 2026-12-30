@@ -1,13 +1,19 @@
 from __future__ import annotations
 
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import yaml
 
-from qiongli.subject_materializer import (
+from tooling.scripts.audit_skill_resource_links import audit_package_resource_links
+from tooling.scripts import materialize_subject_package as distribution
+
+# Exercise the same distribution entry point as scripts/materialize_subject_package.py.
+from tooling.scripts.materialize_subject_package import (
     MaterializeOptions,
     SubjectMaterializationError,
     materialize_subject_package,
@@ -825,6 +831,61 @@ class SubjectMaterializerTests(unittest.TestCase):
             self.assertTrue((out / "templates" / "agent-handoff.md").exists())
             self.assertFalse((out / "templates" / "code").exists())
             self.assertFalse((out / "skills" / "F_writing" / "manuscript-architect.md").exists())
+
+            self.assertEqual(audit_package_resource_links(out), [])
+            index = (out / "skills-core.md").read_text(encoding="utf-8")
+            summary = (out / "skills-summary.md").read_text(encoding="utf-8")
+            self.assertEqual(summary.count("`skills-core.md` (§ "), 20)
+            guides = {p.name for p in (out / "references/methods").glob("*.md")}
+            source_guides = REPO_ROOT / "content/workflow/references/methods"
+            self.assertEqual(guides, {p.name for p in source_guides.glob("*.md")})
+            for guide in guides:
+                self.assertIn(f"`references/methods/{guide}`", index)
+            books = {
+                p.relative_to(out).as_posix(): p.read_bytes()
+                for p in (out / "templates/sets").glob("*.md")
+            }
+            self.assertTrue(books)
+            all_books = b"\n".join(books.values())
+            for source in (REPO_ROOT / "content/templates").glob("*.md"):
+                standalone = out / "templates" / source.name
+                section = (f"## Template {source.stem}\n\n".encode() + source.read_bytes()
+                           + f"\n<!-- end {source.stem} -->".encode())
+                self.assertEqual(all_books.count(section), int(not standalone.exists()), source.name)
+                if standalone.exists():
+                    self.assertEqual(standalone.read_bytes(), source.read_bytes(), source.name)
+                else:
+                    self.assertIn(source.stem, index)
+            mapping = (out / "standards/mcp-agent-capability-map.yaml").read_text(encoding="utf-8")
+            for target in re.findall(r'"(templates/[\w.-]+)"', mapping):
+                self.assertTrue((out / target).is_file(), target)
+            for file in out.rglob("*.md"):
+                text = file.read_text(encoding="utf-8")
+                for name in re.findall(r"`skills-core.md` \(§ ([\w-]+)\)", text):
+                    self.assertEqual(index.count(f"\n## {name}\n"), 1, file)
+                for target, name in re.findall(r"`(templates/sets/[\w-]+\.md)` \(Template ([\w-]+)\)", text):
+                    self.assertIn(f"## Template {name}\n".encode(), books[target], file)
+
+    def test_desktop_rejects_unknown_links_and_overflow_without_dropping_files(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            out = Path(tmp_dir) / "qiongli"
+            options = MaterializeOptions(source=REPO_ROOT, out=out, subject="core", flavor="desktop")
+            distribution.assemble_subject(options)
+            with patch.object(distribution, "assemble_subject"):
+                for i in range(181):
+                    (out / "templates" / f"custom-{i}.md").touch()
+                with self.assertRaisesRegex(SubjectMaterializationError, "limit is 180"):
+                    materialize_subject_package(options)
+                self.assertEqual(len(list((out / "templates").glob("custom-*.md"))), 181)
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            out = Path(tmp_dir) / "qiongli"
+            options = MaterializeOptions(source=REPO_ROOT, out=out, subject="core", flavor="desktop")
+            distribution.assemble_subject(options)
+            (out / "extra.md").write_text("`skills/C_design/nonexistent.md`", encoding="utf-8")
+            with patch.object(distribution, "assemble_subject"):
+                with self.assertRaisesRegex(SubjectMaterializationError, "nonexistent.md"):
+                    materialize_subject_package(options)
 
     def test_replace_sections_requires_declared_base_section(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:

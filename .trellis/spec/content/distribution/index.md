@@ -57,6 +57,21 @@ matching card, then load a linked `references/methods/` or stage guide only when
 the specific decision calls for it. Keep full task outputs in the task contract.
 A scenario's combined type vocabulary does not expand its default artifacts.
 
+Keep decisions that share inputs in one guide with separately addressable task
+sections. For instance, C1 measurement, C3 coding and the field inventory share
+`methods/variables.md`. A single-stage requirement such as C5 belongs in the
+stage guide. Check each I4–I8 JSON template within its own task section.
+
+For Desktop/Web, build via `scripts/materialize_subject_package.py` or the
+standalone ZIP builder. The frozen Python assembler produces intermediate files.
+Only the core Desktop projection groups explicitly listed prose templates into
+`templates/sets/`. Preserve each template verbatim between its named heading
+and end marker. Retain direct paths for machine consumers, paper reading and
+agent packets. The package index takes its routes from each active card's
+`When to Use` section. Omit optional subject checks marked `Optional subject check ·`
+in the generic core only. Fail on missing resources or more than 180 files.
+Keep independent template files in full packages.
+
 Keep historical IDs and paths as thin `alias_of` references with their typed
 outputs and no independent route. Each subject that ships an alias must include
 its active owner. Focused subject lists retain aliases only for attached subject
