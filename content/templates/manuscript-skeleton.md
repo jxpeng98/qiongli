@@ -1,9 +1,4 @@
-# Manuscript Skeleton Template
-
-<!--
-Usage: Start a full draft in Markdown. Replace bracketed placeholders.
-Save to: RESEARCH/[topic]/manuscript/manuscript.md
--->
+<!-- F3 · manuscript/manuscript.md · Reuse existing sections by ID and version. -->
 
 # [Title]
 
@@ -27,10 +22,10 @@ Save to: RESEARCH/[topic]/manuscript/manuscript.md
 ### 3.6 Reflexivity / Ethics (if applicable)
 
 ## 4. Results / Findings
-[Tables/figures referenced in-text. Align with `manuscript/results_interpretation.md`, `manuscript/effect_interpretation.md` when applicable, `manuscript/tables/`, and `manuscript/figures/`.]
+[Verified findings, uncertainty and links to the F5 exhibits.]
 
 ## 5. Discussion
-[Interpretation + literature dialogue + implications. Reuse the bounded interpretation notes rather than re-inferring from scratch. Distinguish evidence, interpretation, and implication.]
+[Use the reviewed discussion from F3. Preserve its evidence limits.]
 
 ## 6. Limitations
 [Threats to validity / trustworthiness + scope conditions.]

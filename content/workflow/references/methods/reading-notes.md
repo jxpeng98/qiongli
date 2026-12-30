@@ -3,10 +3,9 @@
 ## B2 · Read a paper
 
 For an excerpt, answer from the inspected material and flag missing sections.
-For each formal note under `RESEARCH/[topic]/notes/`, use `templates/paper-note.md`
-and preserve the citation, version, question, constructs, method, data, unit,
-finding and limits. Keep each finding separate from interpretation and project
-implications. Include the following evidence fields in notes and rollups.
+Use `templates/paper-note.md` under `RESEARCH/[topic]/notes/`. Reuse the
+same note for a verified citekey and version. Keep findings separate from
+interpretation and implications. Preserve these fields in notes and rollups.
 
 | Field | Evidence rule |
 |---|---|
@@ -15,12 +14,13 @@ implications. Include the following evidence fields in notes and rollups.
 | `inference_strength` | `direct_evidence`, `reasonable_inference` or `unsupported_gap` |
 | `unsupported_gap` | What is missing, how it affects the claim and which material would resolve it |
 
-Do not infer unobserved results, samples, methods or limitations. Use
-`templates/paper-reading-summary.md` or `templates/paper-reading-matrix.md`
-for B2. For formal B1 extraction use the screening decisions and
-`templates/extraction-table.md`. Keep one anchored row per finding with the
-effect or qualitative theme if available. Only prepare effect inputs for an
-applicable quantitative synthesis.
+For formal B2 populate `templates/paper-reading-matrix.md` from the notes
+and derive `templates/paper-reading-summary.md` from the same claim IDs,
+locators and gaps. A narrow request needs only the selected view. Never infer
+unseen samples, methods, results or limitations.
+
+For B1 use screened material in `templates/extraction-table.md`. Keep one
+anchored row per finding. Prepare effects only for an applicable synthesis.
 
 ## B6 · Map relationships across studies
 

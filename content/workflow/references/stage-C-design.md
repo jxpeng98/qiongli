@@ -102,19 +102,13 @@ and [saturation in thematic analysis](https://uwe-repository.worktribe.com/outpu
 
 ## Method diagnostics
 
-For C1 and C3_5 record threats in `design/method-diagnostic-report.md` and
-`design/validity-threat-matrix.md` using the matching templates. For C3_5
-update the affected threats and checks against the current C3 plan. Preserve
-the design rationale and unresolved risks. Reuse these records in code planning.
-
-- Check construct validity, measurement validity, internal validity, external
-  validity and statistical conclusion validity. Trace data leakage, missingness,
-  confounding and selection bias to concrete design decisions.
-- For each applicable threat document the affected inference, evidence,
-  mitigation or robustness check, and residual limitation. Explain inapplicable
-  items. Record insufficient inputs and missing method requirements explicitly.
-- Carry the report into Stage I code planning when present. A proposed check
-  cannot be reported as completed.
+Use the report and matrix in `templates/method-diagnostic-report.md` for C1
+and C3_5. Assess every category in `design/validity-threat-matrix.md`.
+Explain exclusions. Link each threat to its inference in
+`design/method-diagnostic-report.md`. For C3_5 update affected rows against
+the current C3 plan and use their IDs in the robustness plan. Preserve the
+design rationale, unresolved risks and missing inputs. Carry the report into
+Stage I. Planned checks are not results.
 
 ## C1 — Study Design
 
@@ -160,26 +154,18 @@ such as rival readings, deviant cases or reflexive memos.
 
 ## C4 — Dataset feasibility and data management
 
-**Selecting data.** For each plausible source, compare the dictionary and
-access terms to the required population, unit, period, measures and identifiers.
-Check sample restrictions, missingness, version changes and known biases. When
-linking sources, verify key compatibility, time alignment, linkage permission
-and expected losses. Separate demonstrated coverage from unverified promises.
+Use Selection or Management in `templates/data-management-plan.md`.
+Formal C4 retains both `design/dataset_plan.md` and `data_management_plan.md`.
+Compare actual dictionaries and access terms to the design. Check sample
+restrictions, missingness, biases and version changes. Verify matching keys,
+time alignment, linkage permission and expected losses. A catalogue listing
+or application alone cannot establish access.
 
-In `design/dataset_plan.md` compare the preferred source and feasible fallback.
-Record the source/version, evidence locator, access route and actual status,
-cost and delay, use and citation terms, main risk and mitigation. An application
-or available catalogue entry alone cannot establish access.
-
-**Managing data.** For a DMP alone, use the study design and applicable ethics, institution and
-funder requirements. Inventory formats, volume and sensitivity. Assign a steward,
-costs, naming/versioning rules, secure storage, backups, access by role and a
-verified retention and destruction policy. Mark unknown obligations as gaps.
-Apply FAIR through metadata, formats, identifiers and a feasible repository,
-license and access plan. Respect consent and de-identification limits even when
-sharing is requested. Explain restrictions or embargoes and what can be reused.
-Use `templates/data-management-plan.md`. For a formal C4 deliver both `data_management_plan.md` and `design/dataset_plan.md`.
-Include transcript, audio or document handling where relevant. Check D3 before sharing.
+For a management plan alone reuse the chosen sources. Check ethical,
+institutional and funder requirements for each format, including transcripts
+and recordings. Apply FAIR through metadata, identifiers and authorized
+access. Check D3 and consent before sharing. Explain restrictions and flag
+unverified retention or destruction obligations.
 
 ## C5 — Preregistration Draft
 

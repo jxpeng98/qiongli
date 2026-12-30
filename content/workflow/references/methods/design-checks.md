@@ -59,33 +59,11 @@ more favorable. Post-result changes need a dated rationale and an accurate label
 
 ### Formal outputs
 
-For formal `RobustnessPlan`, write
-`RESEARCH/[topic]/design/robustness_plan.md` through preview/approval/CAS. Preserve
-the table below; the criterion may describe uncertainty or unresolved outcomes,
-rather than forcing an unsupported binary judgment. A narrow question can return
-advice in chat without claiming C3_5 completion.
-
-```markdown
-# Robustness / Sensitivity Plan
-
-## Threat Inventory
-| Threat | Severity | Source | Addressed by |
-|--------|---------|--------|--------------|
-
-## Robustness Checks
-| # | Threat | Check | Changes | Pass/Fail Criterion | Priority |
-|---|--------|-------|---------|---------------------|----------|
-
-## Sensitivity Analyses
-| Method | Parameter | Threshold |
-|--------|-----------|-----------|
-
-## Interpretation Rules
-Describe the claim consequences, assumptions and unresolved outcomes for each check.
-
-## Reporting Commitment
-Identify where every planned result, failure, unrun check and deviation will be reported.
-```
+For formal `RobustnessPlan` use the Robustness / Sensitivity Plan in
+`templates/method-diagnostic-report.md` for
+`RESEARCH/[topic]/design/robustness_plan.md` through preview/approval/CAS.
+Use matrix IDs in the Threat column. A criterion may leave a claim unresolved.
+Narrow advice in chat does not complete C3_5.
 
 Separate findings, interpretations and implications. Do not invent citations,
 data, sample sizes, results or reviewer comments. Apply

@@ -64,12 +64,23 @@ Describe the result or use the familiar ID. Only the selected variants run.
 Check each ID's outputs in `references/workflow-contract.md`. Each keeps
 its prerequisites and quality checks.
 
-| Research task | What to select and reuse |
-|---|---|
-| Draft a section | Choose B4 for related work, D2 for ethics or F2 for other sections. Work on the same manuscript version and preserve unrelated text. |
-| Specify the analysis | C3 sets the plan, C3_5 designs checks for specific threats and C5 drafts the preregistration. A proposed check cannot establish robustness. |
-| Trace claims | F4 builds the map and ledger. G3 checks consistency using the map. Without it, flag visible contradictions and leave the formal audit open. |
-| Prepare a talk | Reuse the K2 slide design and bibliography for the requested format, K3 Slidev or K4 Beamer. |
+### Reuse shared outputs
+
+The 136 output requirements refer to 118 distinct project paths. These are all
+13 paths shared by multiple tasks, relative to `RESEARCH/[topic]/`. Update only
+the requested material and preserve existing versions, IDs and authors' text.
+
+| Task IDs | Shared paths | What to reuse |
+|---|---|---|
+| B1, B3 | `search_results.csv`, `dedup_log.csv`, `snowball_log.md` | Append discoveries and identity decisions when tracing citations. |
+| B1, B2 | `notes/`, `retrieval_manifest.csv` | Link notes and full text by record ID. Keep each new retrieval attempt, including failures. |
+| B1, B2, B5 | `bibliography.bib` | Verify the work's identity and keep its citation key. |
+| B1, E5 | `synthesis.md` | Update the synthesis from extracted evidence and state its scope. |
+| C1, C3_5 | `design/method-diagnostic-report.md`, `design/validity-threat-matrix.md` | Update affected threats by ID against C3. Save a separate robustness plan and verify actual results independently. |
+| B4, D2, F2, F3 | `manuscript/manuscript.md` | Draft related work, ethics and other sections in the same version. F3 reconciles the whole paper. |
+| F4, G3 | `manuscript/claims_evidence_map.md` | F4 builds the map and ledger. G3 checks all occurrences by claim ID. Leave the audit open if the map is missing. |
+| I1, I2, I3, I7 | `analysis/` | Share the directory. Check scripts, runs and results for each task. A directory alone cannot establish execution. |
+| K3, K4 | `presentation/slides.bib` | Reuse K2's slide design and one bibliography. Verify Slidev and Beamer separately. |
 
 ### Use field checks and forms on demand
 
@@ -97,7 +108,9 @@ for a reviewer response. Shared forms keep separate project files such as
 | Study quality, risk of bias or GRADE | Study, Result or Certainty in `appraisal.md` |
 | Synthesis plan, effects, results or thematic matrix | E1, E2, E3 or E5 in `synthesis.md` |
 | Reporting checklist or PRISMA flow | G1 or G2 in `reporting-checklist.md` |
-| Submission files, author declarations or reviewer responses | `submission-checklist.md`, `disclosures.md` or `revision.md` |
+| Method diagnostics, threat matrix or robustness plan | Matching section in `method-diagnostic-report.md` |
+| Dataset selection or stewardship | Selection or Management in `data-management-plan.md` |
+| Submission files, author declarations or reviewer responses | Matching section in `submission-checklist.md` or `revision.md` |
 
 The Desktop core and focused subject packages group selected templates in `templates/sets/`. Use the Template
 index in `skills-core.md` to find the named heading and end marker, then select

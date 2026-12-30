@@ -40,7 +40,7 @@ assessment, certainty, plain-language magnitude, unresolved limits and failed ru
 
 ## E5 · Synthesis matrix
 
-`synthesis_matrix.md`
+`synthesis_matrix.md` — [review scope, included studies and version]
 
 | Theme or relationship | Paper and study ID | Evidence and locator | Direction or mechanism | Context | Support or counterexample | Gap |
 |---|---|---|---|---|---|---|

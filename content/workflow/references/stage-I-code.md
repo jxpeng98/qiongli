@@ -13,6 +13,9 @@ See the selected task in `references/workflow-contract.md` for formal outputs.
 
 ## I1–I2 · Implement or reproduce an analysis
 
+I1, I2, I3 and I7 share `analysis/`. Keep separate run locators and outcomes.
+A populated directory cannot establish execution or reproduction.
+
 Start with the estimand, method, inputs, reported results and environment.
 Use the project's language and dependencies when feasible. Consult only
 the applicable `skills/domain-profiles/[domain].yaml` entries for libraries,

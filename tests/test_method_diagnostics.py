@@ -14,12 +14,6 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 class MethodDiagnosticsTests(unittest.TestCase):
     def test_stage_c_skills_reference_method_diagnostics(self) -> None:
-        expected_tokens = (
-            "method-diagnostic-report.md",
-            "validity-threat-matrix.md",
-            "construct validity",
-            "data leakage",
-        )
         for relative in (
             "skills/C_design/study-designer.md",
             "skills/C_design/robustness-planner.md",
@@ -29,9 +23,22 @@ class MethodDiagnosticsTests(unittest.TestCase):
             self.assertIn("`references/stage-C-design.md`", card, relative)
         guide = RepoLayout(REPO_ROOT).workflow / "references/stage-C-design.md"
         diagnostics = guide.read_text().split("## Method diagnostics", 1)[1].split("\n## ", 1)[0]
-        for token in (*expected_tokens, "missingness", "confounding", "selection bias",
-                      "measurement validity", "statistical conclusion validity"):
-            self.assertIn(token, diagnostics)
+        name = "method-diagnostic-report.md"
+        self.assertIn(f"templates/{name}", diagnostics)
+        form = (RepoLayout(REPO_ROOT).templates / name).read_text()
+        for path in ("design/method-diagnostic-report.md", "design/validity-threat-matrix.md"):
+            self.assertIn(path, diagnostics)
+            self.assertIn(path, form)
+        matrix, plan = form.split("# Robustness / Sensitivity Plan")
+        for category in ("construct validity", "measurement validity", "internal validity",
+                         "external validity", "statistical conclusion validity", "missingness",
+                         "confounding", "selection bias", "data leakage"):
+            self.assertIn(f"| {category} |", matrix)
+        self.assertIn("design/robustness_plan.md", plan)
+        self.assertIn("| # | Threat | Check | Changes | Pass/Fail Criterion | Priority |", plan)
+        checks = (guide.parent / "methods/design-checks.md").read_text()
+        self.assertIn(f"templates/{name}", checks)
+        self.assertNotIn("Pass/Fail Criterion", checks)
 
     def test_complete_method_diagnostic_report_passes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:

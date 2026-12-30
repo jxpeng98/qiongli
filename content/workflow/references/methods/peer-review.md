@@ -54,7 +54,7 @@ omission, and restricted access from misconduct. No flaw count is required.
 | Irreproducible result | Needed inputs, version, steps and rerun evidence under the access restrictions |
 | Ethics concern | Applicable obligation, scope and verified status, including pending decisions |
 
-A focused check may stay in chat. For formal work classify verified findings
+For formal H4 reuse one finding ID across the three records. Classify findings
 as `fatal`, `major` or `minor` in `revision/fatal_flaw_analysis.md`. Keep unknowns
 unresolved. In `revision/limitations_audit.md` tie each limitation to the
 affected claim, mechanism and remaining supported scope. In

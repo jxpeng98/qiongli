@@ -67,19 +67,15 @@ Keep stable IDs, exact query links and timestamps with offsets. In
 record_id,source,query_id,retrieved_at,title,authors,year,venue,doi,url,abstract
 ```
 
-In `dedup_log.csv` log each `merge`, `drop_duplicate` or `keep_separate` with
-the matching evidence and human, provider or tool that resolved it.
+Use the exact headers from the corresponding CSV templates.
 
-```csv
-candidate_record_id,canonical_record_id,decision,match_basis,resolver,notes
-```
-
-In `retrieval_manifest.csv` record each attempt and version. Align retrieval
-status with the screening vocabulary.
-
-```csv
-record_id,citekey,doi,retrieval_status,version_label,source_provider,retrieved_at,fulltext_path,access_url,license,notes
-```
+- `dedup_log.csv` uses `templates/dedup-log.csv`. For each `merge`,
+  `drop_duplicate` or `keep_separate` retain matching evidence and resolver.
+  B3 extends the same results, deduplication and snowball logs.
+- `retrieval_manifest.csv` uses `templates/retrieval-manifest.csv`. Preserve
+  every attempt and version, including failures. Reuse the B1/B2 record for
+  the same attempt. Align status with screening and keep the citekey stable
+  across notes and the B1/B2/B5 bibliography.
 
 ### Coverage and access
 

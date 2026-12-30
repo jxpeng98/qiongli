@@ -1,6 +1,8 @@
-# H1 · Submission files
+# H1 · Submission files and declarations
 
-Read only the requested section. Use the venue's instructions for this article type and round.
+Select the requested section for this venue, article type and round.
+Record who confirmed each declaration and what remains open. Blank fields
+cannot establish absence.
 
 ## Checklist
 
@@ -38,3 +40,33 @@ address, required declarations] [Blinded version and remaining identifiers to re
 
 | Filename | Type and purpose | Required | Access and anonymity check | Status |
 |---|---|---|---|---|
+
+## CRediT
+
+`submission/author_contributions_credit.md`
+
+| Author | Role | Contribution and evidence | Confirmed level, if any | Approval or dispute |
+|---|---|---|---|---|
+
+Role vocabulary · Conceptualization, Methodology, Software, Validation, Formal
+analysis, Investigation, Resources, Data curation, Writing – original draft,
+Writing – review & editing, Visualization, Supervision, Project administration,
+Funding acquisition.
+
+[Unmatched authors or contributors, byline questions, venue wording]
+
+## Funding
+
+`submission/funding_statement.md` — [funder, recipient, grant ID, support,
+role in design, analysis, writing and publication decision, or confirmed absence]
+
+## Competing interests
+
+`submission/coi_statement.md` — [author, relationship or interest, entity,
+applicable period and relevance, or confirmed absence per author]
+
+## AI use
+
+`submission/ai_disclosure.md` — [tool, provider, version and dates, assisted tasks
+and affected text, human checks and responsibility, data shared and safeguards,
+or confirmed non-use] [Applicable policy and unresolved permissions]

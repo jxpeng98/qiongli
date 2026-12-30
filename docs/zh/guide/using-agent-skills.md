@@ -51,12 +51,21 @@ Claude 继续通过主入口使用同一套说明。`no-qiongli` 单独处理“
 
 `references/task-routes.md` 把 76 个兼容编号归为 30 项研究任务。说清想得到什么就可以，已有项目仍可沿用原编号。每次只处理选中的交付物，按 `references/workflow-contract.md` 的对应编号核对产物，各自的前置条件和质量检查继续生效。
 
-| 研究任务 | 如何选用和复用 |
-|---|---|
-| 撰写单节 | 相关研究用 B4，伦理声明用 D2，其他章节用 F2。共用同一版稿件，保留未涉及的段落。 |
-| 制定分析方案 | C3 确定分析计划，C3_5 针对具体威胁设计稳健性检验，C5 起草预注册。检验计划不能证明结果稳健。 |
-| 核对论断和证据 | F4 建立证据映射和台账，G3 复用映射检查全文。缺少映射时可以先指出矛盾，正式核查仍待完成。 |
-| 制作报告幻灯片 | 沿用 K2 的逐页设计，按需要选 K3 的 Slidev 或 K4 的 Beamer，共用参考文献。 |
+### 哪些产物可以共用
+
+136 条产物要求对应 118 个项目路径，其中 13 个由多个任务共用。下面列出所有共享路径，均相对于 `RESEARCH/[topic]/`。只更新本次选中的内容，保留已有版本、编号和作者原文。
+
+| 任务编号 | 共享路径 | 如何复用 |
+|---|---|---|
+| B1、B3 | `search_results.csv`、`dedup_log.csv`、`snowball_log.md` | 追溯引文时把新发现和去重依据追加到原记录。 |
+| B1、B2 | `notes/`、`retrieval_manifest.csv` | 用记录编号关联笔记和全文。每次新的获取尝试都要留痕，包括失败。 |
+| B1、B2、B5 | `bibliography.bib` | 核对文献身份，沿用同一引用键。 |
+| B1、E5 | `synthesis.md` | 用已提取的证据更新综合结论，标明适用范围。 |
+| C1、C3_5 | `design/method-diagnostic-report.md`、`design/validity-threat-matrix.md` | 沿用威胁编号，按 C3 的分析方案更新受影响的行。稳健性计划单独保存，结果另行核实。 |
+| B4、D2、F2、F3 | `manuscript/manuscript.md` | 相关研究、伦理声明和其他章节写入同版稿件，F3 整合全文。 |
+| F4、G3 | `manuscript/claims_evidence_map.md` | F4 建立映射和台账，G3 按主张编号核对全文。缺映射时保留待核状态。 |
+| I1、I2、I3、I7 | `analysis/` | 共用目录，各自核对脚本、运行记录和结果。目录存在不能证明执行成功。 |
+| K3、K4 | `presentation/slides.bib` | 共用 K2 逐页设计和文献库，分别核验 Slidev 与 Beamer。 |
 
 ### 按需读取学科检查与表单
 
@@ -79,7 +88,9 @@ Claude 继续通过主入口使用同一套说明。`no-qiongli` 单独处理“
 | 研究质量、偏倚风险或 GRADE | `appraisal.md` 的 Study、Result 或 Certainty |
 | 综合计划、效应量、分析结果或主题矩阵 | `synthesis.md` 中的 E1、E2、E3 或 E5 |
 | 报告清单或 PRISMA 流程图 | `reporting-checklist.md` 的 G1 或 G2 |
-| 投稿文件、作者贡献与披露、返修信 | `submission-checklist.md`、`disclosures.md` 或 `revision.md` |
+| 方法诊断、威胁矩阵或稳健性计划 | `method-diagnostic-report.md` 中的对应小节 |
+| 数据选择或管理 | `data-management-plan.md` 的 Selection 或 Management |
+| 投稿文件、作者贡献与披露、返修信 | `submission-checklist.md` 的对应小节或 `revision.md` |
 
 Desktop 核心包和学科精简包将部分模板合订在 `templates/sets/` 下。按 `skills-core.md`
 的 Template index 找到模板标题和结束标记，再取需要的小节。

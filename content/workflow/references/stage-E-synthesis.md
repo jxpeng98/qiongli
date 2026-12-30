@@ -57,23 +57,17 @@ For quantitative synthesis, consult the applicable methods in
 
 ## E1 — Synthesis Strategy / Meta-analysis Plan
 
-Use E1 in `templates/synthesis.md` for `meta_analysis_plan.md`.
-For each outcome justify narrative, qualitative or quantitative synthesis.
-Prespecify pooling exclusions, measures, conversions, model and estimator,
-heterogeneity, moderators, sensitivity checks and missing-results assessment.
+Use E1 in `templates/synthesis.md`. Justify the approach and fallback by
+outcome before extraction. Keep the same units and exclusions through E2/E3.
+Label any change and its timing relative to the results.
 
 ## E2 — Effect Size Table (Pool-ready)
 
-Keep a source locator, sample sizes and uncertainty for each study, outcome
-and comparison in `effect_size_table.md`.
-
-Use E2 in `templates/synthesis.md`. Align direction, unit, time and
-reference group with the estimand. Use an appropriate mean difference, standardized
-difference, correlation or risk/odds measure. Record source statistics, formula,
-any small-sample correction and the uncertainty calculation. Preserve dependence
-across arms and repeated outcomes. Keep `analysis/effect_size_calc.py` when
-requested. If inputs are insufficient, document the gap. A threshold such as
-`p < .05` cannot supply an exact effect, direction or standard error.
+Use E2 in `templates/synthesis.md`. Match direction, unit, time and reference
+group to the estimand. Justify the measure and any small-sample correction.
+Keep dependence across arms and repeated outcomes explicit. Save calculation
+code when requested. A threshold such as `p < .05` cannot supply an exact
+effect, direction or standard error.
 
 For a symmetric normal-based 95% interval on the analysis scale,
 `SE ≈ (upper - lower) / (2 * 1.96)`. Check the level, construction and scale
@@ -85,30 +79,20 @@ uncertainty missing and record the consequence for pooling.
 
 ## E3 — Meta-analysis Execution & Write-up
 
-Use E3 in `templates/synthesis.md` for `meta_analysis_results.md`.
-Report estimates and uncertainty by outcome, model rationale, dependence
-handling, exclusions, heterogeneity, sensitivity results and actual figures.
-Carry interpretable magnitudes to `manuscript/effect_interpretation.md`
-when relevant.
+Use E3 in `templates/synthesis.md`. Reconcile estimates and exclusions with
+the E2 rows. Carry supported magnitudes into F3. A model specification or a
+failed run cannot supply a result.
 
 ## E3_5 — Publication Bias / Missing-Results Bias
 
-**Definition of done**
-- Missing-results risk is assessed with methods appropriate to the evidence;
-  explain when statistical checks are uninformative or inapplicable
-- Funnel asymmetry is not proof of publication bias; a nonsignificant test is
-  not proof of its absence, and trim-and-fill does not recover known truth
+Compare registrations, protocols and reports to distinguish missing studies
+from missing outcomes. Check independence, variation in precision, scale,
+heterogeneity and other small-study effects before testing asymmetry.
+If a test is unsuitable, explain why and assess the source evidence.
 
-Write into: `synthesis/publication_bias.md`.
-
-Compare protocols, registrations and reports to separate missing studies
-from missing outcomes. Justify the scale, model, dependence assumptions and
-whether enough independent estimates vary in precision for an asymmetry test.
-Consider heterogeneity and other small-study effects. Report uncertainty and
-sensitivity of the conclusion. If testing is unsuitable, use source-based
-assessment and explain its limits.
-
----
+Record uncertainty and the impact on conclusions in `synthesis/publication_bias.md`.
+Asymmetry alone cannot prove bias, a null test cannot rule it out and
+trim-and-fill cannot recover known truth.
 
 ## E4 — Study appraisal and certainty
 
@@ -130,10 +114,9 @@ bias in a particular result and certainty across studies for each outcome.
 
 ## E5 — Integrated Synthesis (Narrative + Quant)
 
-Support each conclusion in `synthesis.md` with extraction and appraisal
-evidence. Use E5 in `templates/synthesis.md` to trace themes to papers in
-`synthesis_matrix.md`. Carry limitations, certainty and relevant E3/E5 findings
-into `manuscript/results_interpretation.md` when drafting.
+Reuse the B1 matrix and `synthesis.md` when scope and evidence match. Use E5
+in `templates/synthesis.md` to link conclusions to extraction and appraisal.
+Recheck affected themes when evidence changes and carry limits into F3.
 
 ### Qualitative coding
 

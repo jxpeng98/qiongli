@@ -87,19 +87,15 @@ model's parameterization and source output govern other translations.
 
 ## What does it change?
 
-Use **Result-to-claim decisions** in `references/stage-F-writing.md`. Reuse the
-current results and inherited claim limits; a changed upstream source requires
-checking dependent interpretations before drafting. The structure below is an
-aid for the requested discussion, not a quota of mechanisms or recommendations.
+Apply **Result-to-claim decisions** in `references/stage-F-writing.md`.
+Open the discussion with the answer and its main limit. Compare with
+inspected studies and rivals. Mark untested mechanisms as hypotheses.
+Explain the theoretical implication and any supported practical use with
+its conditions. Preserve unresolved disagreements.
 
-Start the discussion with the answer to the research question and its main
-limit. Compare each consequential result with inspected studies or rival
-accounts. Mark untested mechanisms as hypotheses and preserve unresolved
-disagreement. State the theoretical implication and, only when supported,
-a practical use with its assumptions and scope.
-
-For formal F3, connect `manuscript/results_interpretation.md` and
-`manuscript/effect_interpretation.md` to the claim and source location in
-`manuscript/discussion_story_spine.md`. Write the discussion in
-`manuscript/discussion.md` and check consistency with the manuscript.
+For formal F3 keep findings in `manuscript/results_interpretation.md`
+and justified magnitude translations in `manuscript/effect_interpretation.md`.
+Link both by claim ID and locator in `manuscript/discussion_story_spine.md`.
+Reuse the reviewed `manuscript/discussion.md` in the manuscript. Reconcile
+edits against the same version before replacing any text.
 A bounded question about an estimate needs only the supported explanation.

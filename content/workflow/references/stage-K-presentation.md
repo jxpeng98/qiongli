@@ -37,8 +37,8 @@ Include speaker notes for demanding material.
 
 Reuse the K2 specification. Follow `references/methods/slidev.md` for K3
 or `references/methods/beamer.md` for K4. Keep the shared bibliography
-in `presentation/slides.bib`. State whether the selected deck ran or compiled
-and list any missing prerequisites.
+in `presentation/slides.bib`. Preserve both decks' keys when updating it.
+Report actual render results and missing prerequisites per requested format.
 
 ## Stage Handoff
 

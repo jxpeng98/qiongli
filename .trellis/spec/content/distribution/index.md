@@ -71,6 +71,12 @@ Look up only the selected ID. Keep these sections intact across full, core
 and subject distributions. Do not copy their inventories into the selector
 or repeat routing boilerplate on each card.
 
+Group required outputs by exact contract path, retaining directory markers
+and every owner. Check existence and emptiness once per path. Keep prerequisites,
+quality checks and run evidence specific to each task. A shared form can supply
+several separate files. Reference the CSV template for its header and keep
+decision rules in the stage guide.
+
 Keep decisions that share inputs in one guide with separately addressable task
 sections. For instance, C1 measurement, C3 coding and the field inventory share
 `methods/variables.md`. A single-stage requirement such as C5 belongs in the
@@ -98,7 +104,10 @@ corresponding overlay is installed. Fail on unresolved required links or
 more than 180 Desktop files. Full packages retain the source form paths.
 
 Build focused packages through the distribution wrapper for both flavors and
-the npm and Python payloads. Keep the no-PyYAML Desktop build aligned.
+the npm and Python payloads. The no-PyYAML Desktop core must project
+`subjects/refinement-index.yaml` from the same catalog, with the same subjects,
+profile lists, overrides and manifest as the normal build. Compare parsed
+indexes because YAML key order and anchor names can differ.
 The local capability index lists installed shared cards. Preserve every
 task mapping and the selected typed outputs. The subject registry owns
 specialist audits and their dependencies. The economics-accounting bridge

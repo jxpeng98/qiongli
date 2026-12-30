@@ -17,8 +17,8 @@ TEMPLATE_GROUPS = {
     "review": "solo-task-packet solo-self-review duo-review-report disagreement-matrix",
     "evidence": "writing-claim-map evidence-ledger citation-risk-report quality-gate-report",
     "discovery": "protocol-template search-diagnostics literature-map",
-    "submission": "cover-letter submission-checklist disclosures",
-    "design": "instruments preregistration-template method-diagnostic-report validity-threat-matrix",
+    "submission": "cover-letter submission-checklist",
+    "design": "instruments preregistration-template method-diagnostic-report",
 }
 
 CARD = re.compile(r"`(skills/[A-Z]_[a-z_]+/([a-z0-9-]+)\.md)`")

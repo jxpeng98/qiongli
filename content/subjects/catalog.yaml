@@ -139,7 +139,6 @@ subjects:
       - search-log.md
       - stage-handoff.md
       - study-design.md
-      - validity-threat-matrix.md
       - writing-claim-map.md
       - code/economics/causal_did.py
       - code/statistics/meta_analysis_random_effects.py
@@ -248,7 +247,6 @@ subjects:
       - search-log.md
       - stage-handoff.md
       - study-design.md
-      - validity-threat-matrix.md
       - writing-claim-map.md
     skill_overrides:
       - *manuscript_check
@@ -399,7 +397,6 @@ subjects:
       - search-log.md
       - stage-handoff.md
       - study-design.md
-      - validity-threat-matrix.md
       - writing-claim-map.md
       - code/statistics/meta_analysis_random_effects.py
     skill_overrides:
@@ -604,7 +601,6 @@ subjects:
       - search-log.md
       - stage-handoff.md
       - study-design.md
-      - validity-threat-matrix.md
       - writing-claim-map.md
       - code/economics/causal_did.py
     skill_overrides:

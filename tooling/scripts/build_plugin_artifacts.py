@@ -101,7 +101,6 @@ FOCUSED_TEMPLATES = (
     "search-log.md",
     "stage-handoff.md",
     "study-design.md",
-    "validity-threat-matrix.md",
     "writing-claim-map.md",
 )
 CODE_TEMPLATES = {

@@ -200,9 +200,9 @@ changes only through project-local guidance proposals or an explicit
 
 ### Subject Domain Packs
 
-Check the installed subject in `SUBJECT_MANIFEST.json` and the available profiles in `skills/domain-profiles/`. Business uses `business-management`. Economics-accounting pairs `economics` for identification with `accounting` for measurement. Other focused subjects use their own ID. Read only a present profile relevant to the decision.
+Read the relevant subject-installed domain profile in `skills/domain-profiles/` for the subject in `SUBJECT_MANIFEST.json`. Business uses `business-management`. Economics-accounting pairs `economics` for identification with `accounting` for measurement. Other focused subjects use their own ID.
 
-If a neighboring profile is absent, disclose the gap and use the matching section in `references/discipline-guidance.md` within the current design. Borrowing a method leaves a locked subject intact. Apply automatic refinement only when enabled in the manifest.
+If a neighboring profile is absent, disclose the gap and use the matching section in `references/discipline-guidance.md` within the current design. Borrowing a method leaves a locked subject intact. Use the manifest’s `resource_index` only when adaptive refinement is enabled.
 
 Domain profiles refine canonical contracts; they do not replace them. For each matched method, apply `canonical_references` as method anchors, `gate_relevance` as Q1-Q4 routing hints, `diagnostic_artifacts` as required local evidence, and `failure_triggers` as blocker language for unsupported claims.
 

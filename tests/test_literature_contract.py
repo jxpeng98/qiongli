@@ -81,12 +81,19 @@ class LiteratureContractTests(unittest.TestCase):
         for token in (
             "`dedup_log.csv`",
             "`retrieval_manifest.csv`",
-            "candidate_record_id,canonical_record_id,decision,match_basis,resolver,notes",
-            "record_id,citekey,doi,retrieval_status,version_label,source_provider",
             "MCP/provider adapters",
             "supplemental evidence",
         ):
             self.assertIn(token, content)
+
+        for name, header in (
+            ("dedup-log.csv", "candidate_record_id,canonical_record_id,decision,match_basis,resolver,notes"),
+            ("retrieval-manifest.csv", "record_id,citekey,doi,retrieval_status,version_label,source_provider,"
+                                       "retrieved_at,fulltext_path,access_url,license,notes"),
+        ):
+            self.assertIn(f"`templates/{name}`", content)
+            self.assertEqual((LAYOUT.templates / name).read_text().splitlines(), [header])
+            self.assertNotIn(header, content)
 
     def test_stage_b_distinguishes_discovery_coverage_from_fulltext_access(self) -> None:
         content = (

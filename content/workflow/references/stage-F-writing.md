@@ -107,39 +107,28 @@ A section edit alone cannot complete F3.
 
 ## F3 — Full draft
 
-Use `templates/manuscript-skeleton.md` for structure. Reconcile existing
-sections with the discussion and its Story Spine. Make sampling, access,
-data sources, procedures and any researcher reflexivity auditable.
-In qualitative work distinguish participants' accounts, anchored themes and
-the author's interpretation.
-Explain tensions, alternative explanations, validity threats and the limits
-of the argument. Carry interpretation and practical effect notes into the
-discussion. State when an output is inapplicable rather than inventing values.
+Use `templates/manuscript-skeleton.md` for structure. Reconcile section
+drafts with the same manuscript version. Make sampling, access, sources,
+procedures and reflexivity auditable. For qualitative work distinguish
+participants' accounts from themes and interpretation. Follow F3 in
+`references/methods/interpretation.md` for the discussion and Story Spine.
+Mark inapplicable outputs explicitly.
 
 ## F4 — Claim–Evidence Map
 
-Map major claims including the abstract and discussion. Use
-`templates/claim-evidence-map.md` for `manuscript/claims_evidence_map.md`.
-Retain its exact headers, IDs, evidence pointers and distinct citation keys.
-Reconcile each claim with Record support in `references/evidence-ledger-contract.md`.
+Use Record support in `references/evidence-ledger-contract.md` for each
+central claim, including the abstract and discussion. Use one map entry per
+claim with all locations in `templates/claim-evidence-map.md`. Preserve its
+headers and IDs. Keep distinct source locations in separate CSV rows.
 
 ## F5 — Figures & Tables Plan
 
-Use `templates/figures-tables-plan.md` for `manuscript/figures_tables_plan.md`.
-Give each display a stable ID, reader question, source locator, claim and caption.
-
-- **Tables** in `manuscript/tables/` support precise comparisons. Define the
-  sample, units, denominator, missingness, reference categories, adjustment,
-  weights or clustering and uncertainty. Distinguish missing values from zeros.
-- **Figures** in `manuscript/figures/` show patterns or mechanisms. Check axis
-  scales, intervals and transformations. Pair color with labels or shapes.
-  Inspect readability at final size and include a text alternative. For
-  qualitative work, trace cases and quotations to the source.
-- Reconcile totals, rounding, direction, order, sample and references with
-  the text. Report whether the display is planned, generated or inspected.
-  Preserve input version, script and parameters when available.
-
----
+Use one inventory in `templates/figures-tables-plan.md`. Link displays to
+the same data revision, claim and in-text references. Check table totals,
+rounding, reference groups, adjustment and weighting. Distinguish missing
+values from zero. Check scales, intervals, labels, transformations and final
+legibility. Use text alternatives and more than color alone. Trace qualitative
+illustrations to the source. Report what was actually generated and inspected.
 
 ## F6 — Abstract & Title Optimization (Indexing / SEO / Reviewer Scanning)
 

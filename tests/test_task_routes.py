@@ -171,10 +171,16 @@ class TaskRoutes(unittest.TestCase):
             self.assertTrue(outputs, path)
             routed.extend(outputs)
         self.assertCountEqual(routed, self.tasks["H1"]["outputs"])
-        declarations = (forms / "disclosures.md").read_text()
+        declarations = (forms / "submission-checklist.md").read_text()
         roles = declarations.split("Role vocabulary · ")[1].split(".\n")[0]
         self.assertEqual(len({" ".join(role.split()) for role in roles.split(",")}), 14)
         for form, section, output in (
+            ("data-management-plan", "Selection", "design/dataset_plan.md"),
+            ("data-management-plan", "Management", "data_management_plan.md"),
+            ("submission-checklist", "CRediT", "submission/author_contributions_credit.md"),
+            ("submission-checklist", "Funding", "submission/funding_statement.md"),
+            ("submission-checklist", "Competing interests", "submission/coi_statement.md"),
+            ("submission-checklist", "AI use", "submission/ai_disclosure.md"),
             ("instruments", "Interview", "instruments/interview_guide.md"),
             ("instruments", "Survey", "instruments/survey.md"),
             ("ethics-irb-pack", "D1", "ethics_irb.md"),

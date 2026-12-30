@@ -135,54 +135,39 @@ need not create these files. Never invent a passed gate, statement or approval.
 
 ### H1 — Submission package
 
-Check Q3 reporting completeness and applicable G1/G2 obligations before calling
-H1 ready. Account for required files, anonymization and confirmed author facts.
-For each H1 output in `references/workflow-contract.md`, mark unresolved items
-pending and justify any inapplicable requirement. Select only the matching form.
+Use the relevant section of `templates/submission-checklist.md` for the files
+and author declarations, `templates/data-availability.md` for verified access
+terms and `templates/cover-letter.md` for the contribution to this venue.
+Reconcile all H1 paths against one dated requirement list and manuscript
+version. Flag unconfirmed items and justify inapplicability. Verify Q3 and
+applicable G1/G2 checks before declaring readiness.
 
-- `templates/submission-checklist.md` · Checklist, Title page, Highlights, Reviewers or Supplements
-- `templates/disclosures.md` · CRediT, Funding, Competing interests or AI use
-- `templates/data-availability.md` · confirmed access terms
-
-Use dated requirements and verified files. In `templates/cover-letter.md`, explain
-the contribution to the venue’s readers. Check self-citations, file metadata,
-tracked changes and repository links against the actual anonymity rules.
-Preserve originals. Verify suggested reviewers’ expertise, contact sources
-and conflicts without contacting them. A prepared draft leaves uploading and
-submission pending.
+Check self-citations, metadata, tracked changes and repository links against
+the anonymity rules. Preserve originals. Verify reviewer expertise, contact
+sources and conflicts without contacting anyone. Upload remains separate.
 
 #### Author contributions (CRediT)
 
-Compare the author list with supplied contributions using the 14 CRediT roles
-in the declarations form. Assign only evidenced roles and
-confirmed lead/equal/supporting levels. Flag missing contributors, authors with
-no documented contribution, disputed roles or order and pending approvals.
-Keep AI use in the applicable disclosure. Never change the byline unilaterally.
+Use the 14 roles in the CRediT section. Verify contributions and any levels
+with the authors. Flag missing contributors, disputed roles, byline questions
+and unconfirmed approvals. Never change the byline unilaterally. Keep AI use
+in its disclosure. Deliver the `CRediTStatement` in the venue's format.
 
-Check authorship separately under the venue's policy. Where ICMJE applies,
-verify substantive contribution, drafting or critical revision, final approval
-and accountability for each author. Funding or supervision alone cannot establish
-all four. Request confirmation for gaps. Use venue prose or a table for the
-`CRediTStatement` at `RESEARCH/[topic]/submission/author_contributions_credit.md`.
+Check authorship separately. Where ICMJE applies, verify substantive
+contribution, drafting or critical revision, final approval and accountability
+for each author. Funding or supervision alone cannot establish all four.
 
 ### H2 — Rebuttal / revision response
 
-Select Matrix or Letter in `templates/revision.md` for the requested artifact.
-Address each actual reviewer point once in `revision/response_matrix.md` and
-`revision/response_letter.md`. Cite changed locations; distinguish completed work
-from proposed commitments. Respectful disagreement supported by evidence is valid.
+Use Matrix or Letter in `templates/revision.md`. Keep one record per actual
+point, splitting compound comments. Derive the letter from the same comment
+IDs and verified changes. Explain conflicts or disagreement with evidence.
+Label commitments and exploratory analyses accurately. New analyses retain
+authorization and amendment requirements.
 
-Keep reviewer/round and stable comment IDs, the original request, response,
-changed manuscript location and verification status together. Split compound
-comments when needed for a complete answer. If comments conflict, explain the
-chosen resolution rather than promising incompatible changes. New analyses retain
-their exploratory/amendment status and authorization needs; a response letter
-cannot retroactively make them prespecified.
-
-Before delivery, reconcile clean/tracked versions, figure/table numbers,
-supplements, author facts and response locations against the same manuscript
-version. Preparing a package is not portal submission or permission to contact
-editors/reviewers. Preserve the actual submission status in the handoff.
+Reconcile changes against clean and tracked manuscripts, supplements and
+figure numbers in the same revision. Record actual submission status in
+the handoff. Do not submit or contact editors or reviewers automatically.
 
 ### H2_5 — Reviewer empathy check
 
@@ -215,6 +200,7 @@ venue. `safe` means conservative fit within this comparison, never guaranteed
 acceptance. Unknown eligibility cannot become a confirmed viable recommendation.
 No candidate-count quota; do not invent options to populate all classes.
 
-Write `submission/journal_fit_recommendation.md` and, when requested by the caller
-or formal contract, `submission/journal_fit_recommendation.json`. Insufficient
-evidence blocks a definitive ranking, not a clearly provisional answer with gaps.
+Use the same candidates, judgments, reasons and gaps in
+`submission/journal_fit_recommendation.md` and, for formal H5 or requested
+structured delivery, `submission/journal_fit_recommendation.json`. Reconcile
+both before delivery. Insufficient evidence leaves rankings provisional.

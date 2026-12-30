@@ -51,6 +51,6 @@ that entry. Flag any unavailable requirement.
   `required_skills` and `task_execution` for `quality_gates` and `required_mcp`.
   Report unmet checks. A listed tool grants no access.
 
-Reuse verified inputs across IDs. Combine edits to a shared file in one
-preview where supported. Preserve existing sections, IDs and authors' text.
-Check evidence and completion per ID, even when the file already exists.
+Group outputs by exact project path. Reuse verified inputs and combine edits
+in one approved preview where supported. Preserve sections, IDs and authors'
+text. Check evidence per task. A shared file or directory cannot prove completion.
