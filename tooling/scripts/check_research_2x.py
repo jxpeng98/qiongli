@@ -63,7 +63,8 @@ def run_gate(base: str, home: Path) -> None:
     if hashlib.sha256(contract.read_bytes()).hexdigest() != CONTRACT_SHA:
         raise SystemExit(f"Pinned workflow contract changed: {contract}")
     run(py, "scripts/sync_versions.py", "--check")
-    run(py, "-m", "unittest", "tests.test_task_routes")
+    run(py, "-m", "unittest", "tests.test_task_routes", "tests.test_validate_project_artifacts",
+        "tests.test_coursework_dissertation_contract", "tests.test_audit_skill_sections")
     run(py, "evals/runner/run_suite.py")
     run(py, "tooling/scripts/update_program_roadmap.py", "--check")
     run(py, "scripts/validate_capability_contract.py", "--require-complete")

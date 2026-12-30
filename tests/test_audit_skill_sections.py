@@ -12,6 +12,15 @@ from tests._isolation import isolate as setUpModule
 
 
 class AuditSkillSectionsTests(unittest.TestCase):
+    def test_stage_relation_includes_coursework_and_dissertation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            root = Path(tmp_dir)
+            card = self._write_skill(root, "skills/L_coursework/check.md", "L5")
+            for task in ("L5", "M7", "C3_5", "Z9"):
+                card.write_text(f"Check {task} against the supplied evidence.")
+                missing = audit_skills(root).skill_results[0].missing_constraints
+                self.assertEqual("task-stage relation" in missing, task == "Z9", task)
+
     def test_shared_rubric_requires_an_explicit_instruction_and_actual_rules(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
             root = Path(tmp_dir)

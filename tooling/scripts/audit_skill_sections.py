@@ -214,7 +214,7 @@ def _constraint_coverage(text: str, rubric: str = "") -> dict[str, bool]:
             or re.search(r"`(?!(?:references|templates)/)[A-Za-z0-9_./-]+\.(md|csv|json|bib|yaml|yml|txt|R|py)`", text)
         ),
         "task-stage relation": bool(
-            re.search(r"\b[A-K][0-9](?:_[0-9])?\b", text)
+            re.search(r"\b[A-M][1-9](?:_5)?\b", text)
             or re.search(r"^stage:\s*[A-Za-z0-9_ -]+$", text, flags=re.MULTILINE)
         ),
         "evidence handling": any(term in lowered for term in ("evidence", "citation", "literature", "source")),

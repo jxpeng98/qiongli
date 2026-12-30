@@ -22,8 +22,6 @@ from scripts.audit_literature_search_quality import (
 )
 from qiongli.source_layout import RepoLayout
 
-EXPECTED_TASK_ID = re.compile(r"^[A-K][0-9_]+$")
-
 
 @dataclass
 class ValidationReport:
@@ -186,37 +184,44 @@ def load_task_dependencies(contract: str, task_id: str) -> dict[str, list[str]]:
 
 
 def build_task_plan(contract: str, task_id: str) -> dict[str, object]:
-    visited: set[str] = set()
+    # Resolve exact IDs from the same contract as the artifact paths. An
+    # unrecognized prerequisite must never disappear from a validation plan.
+    catalog = extract_top_level_section(contract, "task_catalog")
+    known = set(re.findall(r"^  ([A-Z][0-9]+(?:_[0-9]+)?):\s*$", catalog, re.MULTILINE))
     visiting: set[str] = set()
-    ordered: list[str] = []
+    resolved: dict[str, dict[str, list[str]]] = {}
+
+    def require_known(node: str) -> None:
+        if node not in known:
+            raise ValueError(f"Task ID not found in contract task_catalog: {node}")
 
     def dfs(node: str) -> None:
-        if node in visited:
+        require_known(node)
+        if node in resolved:
             return
         if node in visiting:
             raise ValueError(f"Cycle detected in prerequisites_all near task: {node}")
         visiting.add(node)
         spec = load_task_dependencies(contract, node)
         for prereq in spec.get("prerequisites_all", []):
-            if EXPECTED_TASK_ID.match(prereq):
-                dfs(prereq)
+            dfs(prereq)
         visiting.remove(node)
-        visited.add(node)
-        ordered.append(node)
+        resolved[node] = spec
 
     dfs(task_id)
 
     any_of_requirements: list[dict[str, object]] = []
-    for node in ordered:
-        spec = load_task_dependencies(contract, node)
-        any_of = [x for x in spec.get("prerequisites_any", []) if EXPECTED_TASK_ID.match(x)]
+    for node, spec in resolved.items():
+        any_of = spec.get("prerequisites_any", [])
+        for alternative in any_of:
+            require_known(alternative)
         if any_of:
             any_of_requirements.append({"task": node, "any_of": any_of})
 
     return {
         "task_id": task_id,
-        "requires_all_order": ordered,
-        "root_dependencies": load_task_dependencies(contract, task_id),
+        "requires_all_order": list(resolved),
+        "root_dependencies": resolved[task_id],
         "any_of_requirements": any_of_requirements,
     }
 
@@ -525,11 +530,6 @@ def main() -> int:
     task_id = args.task_id.strip().upper()
     topic = normalize_topic(args.topic)
 
-    report.check(
-        bool(EXPECTED_TASK_ID.match(task_id)),
-        "Task ID is canonical format",
-        f"Task ID must match pattern [A-K][0-9_]+; got: {args.task_id}",
-    )
     contract = read_contract(repo_root)
     artifact_root = load_artifact_root(contract)
     project_root = cwd / artifact_root.replace("[topic]", topic)
