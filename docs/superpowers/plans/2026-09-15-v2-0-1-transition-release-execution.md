@@ -3370,3 +3370,32 @@ tests. The existing `activation.rs` deprecation warning remains.
 No live Desktop upload, installation, publication or new acceptance. The raw
 1.x assembler alone still produces intermediate files. The next program
 increment remains reviewed retrieval history in `retrieval_manifest.csv`.
+
+## December 30 — streamline shared references across research scenarios
+
+CLI-405 local source `a5b0e72c` reduces non-method resources from 40 to
+27 (252,947 to 174,062 bytes). Seven field sections retain the 13 distinct
+source URLs. Claim verification, ledger rows and citation risks share one
+guide. B1 screening gates live with search execution, C owns diagnostics,
+J2 owns language edits and the lifecycle guide owns paper coverage.
+All 13 stages, 22 methods, 20 scenarios and 82 card metadata records remain.
+The two task tables and Host discovery inputs have identical bytes. Total
+references fell from 362,562 to 276,593 bytes. These are source sizes, not a
+measurement of live Host token use.
+
+Two isolated reads of the unpacked Desktop skill distinguished school from
+student randomization units and an eight-point group difference from a causal
+eight-percent gain. Core ZIP checks found 159 files, all 87 template bodies
+and no unresolved literal resource links. Six focused ZIPs have 143–148 files.
+The previous local ZIP remains separate.
+
+Passed 256 focused tests, nine additional coursework/dissertation checks and
+48 native content tests. The 462-entry lock pins the updated sources.
+The 2.x gate passed 6,443 strict checks, 9 route tests, 12 quality
+cases, capability validation, 93 MCP and orchestration tests, the locked CLI
+build and 206 content and distribution tests. Byte comparisons now cover all
+references across native exports, Marketplace and DSH npm. The existing
+`activation.rs` deprecation warning remains.
+
+No installation, upload, publication or change to acceptance. The next
+program increment remains reviewed retrieval history in `retrieval_manifest.csv`.
