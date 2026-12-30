@@ -125,10 +125,11 @@ class NativeMarketplacePluginsTests(unittest.TestCase):
         guidance = {
             plugins.skill_path(path): data for path, data in self.content.items()
             if path in ('skills-summary.md', 'skills-core.md', 'skills/registry.yaml')
-            or path.startswith(('workflow/references/', 'templates/'))
+            or path.startswith(('workflow/workflows/', 'workflow/references/', 'templates/'))
             or (path.startswith('skills/') and path.endswith('.md'))
         }
         self.assertTrue(any('/references/methods/' in path for path in guidance))
+        self.assertIn(plugins.skill_path('workflow/workflows/paper-read.md'), guidance)
         self.assertIn(plugins.skill_path('workflow/references/discipline-guidance.md'), guidance)
         self.assertIn(plugins.skill_path('templates/synthesis.md'), guidance)
 

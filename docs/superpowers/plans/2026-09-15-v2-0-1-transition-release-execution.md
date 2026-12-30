@@ -3470,3 +3470,38 @@ Rust deprecation warning in `activation.rs` remains.
 Local checks only. No live installation, upload, publication or change to
 acceptance. The next program increment remains reviewed retrieval history
 in `retrieval_manifest.csv`.
+
+## December 30 — consolidate workflows by research decision
+
+CLI-405 local source `3c2c9f12` groups 20 shortcuts under eight research
+decisions in the full, core and focused entries. Codex and DSH keep three
+automatic research entries, 18 manual shortcuts and separate reply-only
+handling. All 76 formal task mappings remain unchanged.
+
+The 20 workflow files shrink from 77,392 to 18,879 bytes. The content tree
+saves 55,731 bytes after moving detail into shared guidance. Stage and method
+guides own procedures, including B2 source and note saves. The task table
+owns required output paths and templates supply the forms. Shortcuts retain
+scope decisions and evidence or approval gates.
+
+Core has 158 files and 720,563 uncompressed bytes, down 57,445 bytes. Its
+compatibility copy is identical. Seven independent focused ZIPs retain
+163–169 files each and shrink from 4,583,169 to 4,213,884 bytes combined.
+Local archive, link and isolated fallback checks passed. The native lock
+pins 433 entries. An expanded export test compares workflow files byte for
+byte across CLI exports, marketplace packages and the DSH npm projection.
+
+Independent read-only trials limited a tutoring abstract to an observed
+six percentage point difference and withheld causal attribution. A second
+database timeout kept a review incomplete. The reviewer retained the agreed
+dates and required approval and a dated amendment before expanding scope.
+
+Passed 148 targeted tests and 48 native content tests. The 2.x gate passed
+6,414 strict checks, 13 route tests, 12 academic cases, capability checks,
+93 MCP and orchestration tests, the locked CLI build and 206 content and
+distribution tests. The expanded export test passed separately. The existing
+Rust deprecation warning in `activation.rs` remains.
+
+Local checks only. No live installation, upload, publication or change to
+acceptance. The next program increment remains reviewed retrieval history
+in `retrieval_manifest.csv`.
