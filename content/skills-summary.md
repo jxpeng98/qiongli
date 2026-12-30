@@ -1,6 +1,6 @@
 # Research scenarios
 
-Start with the requested result. Read one relevant card, then just the method needed for the unresolved decision. A narrow reply may need no further reads. For a genuinely open topic, framing covers `context/idea_funnel.md`. For formal tasks use the exact row in `references/task-routes.md`.
+Start with the requested result. Read one relevant card, then just the method needed for the unresolved decision. A narrow reply may need no further reads. For a genuinely open topic, framing covers `context/idea_funnel.md`. For formal tasks select the requested ID in `references/task-routes.md`.
 
 If a compact package omits the card, use the corresponding workflow and its stage guidance.
 

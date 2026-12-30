@@ -37,7 +37,6 @@ For formal Q3, use `standards/quality-gate-contract.yaml`. Record `q3_reporting_
 ## Output Contract
 
 List each gap, its manuscript location and the smallest correction or evidence needed.
-For formal outputs follow the selected row in `references/task-routes.md`.
 
 ## Quality Bar
 

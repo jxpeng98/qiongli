@@ -37,7 +37,6 @@ Map the question to the affected chapters and dependencies. Carry unresolved cha
 ## Output Contract
 
 Identify the affected chapters, dependencies and next decision. Separate requested changes from verified completion.
-For formal outputs follow the selected row in `references/task-routes.md`.
 
 ## Quality Bar
 

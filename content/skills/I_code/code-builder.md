@@ -42,7 +42,6 @@ Preserve `RESEARCH/[topic]/analysis/` for analysis code. For the selected `metho
 ## Output Contract
 
 Return the requested plan, code or observed results. Keep commands, dependencies and data lineage reproducible.
-For formal outputs follow the selected row in `references/task-routes.md`.
 
 ## Quality Bar
 

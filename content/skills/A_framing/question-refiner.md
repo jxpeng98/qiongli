@@ -36,7 +36,6 @@ When the idea is still open, ask one consequential question at a time. Once sett
 ## Output Contract
 
 State the question, its scope and the evidence that would distinguish the alternatives.
-For formal outputs follow the selected row in `references/task-routes.md`.
 
 ## Quality Bar
 

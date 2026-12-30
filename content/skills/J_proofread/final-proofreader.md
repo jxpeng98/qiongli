@@ -36,7 +36,6 @@ Keep numbers, qualifications, source scope, author voice and disclosures. A diag
 ## Output Contract
 
 Return the requested diagnosis, revision or checklist. Mark ambiguous scientific changes for the author.
-For formal outputs follow the selected row in `references/task-routes.md`.
 
 ## Quality Bar
 

@@ -52,7 +52,6 @@ For formal Q1, use `standards/quality-gate-contract.yaml`. Record `q1_rq_method_
 ## Output Contract
 
 Give the selected design decision and its limits. A variable definition needs units, derivation and missing-value rules.
-For formal outputs follow the selected row in `references/task-routes.md`.
 
 ## Quality Bar
 

@@ -37,7 +37,6 @@ For formal Q4, use `standards/quality-gate-contract.yaml`. Record `q4_reproducib
 ## Output Contract
 
 Report what ran, divergence from expected results and blockers. For a release, inventory inclusions and exclusions.
-For formal outputs follow the selected row in `references/task-routes.md`.
 
 ## Quality Bar
 

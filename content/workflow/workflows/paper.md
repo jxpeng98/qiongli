@@ -6,9 +6,9 @@ description: "Define a paper’s research question, contribution, and success cr
 
 $ARGUMENTS
 
-For a known task, use its row in `references/task-routes.md`. Use the
-listed cards directly for /paper rows. For a menu, show only relevant
-purposes from `references/workflow-contract.md`. When a
+For formal work choose the result in `references/task-routes.md` and the
+matching outputs in `references/workflow-contract.md`. Show only relevant
+options if asked for a menu. When a
 quality gate applies (`Q1`-`Q4`), report the evidence or missing check.
 
 For A1, A1_5 or A2 use the question, hypothesis or contribution section

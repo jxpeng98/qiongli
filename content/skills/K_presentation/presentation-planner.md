@@ -36,7 +36,6 @@ Choose the one conclusion the audience must be able to evaluate. Tie each slide 
 ## Output Contract
 
 Deliver a talk plan, slide specification or one requested deck format with source attribution.
-For formal outputs follow the selected row in `references/task-routes.md`.
 
 ## Quality Bar
 

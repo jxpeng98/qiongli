@@ -33,10 +33,9 @@ and the D2/H1 statements; synthetic data do not prove that real data are anonymo
 
 ## D1 — Ethics / IRB Pack
 
-Use D1 in `templates/ethics-irb-pack.md` for `ethics_irb.md`. Include population,
-recruitment, procedures, risk likelihood and impact, mitigation, consent and
-withdrawal, identifiers, access controls, retention and D3 linkage. Explain
-inapplicable requirements.
+Use D1 in `templates/ethics-irb-pack.md` for `ethics_irb.md`. Check
+the proposed safeguards against the C4 data plan and D3 protections where
+applicable. Explain omissions and leave undecided permissions explicit.
 
 ## D2 — Manuscript statements
 

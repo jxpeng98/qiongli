@@ -51,7 +51,6 @@ For formal Q2, use `standards/quality-gate-contract.yaml`. Record `q2_claim_evid
 ## Output Contract
 
 Return the requested outline, text or display with evidence anchors. Keep planned work explicit.
-For formal outputs follow the selected row in `references/task-routes.md`.
 
 ## Quality Bar
 

@@ -103,8 +103,9 @@ and [saturation in thematic analysis](https://uwe-repository.worktribe.com/outpu
 ## Method diagnostics
 
 For C1 and C3_5 record threats in `design/method-diagnostic-report.md` and
-`design/validity-threat-matrix.md` using the matching templates. Reuse these
-records when a measure, analysis or code plan depends on them.
+`design/validity-threat-matrix.md` using the matching templates. For C3_5
+update the affected threats and checks against the current C3 plan. Preserve
+the design rationale and unresolved risks. Reuse these records in code planning.
 
 - Check construct validity, measurement validity, internal validity, external
   validity and statistical conclusion validity. Trace data leakage, missingness,
@@ -117,26 +118,11 @@ records when a measure, analysis or code plan depends on them.
 
 ## C1 — Study Design
 
-**Definition of done**
-
-- Study type justified (experiment / quasi / observational / qualitative / mixed)
-- Unit of analysis + sampling frame is clear
-- Constructs / sensitizing concepts → measures / evidence sources → data collection procedure is specified
-- Case boundaries, setting, and analytic strategy are explicit for qualitative work
-- Threats to validity addressed at design time (not only in “limitations”)
-
-Use `templates/study-design.md` to structure `study_design.md`. For each question,
-trace the comparison or case logic to sampling, measurement, timing, procedure
-and validity threats. Record the limits of transfer to other settings.
-
-For qualitative studies, specify the applicable procedures and their rationale:
-- case selection rationale and setting boundaries
-- interview / observation / document collection rules
-- within-case vs cross-case logic
-- reflexivity and memoing plan
-- disconfirming-case / rival-interpretation plan
-
----
+Use `templates/study-design.md` for `study_design.md`. Justify the design
+and trace each question through sampling, measurement, timing and procedure
+to the inference it supports. Address threats now and state transfer limits.
+For qualitative work justify case boundaries and collection rules, within-
+or cross-case comparisons, reflexivity, memoing and the search for rival readings.
 
 ## C1_5 — Rival hypotheses
 
@@ -159,21 +145,12 @@ in `templates/instruments.md`.
 
 ## C3 — Analysis Plan
 
-Specify *before* results stabilize: estimands or analytic targets, models or coding logic, assumptions, missingness/evidence gaps, and inference choices.
-
-**Definition of done**
-- Primary estimand(s) or analytic targets clearly defined
-- Model family or qualitative analytic procedure specified
-- Missing data or evidence-gap strategy specified
-- Multiple comparisons / researcher degrees of freedom / rival-interpretation degrees of freedom addressed
-- Variable roles, coding, and transformation rules are frozen in `design/variable_spec.md`
-
-Use `templates/analysis-plan.md` for `analysis_plan.md`. Map each target to its
-sample, outcome, comparison, timing, uncertainty and sensitivity checks.
-Document field definitions separately in `design/variable_spec.md` using
-**C3** in `references/methods/variables.md`.
-
----
+Before results stabilize, map each estimand or qualitative target to its
+sample, comparison, timing, model or coding logic in `templates/analysis-plan.md`.
+For `analysis_plan.md` justify inference and sensitivity choices under
+missing evidence, multiplicity and plausible alternative interpretations.
+Freeze roles, coding and transformations in `design/variable_spec.md` using
+C3 in `references/methods/variables.md`. Label later deviations.
 
 ## C3_5 — Robustness and sensitivity
 

@@ -57,6 +57,20 @@ matching card, then load a linked `references/methods/` or stage guide only when
 the specific decision calls for it. Keep full task outputs in the task contract.
 A scenario's combined type vocabulary does not expand its default artifacts.
 
+`references/task-routes.md` groups 76 formal IDs by 30 research decisions.
+A row groups related deliverables. Separate workflow clauses with a middle
+dot and variants within a clause with a comma. Each ID including its suffix
+must resolve exactly once. Keep its workflow, required skills, prerequisites,
+outputs and gates independent. Reuse verified evidence and combine compatible
+edits without marking adjacent tasks complete.
+
+Use the generated `references/workflow-contract.md` for output paths,
+`dependency_catalog` for prerequisites and the capability map's
+`task_skill_mapping` and `task_execution` for skills, gates and tools.
+Look up only the selected ID. Keep these sections intact across full, core
+and subject distributions. Do not copy their inventories into the selector
+or repeat routing boilerplate on each card.
+
 Keep decisions that share inputs in one guide with separately addressable task
 sections. For instance, C1 measurement, C3 coding and the field inventory share
 `methods/variables.md`. A single-stage requirement such as C5 belongs in the

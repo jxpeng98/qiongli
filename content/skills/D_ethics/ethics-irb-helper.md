@@ -35,7 +35,6 @@ Compare intended use with authorized use. Continue permitted planning while the 
 ## Output Contract
 
 Separate the proposed safeguards from verified approvals and outstanding decisions.
-For formal outputs follow the selected row in `references/task-routes.md`.
 
 ## Quality Bar
 

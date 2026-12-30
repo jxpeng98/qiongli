@@ -1610,6 +1610,27 @@ def validate_mcp_agent_map(root: Path, report: ValidationReport) -> None:
             )
 
 
+def parse_task_routes(text: str) -> dict[str, tuple[str, str]]:
+    """Resolve each ID to its shared decision and the workflow local to its clause."""
+    routes = {}
+    for line in text.splitlines():
+        if not line.startswith("| ") or line.startswith("| Research task |"):
+            continue
+        decision, choices = line.strip("| ").split(" | ")
+        for clause in choices.split(" · "):
+            workflow, _, results = clause.partition(" ")
+            if not decision or not re.fullmatch(r"/[a-z0-9-]+", workflow):
+                raise ValueError(f"Invalid workflow in {line}")
+            for result in results.split(", "):
+                task, _, label = result.partition(" ")
+                if not label.strip() or not re.fullmatch(r"[A-M]\d(?:_5)?", task):
+                    raise ValueError(f"Invalid task choice in {line}")
+                if task in routes:
+                    raise ValueError(f"Duplicate task {task}")
+                routes[task] = (decision, workflow)
+    return routes
+
+
 def validate_cross_file_consistency(root: Path, report: ValidationReport) -> None:
     markdown_contract = read_text(
         root,
@@ -1638,20 +1659,26 @@ def validate_cross_file_consistency(root: Path, report: ValidationReport) -> Non
     paper_workflow_content = read_text(root, ".agent/workflows/paper.md", report)
     if paper_workflow_content:
         routes = read_text(root, "qiongli-workflow/references/task-routes.md", report)
-        paper_ids = re.findall(r"^\| (\w+) \| /[a-z0-9-]+ \|", routes, re.M)
+        try:
+            index = parse_task_routes(routes)
+            missing = EXPECTED_TASK_IDS - index.keys()
+            extra = index.keys() - EXPECTED_TASK_IDS
+            directory = RepoLayout(root).workflow / "workflows"
+            commands = {command for _, command in index.values()}
+            unknown = {cmd for cmd in commands if not (directory / f"{cmd[1:]}.md").is_file()}
+            issue = f"missing {sorted(missing)}, extra {sorted(extra)}, unknown workflows {sorted(unknown)}"
+            valid = not (missing or extra or unknown)
+        except ValueError as error:
+            valid, issue = False, str(error)
         report.check(
             "`references/task-routes.md`" in paper_workflow_content,
             "paper.md links the shared task lookup",
             "content/workflow/workflows/paper.md must link references/task-routes.md",
         )
         report.check(
-            sorted(paper_ids) == sorted(EXPECTED_TASK_IDS),
+            valid,
             "task-routes.md has a unique route for every canonical Task ID",
-            (
-                "content/workflow/references/task-routes.md has duplicate or missing routes. Missing IDs: "
-                f"{ids_to_text(EXPECTED_TASK_IDS - set(paper_ids)) or 'none'}; "
-                f"Extra: {ids_to_text(set(paper_ids) - EXPECTED_TASK_IDS) or 'none'}"
-            ),
+            f"content/workflow/references/task-routes.md invalid routes ({issue})",
         )
         report.check(
             "quality gate applies (`Q1`-`Q4`)" in paper_workflow_content,

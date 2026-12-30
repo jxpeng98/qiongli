@@ -21,56 +21,36 @@ where relevant to behavioral/education research; computing and humanities use
 their method and verified venue requirements. A reporting checklist is not a
 study-quality score or evidence of ethics approval.
 
-For each required item record its source/version, manuscript location, evidence
-and status: addressed, missing, not applicable with reason, or unverified.
-Distinguish absent reporting from a demonstrated methodological flaw. Do not
-manufacture an exemption, sample size, registration or result to fill a row.
-
-**Definition of done**
-- A guideline is selected and declared (by design type):
-  - RCT report → CONSORT; trial protocol → SPIRIT (2025 statements available;
-    verify the applicable edition and extension)
-  - Observational → STROBE
-  - Diagnostic accuracy → STARD; clinical prediction model → TRIPOD+AI as applicable
-  - Qualitative → COREQ / SRQR
-  - Animal research → ARRIVE; case report → CARE; economic evaluation → CHEERS
-- Checklist items are mapped to manuscript locations
-- Missing items are converted into concrete edit tasks
-
 Use G1 in `templates/reporting-checklist.md` for `reporting_checklist.md`.
+Distinguish absent reporting from a demonstrated flaw. Mark items addressed,
+missing, inapplicable with reason or unverified. Give a remedy for gaps
+without inventing an exemption, sample size, registration or result.
 
----
+Match the applicable edition and extension to the design. Examples include
+CONSORT for trials, SPIRIT for trial protocols (check the 2025 updates),
+STROBE for observational studies, STARD for diagnostic accuracy, TRIPOD+AI
+for clinical prediction, COREQ or SRQR for qualitative work, ARRIVE for animal research,
+CARE for case reports and CHEERS for economic evaluation.
 
 ## G2 — PRISMA Compliance (Systematic Review)
 
-**Definition of done**
-- PRISMA 2020 checklist is completed with manuscript locations
-- Select an applicable extension for the review type, such as PRISMA-ScR for
-  scoping reviews; do not require meta-analysis merely to complete the checklist
-- Counts reconcile across `search_log.md`, `screening/`, `extraction_table.md`, and `synthesis.md`
-- Reconcile records, sought/retrieved reports and included studies separately;
-  inaccessible reports and duplicate reports are not interchangeable exclusions
-- Deviations from protocol are documented (if any)
+Use G2 · Flow in `templates/reporting-checklist.md` to reconcile records,
+reports and studies across `search_log.md`, `screening/`, `extraction_table.md`
+and `synthesis.md`. Link reports of one study. Separate inaccessible reports
+from exclusions and give one main reason per excluded report. Compare flow,
+text and abstract. Leave missing counts unverified and document deviations.
 
-Use G2 · Flow in `templates/reporting-checklist.md` to reconcile all search
-routes with pre-screen removals, screenings, assessments and one main reason
-per excluded report. Link multiple reports of a study. Verify the numbers
-in the abstract, flow diagram and text against source logs. Leave missing or
-unreconciled counts unverified. Use G2 · PRISMA 2020 in the same form to record
-applicability, location, status and remedy in `prisma_checklist.md`.
-
----
+Use G2 · PRISMA 2020 in the same form for `prisma_checklist.md`. Map items
+to manuscript locations. Select the applicable extension (e.g. PRISMA-ScR
+for scoping reviews). A checklist alone never requires meta-analysis.
 
 ## G3 — Cross-section Integrity Check
 
-**Definition of done**
-- Abstract claims appear in the claim–evidence map and are supported
-- RQs ↔ Methods ↔ Results alignment holds (no “method drift”)
-- Discussion claims are calibrated to evidence quality
-
-Write/update: `manuscript/claims_evidence_map.md`.
-
----
+Reuse the F4 map in `manuscript/claims_evidence_map.md`. Match abstract
+and discussion claims to the same evidence, quantities and research question
+across methods and results. Mark drift and unsupported wording by claim ID.
+If the map is missing, flag the F4 prerequisite. A G3 check cannot substitute
+for establishing the evidence ledger.
 
 ## G4 — Tone and style
 

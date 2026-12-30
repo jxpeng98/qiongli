@@ -5,6 +5,8 @@ from pathlib import Path
 
 import yaml
 
+from scripts.validate_research_standard import parse_task_routes
+
 
 CONTENT = Path(__file__).resolve().parents[1] / "content"
 WORKFLOW = CONTENT / "workflow"
@@ -38,11 +40,7 @@ class TaskRoutes(unittest.TestCase):
         }
         legacy = self.contract["platform_mapping"]["claude_code"]
         routes = {}
-        for line in text.splitlines():
-            if not line.startswith("| ") or line.startswith("| ID "):
-                continue
-            task, command, skills, outputs = line.strip("| ").split(" | ")
-            self.assertNotIn(task, routes)
+        for task, (_, command) in parse_task_routes(text).items():
             self.assertIn(command[1:], self.flows)
             old = legacy.get(task, "").partition(" ")[0]
             expected = "/" + exceptions[task] if task in exceptions else old
@@ -51,9 +49,8 @@ class TaskRoutes(unittest.TestCase):
             self.assertEqual(command, expected, task)
             required = self.mapping["task_skill_mapping"][task]["required_skills"]
             self.assertEqual(len(set(required)), len(required), task)
-            self.assertEqual(skills.split(", "), required, task)
+            self.assertTrue(required, task)
             self.assertFalse(set(required) - self.cards.keys(), task)
-            self.assertEqual(outputs.split(", "), self.tasks[task]["outputs"], task)
             routes[task] = command
         self.assertEqual(routes.keys(), self.tasks.keys())
         return routes
@@ -318,10 +315,52 @@ class TaskRoutes(unittest.TestCase):
 
     def test_reject_conflict(self):
         with self.assertRaisesRegex(AssertionError, "G1"):
-            self.check_index(ROUTES.read_text().replace("G1 | /compliance-check", "G1 | /submission-prep"))
+            self.check_index(ROUTES.read_text().replace("/compliance-check G1", "/submission-prep G1"))
+
+    def test_grouped_choices_preserve_independent_contracts(self):
+        text = ROUTES.read_text()
+        choices = parse_task_routes(text)
+        self.assertEqual(len({label for label, _ in choices.values()}), 30)
+        for siblings in (("A5", "H5"), ("B4", "D2", "F2"), ("F4", "G3"), ("C3", "C3_5", "C5"),
+                         ("H2", "H2_5"), ("I4", "I8", "I9"), ("K1", "K2", "K3", "K4")):
+            self.assertEqual(len({choices[task][0] for task in siblings}), 1, siblings)
+        for left, right in (("B1", "B2"), ("H2", "H3"), ("H1", "H5")):
+            self.assertNotEqual(choices[left][0], choices[right][0])
+        deps = self.contract["dependency_catalog"]
+        self.assertEqual(deps["G3"]["prerequisites_all"], ["F4"])
+        self.assertEqual(deps["C3_5"]["prerequisites_all"], ["C3"])
+        self.assertEqual(deps["B4"]["prerequisites_any"], ["B1", "B2"])
+        self.assertEqual(self.tasks["G3"]["outputs"], self.tasks["F4"]["outputs"][:1])
+        self.assertNotEqual(self.mapping["task_execution"]["G3"]["quality_gates"],
+                            self.mapping["task_execution"]["F4"]["quality_gates"])
+        self.assertNotEqual(self.tasks["K3"]["outputs"], self.tasks["K4"]["outputs"])
+
+    def test_reject_missing_duplicate_or_malformed_variant(self):
+        text = ROUTES.read_text()
+        for replacement in ("", ", C3 other", ", C3_5", ", C3x invalid"):
+            with self.subTest(replacement=replacement), self.assertRaises((AssertionError, ValueError)):
+                self.check_index(text.replace(", C3_5 robustness", replacement))
 
     def test_outputs(self):
         self.check_outputs((REFS / "workflow-contract.md").read_text())
+
+    def test_formal_routes_use_shipped_contracts(self):
+        text = ROUTES.read_text()
+        for name, sections in (
+            ("research-workflow-contract", ("dependency_catalog",)),
+            ("mcp-agent-capability-map", ("task_skill_mapping", "task_execution")),
+        ):
+            self.assertIn(f"`standards/{name}.yaml`", text)
+            contract = load(name)
+            for section in sections:
+                self.assertIn(f"`{section}`", text)
+                self.assertEqual(contract[section].keys(), self.tasks.keys())
+        self.assertIn("`references/workflow-contract.md`", text)
+        for task in self.tasks.values():
+            for output in task["outputs"]:
+                self.assertNotIn(output, text)
+        for item in self.mapping["task_skill_mapping"].values():
+            self.assertNotIn(", ".join(item["required_skills"]), text)
 
     def test_valid_output_on_wrong_task(self):
         table = (REFS / "workflow-contract.md").read_text()

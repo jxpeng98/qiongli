@@ -36,7 +36,6 @@ Resolve identity and edition before formatting. Prefer verified metadata, retain
 ## Output Contract
 
 Deliver the requested records and flag unresolved identities. For a library change, preview the exact diff first.
-For formal outputs follow the selected row in `references/task-routes.md`.
 
 ## Quality Bar
 

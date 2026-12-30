@@ -58,7 +58,6 @@ Preserve venue-specific requirements and declarations under `references/stage-H-
 ## Output Contract
 
 Give a justified venue decision or the requested submission materials. Flag unverified requirements.
-For formal outputs follow the selected row in `references/task-routes.md`.
 
 ## Quality Bar
 

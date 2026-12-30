@@ -40,7 +40,6 @@ Connect each requested criterion with a section, evidence and outstanding gap. A
 ## Output Contract
 
 Connect the requested outline or revision to the supplied criteria and the student’s own material.
-For formal outputs follow the selected row in `references/task-routes.md`.
 
 ## Quality Bar
 

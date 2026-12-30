@@ -69,8 +69,6 @@ instructions below govern access and execution.
 ## Claude Code
 
 - `/qiongli` -> unified entry router that delegates by user intent
-- Look up every Task ID in `references/task-routes.md`. Use its workflow
-  and required skills across Hosts, including for direct requests.
 - Natural academic requests should route to the same task IDs even when the user
   does not type the command wrapper.
 - If the request is ambiguous, use the Ambiguity Trigger before drafting.

@@ -130,12 +130,10 @@ bias in a particular result and certainty across studies for each outcome.
 
 ## E5 — Integrated Synthesis (Narrative + Quant)
 
-**Definition of done**
-- `synthesis.md` conclusions are supported by extraction + quality tables
-- `synthesis_matrix.md` traces themes to papers using E5 in `templates/synthesis.md`
-- Qualitative synthesis tracks constructs and theme definitions in `synthesis/qualitative_data_dictionary.md` and `synthesis/thematic_codebook.md`
-- Limitations and certainty statements are calibrated (avoid overclaim)
-- Downstream manuscript drafting can reuse concise interpretation notes from E3/E5 in `manuscript/results_interpretation.md`
+Support each conclusion in `synthesis.md` with extraction and appraisal
+evidence. Use E5 in `templates/synthesis.md` to trace themes to papers in
+`synthesis_matrix.md`. Carry limitations, certainty and relevant E3/E5 findings
+into `manuscript/results_interpretation.md` when drafting.
 
 ### Qualitative coding
 

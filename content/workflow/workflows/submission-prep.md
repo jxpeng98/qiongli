@@ -11,7 +11,7 @@ venue uses A5 and recommendations from a draft use H5. Neither starts
 a submission package.
 
 For one file, select its form only. For the package, reconcile the H1
-row in `references/task-routes.md` with dated official requirements,
+row in `references/workflow-contract.md` with dated official requirements,
 verified files and confirmed author facts. Keep Q3 and pending
 declarations visible. Preparing files never authorizes submission.
 

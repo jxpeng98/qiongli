@@ -50,7 +50,6 @@ For formal B1 use Screening readiness in the search guide before screening. Use 
 ## Output Contract
 
 Return a short, sourced selection or an auditable search and eligibility trail, as requested.
-For formal outputs follow the selected row in `references/task-routes.md`.
 
 ## Quality Bar
 

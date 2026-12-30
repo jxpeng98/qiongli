@@ -880,7 +880,13 @@ class SubjectMaterializerTests(unittest.TestCase):
                         self.assertEqual(config[key], {})
                     index = (out / "standards/mcp-agent-capability-map.yaml").read_text()
                     capabilities = yaml.safe_load(index)
-                    self.assertEqual(capabilities["task_skill_mapping"], shared["task_skill_mapping"])
+                    for key in ("task_skill_mapping", "task_execution"):
+                        self.assertEqual(capabilities[key], shared[key])
+                    for name in ("task-routes.md", "workflow-contract.md"):
+                        self.assertEqual((out / "references" / name).read_bytes(),
+                                         (content / "workflow/references" / name).read_bytes())
+                    contract = "standards/research-workflow-contract.yaml"
+                    self.assertEqual((out / contract).read_bytes(), (content / contract).read_bytes())
                     self.assertEqual(set(capabilities["skill_registry"]), canonical | checks)
                     self.assertEqual(capabilities["skill_catalog"], {
                         name: shared["skill_catalog"][name] for name in canonical | checks

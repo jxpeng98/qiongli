@@ -34,7 +34,6 @@ Check whether independence is requested or required. A simulated lens or sequent
 ## Output Contract
 
 Report actual reviewer coverage and disagreements. Identify missing assignments or results.
-For formal outputs follow the selected row in `references/task-routes.md`.
 
 ## Quality Bar
 

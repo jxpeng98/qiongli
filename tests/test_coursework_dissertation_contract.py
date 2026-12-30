@@ -5,6 +5,8 @@ from pathlib import Path
 
 import yaml
 
+from scripts.validate_research_standard import parse_task_routes
+
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT = ROOT / "content" / "standards" / "research-workflow-contract.yaml"
@@ -92,10 +94,12 @@ def test_coursework_and_dissertation_workflow_docs_exist() -> None:
         encoding="utf-8"
     )
 
-    assert "Canonical Task IDs" in coursework
-    assert "`L1` assignment brief intake" in coursework
+    routes = parse_task_routes((WORKFLOW_REFERENCE.parent / "task-routes.md").read_text())
+    for prefix, command, text in (("L", "coursework", coursework), ("M", "dissertation", dissertation)):
+        assert "references/task-routes.md" in text
+        for number in range(1, 8):
+            assert routes[f"{prefix}{number}"][1] == f"/{command}"
     assert "academic integrity" in coursework.lower()
-    assert "`M1` dissertation project planning" in dissertation
     assert "supervisor feedback" in dissertation.lower()
 
 

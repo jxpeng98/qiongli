@@ -36,7 +36,6 @@ Retain `review/self_critique_log.md` when a formal pass requires it.
 ## Output Contract
 
 Return prioritized findings with source locators, impact and verification status.
-For formal outputs follow the selected row in `references/task-routes.md`.
 
 ## Quality Bar
 

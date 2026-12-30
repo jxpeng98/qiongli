@@ -38,8 +38,7 @@ This conversational choice changes no settings, permissions or Host hooks.
 Use these decisions at the scale of the request. Skip any already settled.
 
 1. Identify the deliverable and what observable result would count as success.
-   When the goal itself is unclear, use `workflows/paper.md`. For a formal task,
-   keep its outputs, protocol and gates under `references/workflow-contract.md`.
+   When the goal itself is unclear, use `workflows/paper.md`. Keep the agreed protocol in force.
 2. Check the consequential assumption against available evidence. Look for
    observations that would reverse the decision. For example, if a draft claims
    an intervention worked, inspect the comparison and uncertainty before
@@ -73,9 +72,9 @@ For an ordinary critique use `skills/Z_cross_cutting/self-critique.md`.
 For independent review use `skills/Z_cross_cutting/model-collaborator.md`.
 
 For other direct work choose one outcome in `skills-summary.md`. For a
-formal Task ID use its row in `references/task-routes.md`. Follow the
-listed scenarios, outputs and gates. Read only the method or form section
-needed for the decision. A shared form keeps separate output paths.
+formal task use `references/task-routes.md` to select the requested ID and
+its prerequisites, skills and gates. Find its outputs in
+`references/workflow-contract.md`. Read only the matching method or form section.
 Use Coverage by paper type in `references/full-cycle-workflow-harness.md`
 only when the paper type affects scope.
 

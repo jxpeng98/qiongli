@@ -2,9 +2,8 @@
 
 Use `skills-summary.md` to choose one outcome. The older names below identify
 specific decisions within that outcome. They do not start separate workflows.
-A direct answer can stay in chat. For formal work consult the selected row in
-`references/task-routes.md` and preserve its outputs, gate evidence and
-`references/workflow-contract.md` requirements. Actual writes use the existing
+A direct answer can stay in chat. For formal work follow the selected ID in
+`references/task-routes.md` and its outputs in `references/workflow-contract.md`. Actual writes use the existing
 preview, approval and revision checks.
 
 ## boundary-interviewer

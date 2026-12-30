@@ -57,6 +57,8 @@ cannot support a formal claim without specification, plan, execution and review.
 
 Use I4 of `references/methods/code-review.md` for reproduction evidence or
 I8 for method fidelity, inferential validity, leakage and blocking findings.
+Reuse the same revision and run records where applicable. A successful
+rerun cannot establish method fidelity. Static review cannot prove a rerun.
 Distinguish substantive threats from cleanup. Cite actual code and artifacts.
 
 ## I9 — Reproducible release package

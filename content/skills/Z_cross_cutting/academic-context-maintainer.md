@@ -43,7 +43,6 @@ Do not broaden locked boundaries from `context/boundary_review.md`. Preserve `co
 ## Output Contract
 
 Record the current decision, unresolved disputes, evidence locators and the next action for the recipient.
-For formal outputs follow the selected row in `references/task-routes.md`.
 
 ## Quality Bar
 

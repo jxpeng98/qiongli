@@ -124,5 +124,6 @@ does not authorize import. Zotero writes require explicit receipt-bound approval
 
 ## B6 — Map the field
 
-Use B6 in `references/methods/reading-notes.md` for concept streams, included
-studies, representative sources, contradictions and evidence gaps.
+Reuse B2 notes and B5 citekeys where available. Use B6 in
+`references/methods/reading-notes.md` to map concept streams, sources,
+contradictions and gaps within documented coverage.

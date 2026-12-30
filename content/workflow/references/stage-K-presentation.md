@@ -35,9 +35,10 @@ Include speaker notes for demanding material.
 
 ## K3 and K4 — Build the selected format
 
-Follow `references/methods/slidev.md` for K3 or `references/methods/beamer.md`
-for K4. Keep the shared bibliography in `presentation/slides.bib`. State whether
-the selected deck ran or compiled and list any missing prerequisites.
+Reuse the K2 specification. Follow `references/methods/slidev.md` for K3
+or `references/methods/beamer.md` for K4. Keep the shared bibliography
+in `presentation/slides.bib`. State whether the selected deck ran or compiled
+and list any missing prerequisites.
 
 ## Stage Handoff
 

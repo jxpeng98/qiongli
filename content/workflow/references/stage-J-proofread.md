@@ -1,16 +1,7 @@
 # Stage J — Scholarly Proofreading (J1–J4)
 
-Choose the requested language or source-comparison task. A supplied passage can
-be checked directly; a formal Stage J run retains its canonical outputs below.
-Task IDs and legacy artifact names remain stable. They do not establish AI
-authorship, plagiarism clearance or detector performance.
-
-## Canonical outputs (contract paths)
-
-- `J1` → `proofread/ai_detection_report.md`
-- `J2` → `proofread/humanized_manuscript.md`
-- `J3` → `proofread/similarity_report.md`, `proofread/citation-risk-report.md`
-- `J4` → `proofread/proofread_checklist.md`
+Use `references/workflow-contract.md` for formal outputs. Legacy filenames
+do not establish authorship, plagiarism clearance or detector performance.
 
 ## Scope, integrity and stopping
 
@@ -34,7 +25,7 @@ inspected scope. Wording cannot establish authorship.
 
 ## J2 — Scholarly Voice Revision
 
-Use the supplied text and any existing J1 findings. Make the smallest useful
+Reuse relevant G4 or J1 findings against the supplied version. Make the smallest useful
 change. Keep section order and fixed headings unless restructuring was requested.
 Integrate formal revisions in the manuscript. Preserve claim IDs, ledger and
 Graph for language-only changes. For coaching, explain decisions the author

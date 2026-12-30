@@ -27,7 +27,8 @@ class ResearchStandardValidatorTests(unittest.TestCase):
         cases = (
             (validator.validate_generated_skill_docs, "docs/zh/reference/skills.md", "生成"),
             (validator.validate_cross_file_consistency, "content/workflow/workflows/paper.md", "references/task-routes.md"),
-            (validator.validate_cross_file_consistency, "content/workflow/references/task-routes.md", "| G1 |"),
+            (validator.validate_cross_file_consistency, "content/workflow/references/task-routes.md", "C3_5"),
+            (validator.validate_cross_file_consistency, "content/workflow/references/task-routes.md", "compliance-check"),
             (validator.validate_docs, "README_CN.md", "qiongli mcp check"),
             (validator.validate_guides, "docs/advanced/agent-skill-collaboration.md", "Actual reviewer result"),
             (validator.validate_release_artifacts, str(validator.select_latest_release_note(root).relative_to(root)), "To roll back"),

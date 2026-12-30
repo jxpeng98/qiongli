@@ -38,7 +38,6 @@ Tie each conclusion to a source_anchor and evidence_limit. Mark unsupported_gap 
 ## Output Contract
 
 Return an anchored note or comparison matrix. Mark unavailable sections and conflicting evidence.
-For formal outputs follow the selected row in `references/task-routes.md`.
 
 ## Quality Bar
 

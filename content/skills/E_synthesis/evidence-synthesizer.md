@@ -41,7 +41,6 @@ For consequential synthesis decisions use the evidence checks in `references/sta
 ## Output Contract
 
 Link each conclusion to contributing studies or excerpts, uncertainty and counterevidence.
-For formal outputs follow the selected row in `references/task-routes.md`.
 
 ## Quality Bar
 

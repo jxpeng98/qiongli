@@ -124,7 +124,8 @@ class NativeMarketplacePluginsTests(unittest.TestCase):
         # Entry-point parity alone cannot detect dropped guides in a nested directory.
         guidance = {
             plugins.skill_path(path): data for path, data in self.content.items()
-            if path in ('skills-summary.md', 'skills-core.md', 'skills/registry.yaml')
+            if path in ('skills-summary.md', 'skills-core.md', 'skills/registry.yaml',
+                        'standards/research-workflow-contract.yaml', 'standards/mcp-agent-capability-map.yaml')
             or path.startswith(('workflow/workflows/', 'workflow/references/', 'templates/'))
             or (path.startswith('skills/') and path.endswith('.md'))
         }

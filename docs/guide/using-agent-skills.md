@@ -40,8 +40,7 @@ through its main Skill. The independent `no-qiongli` entry is for reply-only req
 ### Select the requested outcome
 
 The main Skill groups 20 shortcuts by eight research decisions. Choose the
-requested result within a row. Formal tasks retain the outputs and checks
-in the matching row of `references/task-routes.md`.
+requested result within a row.
 
 | Need | Shortcut after `$qiongli-` |
 |---|---|
@@ -57,6 +56,20 @@ in the matching row of `references/task-routes.md`.
 For example, choose `$qiongli-synthesize` to assess pooling from an extraction
 table, or `$qiongli-paper-read` to verify a claim in a supplied abstract.
 Neither request starts a systematic review.
+
+### Choose a formal task by deliverable
+
+`references/task-routes.md` groups 76 existing IDs into 30 research tasks.
+Describe the result or use the familiar ID. Only the selected variants run.
+Check each ID's outputs in `references/workflow-contract.md`. Each keeps
+its prerequisites and quality checks.
+
+| Research task | What to select and reuse |
+|---|---|
+| Draft a section | Choose B4 for related work, D2 for ethics or F2 for other sections. Work on the same manuscript version and preserve unrelated text. |
+| Specify the analysis | C3 sets the plan, C3_5 designs checks for specific threats and C5 drafts the preregistration. A proposed check cannot establish robustness. |
+| Trace claims | F4 builds the map and ledger. G3 checks consistency using the map. Without it, flag visible contradictions and leave the formal audit open. |
+| Prepare a talk | Reuse the K2 slide design and bibliography for the requested format, K3 Slidev or K4 Beamer. |
 
 ### Use field checks and forms on demand
 

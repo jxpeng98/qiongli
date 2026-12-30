@@ -100,16 +100,18 @@ paper type. Align planned findings with the analysis or qualitative argument.
 
 ## F2 — Single section
 
-Write to the section's role, support claims about prior work with verified
-citations and check consistency with nearby passages and settled decisions.
+For B4, D2 and F2 edit the selected section of the same manuscript version.
+Preserve adjacent text. Verify citations for comparisons with prior work
+(B4) and document actual permissions for ethics statements (D2).
+A section edit alone cannot complete F3.
 
 ## F3 — Full draft
 
-Use `templates/manuscript-skeleton.md` for the structure. Follow the complete
-F3 row in `references/task-routes.md`, including the discussion and its Story Spine.
-Include required sections. Make sampling, access, data sources, procedures
-and any researcher reflexivity auditable. In qualitative work distinguish
-participants' accounts, anchored themes and the author's interpretation.
+Use `templates/manuscript-skeleton.md` for structure. Reconcile existing
+sections with the discussion and its Story Spine. Make sampling, access,
+data sources, procedures and any researcher reflexivity auditable.
+In qualitative work distinguish participants' accounts, anchored themes and
+the author's interpretation.
 Explain tensions, alternative explanations, validity threats and the limits
 of the argument. Carry interpretation and practical effect notes into the
 discussion. State when an output is inapplicable rather than inventing values.

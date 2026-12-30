@@ -94,6 +94,10 @@ class ClaudeDesktopSkillArtifactTests(unittest.TestCase):
                               archive.read(f"{skill_name}/templates/sets/design.md"))
                 self.assertIn(f"{skill_name}/skills/registry.yaml", names)
                 self.assertIn(f"{skill_name}/workflows/paper.md", names)
+                for source in ("workflow/references/task-routes.md", "workflow/references/workflow-contract.md",
+                               "standards/research-workflow-contract.yaml", "standards/mcp-agent-capability-map.yaml"):
+                    self.assertEqual(archive.read(f"{skill_name}/{source.removeprefix('workflow/')}"),
+                                     (REPO_ROOT / "content" / source).read_bytes(), source)
                 self.assertNotIn(f"{skill_name}/.claude-plugin/plugin.json", names)
                 self.assertFalse(any(name.startswith(f"{skill_name}/commands/") for name in names))
                 self.assertLessEqual(len(file_names), self.DESKTOP_FILE_BUDGET)

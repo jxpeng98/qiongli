@@ -37,7 +37,6 @@ Use `references/stage-H-submission.md` for review evidence and version boundarie
 ## Output Contract
 
 Tie each finding or reply to evidence, a proposed or completed action, and a location when available.
-For formal outputs follow the selected row in `references/task-routes.md`.
 
 ## Quality Bar
 
