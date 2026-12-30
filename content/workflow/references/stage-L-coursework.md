@@ -20,4 +20,6 @@ from the actual brief. Return a bounded draft/revision when those are unknown;
 do not claim institutional compliance. The final checklist maps to actual files
 and unresolved items, not a promised mark or an unperformed submission.
 
-For formal outputs use the matching L task in `references/workflow-contract.md`.
+For formal outputs follow `references/workflow-contract.md`. Use only the
+matching task section in `templates/coursework.md` for structured records.
+L5 uses the supplied draft or the approved outline and evidence.

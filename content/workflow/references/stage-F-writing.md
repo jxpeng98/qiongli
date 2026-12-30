@@ -94,6 +94,7 @@ preregistration, approval or completed research.
 
 ## F1 — Outline
 
+Use `templates/manuscript-outline.md` for `manuscript/outline.md`.
 Give each section a purpose and evidence commitment. Match the venue and
 paper type. Align planned findings with the analysis or qualitative argument.
 

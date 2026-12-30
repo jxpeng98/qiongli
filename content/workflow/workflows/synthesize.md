@@ -41,10 +41,10 @@ and usable evidence. Reuse known time points, direction conventions and subgroup
 requirements instead of asking a fixed list of questions.
 
 For selected formal tasks, retain Stage E's outputs and Q2/Q4:
-- E1 uses `templates/meta-analysis-plan.md`, including narrative/qualitative plans.
-- E2 uses `templates/effect-size-extraction-table.md` with source-bound inputs.
-- E3 uses `templates/meta-analysis-report.md` only for an actually executed analysis.
-- E3_5/E4 record the applicable missing-results/ certainty assessment and its limits.
+- In `templates/synthesis.md` select E1 for the plan, E2 for source-bound
+  effects, E3 only for an executed analysis or E5 for the synthesis matrix.
+- E3_5 records missing-results risk. E4 uses the relevant Study, Result or
+  Certainty section of `templates/appraisal.md`.
 - E5 writes `synthesis.md` and `synthesis_matrix.md`; qualitative evidence also uses
   the existing qualitative dictionary/codebook outputs.
 

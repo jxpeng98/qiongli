@@ -80,7 +80,7 @@ Output: Structured RQ and protocol draft → `RESEARCH/[topic]/protocol.md`
 Retain the agreed registration decision and applicable requirements. If that
 decision is missing and affects the work, clarify it; an optional registration
 question need not stop independently authorized planning. For a requested draft,
-use **templates/protocol-template.md**, leave the registration ID unfilled until
+use `templates/protocol-template.md`, leave the registration ID unfilled until
 verified, and record actual prior search/data access. External registration is
 a separate authorized action. Do not describe a draft as registered.
 
@@ -223,20 +223,10 @@ Output:
 
 ### Phase 6: Quality Assessment
 
-Use `references/stage-E-synthesis.md` to:
-1. **Select appropriate RoB tool** based on study design:
-   - RCTs → RoB 2
-   - Non-randomized interventions → ROBINS-I
-   - Diagnostic studies → QUADAS-2
-   - Qualitative studies → CASP Qualitative Checklist
-   - Systematic reviews → AMSTAR 2
-2. Apply design-specific risk of bias assessment
-3. Apply A-E evidence rating to each paper
-4. Evaluate methodological rigor
-
-For systematic reviews with sufficient homogeneity, apply GRADE framework:
-- Generate Summary of Findings (SoF) table using **templates/grade-summary-of-findings.md**
-- Rate certainty of evidence per outcome
+Follow E4 in `references/stage-E-synthesis.md`. Choose the instrument by design
+and protocol (for example RoB 2, ROBINS-I, QUADAS-2, CASP or AMSTAR 2). Use the
+matching section of `templates/appraisal.md`. Keep any project-specific A–E rubric
+separate from study appraisal and outcome certainty. Apply GRADE only where appropriate.
 
 Output:
 - Quality assessment table → `RESEARCH/[topic]/quality_table.md`
@@ -245,17 +235,11 @@ Output:
 
 ### Phase 7: Evidence Synthesis (Narrative / Qualitative / Meta-analysis)
 
-Use the **evidence-synthesizer** skill to:
-1. Decide synthesis type *per outcome* (meta-analysis vs narrative vs qualitative) and document rationale
-2. Build/update synthesis matrix → `RESEARCH/[topic]/synthesis_matrix.md`
-3. If quantitative pooling is feasible:
-   - Draft synthesis plan → `RESEARCH/[topic]/meta_analysis_plan.md` (use **templates/meta-analysis-plan.md**)
-   - Extract pooled-ready effect sizes → `RESEARCH/[topic]/effect_size_table.md` (use **templates/effect-size-extraction-table.md**)
-   - Run pooling (optional) using code templates under `templates/code/statistics/`
-   - Write-up quantitative results → `RESEARCH/[topic]/meta_analysis_results.md` (use **templates/meta-analysis-report.md**)
-4. Integrate all outcomes (including heterogeneity, sensitivity, missing-results bias, certainty) → `RESEARCH/[topic]/synthesis.md`
-
-Output: Synthesis report → `RESEARCH/[topic]/synthesis.md`
+Use **evidence-synthesizer** with the relevant sections in `templates/synthesis.md`.
+Plan per outcome (E1). For compatible quantitative inputs, extract effects (E2)
+and report executed analyses only (E3). Code examples under `templates/code/statistics/`
+apply when available. Integrate the evidence in `RESEARCH/[topic]/synthesis_matrix.md`
+and `RESEARCH/[topic]/synthesis.md` (E5).
 
 ### Phase 8: Bibliography Generation
 

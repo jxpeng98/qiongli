@@ -33,14 +33,14 @@ and the D2/H1 statements; synthetic data do not prove that real data are anonymo
 
 ## D1 — Ethics / IRB Pack
 
-Use `templates/ethics-irb-pack.md` in `ethics_irb.md`. Include population,
+Use D1 in `templates/ethics-irb-pack.md` for `ethics_irb.md`. Include population,
 recruitment, procedures, risk likelihood and impact, mitigation, consent and
 withdrawal, identifiers, access controls, retention and D3 linkage. Explain
 inapplicable requirements.
 
 ## D2 — Manuscript statements
 
-Use `templates/ethics-statement.md` and `templates/data-availability.md` in
+Use D2 in `templates/ethics-irb-pack.md` and `templates/data-availability.md` in
 the venue's format. Report actual review or exemption status, consent, data
 and code availability, conflicts and funding as applicable. Mark unresolved
 decisions. Keep manuscript statements consistent with D1 and D3 permissions.

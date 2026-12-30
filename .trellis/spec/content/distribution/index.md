@@ -62,6 +62,15 @@ sections. For instance, C1 measurement, C3 coding and the field inventory share
 `methods/variables.md`. A single-stage requirement such as C5 belongs in the
 stage guide. Check each I4–I8 JSON template within its own task section.
 
+Keep related forms under `content/templates/` with separately selectable
+task or output headings. The card selects the scenario, the guide owns the
+decision, and the form records the fields. The workflow contract still owns
+the individual output paths. Preserve machine-readable headers, status fields,
+packet filenames and direct paths in the capability map and subject catalog.
+Focused distributions also include the top-level forms linked by shipped
+guidance. Only resolve literal Markdown, CSV and JSON template names from
+the template directory. Reject missing sources, traversal and symlink copies.
+
 For Desktop/Web, build via `scripts/materialize_subject_package.py` or the
 standalone ZIP builder. The frozen Python assembler produces intermediate files.
 Only the core Desktop projection groups explicitly listed prose templates into
@@ -70,7 +79,7 @@ and end marker. Retain direct paths for machine consumers, paper reading and
 agent packets. The package index takes its routes from each active card's
 `When to Use` section. Omit optional subject checks marked `Optional subject check ·`
 in the generic core only. Fail on missing resources or more than 180 files.
-Keep independent template files in full packages.
+Keep source forms at their original relative paths in full packages.
 
 Keep historical IDs and paths as thin `alias_of` references with their typed
 outputs and no independent route. Each subject that ships an alias must include
@@ -133,7 +142,7 @@ diagnostics. J2 owns English and Chinese editing. Paper types and lifecycle
 checks share `references/full-cycle-workflow-harness.md`. Reading one section
 does not start the others. Keep the generated workflow contract, task lookup,
 Host configuration and wrapper resources independently addressable. Compare
-all shipped references across native exports, marketplace and DSH npm.
+all shipped references and templates across native exports, marketplace and DSH npm.
 
 Native Lite and Full share `qiongli_literature_read_fulltext` through the existing
 Lite tool registry. Its standalone input/output schemas under

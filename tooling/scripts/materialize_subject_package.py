@@ -18,21 +18,28 @@ from qiongli.subject_materializer import (  # noqa: E402
     SubjectMaterializationError,
     materialize_subject_package as assemble_subject,
 )
-from tooling.scripts.desktop_skill import check_desktop_budget, compact_core_desktop  # noqa: E402
+from tooling.scripts.desktop_skill import (  # noqa: E402
+    check_desktop_budget,
+    compact_core_desktop,
+    include_linked_templates,
+)
 
 
 def materialize_subject_package(options: MaterializeOptions) -> None:
     """Compose a distribution package on top of the frozen 1.x assembler."""
     assemble_subject(options)
-    if options.flavor != "desktop":
-        return
     root = Path(options.out)
+    layout = RepoLayout(options.source)
     try:
-        if options.subject == "core":
-            compact_core_desktop(root, RepoLayout(options.source).skills)
-        check_desktop_budget(root, options.subject)
+        if options.coverage == "focused" and options.subject != "core":
+            bundled = layout.workflow / "templates"
+            include_linked_templates(root, bundled if bundled.is_dir() else layout.templates)
+        if options.flavor == "desktop":
+            if options.subject == "core":
+                compact_core_desktop(root, layout.skills)
+            check_desktop_budget(root, options.subject)
     except (OSError, ValueError) as exc:
-        raise SubjectMaterializationError(f"Cannot assemble Desktop {options.subject}: {exc}") from exc
+        raise SubjectMaterializationError(f"Cannot assemble {options.flavor} {options.subject}: {exc}") from exc
 
 
 def main(argv: list[str] | None = None) -> int:

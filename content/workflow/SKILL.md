@@ -57,6 +57,8 @@ shortcuts, never CLI subcommands. An explicit `$qiongli-<workflow>` selects
 `references/task-routes.md`. For a formal run keep its required scenarios, outputs and gates.
 For direct work, choose the closest outcome below or in `skills-summary.md`.
 Use one scenario. Read only the method section needed for an unresolved choice.
+For a structured output, take only its section from the linked template.
+Keep separate project files even when they share a form.
 A supplied passage or simple answer may need no additional reads. Paths and
 inputs in individual examples or card metadata apply only to that operation.
 They do not add deliverables to the selected task or authorize writes. Old component

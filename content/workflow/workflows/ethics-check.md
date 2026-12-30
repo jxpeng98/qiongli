@@ -37,7 +37,7 @@ Ask:
 
 ### Step 2: Generate Ethics Pack
 
-Use **ethics-irb-helper** with `templates/ethics-irb-pack.md` to produce:
+Use **ethics-irb-helper** with D1 in `templates/ethics-irb-pack.md` to produce:
 - `RESEARCH/[topic]/ethics_irb.md`
 - (if applicable) `RESEARCH/[topic]/instruments/consent_form.md`
 - (if applicable) `RESEARCH/[topic]/instruments/recruitment_script.md`

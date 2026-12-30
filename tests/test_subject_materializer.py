@@ -812,6 +812,36 @@ class SubjectMaterializerTests(unittest.TestCase):
                     msg=f"missing B2 paper-read template in focused package: {template_name}",
                 )
 
+    def test_focused_packages_include_linked_forms_without_copying_unrelated_files(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            for flavor in ("desktop", "full"):
+                out = Path(tmp) / flavor
+                materialize_subject_package(MaterializeOptions(
+                    source=REPO_ROOT, out=out, subject="economics", coverage="focused", flavor=flavor,
+                ))
+                self.assertFalse([link for link in audit_package_resource_links(out)
+                                  if link.target.startswith("templates/")])
+                for name in ("appraisal.md", "synthesis.md", "revision.md"):
+                    self.assertEqual((out / "templates" / name).read_bytes(),
+                                     (REPO_ROOT / "content/templates" / name).read_bytes())
+                self.assertFalse((out / "templates/CLAUDE.project.md").exists())
+                self.assertFalse((out / "templates/context-manifest.json").exists())
+
+    def test_focused_template_links_do_not_allow_untrusted_sources(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "out"
+            source = Path(tmp) / "source"
+            root.mkdir()
+            source.mkdir()
+            outside = Path(tmp) / "outside.md"
+            outside.write_text("private")
+            (source / "alias.md").symlink_to(outside)
+            for target in ("../outside.md", "alias.md", "CLAUDE.project.md", "missing.md"):
+                (root / "SKILL.md").write_text(f"`templates/{target}`")
+                with self.assertRaisesRegex(ValueError, "focused template"):
+                    distribution.include_linked_templates(root, source)
+            self.assertFalse((root / "templates").exists())
+
     def test_materializes_core_desktop_package_under_file_budget(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
             out = Path(tmp_dir) / "qiongli"
@@ -847,7 +877,7 @@ class SubjectMaterializerTests(unittest.TestCase):
             }
             self.assertTrue(books)
             all_books = b"\n".join(books.values())
-            for source in (REPO_ROOT / "content/templates").glob("*.md"):
+            for source in (REPO_ROOT / "content/templates").glob("*.*"):
                 standalone = out / "templates" / source.name
                 section = (f"## Template {source.stem}\n\n".encode() + source.read_bytes()
                            + f"\n<!-- end {source.stem} -->".encode())

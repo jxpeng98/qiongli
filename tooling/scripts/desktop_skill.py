@@ -13,34 +13,12 @@ DESKTOP_SKILL_FILE_BUDGET = 180
 # paths standalone. Unknown or custom templates are never silently discarded.
 TEMPLATE_GROUPS = {
     "framing": "idea-funnel boundary-review implementation-intent research-proposal-template",
-    "assessment": "assignment-brief learning-outcomes rubric-map academic-integrity-notes",
-    "coursework": (
-        "coursework-outline coursework-claim-evidence-plan coursework-revision-plan "
-        "coursework-submission-checklist"
-    ),
-    "thesis": (
-        "dissertation-plan dissertation-milestone-plan dissertation-chapter-map "
-        "dissertation-chapter-status supervisor-feedback-log dissertation-final-readiness "
-        "dissertation-defense-prep"
-    ),
     "continuity": "research-state decision-log stage-handoff stage-summary",
     "review": "solo-task-packet solo-self-review duo-review-report disagreement-matrix",
     "evidence": "writing-claim-map evidence-ledger citation-risk-report quality-gate-report",
     "discovery": "protocol-template search-diagnostics literature-map",
-    "design": (
-        "interview-guide survey-instrument preregistration-template method-diagnostic-report "
-        "validity-threat-matrix"
-    ),
-    "study-appraisal": "quality-table rob2-table grade-summary-of-findings",
-    "synthesis": "effect-size-extraction-table meta-analysis-plan meta-analysis-report synthesis-matrix",
-    "reporting": "reporting-checklist prisma-checklist prisma-flowchart",
-    "ethics": "ethics-irb-pack ethics-statement data-availability",
-    "disclosures": "author-contributions-credit coi-statement funding-statement ai-disclosure",
-    "submission": (
-        "cover-letter highlights title-page submission-checklist suggested-reviewers "
-        "supplementary-inventory"
-    ),
-    "responses": "rebuttal-letter rebuttal-response-matrix",
+    "submission": "cover-letter submission-checklist disclosures",
+    "design": "instruments preregistration-template method-diagnostic-report validity-threat-matrix",
 }
 
 CARD = re.compile(r"`(skills/[A-Z]_[a-z_]+/([a-z0-9-]+)\.md)`")
@@ -54,6 +32,24 @@ def check_desktop_budget(root: Path, subject: str) -> None:
             f"Claude Desktop {subject} skill package has {count} files, "
             f"limit is {DESKTOP_SKILL_FILE_BUDGET}"
         )
+
+
+def include_linked_templates(root: Path, source: Path) -> None:
+    """Complete a focused package from literal form links, never from arbitrary paths."""
+    missing = {link.target for link in audit_package_resource_links(root)
+               if link.target.startswith("templates/")}
+    for target in sorted(missing):
+        if not re.fullmatch(r"templates/[a-z0-9-]+\.(?:md|csv|json)", target):
+            raise ValueError(f"Invalid focused template link: {target}")
+        template = source / Path(target).name
+        dest = root / target
+        if source.is_symlink() or template.is_symlink() or not template.is_file():
+            raise ValueError(f"Missing or unsafe focused template: {target}")
+        if dest.parent.is_symlink():
+            raise ValueError(f"Unsafe focused template directory: {dest.parent}")
+        dest.parent.mkdir(exist_ok=True)
+        with dest.open("xb") as out:
+            out.write(template.read_bytes())
 
 
 def _group_templates(root: Path) -> dict[str, str]:
@@ -138,8 +134,8 @@ def compact_core_desktop(root: Path, source_skills: Path) -> None:
     )
     entry.write_text(
         instructions.rstrip() + "\n\nRead the selected scenario in `skills-core.md` and only the "
-        "relevant section in the linked guide. For a grouped template, read from its named "
-        "Template heading through its end marker. Keep the requested project output path.\n",
+        "relevant section in the linked guide or form. Locate a grouped template by its "
+        "Template heading and end marker. Keep the requested project output path.\n",
         encoding="utf-8",
     )
 

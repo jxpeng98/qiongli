@@ -40,9 +40,25 @@ through its main Skill. The independent `no-qiongli` entry is for reply-only req
 
 For example, to code an existing measure, read C3 in `references/methods/variables.md`.
 For preregistration, go directly to C5 in the study design stage guide.
-Desktop core groups related templates in `templates/sets/`. Look up the template
-by name in the Template index in `skills-core.md`. Use only the text between
-its heading and end marker. Project output paths stay the same.
+
+For structured work, use only the section for that deliverable. Use E2 in
+`templates/synthesis.md` for effect sizes or Letter in `templates/revision.md`
+for a reviewer response. Shared forms keep separate project files such as
+`revision/response_matrix.md` and `revision/response_letter.md`.
+
+| Material | Where to look under `templates/` |
+|---|---|
+| Assignment brief, rubric, outline or revision plan | L task in `coursework.md` |
+| Chapters, supervisor feedback, milestones or defense | M task in `dissertation.md` |
+| Interview, survey or ethics statement | `instruments.md` or `ethics-irb-pack.md` |
+| Study quality, risk of bias or GRADE | Study, Result or Certainty in `appraisal.md` |
+| Synthesis plan, effects, results or thematic matrix | E1, E2, E3 or E5 in `synthesis.md` |
+| Reporting checklist or PRISMA flow | G1 or G2 in `reporting-checklist.md` |
+| Submission files, author declarations or reviewer responses | `submission-checklist.md`, `disclosures.md` or `revision.md` |
+
+Desktop core also groups some templates in `templates/sets/`. Use the Template
+index in `skills-core.md` to find the named heading and end marker, then select
+the relevant section within them.
 
 To check a statement against a source, use **Verify a claim** in
 `references/evidence-ledger-contract.md`. Only use **Record support** when

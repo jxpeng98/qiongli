@@ -24,4 +24,6 @@ method choice, weakest assumption, alternatives and limits using actual evidence
 Do not predict examination outcomes or substitute a polished deck for unfinished
 research. Keep outstanding chapter/evidence requirements visible in the handoff.
 
-For formal outputs use the matching M task in `references/workflow-contract.md`.
+For formal outputs follow `references/workflow-contract.md`. Use only the
+matching task section in `templates/dissertation.md` for structured records.
+M3 uses the selected chapter and its supporting material.

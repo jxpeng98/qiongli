@@ -137,23 +137,14 @@ need not create these files. Never invent a passed gate, statement or approval.
 
 Check Q3 reporting completeness and applicable G1/G2 obligations before calling
 H1 ready. Account for required files, anonymization and confirmed author facts.
-Keep these contract paths; mark nonapplicable items with a reason and unresolved
-items as pending instead of filling templates with assumed approvals:
+For each H1 output in `references/workflow-contract.md`, mark unresolved items
+pending and justify any inapplicable requirement. Select only the matching form.
 
-- `submission/cover_letter.md`
-- `submission/submission_checklist.md`
-- `submission/title_page.md`
-- `submission/highlights.md`
-- `submission/suggested_reviewers.md`
-- `submission/author_contributions_credit.md`
-- `submission/funding_statement.md`
-- `submission/coi_statement.md`
-- `submission/data_availability.md`
-- `submission/ai_disclosure.md`
-- `submission/supplementary_inventory.md`
+- `templates/submission-checklist.md` · Checklist, Title page, Highlights, Reviewers or Supplements
+- `templates/disclosures.md` · CRediT, Funding, Competing interests or AI use
+- `templates/data-availability.md` · confirmed access terms
 
-Use `templates/submission-checklist.md` for dated sources, article type,
-submission round and verified files. In `templates/cover-letter.md`, explain
+Use dated requirements and verified files. In `templates/cover-letter.md`, explain
 the contribution to the venue’s readers. Check self-citations, file metadata,
 tracked changes and repository links against the actual anonymity rules.
 Preserve originals. Verify suggested reviewers’ expertise, contact sources
@@ -162,8 +153,8 @@ submission pending.
 
 #### Author contributions (CRediT)
 
-Compare the author list with supplied contributions using all 14 roles in
-`templates/author-contributions-credit.md`. Assign only evidenced roles and
+Compare the author list with supplied contributions using the 14 CRediT roles
+in the declarations form. Assign only evidenced roles and
 confirmed lead/equal/supporting levels. Flag missing contributors, authors with
 no documented contribution, disputed roles or order and pending approvals.
 Keep AI use in the applicable disclosure. Never change the byline unilaterally.
@@ -176,7 +167,7 @@ all four. Request confirmation for gaps. Use venue prose or a table for the
 
 ### H2 — Rebuttal / revision response
 
-Use `templates/rebuttal-response-matrix.md` and `templates/rebuttal-letter.md`.
+Select Matrix or Letter in `templates/revision.md` for the requested artifact.
 Address each actual reviewer point once in `revision/response_matrix.md` and
 `revision/response_letter.md`. Cite changed locations; distinguish completed work
 from proposed commitments. Respectful disagreement supported by evidence is valid.

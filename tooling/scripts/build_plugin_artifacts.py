@@ -22,7 +22,11 @@ from qiongli.distribution_metadata import PluginDefinition, load_plugin_distribu
 from qiongli.platform_targets import load_platform_targets, remove_path_pattern
 from qiongli.workflow_wrapper_skills import write_codex_workflow_wrapper_skills
 from tooling.scripts.release_version import parse_release_version
-from tooling.scripts.desktop_skill import check_desktop_budget, compact_core_desktop
+from tooling.scripts.desktop_skill import (
+    check_desktop_budget,
+    compact_core_desktop,
+    include_linked_templates,
+)
 from tooling.scripts.build_lite_mcp import (
     build_current_platform,
     read_target_identity,
@@ -62,189 +66,26 @@ FALLBACK_SUBJECT_LAYERS = {
     "economics-accounting": ["core", "economics", "accounting", "economics-accounting"],
     "finance": ["core", "finance"],
 }
-BUSINESS_SKILL_REFS = (
-    "question-refiner",
-    "contribution-crafter",
-    "gap-analyzer",
-    "theory-mapper",
-    "hypothesis-generator",
-    "venue-analyzer",
-    "academic-searcher",
-    "citation-snowballer",
-    "literature-mapper",
-    "paper-extractor",
-    "paper-screener",
-    "reference-manager-bridge",
-    "study-designer",
-    "rival-hypothesis-designer",
-    "robustness-planner",
-    "dataset-finder",
-    "variable-constructor",
-    "data-dictionary-builder",
-    "qualitative-coding",
-    "stats-engine",
-    "business-journal-positioning-auditor",
-    "effect-size-calculator",
-    "evidence-synthesizer",
-    "analysis-interpreter",
-    "effect-size-interpreter",
-    "table-generator",
-    "figure-specifier",
-    "manuscript-architect",
-    "discussion-writer",
-    "meta-optimizer",
-    "reporting-checker",
-    "tone-normalizer",
-    "submission-packager",
-    "fatal-flaw-detector",
-    "code-builder",
-    "code-review",
-    "reproducibility-auditor",
-    "final-proofreader",
+# Keep the dependency-free fallback aligned with the focused catalog. Tests
+# compare the selected IDs and template bytes with the normal assembler.
+FOCUSED_SKILLS = (
+    "question-refiner", "academic-searcher", "paper-extractor", "citation-formatter",
+    "study-designer", "stats-engine", "evidence-synthesizer", "manuscript-architect",
+    "reporting-checker", "submission-packager", "peer-review-simulation",
+    "code-builder", "reproducibility-auditor", "final-proofreader",
 )
-ECONOMICS_SKILL_REFS = (
-    "question-refiner",
-    "contribution-crafter",
-    "gap-analyzer",
-    "theory-mapper",
-    "hypothesis-generator",
-    "venue-analyzer",
-    "academic-searcher",
-    "citation-snowballer",
-    "literature-mapper",
-    "paper-extractor",
-    "paper-screener",
-    "reference-manager-bridge",
-    "study-designer",
-    "rival-hypothesis-designer",
-    "robustness-planner",
-    "dataset-finder",
-    "variable-constructor",
-    "data-dictionary-builder",
-    "prereg-writer",
-    "stats-engine",
-    "econ-identification-auditor",
-    "effect-size-calculator",
-    "evidence-synthesizer",
-    "analysis-interpreter",
-    "effect-size-interpreter",
-    "table-generator",
-    "figure-specifier",
-    "manuscript-architect",
-    "discussion-writer",
-    "meta-optimizer",
-    "reporting-checker",
-    "tone-normalizer",
-    "submission-packager",
-    "fatal-flaw-detector",
-    "code-builder",
-    "code-review",
-    "reproducibility-auditor",
-    "final-proofreader",
-)
-ECONOMICS_ACCOUNTING_SKILL_REFS = (
-    *ECONOMICS_SKILL_REFS,
-    "accounting-measurement-auditor",
-)
-ACCOUNTING_SKILL_REFS = (
-    "question-refiner",
-    "contribution-crafter",
-    "gap-analyzer",
-    "theory-mapper",
-    "hypothesis-generator",
-    "venue-analyzer",
-    "academic-searcher",
-    "citation-snowballer",
-    "literature-mapper",
-    "paper-extractor",
-    "paper-screener",
-    "reference-manager-bridge",
-    "study-designer",
-    "rival-hypothesis-designer",
-    "robustness-planner",
-    "dataset-finder",
-    "variable-constructor",
-    "data-dictionary-builder",
-    "prereg-writer",
-    "stats-engine",
-    "accounting-measurement-auditor",
-    "effect-size-calculator",
-    "evidence-synthesizer",
-    "analysis-interpreter",
-    "effect-size-interpreter",
-    "table-generator",
-    "figure-specifier",
-    "manuscript-architect",
-    "discussion-writer",
-    "meta-optimizer",
-    "reporting-checker",
-    "tone-normalizer",
-    "submission-packager",
-    "fatal-flaw-detector",
-    "code-builder",
-    "code-review",
-    "reproducibility-auditor",
-    "final-proofreader",
-)
-FINANCE_SKILL_REFS = (
-    "question-refiner",
-    "contribution-crafter",
-    "gap-analyzer",
-    "theory-mapper",
-    "hypothesis-generator",
-    "venue-analyzer",
-    "academic-searcher",
-    "citation-snowballer",
-    "literature-mapper",
-    "paper-extractor",
-    "paper-screener",
-    "reference-manager-bridge",
-    "study-designer",
-    "rival-hypothesis-designer",
-    "robustness-planner",
-    "dataset-finder",
-    "variable-constructor",
-    "data-dictionary-builder",
-    "prereg-writer",
-    "stats-engine",
-    "finance-identification-risk-auditor",
-    "effect-size-calculator",
-    "evidence-synthesizer",
-    "analysis-interpreter",
-    "effect-size-interpreter",
-    "table-generator",
-    "figure-specifier",
-    "manuscript-architect",
-    "discussion-writer",
-    "meta-optimizer",
-    "reporting-checker",
-    "tone-normalizer",
-    "submission-packager",
-    "fatal-flaw-detector",
-    "code-builder",
-    "code-review",
-    "reproducibility-auditor",
-    "final-proofreader",
-)
-ECONOMICS_TEMPLATES = (
-    "analysis-plan.md",
-    "claim-evidence-ledger.csv",
-    "data-availability.md",
-    "data-management-plan.md",
-    "figures-tables-plan.md",
-    "manuscript-outline.md",
-    "method-diagnostic-report.md",
-    "quality-gate-report.md",
-    "research-state.md",
-    "search-log.md",
-    "stage-handoff.md",
-    "study-design.md",
-    "validity-threat-matrix.md",
-    "writing-claim-map.md",
-    "code/economics/causal_did.py",
-    "code/statistics/meta_analysis_random_effects.py",
-)
-ACCOUNTING_TEMPLATES = (
+SUBJECT_SKILLS = {
+    "business": ("business-journal-positioning-auditor",),
+    "economics": ("robustness-planner", "analysis-interpreter",
+                  "econ-identification-auditor", "econ-replication-package-auditor"),
+    "accounting": ("variable-constructor", "accounting-measurement-auditor"),
+    "economics-accounting": ("econ-identification-auditor", "accounting-measurement-auditor"),
+    "finance": ("finance-identification-risk-auditor",),
+}
+FOCUSED_TEMPLATES = (
+    "paper-note.md",
+    "paper-reading-summary.md",
+    "paper-reading-matrix.md",
     "analysis-plan.md",
     "claim-evidence-ledger.csv",
     "data-availability.md",
@@ -260,12 +101,18 @@ ACCOUNTING_TEMPLATES = (
     "validity-threat-matrix.md",
     "writing-claim-map.md",
 )
-BUSINESS_TEMPLATES = ACCOUNTING_TEMPLATES
-FINANCE_TEMPLATES = (*ACCOUNTING_TEMPLATES, "code/statistics/meta_analysis_random_effects.py")
+CODE_TEMPLATES = {
+    "economics": ("code/economics/causal_did.py", "code/statistics/meta_analysis_random_effects.py"),
+    "economics-accounting": ("code/economics/causal_did.py",),
+    "finance": ("code/statistics/meta_analysis_random_effects.py",),
+}
 AGENT_PACKET_TEMPLATES = (
     "agent-handoff.md",
     "agent-review-packet.md",
     "agent-run-packet.json",
+    "worker-merge-report.md",
+    "worker-review-packet.md",
+    "worker-run-packet.json",
 )
 
 
@@ -769,15 +616,7 @@ def _copy_claude_desktop_skill_without_pyyaml(
             "Economics-focused empirical, theory, and reproducibility workflow.",
             skill_name=skill_name,
         )
-    if subject == "accounting":
-        template_refs = ACCOUNTING_TEMPLATES
-    elif subject == "business":
-        template_refs = BUSINESS_TEMPLATES
-    elif subject == "finance":
-        template_refs = FINANCE_TEMPLATES
-    else:
-        template_refs = ECONOMICS_TEMPLATES
-    for rel in (*template_refs, *AGENT_PACKET_TEMPLATES):
+    for rel in (*FOCUSED_TEMPLATES, *CODE_TEMPLATES.get(subject, ()), *AGENT_PACKET_TEMPLATES):
         _copy_path(source / "templates" / rel, skill_dest / "templates" / rel)
     if subject in {"economics", "economics-accounting"}:
         _copy_path(source / "skills" / "domain-profiles" / "economics.yaml", skill_dest / "skills" / "domain-profiles" / "economics.yaml")
@@ -811,48 +650,34 @@ def _copy_claude_desktop_skill_without_pyyaml(
 
     entries = _fallback_registry_entries(root)
     registry_lines = ["skills:"]
-    if subject == "accounting":
-        skill_refs = ACCOUNTING_SKILL_REFS
-    elif subject == "business":
-        skill_refs = BUSINESS_SKILL_REFS
-    elif subject == "economics-accounting":
-        skill_refs = ECONOMICS_ACCOUNTING_SKILL_REFS
-    elif subject == "finance":
-        skill_refs = FINANCE_SKILL_REFS
-    else:
-        skill_refs = ECONOMICS_SKILL_REFS
-    for skill_id in skill_refs:
+    for skill_id in (*FOCUSED_SKILLS, *SUBJECT_SKILLS[subject]):
         rel = entries[skill_id]
         registry_lines.extend([f"  - id: {skill_id}", f"    file: {rel}"])
-        if skill_id == "econ-identification-auditor":
-            src = root / "subjects" / "economics" / "skills" / "econ-identification-auditor.md"
-        elif skill_id == "accounting-measurement-auditor":
-            src = root / "subjects" / "accounting" / "skills" / "accounting-measurement-auditor.md"
-        elif skill_id == "business-journal-positioning-auditor":
-            src = root / "subjects" / "business" / "skills" / "business-journal-positioning-auditor.md"
-        elif skill_id == "finance-identification-risk-auditor":
-            src = root / "subjects" / "finance" / "skills" / "finance-identification-risk-auditor.md"
-        else:
-            src = source / rel
+        src = source / rel
+        if not src.is_file():
+            # Subject-specific cards are stored outside the shared card tree.
+            candidates = [root / "subjects" / layer / "skills" / f"{skill_id}.md"
+                          for layer in FALLBACK_SUBJECT_LAYERS[subject] if layer != "core"]
+            matches = [path for path in candidates if path.is_file()]
+            if len(matches) != 1:
+                raise ValueError(f"Expected one subject skill for {skill_id}")
+            src = matches[0]
         text = src.read_text(encoding="utf-8")
-        if skill_id == "manuscript-architect":
-            overlay_subject = subject if subject in {"accounting", "business", "economics-accounting", "finance"} else "economics"
-            overlay = (root / "subjects" / overlay_subject / "overlays" / "skills" / "manuscript-architect.md").read_text(encoding="utf-8")
-            text = text.rstrip() + "\n\n" + overlay.strip() + "\n"
-        elif skill_id == "stats-engine":
-            overlay_subject = subject if subject in {"accounting", "business", "economics-accounting", "finance"} else "economics"
-            overlay = (root / "subjects" / overlay_subject / "overlays" / "skills" / "stats-engine.md").read_text(encoding="utf-8")
-            for section in ("Quality Bar", "Common Pitfalls"):
-                text = _replace_markdown_section(text, overlay, section)
-        elif skill_id == "variable-constructor" and subject == "accounting":
-            overlay = (root / "subjects" / "accounting" / "overlays" / "skills" / "variable-constructor.md").read_text(encoding="utf-8")
-            text = text.rstrip() + "\n\n" + overlay.strip() + "\n"
+        overlay_path = root / "subjects" / subject / "overlays" / "skills" / f"{skill_id}.md"
+        if overlay_path.is_file():
+            overlay = overlay_path.read_text(encoding="utf-8")
+            if skill_id == "stats-engine":
+                for section in ("Quality Bar", "Common Pitfalls"):
+                    text = _replace_markdown_section(text, overlay, section)
+            else:
+                text = text.rstrip() + "\n\n" + overlay.strip() + "\n"
         dest = skill_dest / rel
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(text, encoding="utf-8")
     registry_path = skill_dest / "skills" / "registry.yaml"
     registry_path.parent.mkdir(parents=True, exist_ok=True)
     registry_path.write_text("\n".join(registry_lines) + "\n", encoding="utf-8")
+    include_linked_templates(skill_dest, source / "templates")
 
 
 def _write_fallback_skill_md(

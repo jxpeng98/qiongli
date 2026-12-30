@@ -31,9 +31,11 @@ Ask the user to provide:
 
 ### Step 2: Generate Rebuttal Package
 
-Use `references/stage-H-submission.md` to produce:
-- `RESEARCH/[topic]/revision/response_matrix.md` (use `templates/rebuttal-response-matrix.md`)
-- `RESEARCH/[topic]/revision/response_letter.md` (use `templates/rebuttal-letter.md`)
+Follow H2 in `references/stage-H-submission.md`. Select the requested section
+in `templates/revision.md` and keep the deliverables separate.
+
+- `RESEARCH/[topic]/revision/response_matrix.md` (Matrix)
+- `RESEARCH/[topic]/revision/response_letter.md` (Letter)
 - Optional `RESEARCH/[topic]/revision/revision_plan.md`
 
 Begin rebuttal drafting now.

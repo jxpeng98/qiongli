@@ -12,6 +12,7 @@ implications. Include the following evidence fields in notes and rollups.
 |---|---|
 | `source_anchor` | Citekey and page, section, table, figure, quote, abstract sentence or inspected metadata field |
 | `evidence_limit` | `full_text`, `abstract_only`, `metadata_only` or `unavailable`, consistent with the retrieval manifest |
+| `inference_strength` | `direct_evidence`, `reasonable_inference` or `unsupported_gap` |
 | `unsupported_gap` | What is missing, how it affects the claim and which material would resolve it |
 
 Do not infer unobserved results, samples, methods or limitations. Use

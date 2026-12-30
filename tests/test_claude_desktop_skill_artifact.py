@@ -150,6 +150,28 @@ class ClaudeDesktopSkillArtifactTests(unittest.TestCase):
             self.assertTrue((out / "references/methods/variables.md").is_file())
             self.assertFalse((out / "templates/code").exists())
 
+    def test_focused_desktop_fallback_matches_catalog_cards_and_templates(self) -> None:
+        def payload(root):
+            return {p.relative_to(root): p.read_bytes()
+                    for p in [*(root / "templates").rglob("*"), *(root / "skills").rglob("*.md")]
+                    if p.is_file()}
+
+        module = self.build_module
+        with tempfile.TemporaryDirectory() as tmp:
+            source = module._build_materialize_source(REPO_ROOT, Path(tmp))
+            for subject in sorted(set(module.FALLBACK_SUBJECT_LAYERS) - {"core"}):
+                with self.subTest(subject=subject):
+                    regular = Path(tmp) / subject
+                    fallback = Path(tmp) / f"fallback-{subject}"
+                    module.materialize_subject_package(module.MaterializeOptions(
+                        source=source, out=regular, subject=subject, flavor="desktop", coverage="focused",
+                    ))
+                    module._copy_claude_desktop_skill_without_pyyaml(source, fallback, subject)
+                    self.assertLessEqual(sum(p.is_file() for p in fallback.rglob("*")), self.DESKTOP_FILE_BUDGET)
+                    self.assertEqual(payload(regular), payload(fallback))
+                    self.assertTrue((fallback / "templates/revision.md").is_file())
+                    self.assertTrue((fallback / "templates/synthesis.md").is_file())
+
     def test_build_artifacts_creates_economics_desktop_skill_zip(self) -> None:
         tag = (RepoLayout(REPO_ROOT).workflow / "VERSION").read_text(encoding="utf-8").strip()
 

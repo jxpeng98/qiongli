@@ -151,28 +151,25 @@ def test_skill_docs_generator_knows_new_stages() -> None:
 
 
 def test_coursework_and_dissertation_templates_exist_with_missing_information_fields() -> None:
-    template_names = [
-        "assignment-brief.md",
-        "rubric-map.md",
-        "learning-outcomes.md",
-        "academic-integrity-notes.md",
-        "coursework-outline.md",
-        "coursework-claim-evidence-plan.md",
-        "coursework-revision-plan.md",
-        "coursework-submission-checklist.md",
-        "dissertation-plan.md",
-        "dissertation-chapter-map.md",
-        "dissertation-chapter-status.md",
-        "supervisor-feedback-log.md",
-        "dissertation-milestone-plan.md",
-        "dissertation-final-readiness.md",
-        "dissertation-defense-prep.md",
-    ]
-
-    for name in template_names:
-        text = (ROOT / "content" / "templates" / name).read_text(encoding="utf-8")
-        assert "Missing Information" in text
-        assert "Do not invent" in text
+    tasks = load_contract()["task_catalog"]
+    for stage, form, extra in (
+        ("L", "coursework", "assignment/academic_integrity_notes.md"),
+        ("M", "dissertation", "dissertation/chapter_status.md"),
+    ):
+        filename = f"templates/{form}.md"
+        guide = ROOT / "content/workflow/references" / f"stage-{stage}-{form}.md"
+        assert filename in guide.read_text(encoding="utf-8")
+        text = (ROOT / "content" / filename).read_text(encoding="utf-8")
+        shared, *sections = text.split("\n## ")
+        assert "Missing Information" in shared and "Do not invent" in shared
+        assert extra in text
+        for task_id, task in tasks.items():
+            if task["stage"] != stage or task_id in ("L5", "M3"):  # Free-form drafting
+                continue
+            matches = [s for s in sections if s.startswith(task_id + " · ")]
+            assert len(matches) == 1, task_id
+            for output in task["outputs"]:
+                assert f"`{output}`" in matches[0], output
 
 
 def load_tests(

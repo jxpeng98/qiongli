@@ -30,8 +30,23 @@ Claude 继续通过主入口使用同一套说明。`no-qiongli` 单独处理“
 
 例如，已有量表、只想确定变量如何编码时，读 `references/methods/variables.md`
 的 C3 小节即可。需要做预注册时，直接读研究设计阶段指南的 C5 小节。
-Desktop 核心包把相关模板合订在 `templates/sets/` 下，可在 `skills-core.md`
-的 Template index 中按名称查找。只取对应标题到结束标记之间的正文，项目输出路径不变。
+
+需要表单时，只读与交付物对应的小节。例如，提取效应量用 `templates/synthesis.md`
+的 E2，写给审稿人的回复用 `templates/revision.md` 的 Letter。共用表单的交付物仍分开保存，
+例如 `revision/response_matrix.md` 和 `revision/response_letter.md`。
+
+| 需要的材料 | 在 `templates/` 下查找 |
+|---|---|
+| 作业要求、评分标准、提纲或修改计划 | `coursework.md` 中的 L 任务 |
+| 论文章节、导师反馈、里程碑或答辩 | `dissertation.md` 中的 M 任务 |
+| 访谈、问卷或伦理声明 | `instruments.md` 或 `ethics-irb-pack.md` |
+| 研究质量、偏倚风险或 GRADE | `appraisal.md` 的 Study、Result 或 Certainty |
+| 综合计划、效应量、分析结果或主题矩阵 | `synthesis.md` 中的 E1、E2、E3 或 E5 |
+| 报告清单或 PRISMA 流程图 | `reporting-checklist.md` 的 G1 或 G2 |
+| 投稿文件、作者贡献与披露、返修信 | `submission-checklist.md`、`disclosures.md` 或 `revision.md` |
+
+Desktop 核心包另将部分模板合订在 `templates/sets/` 下。按 `skills-core.md`
+的 Template index 找到模板标题和结束标记，再取需要的小节。
 
 核对一句话是否得到原文支持时，只需读 `references/evidence-ledger-contract.md`
 的 **Verify a claim**。记录证据和检查引文风险分别看 **Record support** 和

@@ -64,7 +64,8 @@ visible in PRISMA counts and cannot be silently converted into included studies.
 
 ### 4. PRISMA flow data
 
-Write `PRISMAFlowData` to `RESEARCH/[topic]/screening/prisma_flow.md`. Reconcile
+Use G2 · Flow in `templates/reporting-checklist.md` to write `PRISMAFlowData`
+to `RESEARCH/[topic]/screening/prisma_flow.md`. Reconcile
 counts against `search_results.csv`, `dedup_log.csv`, `title_abstract.md`, and
 `full_text.md`.
 

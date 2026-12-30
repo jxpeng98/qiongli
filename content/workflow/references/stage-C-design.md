@@ -152,7 +152,8 @@ Applies to surveys, interviews, coding schemes, rubrics, measurement protocols.
 - Administration protocol (timing, prompts, consent links)
 - Versioning plan (if iterative)
 
-Write under: `instruments/` (e.g., `instruments/survey.md`, `instruments/interview_guide.md`).
+Write under `instruments/`. For interviews or surveys use the matching section
+in `templates/instruments.md`.
 
 ---
 

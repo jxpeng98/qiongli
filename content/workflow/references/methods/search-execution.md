@@ -32,7 +32,8 @@ MCP servers must not call Codex or Claude native search directly.
 For formal B1, validate the plan and record the following under the approved
 project. Follow the schemas in `references/stage-B-literature.md`.
 
-1. In `RESEARCH/[topic]/search_strategy.md`, record the question, scope,
+1. Use `templates/search-strategy.md` for `RESEARCH/[topic]/search_strategy.md`.
+   Record the question, scope,
    eligibility, concept blocks, seed expectations, query IDs, translations,
    filters, deduplication policy and any `native_search_queries`.
 2. Run authorized calls. Preserve provider, interface, exact query, timestamp,

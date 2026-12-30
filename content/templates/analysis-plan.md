@@ -1,96 +1,36 @@
-# Analysis Plan Template
+# C3 · Analysis plan
 
-<!--
-Usage: Pre-specify quantitative and/or qualitative analysis choices.
-Use the decisions in references/stage-C-design.md; select applicable sections.
-Save to: RESEARCH/[topic]/analysis_plan.md
--->
+`analysis_plan.md` — [study, questions, design, units, data, time points and exclusions]
+Use the applicable sections with `references/stage-C-design.md` and `design/variable_spec.md`.
 
-# Analysis Plan
+## Targets
 
-## 1) Study ID
-- Title:
-- RQ(s):
-- Design type:
+| ID and priority | Outcome or process | Definition, measure and time | Estimand or claim | Direction and practical significance |
+|---|---|---|---|---|
 
-## 2) Data Overview
-- Unit of analysis:
-- Data sources:
-- Timepoints:
-- Planned exclusions:
+## Quantitative analysis
 
-## 3) Outcomes / Targets
-| Outcome ID | Definition | Measure | Timepoint | Primary? |
-|-----------:|------------|---------|----------|----------|
-| O1 | | | | Y/N |
-| O2 | | | | Y/N |
+| Target ID | Model and estimator | Covariates | Assumptions and checks | Inference and uncertainty | Sensitivity checks |
+|---|---|---|---|---|---|
 
-### Qualitative analytic targets (if applicable)
-- Focal process / practice / meaning:
-- Primary evidence forms (cases / interviews / fieldnotes / documents):
-- Comparison logic (within-case / cross-case / temporal / actor-level):
+[Multiplicity, missingness assumptions and treatment, subgroup or interaction
+tests, influential cases, alternative specifications and exclusions]
 
-## 4) Estimands / Claims
-For each primary outcome or qualitative target:
-- What is the estimand / target quantity?
-- What constitutes practical significance?
-- Direction convention (what is “better”)?
+## Qualitative analysis
 
-## 5) Quantitative Analysis (If Applicable)
+[Tradition, focal meaning or practice, evidence forms, case boundaries and coding unit]
+[Coding strategy, codebook, memoing, reflexivity, comparisons within or across cases]
+[Material adequacy, negative cases, triangulation, audit trail and coder checks if used]
 
-### Models
-| Outcome ID | Model/Estimator | Covariates | Assumptions Checks | Robustness |
-|-----------:|------------------|------------|--------------------|------------|
-| O1 | | | | |
+## Quality and reporting
 
-### Multiple comparisons (if many outcomes/tests)
-- Strategy:
+| Planned check | Source | Evidence needed | Consequence of failure | Decision ID |
+|---|---|---|---|---|
 
-### Missing data
-- Mechanism assumptions:
-- Handling method:
+[Ranges, duplicates, attention, outliers, transcript quality or case completeness]
+[Planned tables, figures, uncertainty, transparency artifacts, appendix and integration]
 
-### Subgroups / heterogeneity
-- Pre-specified subgroup variables:
-- Interaction tests vs stratified models:
+## Deviations
 
-### Sensitivity analyses
-- Leave-one-out / influential points:
-- Alternative specifications:
-- Exclude high-risk subsets:
-
-## 6) Qualitative Analysis (If Applicable)
-
-- Approach: thematic analysis / framework / grounded theory / Gioia / process research / content analysis
-- Unit of coding / case boundary:
-- Coding strategy: inductive / deductive / hybrid
-- Codebook development:
-- Memoing and reflexivity plan:
-- Within-case and cross-case comparison logic:
-- Negative / disconfirming case handling:
-- Material adequacy rationale appropriate to the analytic tradition (saturation only where applicable):
-- Inter-coder reliability (if used):
-- Trustworthiness: triangulation, member checking, audit trail, reflexivity
-
-## 7) Data Quality / Evidence Quality Checks
-
-For each applicable check, name its input/source, the evidence required to proceed,
-and what a failure changes in the method or claim. Distinguish planned checks from
-executed results; link unresolved prerequisites to the existing decision log/handoff.
-- Valid range checks:
-- Duplicate detection:
-- Attention checks (surveys):
-- Outliers:
-- Transcript / note quality checks:
-- Case evidence completeness:
-
-## 8) Reporting Plan
-- Tables/figures to produce:
-- Qualitative transparency artifacts to produce:
-- What will be in appendix:
-- How uncertainty will be reported:
-
-## 9) Deviations Log
 | Date | Deviation | Rationale | Impact |
-|------|-----------|-----------|--------|
-| | | | |
+|---|---|---|---|

@@ -37,7 +37,7 @@ manufacture an exemption, sample size, registration or result to fill a row.
 - Checklist items are mapped to manuscript locations
 - Missing items are converted into concrete edit tasks
 
-Write into: `reporting_checklist.md`.
+Use G1 in `templates/reporting-checklist.md` for `reporting_checklist.md`.
 
 ---
 
@@ -52,11 +52,11 @@ Write into: `reporting_checklist.md`.
   inaccessible reports and duplicate reports are not interchangeable exclusions
 - Deviations from protocol are documented (if any)
 
-Use `templates/prisma-flowchart.md` to reconcile database, register and other
+Use G2 · Flow in `templates/reporting-checklist.md` to reconcile all search
 routes with pre-screen removals, screenings, assessments and one main reason
 per excluded report. Link multiple reports of a study. Verify the numbers
 in the abstract, flow diagram and text against source logs. Leave missing or
-unreconciled counts unverified. Use `templates/prisma-checklist.md` to record
+unreconciled counts unverified. Use G2 · PRISMA 2020 in the same form to record
 applicability, location, status and remedy in `prisma_checklist.md`.
 
 ---

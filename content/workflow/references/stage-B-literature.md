@@ -39,9 +39,11 @@ Keep provenance separate. Manual spot checks are supplemental evidence.
 
 ## B1 — Systematic review
 
-1. Fix the question, eligibility, protocol and amendments in `protocol.md`.
-   Run the approved strategy and reconcile duplicates. Apply the mode-aware
-   gates in `references/methods/search-execution.md` to `search_diagnostics.md`
+1. Fix the question, eligibility, protocol and amendments in `protocol.md`
+   using `templates/protocol-template.md`.
+   Record actual searches in `templates/search-log.md` for `search_log.md`.
+   Reconcile duplicates. Apply the mode-aware gates in
+   `references/methods/search-execution.md` to `search_diagnostics.md`
    before any review-grade screening or coverage claim.
 2. Use the decision tables in `references/methods/screening.md` for both passes.
    Keep reasons, flags, unresolved reports and PRISMA flow counts reconcilable.

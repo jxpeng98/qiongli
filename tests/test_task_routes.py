@@ -161,6 +161,53 @@ class TaskRoutes(unittest.TestCase):
         guides = {p.name for p in REFS.glob("*.md")} - {"codex-workflow-wrapper.md"}
         self.assertEqual(guides - linked, set())
 
+    def test_shared_forms_preserve_distinct_outputs(self):
+        forms = CONTENT / "templates"
+        h1 = self.flows["submission-prep"]
+        files = re.findall(r"^\| `(templates/[\w-]+\.md)` \| (.+) \|$", h1, re.M)
+        routed = []
+        for path, outputs in files:
+            actual = re.findall(r"`(submission/[\w_]+\.md)`", (CONTENT / path).read_text())
+            self.assertCountEqual(re.findall(r"`([^`]+)`", outputs), actual, path)
+            routed.extend(actual)
+        self.assertCountEqual(routed, self.tasks["H1"]["outputs"])
+        declarations = (forms / "disclosures.md").read_text()
+        roles = declarations.split("Role vocabulary · ")[1].split(".\n")[0]
+        self.assertEqual(len({" ".join(role.split()) for role in roles.split(",")}), 14)
+        for form, section, output in (
+            ("instruments", "Interview", "instruments/interview_guide.md"),
+            ("instruments", "Survey", "instruments/survey.md"),
+            ("ethics-irb-pack", "D1", "ethics_irb.md"),
+            ("ethics-irb-pack", "D2", "manuscript/manuscript.md"),
+            ("revision", "Matrix", "revision/response_matrix.md"),
+            ("revision", "Letter", "revision/response_letter.md"),
+            ("synthesis", "E1", "meta_analysis_plan.md"),
+            ("synthesis", "E2", "effect_size_table.md"),
+            ("synthesis", "E3", "meta_analysis_results.md"),
+            ("synthesis", "E5", "synthesis_matrix.md"),
+            ("appraisal", "Study", "quality_table.md"),
+            ("appraisal", "Result", "rob_[design].md"),
+            ("appraisal", "Certainty", "grade_sof.md"),
+            ("reporting-checklist", "G1", "reporting_checklist.md"),
+            ("reporting-checklist", "G2 · Flow", "screening/prisma_flow.md"),
+            ("reporting-checklist", "G2 · PRISMA", "prisma_checklist.md"),
+        ):
+            text = (forms / f"{form}.md").read_text()
+            part = text.partition(f"\n## {section}")[2].partition("\n## ")[0]
+            self.assertIn(f"`{output}`", part, form)
+
+    def test_reporting_form_retains_prisma_subitems_and_risk_domains(self):
+        forms = CONTENT / "templates"
+        reporting = (forms / "reporting-checklist.md").read_text()
+        checklist = reporting.partition("## G2 · PRISMA 2020")[2]
+        suffixes = {10: "ab", 13: "abcdef", 16: "ab", 20: "abcd", 23: "abcd", 24: "abc"}
+        expected = [f"{i}{s}" for i in range(1, 28) for s in suffixes.get(i, [""])]
+        self.assertEqual(re.findall(r"^\| (\d+[a-z]?) \|", checklist, re.M), expected)
+        appraisal = (forms / "appraisal.md").read_text()
+        result = appraisal.partition("## Result")[2].partition("## Certainty")[0]
+        questions = [f"{i}.{j}" for i, n in enumerate((3, 7, 4, 5, 3), 1) for j in range(1, n + 1)]
+        self.assertEqual(re.findall(r"\b[1-5]\.\d\b", result), questions)
+
     def test_discipline_sections_preserve_distinct_checks_and_sources(self):
         guide = (REFS / "discipline-guidance.md").read_text()
         for heading, marker in (

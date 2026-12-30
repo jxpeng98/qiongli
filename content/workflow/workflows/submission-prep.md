@@ -22,27 +22,8 @@ to recommend venues from a draft uses H5. Do not launch H1 for either by default
 
 Reuse the selected `RESEARCH/[topic]/` folder. Ask for a destination only when
 saving is requested and none is known. A narrow answer can stay in chat.
-Formal H1 retains this structure through the existing preview/approval/CAS owner;
-mark nonapplicable items with reasons and unresolved items as pending:
-```
-RESEARCH/[topic]/submission/
-├── cover_letter.md
-├── submission_checklist.md
-├── title_page.md
-├── highlights.md
-├── suggested_reviewers.md
-├── author_contributions_credit.md
-├── funding_statement.md
-├── coi_statement.md
-├── data_availability.md
-├── ai_disclosure.md
-└── supplementary_inventory.md
-```
-
-For formal H1, account for applicable reporting obligations at project root:
-```
-RESEARCH/[topic]/reporting_checklist.md
-```
+Persist formal H1 files through the existing preview/approval/CAS owner.
+Mark nonapplicable items with reasons and unresolved items as pending.
 
 ### Step 1: Collect Submission Requirements
 
@@ -61,23 +42,18 @@ The boundary pass must ask one academic question at a time. The answer must stat
 ### Step 2: Reporting Compliance Check
 
 Use **reporting-checker** for the applicable design and formal Q3 gate:
-- `RESEARCH/[topic]/reporting_checklist.md` (use `templates/reporting-checklist.md`)
+- `RESEARCH/[topic]/reporting_checklist.md` (G1 in `templates/reporting-checklist.md`)
 
 If this is a systematic review, apply the applicable checks in `references/stage-G-compliance.md`.
 
 ### Step 3: Package Submission Artifacts
 
-Use **submission-packager** to draft:
-- `RESEARCH/[topic]/submission/cover_letter.md` (use `templates/cover-letter.md`)
-- `RESEARCH/[topic]/submission/submission_checklist.md` (use `templates/submission-checklist.md`)
-- `RESEARCH/[topic]/submission/title_page.md` (use `templates/title-page.md`)
-- `RESEARCH/[topic]/submission/highlights.md` (use `templates/highlights.md`)
-- `RESEARCH/[topic]/submission/suggested_reviewers.md` (use `templates/suggested-reviewers.md`)
-- `RESEARCH/[topic]/submission/author_contributions_credit.md` (use `templates/author-contributions-credit.md`)
-- `RESEARCH/[topic]/submission/funding_statement.md` (use `templates/funding-statement.md`)
-- `RESEARCH/[topic]/submission/coi_statement.md` (use `templates/coi-statement.md`)
-- `RESEARCH/[topic]/submission/data_availability.md` (use `templates/data-availability.md`)
-- `RESEARCH/[topic]/submission/ai_disclosure.md` (use `templates/ai-disclosure.md`)
-- `RESEARCH/[topic]/submission/supplementary_inventory.md` (use `templates/supplementary-inventory.md`)
+Use **submission-packager** for the requested file or the full H1 set below.
+Choose the section for that output only. Paths are relative to `RESEARCH/[topic]/`.
 
-Begin submission preparation now.
+| Form | Separate project files |
+|---|---|
+| `templates/cover-letter.md` | `submission/cover_letter.md` |
+| `templates/submission-checklist.md` | `submission/submission_checklist.md`, `submission/title_page.md`, `submission/highlights.md`, `submission/suggested_reviewers.md`, `submission/supplementary_inventory.md` |
+| `templates/disclosures.md` | `submission/author_contributions_credit.md`, `submission/funding_statement.md`, `submission/coi_statement.md`, `submission/ai_disclosure.md` |
+| `templates/data-availability.md` | `submission/data_availability.md` |

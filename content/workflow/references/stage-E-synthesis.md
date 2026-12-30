@@ -57,7 +57,7 @@ For quantitative synthesis, consult the applicable methods in
 
 ## E1 — Synthesis Strategy / Meta-analysis Plan
 
-Use `templates/meta-analysis-plan.md` in `meta_analysis_plan.md`.
+Use E1 in `templates/synthesis.md` for `meta_analysis_plan.md`.
 For each outcome justify narrative, qualitative or quantitative synthesis.
 Prespecify pooling exclusions, measures, conversions, model and estimator,
 heterogeneity, moderators, sensitivity checks and missing-results assessment.
@@ -67,7 +67,7 @@ heterogeneity, moderators, sensitivity checks and missing-results assessment.
 Keep a source locator, sample sizes and uncertainty for each study, outcome
 and comparison in `effect_size_table.md`.
 
-Use `templates/effect-size-extraction-table.md`. Align direction, unit, time and
+Use E2 in `templates/synthesis.md`. Align direction, unit, time and
 reference group with the estimand. Use an appropriate mean difference, standardized
 difference, correlation or risk/odds measure. Record source statistics, formula,
 any small-sample correction and the uncertainty calculation. Preserve dependence
@@ -75,11 +75,17 @@ across arms and repeated outcomes. Keep `analysis/effect_size_calc.py` when
 requested. If inputs are insufficient, document the gap. A threshold such as
 `p < .05` cannot supply an exact effect, direction or standard error.
 
+For a symmetric normal-based 95% interval on the analysis scale,
+`SE ≈ (upper - lower) / (2 * 1.96)`. Check the level, construction and scale
+first. Ratios often require logs. A t-based interval needs the relevant
+critical value and degrees of freedom. If recovery is unjustified, leave
+uncertainty missing and record the consequence for pooling.
+
 ---
 
 ## E3 — Meta-analysis Execution & Write-up
 
-Use `templates/meta-analysis-report.md` for `meta_analysis_results.md`.
+Use E3 in `templates/synthesis.md` for `meta_analysis_results.md`.
 Report estimates and uncertainty by outcome, model rationale, dependence
 handling, exclusions, heterogeneity, sensitivity results and actual figures.
 Carry interpretable magnitudes to `manuscript/effect_interpretation.md`
@@ -109,14 +115,14 @@ assessment and explain its limits.
 Use the agreed instrument and edition. Distinguish reporting completeness,
 bias in a particular result and certainty across studies for each outcome.
 
-- In `templates/quality-table.md` or `templates/rob2-table.md`, retain study IDs,
+- In the Study or Result section of `templates/appraisal.md`, retain study IDs,
   outcome and time, source anchors and reasons by domain. Check selection,
   allocation or confounding, deviations, measurement, missing data and selective
   reporting. Preserve unknowns, disagreements and required independent appraisal.
   Do not collapse unlike instruments into one numerical score.
 - For qualitative evidence check sampling rationale, reflexivity, analytic
   transparency, disconfirming cases and grounding in the source material.
-- In `grade_sof.md` use `templates/grade-summary-of-findings.md`. State the
+- In `grade_sof.md` use Certainty in `templates/appraisal.md`. State the
   starting certainty, risk of bias, inconsistency, indirectness, imprecision,
   publication bias and the reasons for each change, including any upgrade.
 
@@ -126,7 +132,7 @@ bias in a particular result and certainty across studies for each outcome.
 
 **Definition of done**
 - `synthesis.md` conclusions are supported by extraction + quality tables
-- `synthesis_matrix.md` makes the narrative traceable (themes × papers)
+- `synthesis_matrix.md` traces themes to papers using E5 in `templates/synthesis.md`
 - Qualitative synthesis tracks constructs and theme definitions in `synthesis/qualitative_data_dictionary.md` and `synthesis/thematic_codebook.md`
 - Limitations and certainty statements are calibrated (avoid overclaim)
 - Downstream manuscript drafting can reuse concise interpretation notes from E3/E5 in `manuscript/results_interpretation.md`

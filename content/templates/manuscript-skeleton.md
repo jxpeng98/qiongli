@@ -7,10 +7,10 @@ Save to: RESEARCH/[topic]/manuscript/manuscript.md
 
 # [Title]
 
-**Keywords:** [k1; k2; k3; k4; k5]
+**Keywords** · [terms selected for the venue]
 
 ## Abstract
-[150–250 words. Include: problem → gap → method/setting → key results/findings → implication.]
+[Problem, gap, approach, supported findings and implication within the venue limit.]
 
 ## 1. Introduction
 [Draft...]
