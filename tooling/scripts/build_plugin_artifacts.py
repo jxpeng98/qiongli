@@ -18,8 +18,6 @@ for import_root in (PYTHON_SOURCE_ROOT, REPO_ROOT):
         sys.path.insert(0, str(import_root))
 
 from qiongli.source_layout import RepoLayout
-from qiongli.distribution_metadata import PluginDefinition, load_plugin_distribution
-from qiongli.platform_targets import load_platform_targets, remove_path_pattern
 from qiongli.workflow_wrapper_skills import write_codex_workflow_wrapper_skills
 from tooling.scripts.release_version import parse_release_version
 from tooling.scripts.desktop_skill import (
@@ -33,12 +31,18 @@ from tooling.scripts.build_lite_mcp import (
     write_target_identity,
 )
 
+# Standalone Desktop skills can use the fallback without the YAML-based
+# registry readers. Plugin and platform operations still require them.
 try:
+    from qiongli.distribution_metadata import PluginDefinition, load_plugin_distribution
+    from qiongli.platform_targets import load_platform_targets, remove_path_pattern
     from qiongli.subject_materializer import validate_subject_catalog
     from tooling.scripts.materialize_subject_package import MaterializeOptions, materialize_subject_package
 except ModuleNotFoundError as exc:
     if exc.name != "yaml":
         raise
+    load_plugin_distribution = None
+    load_platform_targets = None
     MaterializeOptions = None
     materialize_subject_package = None
     validate_subject_catalog = None
@@ -158,6 +162,8 @@ def _skill_version(root: Path) -> str:
 
 
 def _plugin_definition(root: Path, plugin_name: str) -> PluginDefinition:
+    if load_plugin_distribution is None:
+        raise ValueError("PyYAML is required for the plugin distribution registry")
     return load_plugin_distribution(root).plugins[plugin_name]
 
 
@@ -487,6 +493,8 @@ def _make_zip(source_dir: Path, zip_path: Path) -> None:
 
 
 def _platform_target_by_recommended_key(root: Path, recommended_key: str):
+    if load_platform_targets is None:
+        raise ValueError("PyYAML is required for the platform target registry")
     matches = sorted(
         (
             target

@@ -1,12 +1,12 @@
 from __future__ import annotations
 
 import importlib.util
+import subprocess
 import sys
 import tempfile
 import unittest
 import zipfile
 from pathlib import Path
-from unittest.mock import patch
 
 from qiongli.source_layout import RepoLayout
 from scripts.validate_marketplace_install import _validate_claude_desktop_artifact
@@ -142,9 +142,22 @@ class ClaudeDesktopSkillArtifactTests(unittest.TestCase):
         self.assertEqual(tag, version_text)
 
     def test_core_desktop_without_pyyaml_uses_the_same_compact_layout(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp, patch.object(self.build_module, "materialize_subject_package", None):
+        # Import the actual builder without site packages. A mock after import
+        # cannot detect eager dependencies on PyYAML in other registry readers.
+        with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "qiongli"
-            self.build_module._copy_claude_desktop_skill(REPO_ROOT, out, "core")
+            subprocess.run(
+                [sys.executable, "-I", "-S", "-c", """
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path.cwd()))
+from tooling.scripts import build_plugin_artifacts as builder
+assert builder.materialize_subject_package is None
+builder._copy_claude_desktop_skill(Path.cwd(), Path(sys.argv[1]), "core")
+""", str(out)],
+                cwd=REPO_ROOT,
+                check=True,
+            )
             self.assertLessEqual(sum(p.is_file() for p in out.rglob("*")), self.DESKTOP_FILE_BUDGET)
             self.assertTrue((out / "templates/sets/design.md").is_file())
             self.assertTrue((out / "references/methods/variables.md").is_file())
