@@ -810,7 +810,11 @@ python3 scripts/validate_research_standard.py --strict
 python3 -m unittest tests.test_orchestrator_workflows -v
 ```
 
-Project Artifact Validator (run inside your actual project output directory):
+Run the repository validator from the repository root with `--cwd` pointing to
+the research project. To check multiple tasks, replace `--task-id H1` with
+`--task-id K3 --task-id K4`. The script checks that the shared bibliography
+exists and is nonempty once, retaining both deck directories and each task's
+prerequisites.
 
 ```bash
 python3 scripts/validate_project_artifacts.py \

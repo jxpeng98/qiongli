@@ -702,7 +702,9 @@ python3 scripts/validate_research_standard.py --strict
 python3 -m unittest tests.test_orchestrator_workflows -v
 ```
 
-项目产物校验（在你的项目里跑）：
+在仓库根目录运行产物校验脚本，`--cwd` 指向研究项目。要联合检查多个任务，可把
+`--task-id H1` 换成 `--task-id K3 --task-id K4`。脚本只检查一次共享文献库的存在性和非空性，
+仍分别检查两个演示目录以及各任务的前置条件。
 
 ```bash
 python3 scripts/validate_project_artifacts.py \

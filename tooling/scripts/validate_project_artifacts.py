@@ -6,7 +6,9 @@ import csv
 import json
 import re
 import sys
+from collections.abc import Iterable
 from dataclasses import dataclass, field
+from functools import cache
 from pathlib import Path
 
 
@@ -183,7 +185,7 @@ def load_task_dependencies(contract: str, task_id: str) -> dict[str, list[str]]:
     }
 
 
-def build_task_plan(contract: str, task_id: str) -> dict[str, object]:
+def resolve_tasks(contract: str, tasks: Iterable[str]) -> dict[str, dict[str, list[str]]]:
     # Resolve exact IDs from the same contract as the artifact paths. An
     # unrecognized prerequisite must never disappear from a validation plan.
     catalog = extract_top_level_section(contract, "task_catalog")
@@ -205,24 +207,26 @@ def build_task_plan(contract: str, task_id: str) -> dict[str, object]:
         spec = load_task_dependencies(contract, node)
         for prereq in spec.get("prerequisites_all", []):
             dfs(prereq)
+        for alternative in spec["prerequisites_any"]:
+            require_known(alternative)
         visiting.remove(node)
         resolved[node] = spec
 
-    dfs(task_id)
+    for task in tasks:
+        dfs(task)
+    return resolved
 
-    any_of_requirements: list[dict[str, object]] = []
-    for node, spec in resolved.items():
-        any_of = spec.get("prerequisites_any", [])
-        for alternative in any_of:
-            require_known(alternative)
-        if any_of:
-            any_of_requirements.append({"task": node, "any_of": any_of})
 
+def build_task_plan(contract: str, task_id: str) -> dict[str, object]:
+    resolved = resolve_tasks(contract, [task_id])
     return {
         "task_id": task_id,
         "requires_all_order": list(resolved),
         "root_dependencies": resolved[task_id],
-        "any_of_requirements": any_of_requirements,
+        "any_of_requirements": [
+            {"task": node, "any_of": spec["prerequisites_any"]}
+            for node, spec in resolved.items() if spec["prerequisites_any"]
+        ],
     }
 
 
@@ -431,47 +435,71 @@ def validate_b6_literature_map_quality(project_root: Path, report: ValidationRep
         )
 
 
-def validate_task_outputs(
-    contract: str,
-    project_root: Path,
-    task_id: str,
-    report: ValidationReport,
-) -> None:
-    outputs = load_task_outputs(contract, task_id)
-    for rel_path in outputs:
-        rel_norm = rel_path.strip()
-        if not rel_norm:
-            continue
-        target = project_root / rel_norm
-        if rel_norm.endswith("/"):
-            report.check(
-                target.exists() and target.is_dir(),
-                f"{task_id} output dir exists: {rel_norm}",
-                f"{task_id} missing output dir: {rel_norm}",
-            )
-            if target.exists() and target.is_dir():
-                try:
-                    has_children = any(target.iterdir())
-                except OSError:
-                    has_children = False
-                report.warn(
-                    has_children,
-                    f"{task_id} output dir not empty: {rel_norm}",
-                    f"{task_id} output dir appears empty: {rel_norm}",
-                )
-            continue
+def output_owners(contract: str, tasks: Iterable[str]) -> dict[str, list[str]]:
+    """Index exact contract paths once, in task order. A trailing slash denotes a directory."""
+    owners: dict[str, list[str]] = {}
+    for task in dict.fromkeys(tasks):
+        for path in load_task_outputs(contract, task):
+            owners.setdefault(path, []).append(task)
+    return owners
 
-        report.check(
-            target.exists() and target.is_file(),
-            f"{task_id} output file exists: {rel_norm}",
-            f"{task_id} missing output file: {rel_norm}",
-        )
-        if target.exists() and target.is_file():
-            report.warn(
-                is_nonempty_text(target),
-                f"{task_id} output file non-empty: {rel_norm}",
-                f"{task_id} output file is empty/whitespace: {rel_norm}",
+
+def validate_task_outputs(
+    contract: str, project_root: Path, tasks: str | list[str], report: ValidationReport,
+) -> None:
+    if isinstance(tasks, str):
+        tasks = [tasks]
+    resolved = resolve_tasks(contract, tasks)
+    owners = output_owners(contract, resolved)
+
+    @cache
+    def present(path: str) -> bool:
+        target = project_root / path
+        return target.is_dir() if path.endswith("/") else target.is_file()
+
+    # Alternatives stay alternatives. A shared output does not activate another task.
+    for node, spec in resolved.items():
+        options = spec["prerequisites_any"]
+        if options:
+            report.check(
+                any(all(present(path) for path in load_task_outputs(contract, opt)) for opt in options),
+                f"{node} prerequisites_any satisfied",
+                f"{node} prerequisites_any missing (need any of: {', '.join(options)})",
             )
+
+    for path, contributors in owners.items():
+        label = ", ".join(contributors)
+        kind = "dir" if path.endswith("/") else "file"
+        exists = present(path)
+        report.check(exists, f"{label} output {kind} exists: {path}", f"{label} missing output {kind}: {path}")
+        if not exists:
+            continue
+        target = project_root / path
+        if kind == "dir":
+            try:
+                populated = any(target.iterdir())
+            except OSError:
+                populated = False
+        else:
+            populated = is_nonempty_text(target)
+        report.warn(populated, f"{label} output {kind} non-empty: {path}",
+                    f"{label} output {kind} appears empty: {path}")
+
+    for node in resolved:
+        validate_literature_stage_quality(project_root, node, report)
+
+    recommended = dict.fromkeys(rec for task in tasks for rec in resolved[task]["recommended_prerequisites"])
+    for rec in recommended:
+        try:
+            paths = load_task_outputs(contract, rec)
+        except ValueError:
+            continue
+        missing = [path for path in paths if not present(path)]
+        report.warn(
+            not missing,
+            f"Recommended prerequisite complete: {rec}",
+            f"Recommended prerequisite incomplete: {rec} (missing {', '.join(missing)})",
+        )
 
 
 def validate_content_quality(project_root: Path, report: ValidationReport) -> None:
@@ -488,29 +516,13 @@ def validate_content_quality(project_root: Path, report: ValidationReport) -> No
             checker(target, report)
 
 
-def task_outputs_exist(contract: str, project_root: Path, task_id: str) -> tuple[bool, list[str]]:
-    try:
-        outputs = load_task_outputs(contract, task_id)
-    except ValueError:
-        return False, ["<task not found in contract>"]
-    missing: list[str] = []
-    for rel_path in outputs:
-        rel_norm = rel_path.strip()
-        if not rel_norm:
-            continue
-        target = project_root / rel_norm
-        if not target.exists():
-            missing.append(rel_norm)
-    return not missing, missing
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Deterministic validator for RESEARCH/[topic]/ artifacts against the workflow contract."
     )
     parser.add_argument("--cwd", required=True, type=Path, help="Project working directory")
     parser.add_argument("--topic", required=True, help="Topic slug/name (maps to RESEARCH/[topic]/)")
-    parser.add_argument("--task-id", required=True, help="Canonical Task ID to validate (e.g. H1)")
+    parser.add_argument("--task-id", action="append", required=True, help="Task ID to validate. Repeat for shared outputs.")
     parser.add_argument(
         "--strict",
         action="store_true",
@@ -527,7 +539,7 @@ def main() -> int:
     report = ValidationReport()
     repo_root = Path(__file__).resolve().parents[2]
     cwd = args.cwd if args.cwd.is_absolute() else (Path.cwd() / args.cwd)
-    task_id = args.task_id.strip().upper()
+    task_ids = [task.strip().upper() for task in args.task_id]
     topic = normalize_topic(args.topic)
 
     contract = read_contract(repo_root)
@@ -542,58 +554,11 @@ def main() -> int:
         return finalize(report, strict=args.strict, json_output=args.json_output)
 
     try:
-        plan = build_task_plan(contract, task_id)
+        validate_task_outputs(contract, project_root, task_ids, report)
     except ValueError as exc:
         report.errors.append(str(exc))
         print(f"[FAIL] {exc}")
         return finalize(report, strict=args.strict, json_output=args.json_output)
-
-    ordered = [str(x) for x in plan.get("requires_all_order", [])]
-    report.check(
-        ordered and ordered[-1] == task_id,
-        "Task plan resolved prerequisites_all chain",
-        "Failed to resolve task plan prerequisites_all chain",
-    )
-
-    missing_any_of: list[str] = []
-    for item in plan.get("any_of_requirements", []):
-        node = str(item.get("task", "")).strip()
-        options = [str(x).strip() for x in item.get("any_of", []) if str(x).strip()]
-        satisfied_by = None
-        for opt in options:
-            ok, _missing = task_outputs_exist(contract, project_root, opt)
-            if ok:
-                satisfied_by = opt
-                break
-        report.check(
-            bool(satisfied_by),
-            f"{node} prerequisites_any satisfied",
-            f"{node} prerequisites_any missing (need any of: {', '.join(options)})",
-        )
-        if not satisfied_by:
-            missing_any_of.append(node)
-
-    for node in ordered:
-        validate_task_outputs(contract, project_root, node, report)
-        validate_literature_stage_quality(project_root, node, report)
-
-    root_deps = plan.get("root_dependencies", {})
-    recommended_prereq = [
-        str(x).strip()
-        for x in root_deps.get("recommended_prerequisites", [])
-        if str(x).strip()
-    ]
-    for rec in recommended_prereq:
-        try:
-            rec_outputs = load_task_outputs(contract, rec)
-        except ValueError:
-            continue
-        missing = [rel for rel in rec_outputs if not (project_root / rel).exists()]
-        report.warn(
-            not missing,
-            f"Recommended prerequisite complete: {rec}",
-            f"Recommended prerequisite incomplete: {rec} (missing {', '.join(missing)})",
-        )
 
     validate_content_quality(project_root, report)
 
