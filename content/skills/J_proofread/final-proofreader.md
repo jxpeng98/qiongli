@@ -53,7 +53,6 @@ Perform language-level polish that catches errors no other stage addresses: gram
   corrections in chat. Do not start J1/J2/J3 or require their reports. Formal
   J4 retains declared inputs, outputs and gates; report inaccessible references
   or rules as unverified. Correct text needs no rewrite.
-- If a required input is missing or insufficient, write a gap note under `RESEARCH/[topic]/context/gap_notes.md` and ask for the missing artifact instead of inventing content.
 
 ## Process
 
@@ -124,15 +123,7 @@ Stop when the selected checks are complete; do not manufacture style changes.
 ## Output Contract
 
 - `ProofreadChecklist`: write `RESEARCH/[topic]/proofread/proofread_checklist.md`.
-- Separate finding, interpretation, and implication in the final artifact.
-- Do not invent citations, data, sample sizes, statistical results, or reviewer comments.
-- Apply `references/academic-output-rubric.md` before finalizing scholarly prose or review artifacts.
-
-### Evidence Ledger and Source Integrity
-
-- Update `RESEARCH/[topic]/evidence/claim-evidence-ledger.csv` when producing, revising, or validating central scholarly claims.
-- Follow `references/evidence-ledger-contract.md`: supported claims need source pointers; unsupported central claims become `gap_note` rows and `RESEARCH/[topic]/context/gap_notes.md` entries.
-- For final writing, proofread, submission, rebuttal, citation, or presentation-facing outputs, apply `references/citation-risk-policy.md` and write or update `RESEARCH/[topic]/proofread/citation-risk-report.md` when citation risk is material.
+- Apply `references/academic-output-rubric.md` for evidence, gaps, claim strength, the ledger and citation risk.
 
 ## Quality Bar
 

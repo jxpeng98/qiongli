@@ -27,25 +27,18 @@ domain_aware: false
 
 # Hypothesis Generator Skill
 
-Translate research questions into testable hypotheses, qualitative working propositions, or sensitizing concepts with mechanisms and boundary conditions.
-
 ## Purpose
 
-Translate research questions into hypotheses, propositions, or sensitizing concepts with mechanisms, rival explanations, and boundary conditions.
+Translate research questions into testable hypotheses, qualitative working propositions, or sensitizing concepts with mechanisms and boundary conditions.
 
 ## Related Task IDs
 
 - `A1_5` (hypothesis generation)
 
-## Output (contract path)
-
-- `RESEARCH/[topic]/framing/hypothesis.md`
-
 ## Inputs
 
 - `framing/research_question.md`
 - Optional: `theoretical_framework.md`
-- If a required input is missing or insufficient, write a gap note under `RESEARCH/[topic]/context/gap_notes.md` and ask for the missing artifact instead of inventing content.
 
 ## When To Use
 
@@ -168,9 +161,7 @@ Before finalizing, evaluate each hypothesis against these criteria:
 ## Output Contract
 
 - `HypothesisSet`: write `RESEARCH/[topic]/framing/hypothesis.md`.
-- Separate finding, interpretation, and implication in the final artifact.
-- Do not invent citations, data, sample sizes, statistical results, or reviewer comments.
-- Apply `references/academic-output-rubric.md` before finalizing scholarly prose or review artifacts.
+- Apply `references/academic-output-rubric.md` for evidence, gaps and claim strength.
 
 ## Quality Bar
 

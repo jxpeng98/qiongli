@@ -44,8 +44,6 @@ Ensure consistent, complete metadata across all papers in a review by:
 ## Inputs
 
 - `PaperNotes`: Raw paper metadata from any stage
-- If a required input is missing or insufficient, write a gap note under `RESEARCH/[topic]/context/gap_notes.md` and ask for the missing artifact instead of inventing content.
-- Treat literature, data, citations, and project files as evidence sources; keep unsupported assumptions visibly marked.
 
 ## Process
 
@@ -223,9 +221,7 @@ This skill is called by:
 
 - `Bibliography`: write `RESEARCH/[topic]/bibliography.bib`.
 - `DedupLog`: write `RESEARCH/[topic]/dedup_log.csv`.
-- Separate finding, interpretation, and implication in the final artifact.
-- Do not invent citations, data, sample sizes, statistical results, or reviewer comments.
-- Apply `references/academic-output-rubric.md` before finalizing scholarly prose or review artifacts.
+- Apply `references/academic-output-rubric.md` for evidence, gaps and claim strength.
 
 ## Quality Bar
 

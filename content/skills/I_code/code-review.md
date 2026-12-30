@@ -24,19 +24,13 @@ domain_aware: true
 
 # Code Review Skill
 
-Independent review of research code for correctness, reproducibility, and statistical validity.
-
 ## Purpose
 
-Secondary model reviews code logic, security, statistical validity, and domain-specific correctness.
+Independent review of research code for correctness, reproducibility, and statistical validity.
 
 ## Related Task IDs
 
 - `I8` (code review)
-
-## Output (contract path)
-
-- `RESEARCH/[topic]/code/code_review.md`
 
 ## Domain Integration
 
@@ -49,8 +43,6 @@ When `--domain` is specified, load `skills/domain-profiles/[domain].yaml` and ap
 
 - `AnalysisCode`: Code to review
 - `DomainProfile`: Domain checklist for review
-- If a required input is missing or insufficient, write a gap note under `RESEARCH/[topic]/context/gap_notes.md` and ask for the missing artifact instead of inventing content.
-- Treat literature, data, citations, and project files as evidence sources; keep unsupported assumptions visibly marked.
 
 ## Process
 
@@ -156,9 +148,7 @@ primary_artifact: code/code_review.md
 ## Output Contract
 
 - `CodeReview`: write `RESEARCH/[topic]/code/code_review.md`.
-- Separate finding, interpretation, and implication in the final artifact.
-- Do not invent citations, data, sample sizes, statistical results, or reviewer comments.
-- Apply `references/academic-output-rubric.md` before finalizing scholarly prose or review artifacts.
+- Apply `references/academic-output-rubric.md` for evidence, gaps and claim strength.
 
 ## Quality Bar
 

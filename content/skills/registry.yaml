@@ -304,12 +304,12 @@ skills:
     version: "2.1.1"
     file: skills/C_design/study-designer.md
     canonical: true
-    summary: "Own study design rationale, measures, analysis summary, and design handoff artifacts in one package."
+    summary: "Design a study, plan data management or draft a preregistration."
     display_name: "Study Designer"
-    when_to_use: "After `/find-gap` and `/build-framework`, when you want to run an empirical, qualitative, or mixed-methods study."
-    summary_zh: "将研究设计依据、测量、分析概要和设计交接产物整合成一个设计包。"
+    when_to_use: "Choose a design, specify measurements and analysis, plan data management or draft a preregistration."
+    summary_zh: "设计研究、规划数据管理或起草预注册。"
     display_name_zh: "研究设计"
-    when_to_use_zh: "当研究问题已清楚，需要搭建设计、测量和分析方案时使用。"
+    when_to_use_zh: "选择设计、制定测量与分析方案、规划数据管理或起草预注册。"
     inputs: [RQSet, TheoreticalFramework]
     outputs: [DesignSpec, AnalysisPlan, DataManagementPlan, Instruments, Preregistration]
     tags: [design, sampling, measures, analysis-plan, preregistration]
@@ -417,13 +417,14 @@ skills:
     stage: C_design
     version: "2.1.1"
     file: skills/C_design/data-management-plan.md
-    canonical: true
-    summary: "Generate FAIR-compliant data management plans specifying storage, backup, retention, sharing, and archival."
+    canonical: false
+    alias_of: study-designer
+    summary: "Compatibility name for study-designer (C4 data management)."
     display_name: "Data Management Plan"
-    when_to_use: "Use when you need to generate fair-compliant data management plans specifying storage, backup, retention, sharing, and archival."
-    summary_zh: "生成符合 FAIR 原则的数据管理计划，涵盖存储、备份、保留、共享和归档。"
+    when_to_use: "Legacy references only. Use study-designer for data management."
+    summary_zh: "study-designer 的兼容名称（C4 数据管理计划）。"
     display_name_zh: "数据管理计划"
-    when_to_use_zh: "当需要按资助方或机构要求编写 DMP 时使用。"
+    when_to_use_zh: "仅兼容旧引用。数据管理计划由 study-designer 负责。"
     inputs: [DesignSpec, EthicsPackage]
     outputs: [DataManagementPlan]
     tags: [design, data-management, FAIR, storage, archival]
@@ -436,13 +437,14 @@ skills:
     stage: C_design
     version: "2.1.1"
     file: skills/C_design/prereg-writer.md
-    canonical: true
-    summary: "Generate preregistration documents for OSF/AsPredicted/ClinicalTrials.gov from study design and analysis plan."
+    canonical: false
+    alias_of: study-designer
+    summary: "Compatibility name for study-designer (C5 preregistration)."
     display_name: "Pre-registration Writer"
-    when_to_use: "After study design and analysis plan are finalized"
-    summary_zh: "根据研究设计和分析计划生成 OSF、AsPredicted 等平台的预注册文档。"
+    when_to_use: "Legacy references only. Use study-designer for preregistration."
+    summary_zh: "study-designer 的兼容名称（C5 预注册草稿）。"
     display_name_zh: "预注册撰写"
-    when_to_use_zh: "当需要在数据收集前锁定假设、设计和分析计划时使用。"
+    when_to_use_zh: "仅兼容旧引用。预注册草稿由 study-designer 负责。"
     inputs: [DesignSpec, AnalysisPlan, HypothesisSet]
     outputs: [Preregistration]
     tags: [design, preregistration, OSF, AsPredicted, transparency]
@@ -487,7 +489,7 @@ skills:
     inputs: [DesignSpec]
     outputs: [EthicsPackage]
     tags: [ethics, IRB, consent, privacy, GDPR, compliance]
-    depends_on: [study-designer, dataset-finder, data-management-plan]
+    depends_on: [study-designer, dataset-finder]
     compatible_models: [claude, gpt]
     tooling_requirements: [filesystem]
     domain_aware: true
@@ -506,7 +508,7 @@ skills:
     inputs: [EthicsPackage, DataManagementPlan]
     outputs: [Manuscript]
     tags: [ethics, statements, compliance, irb, data-availability]
-    depends_on: [ethics-irb-helper, data-management-plan]
+    depends_on: [ethics-irb-helper, study-designer]
     compatible_models: [claude, gpt]
     tooling_requirements: [filesystem]
     domain_aware: true
@@ -829,12 +831,12 @@ skills:
     version: "2.1.1"
     file: skills/G_compliance/tone-normalizer.md
     canonical: true
-    summary: "Cut fluff, hedge words, and absolute claims for concise academic tone."
+    summary: "Audit academic tone and claim strength against evidence."
     display_name: "Tone Normalizer"
-    when_to_use: "After manuscript draft is complete (but before final submission)"
-    summary_zh: "删除废话、模糊 hedge 和绝对化表述，收敛为简洁学术语气。"
+    when_to_use: "Check a draft for overstatement, unsupported certainty or style inconsistencies."
+    summary_zh: "根据证据核对论断强度和学术语气，保留必要限定。"
     display_name_zh: "学术语气归一"
-    when_to_use_zh: "当文本太松、太满、太绝对或废话过多时使用。"
+    when_to_use_zh: "检查论断是否超出证据支持范围，并列出建议修改。"
     inputs: [Manuscript]
     outputs: [ToneNormalization]
     tags: [compliance, tone, academic-writing, editing, conciseness]
@@ -851,14 +853,14 @@ skills:
     version: "2.1.1"
     file: skills/H_submission/submission-packager.md
     canonical: true
-    summary: "Assemble submission package: cover letter, disclosures, supplementary materials."
+    summary: "Prepare a submission package or a CRediT contribution statement."
     display_name: "Submission Packager"
-    when_to_use: "You have a near-final manuscript draft ready for submission"
-    summary_zh: "组装 cover letter、披露声明和补充材料等投稿包。"
+    when_to_use: "Prepare submission materials or check CRediT roles and authorship."
+    summary_zh: "准备投稿包或单独起草 CRediT 作者贡献声明。"
     display_name_zh: "投稿包组装"
-    when_to_use_zh: "当稿件接近投稿，需要准备 cover letter、声明和补充材料时使用。"
+    when_to_use_zh: "准备投稿材料、核对署名或起草 CRediT 作者贡献声明。"
     inputs: [Manuscript, VenueAnalysis]
-    outputs: [SubmissionPackage]
+    outputs: [SubmissionPackage, CRediTStatement]
     tags: [submission, cover-letter, checklist, disclosures, supplementary]
     depends_on: [manuscript-architect, tone-normalizer]
     compatible_models: [codex, claude, gpt]
@@ -964,13 +966,14 @@ skills:
     stage: H_submission
     version: "2.1.1"
     file: skills/H_submission/credit-taxonomy-helper.md
-    canonical: true
-    summary: "Generate CRediT author contribution statements with ICMJE cross-check and authorship ethics guidance."
+    canonical: false
+    alias_of: submission-packager
+    summary: "Compatibility name for submission-packager (H1 CRediT statement)."
     display_name: "CRediT Taxonomy Helper"
-    when_to_use: "During submission packaging (H1)"
-    summary_zh: "生成 CRediT 作者贡献声明，并做 ICMJE 交叉检查和署名伦理指导。"
+    when_to_use: "Legacy references only. Use submission-packager for author contributions (CRediT)."
+    summary_zh: "submission-packager 的兼容名称（H1 作者贡献声明）。"
     display_name_zh: "CRediT贡献声明"
-    when_to_use_zh: "当投稿需要 CRediT 作者贡献声明或需理清署名伦理时使用。"
+    when_to_use_zh: "仅兼容旧引用。作者贡献声明由 submission-packager 负责。"
     inputs: [Manuscript, UserQuery]
     outputs: [CRediTStatement]
     tags: [submission, CRediT, authorship, contributions, taxonomy, ICMJE]

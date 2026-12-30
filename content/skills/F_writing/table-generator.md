@@ -25,19 +25,13 @@ domain_aware: true
 
 # Table Generator Skill
 
-Design tables that communicate findings clearly and meet publication standards — tables should tell the story on their own.
-
 ## Purpose
 
-Design and format publication-quality tables following venue standards and APA / journal-specific formatting.
+Design tables that communicate findings clearly and meet publication standards — tables should tell the story on their own.
 
 ## Related Task IDs
 
 - `F5` (figures and tables)
-
-## Output (contract path)
-
-- `RESEARCH/[topic]/manuscript/tables/`
 
 ## When to Use
 
@@ -49,8 +43,6 @@ Design and format publication-quality tables following venue standards and APA /
 
 - `StatsReport`: Statistical output (regressions, descriptive stats, etc.)
 - `VenueAnalysis`: Venue table formatting requirements
-- If a required input is missing or insufficient, write a gap note under `RESEARCH/[topic]/context/gap_notes.md` and ask for the missing artifact instead of inventing content.
-- Treat literature, data, citations, and project files as evidence sources; keep unsupported assumptions visibly marked.
 
 ## Process
 
@@ -183,15 +175,7 @@ Themes in Platform Governance Tensions (N = 28 interviews)
 ## Output Contract
 
 - `Tables`: write `RESEARCH/[topic]/manuscript/tables/`.
-- Separate finding, interpretation, and implication in the final artifact.
-- Do not invent citations, data, sample sizes, statistical results, or reviewer comments.
-- Apply `references/academic-output-rubric.md` before finalizing scholarly prose or review artifacts.
-
-### Evidence Ledger and Source Integrity
-
-- Update `RESEARCH/[topic]/evidence/claim-evidence-ledger.csv` when producing, revising, or validating central scholarly claims.
-- Follow `references/evidence-ledger-contract.md`: supported claims need source pointers; unsupported central claims become `gap_note` rows and `RESEARCH/[topic]/context/gap_notes.md` entries.
-- For final writing, proofread, submission, rebuttal, citation, or presentation-facing outputs, apply `references/citation-risk-policy.md` and write or update `RESEARCH/[topic]/proofread/citation-risk-report.md` when citation risk is material.
+- Apply `references/academic-output-rubric.md` for evidence, gaps, claim strength, the ledger and citation risk.
 
 ## Quality Bar
 

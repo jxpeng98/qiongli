@@ -57,6 +57,42 @@ class TaskRoutes(unittest.TestCase):
         self.assertEqual(routes.keys(), self.tasks.keys())
         return routes
 
+    def test_internal_card_ownership(self):
+        rows = yaml.safe_load((CONTENT / "skills/registry.yaml").read_text())["skills"]
+        registry = {row["id"]: row for row in rows}
+        self.assertCountEqual([row["id"] for row in rows], self.cards)
+        required = {name for task in self.mapping["task_skill_mapping"].values()
+                    for name in task["required_skills"]}
+        canonical = {row["id"] for row in rows if row["canonical"] and not row.get("deprecated")}
+        self.assertLessEqual(required, canonical)
+        self.assertEqual(canonical - required, {
+            "data-dictionary-builder", "variable-operationalizer", "proposal-writer", "boundary-interviewer",
+        })
+        redirects = {
+            "data-management-plan": ("C4", "study-designer"),
+            "prereg-writer": ("C5", "study-designer"),
+            "credit-taxonomy-helper": ("H1", "submission-packager"),
+        }
+        self.assertEqual(registry.keys() - canonical, redirects.keys())
+        for name in canonical:
+            self.assertFalse(set(registry[name]["depends_on"]) & redirects.keys(), name)
+        for alias, (task, owner) in redirects.items():
+            with self.subTest(alias=alias):
+                self.assertEqual(registry[alias]["alias_of"], owner)
+                self.assertIn(owner, self.mapping["task_skill_mapping"][task]["required_skills"])
+                text = (CONTENT / registry[alias]["file"]).read_text()
+                _, metadata, body = text.split("---", 2)
+                self.assertIn(f"`{registry[owner]['file']}`", body)
+                self.assertIn(f"`{task}`", body)
+                target = (CONTENT / registry[owner]["file"]).read_text()
+                outputs = yaml.safe_load(metadata)["outputs"]
+                self.assertEqual([item["type"] for item in outputs], registry[alias]["outputs"])
+                self.assertEqual([item["artifact"] for item in outputs], self.cards[alias]["default_outputs"])
+                for item in outputs:
+                    self.assertIn(item, yaml.safe_load(target.split("---", 2)[1])["outputs"])
+                    self.assertIn(item["artifact"], self.cards[owner]["default_outputs"])
+                    self.assertIn(item["artifact"], self.tasks[task]["outputs"])
+
     def test_lookup(self):
         self.assertEqual((len(self.tasks), len(self.flows), len(self.cards)), (76, 21, 82))
         self.assertLessEqual(ROUTES.stat().st_size, 12800)

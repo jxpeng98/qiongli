@@ -32,7 +32,8 @@ selection. Describe your task naturally or use the Codex names below.
 You can still invoke the other 18 shortcuts manually, including
 `$qiongli-lit-review` and `$qiongli-stage-close`. They can appear in the picker.
 The main Skill can use their workflows directly for a natural-language request.
-All 82 specialist cards remain available on demand. Claude uses the same guidance
+The [internal index](/reference/skills) lists 79 cards. Three older names still
+work for data management, preregistration and author contributions. Claude uses the same guidance
 through its main Skill. The independent `no-qiongli` entry is for reply-only requests.
 
 ## Tools and saved changes

@@ -38,8 +38,6 @@ Create visual and structured representations of:
 
 - `RQSet`: Research questions defining scope
 - `LiteratureCorpus`: Collected papers with theoretical content
-- If a required input is missing or insufficient, write a gap note under `RESEARCH/[topic]/context/gap_notes.md` and ask for the missing artifact instead of inventing content.
-- Treat literature, data, citations, and project files as evidence sources; keep unsupported assumptions visibly marked.
 
 ## Process
 
@@ -262,9 +260,7 @@ This skill is called by:
 ## Output Contract
 
 - `TheoreticalFramework`: write `RESEARCH/[topic]/theoretical_framework.md`.
-- Separate finding, interpretation, and implication in the final artifact.
-- Do not invent citations, data, sample sizes, statistical results, or reviewer comments.
-- Apply `references/academic-output-rubric.md` before finalizing scholarly prose or review artifacts.
+- Apply `references/academic-output-rubric.md` for evidence, gaps and claim strength.
 
 ## Quality Bar
 

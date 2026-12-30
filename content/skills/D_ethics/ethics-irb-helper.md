@@ -24,19 +24,13 @@ domain_aware: false
 
 # Ethics & IRB Helper Skill
 
-Prepare a complete ethics/IRB application package: risk classification, informed consent, recruitment materials, data governance, and required disclosure statements.
-
 ## Purpose
 
-Prepare IRB-ready materials: risk assessment, consent, recruitment, data governance.
+Prepare a complete ethics/IRB application package: risk classification, informed consent, recruitment materials, data governance, and required disclosure statements.
 
 ## Related Task IDs
 
 - `D1` (ethics/IRB pack)
-
-## Output (contract path)
-
-- `RESEARCH/[topic]/ethics_irb.md`
 
 ## When to Use
 
@@ -48,8 +42,6 @@ Prepare IRB-ready materials: risk assessment, consent, recruitment, data governa
 ## Inputs
 
 - `DesignSpec`: Study design with participant/data types
-- If a required input is missing or insufficient, write a gap note under `RESEARCH/[topic]/context/gap_notes.md` and ask for the missing artifact instead of inventing content.
-- Treat literature, data, citations, and project files as evidence sources; keep unsupported assumptions visibly marked.
 
 ## Process
 
@@ -172,9 +164,7 @@ AI disclosure statement (increasingly required):
 ## Output Contract
 
 - `EthicsPackage`: write `RESEARCH/[topic]/ethics_irb.md`.
-- Separate finding, interpretation, and implication in the final artifact.
-- Do not invent citations, data, sample sizes, statistical results, or reviewer comments.
-- Apply `references/academic-output-rubric.md` before finalizing scholarly prose or review artifacts.
+- Apply `references/academic-output-rubric.md` for evidence, gaps and claim strength.
 
 ## Quality Bar
 

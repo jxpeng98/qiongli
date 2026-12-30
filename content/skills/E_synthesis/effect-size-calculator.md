@@ -26,11 +26,9 @@ domain_aware: true
 
 # Effect Size Calculator Skill
 
-Systematically extract raw descriptive and inferential statistics from primary studies and convert them into standardized effect sizes (and their standard errors) to prepare for quantitative synthesis or meta-analysis.
-
 ## Purpose
 
-Calculate standard effect sizes (e.g., Cohen's d, Hedges' g, odds ratios) from raw statistics to enable meta-analysis synthesis.
+Systematically extract raw descriptive and inferential statistics from primary studies and convert them into standardized effect sizes (and their standard errors) to prepare for quantitative synthesis or meta-analysis.
 
 ## Related Task IDs
 
@@ -51,8 +49,6 @@ Calculate standard effect sizes (e.g., Cohen's d, Hedges' g, odds ratios) from r
 
 - `ExtractionTable`: Raw statistics and sample sizes from included papers
 - `VariableSpec`: Definitions of dependent and independent variables
-- If a required input is missing or insufficient, write a gap note under `RESEARCH/[topic]/context/gap_notes.md` and ask for the missing artifact instead of inventing content.
-- Treat literature, data, citations, and project files as evidence sources; keep unsupported assumptions visibly marked.
 
 ## Process
 
@@ -85,15 +81,7 @@ Optionally, emit a Python or R script reproducing the exact calculation logic us
 
 - `EffectSizeTable`: write `RESEARCH/[topic]/effect_size_table.md`.
 - `AnalysisCode`: write `RESEARCH/[topic]/analysis/effect_size_calc.py`.
-- Separate finding, interpretation, and implication in the final artifact.
-- Do not invent citations, data, sample sizes, statistical results, or reviewer comments.
-- Apply `references/academic-output-rubric.md` before finalizing scholarly prose or review artifacts.
-
-### Evidence Ledger and Source Integrity
-
-- Update `RESEARCH/[topic]/evidence/claim-evidence-ledger.csv` when producing, revising, or validating central scholarly claims.
-- Follow `references/evidence-ledger-contract.md`: supported claims need source pointers; unsupported central claims become `gap_note` rows and `RESEARCH/[topic]/context/gap_notes.md` entries.
-- For final writing, proofread, submission, rebuttal, citation, or presentation-facing outputs, apply `references/citation-risk-policy.md` and write or update `RESEARCH/[topic]/proofread/citation-risk-report.md` when citation risk is material.
+- Apply `references/academic-output-rubric.md` for evidence, gaps, claim strength, the ledger and citation risk.
 
 ## Quality Bar
 

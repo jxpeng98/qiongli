@@ -46,7 +46,7 @@ requirements. Choose feasible methods and checks without a generic quota.
 For formal C1 use `templates/study-design.md`; C3 uses
 `templates/analysis-plan.md` and `design/variable_spec.md`; C4 uses
 `templates/data-management-plan.md` and `design/dataset_plan.md`. Produce C2
-instruments or C5 via `skills/C_design/prereg-writer.md` when in scope. Follow the
+instruments or use the study designer's C5 section when in scope. Follow the
 existing preview/approval/CAS owner for actual writes and preserve earlier decisions.
 
 ### Check readiness

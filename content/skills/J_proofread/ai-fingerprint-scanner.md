@@ -50,7 +50,6 @@ when the text is correct. Keep required AI disclosure and valid disciplinary sty
 - Direct passage checks can be answered in chat. The artifact and full coverage
   requirements below apply to formal J1 runs; missing project files alone do
   not require an interview or a saved gap note for an answerable text check.
-- If a required input is missing or insufficient, write a gap note under `RESEARCH/[topic]/context/gap_notes.md` and ask for the missing artifact instead of inventing content.
 
 ## Process
 
@@ -98,15 +97,7 @@ Independent review, when required, follows `skills/Z_cross_cutting/model-collabo
 ## Output Contract
 
 - `AIDetectionReport`: write `RESEARCH/[topic]/proofread/ai_detection_report.md`.
-- Separate finding, interpretation, and implication in the final artifact.
-- Do not invent citations, data, sample sizes, statistical results, or reviewer comments.
-- Apply `references/academic-output-rubric.md` before finalizing scholarly prose or review artifacts.
-
-### Evidence Ledger and Source Integrity
-
-- Update `RESEARCH/[topic]/evidence/claim-evidence-ledger.csv` when producing, revising, or validating central scholarly claims.
-- Follow `references/evidence-ledger-contract.md`: supported claims need source pointers; unsupported central claims become `gap_note` rows and `RESEARCH/[topic]/context/gap_notes.md` entries.
-- For final writing, proofread, submission, rebuttal, citation, or presentation-facing outputs, apply `references/citation-risk-policy.md` and write or update `RESEARCH/[topic]/proofread/citation-risk-report.md` when citation risk is material.
+- Apply `references/academic-output-rubric.md` for evidence, gaps, claim strength, the ledger and citation risk.
 
 ## Quality Bar
 

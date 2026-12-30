@@ -33,10 +33,6 @@ decision. A focused check need not become a full review panel.
 
 - `H3` (peer review simulation)
 
-## Output (contract path)
-
-- `RESEARCH/[topic]/revision/peer_review_simulation.md`
-
 ## When to Use
 
 - The author requests pre-submission critique or a formal H3 review.

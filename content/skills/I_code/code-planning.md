@@ -21,19 +21,13 @@ domain_aware: false
 
 # Code Planning Skill
 
-Transform a specification into a zero-decision execution plan that can be parallelized and audited.
-
 ## Purpose
 
-Transform code specifications into parallelizable, zero-decision execution plans.
+Transform a specification into a zero-decision execution plan that can be parallelized and audited.
 
 ## Related Task IDs
 
 - `I6` (code planning)
-
-## Output (contract path)
-
-- `RESEARCH/[topic]/code/plan.md`
 
 ## Inputs (minimum)
 
@@ -43,8 +37,6 @@ Transform code specifications into parallelizable, zero-decision execution plans
 ## Inputs
 
 - `CodeSpec`: Code specification with constraints
-- If a required input is missing or insufficient, write a gap note under `RESEARCH/[topic]/context/gap_notes.md` and ask for the missing artifact instead of inventing content.
-- Treat literature, data, citations, and project files as evidence sources; keep unsupported assumptions visibly marked.
 
 ## Process
 
@@ -131,9 +123,7 @@ primary_artifact: code/plan.md
 ## Output Contract
 
 - `CodePlan`: write `RESEARCH/[topic]/code/plan.md`.
-- Separate finding, interpretation, and implication in the final artifact.
-- Do not invent citations, data, sample sizes, statistical results, or reviewer comments.
-- Apply `references/academic-output-rubric.md` before finalizing scholarly prose or review artifacts.
+- Apply `references/academic-output-rubric.md` for evidence, gaps and claim strength.
 
 ## Quality Bar
 

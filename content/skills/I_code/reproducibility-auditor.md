@@ -21,25 +21,18 @@ domain_aware: false
 
 # Reproducibility Auditor Skill
 
-Audit a project for computational reproducibility and document a rerun recipe.
-
 ## Purpose
 
-Verify magic numbers, random seeds, containerization instructions, and fail-graceful contingencies for reproducibility.
+Audit a project for computational reproducibility and document a rerun recipe.
 
 ## Related Task IDs
 
 - `I4` (reproducibility audit)
 
-## Output (contract path)
-
-- `RESEARCH/[topic]/code/reproducibility_audit.md`
-
 ## Inputs
 
 - Current project under `RESEARCH/[topic]/`
 - Entry commands used to generate results/figures
-- If a required input is missing or insufficient, write a gap note under `RESEARCH/[topic]/context/gap_notes.md` and ask for the missing artifact instead of inventing content.
 
 ## Process
 
@@ -111,9 +104,7 @@ primary_artifact: code/reproducibility_audit.md
 ## Output Contract
 
 - `ReproducibilityReport`: write `RESEARCH/[topic]/code/reproducibility_audit.md`.
-- Separate finding, interpretation, and implication in the final artifact.
-- Do not invent citations, data, sample sizes, statistical results, or reviewer comments.
-- Apply `references/academic-output-rubric.md` before finalizing scholarly prose or review artifacts.
+- Apply `references/academic-output-rubric.md` for evidence, gaps and claim strength.
 
 ## Quality Bar
 

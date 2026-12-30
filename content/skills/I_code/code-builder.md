@@ -80,8 +80,6 @@ When the user does not specify a language, infer the best fit from the domain pr
 
 - `AnalysisPlan`: Analysis plan or method description
 - `DomainProfile`: Domain-specific profile for library selection
-- If a required input is missing or insufficient, write a gap note under `RESEARCH/[topic]/context/gap_notes.md` and ask for the missing artifact instead of inventing content.
-- Treat literature, data, citations, and project files as evidence sources; keep unsupported assumptions visibly marked.
 
 ## Process
 
@@ -140,9 +138,7 @@ Do NOT use high-level wrappers; implement from first principles."
 ## Output Contract
 
 - `AnalysisCode`: write `RESEARCH/[topic]/analysis/`.
-- Separate finding, interpretation, and implication in the final artifact.
-- Do not invent citations, data, sample sizes, statistical results, or reviewer comments.
-- Apply `references/academic-output-rubric.md` before finalizing scholarly prose or review artifacts.
+- Apply `references/academic-output-rubric.md` for evidence, gaps and claim strength.
 
 ## Quality Bar
 

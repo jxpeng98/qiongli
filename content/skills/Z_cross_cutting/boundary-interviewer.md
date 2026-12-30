@@ -161,11 +161,6 @@ carry it forward, or explicitly mark why it is no longer relevant.
 
 - Trigger stages: `A`, `B`, `C`, `D`, `E`, `F`, `G`, `J`, `H`, `I`, `K`
 
-## Output (contract path)
-
-- `RESEARCH/[topic]/context/boundary_review.md`
-- `RESEARCH/[topic]/context/idea_funnel.md`
-
 ## Inputs
 
 - `UserQuery`: Current request, workflow command, or task packet.

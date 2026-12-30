@@ -21,11 +21,9 @@ domain_aware: false
 
 # Code Execution Skill
 
-Execute the plan: implement, test, profile, and document research code with reproducible outputs.
-
 ## Purpose
 
-Execute code plans with performance profiling (cProfile/vectorization) and optimization.
+Execute the plan: implement, test, profile, and document research code with reproducible outputs.
 
 ## Related Task IDs
 
@@ -42,7 +40,6 @@ Execute code plans with performance profiling (cProfile/vectorization) and optim
 
 - `code/plan.md`
 - Any required datasets (or a synthetic generator for verification)
-- If a required input is missing or insufficient, write a gap note under `RESEARCH/[topic]/context/gap_notes.md` and ask for the missing artifact instead of inventing content.
 
 ## Process
 
@@ -128,9 +125,7 @@ primary_artifact: code/performance_profile.md
 ## Output Contract
 
 - `PerformanceProfile`: write `RESEARCH/[topic]/code/performance_profile.md`.
-- Separate finding, interpretation, and implication in the final artifact.
-- Do not invent citations, data, sample sizes, statistical results, or reviewer comments.
-- Apply `references/academic-output-rubric.md` before finalizing scholarly prose or review artifacts.
+- Apply `references/academic-output-rubric.md` for evidence, gaps and claim strength.
 
 ## Quality Bar
 

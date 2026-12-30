@@ -45,10 +45,17 @@ independent review remain binding; the retained 1.x controller is unchanged.
 Stage C design cards, workflows, role perspectives and the core digest share
 `content/workflow/references/stage-C-design.md`. They retain method/protocol
 requirements without imposing generic sample, rival or robustness quotas. The
-preregistration card owns C5 and truthful collection/access/registration status;
-a draft never establishes registration or access permission. Literature review
+study designer owns C4 data management and C5 preregistration, including truthful
+collection/access/registration status. C4 retains the dataset finder's separate plan.
+A draft never establishes registration or access permission. Literature review
 guidance retains the existing search-quality contract and protocol boundaries;
 record counts alone do not justify broadening a search.
+
+Index active canonical cards only. Keep earlier IDs and paths as thin `alias_of`
+references to one active owner in the same stage, with the same typed output
+and no independent task route. H1 contributions belong to the submission packager.
+Cards can explicitly apply `references/academic-output-rubric.md` for gaps, claim
+strength and evidence integrity. Keep task-specific limits and outputs local.
 
 A5 venue analysis and H1/H3/H4/H5 share
 `content/workflow/references/stage-H-submission.md` for venue evidence, manuscript

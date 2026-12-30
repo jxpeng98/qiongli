@@ -30,20 +30,13 @@ domain_aware: false
 
 # Beamer Builder Skill
 
-Generate a complete LaTeX Beamer presentation from the slide specification — including theme selection, BibLaTeX citation integration, mathematical typesetting, and overlay animations.
-
 ## Purpose
 
-Generate a LaTeX Beamer presentation with theme selection, BibLaTeX citations, and math support.
+Generate a complete LaTeX Beamer presentation from the slide specification — including theme selection, BibLaTeX citation integration, mathematical typesetting, and overlay animations.
 
 ## Related Task IDs
 
 - `K4` (Beamer presentation generation)
-
-## Output (contract path)
-
-- `RESEARCH/[topic]/presentation/beamer/`
-- `RESEARCH/[topic]/presentation/slides.bib`
 
 ## When to Use
 
@@ -57,8 +50,6 @@ Generate a LaTeX Beamer presentation with theme selection, BibLaTeX citations, a
 - `SlideDeckSpec`: Slide-by-slide content specification from slide-architect
 - `Bibliography`: BibTeX references for citations
 - `FigureSpecs`: Adapted slide-ready figures
-- If a required input is missing or insufficient, write a gap note under `RESEARCH/[topic]/context/gap_notes.md` and ask for the missing artifact instead of inventing content.
-- Treat literature, data, citations, and project files as evidence sources; keep unsupported assumptions visibly marked.
 
 ## Process
 
@@ -396,9 +387,7 @@ Run deck commands from the deck directory with `slides.tex` as the entry file.
 
 - `BeamerDeck`: write `RESEARCH/[topic]/presentation/beamer/`.
 - `BibTeXFile`: write `RESEARCH/[topic]/presentation/slides.bib`.
-- Separate finding, interpretation, and implication in the final artifact.
-- Do not invent citations, data, sample sizes, statistical results, or reviewer comments.
-- Apply `references/academic-output-rubric.md` before finalizing scholarly prose or review artifacts.
+- Apply `references/academic-output-rubric.md` for evidence, gaps and claim strength.
 
 ## Quality Bar
 

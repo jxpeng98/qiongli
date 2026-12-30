@@ -8,12 +8,46 @@ from pathlib import Path
 from qiongli.source_layout import RepoLayout
 from scripts.validate_research_standard import (
     ValidationReport,
+    validate_skill_registry,
     validate_skill_quality_contract,
     validate_skill_structure,
 )
 
 
 class SkillStructureLintTests(unittest.TestCase):
+    def test_alias_requires_one_active_owner_for_its_output(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            root = Path(tmp_dir)
+            (root / "schemas").mkdir()
+            (root / "schemas/artifact-types.yaml").write_text("- name: Report\n")
+            for target, canonical, stage, deprecated, outputs, valid in (
+                ("owner", True, "C_design", False, "[Report]", True),
+                ("absent", True, "C_design", False, "[Report]", False),
+                ("owner", False, "C_design", False, "[Report]", False),
+                ("owner", True, "C_design", True, "[Report]", False),
+                ("owner", True, "H_submission", False, "[Report]", False),
+                ("owner", True, "C_design", False, "[]", False),
+            ):
+                with self.subTest(target=target, canonical=canonical, stage=stage,
+                                  deprecated=deprecated, outputs=outputs):
+                    for name, folder in (("old", "C_design"), ("owner", stage)):
+                        path = root / "skills" / folder / f"{name}.md"
+                        path.parent.mkdir(parents=True, exist_ok=True)
+                        path.write_text(f"---\nid: {name}\nstage: {folder}\n---\n")
+                    self._write_registry(root, [
+                        dict(id="old", file="skills/C_design/old.md", stage="C_design",
+                             canonical=False, alias_of=target, outputs="[Report]", summary="Old name"),
+                        dict(id="owner", file=f"skills/{stage}/owner.md", stage=stage, canonical=canonical,
+                             alias_of="" if canonical else "old", deprecated=deprecated, outputs=outputs,
+                             summary="Current owner"),
+                    ])
+                    report = ValidationReport()
+                    validate_skill_registry(root, report)
+                    if valid:
+                        self.assertFalse(report.errors)
+                    self.assertEqual(any("Alias old needs an active canonical owner" in error
+                                         for error in report.errors), not valid)
+
     def _skill_doc(self, body: str) -> str:
         return textwrap.dedent(body).strip() + "\n"
 
@@ -35,7 +69,7 @@ class SkillStructureLintTests(unittest.TestCase):
                     f"    display_name_zh: \"{item.get('display_name_zh', '显示名')}\"",
                     f"    when_to_use_zh: \"{item.get('when_to_use_zh', '需要时使用。')}\"",
                     "    inputs: []",
-                    "    outputs: []",
+                    f"    outputs: {item.get('outputs', '[]')}",
                 ]
             )
         (root / "skills").mkdir(parents=True, exist_ok=True)

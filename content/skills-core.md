@@ -50,26 +50,12 @@ requested scope; formal C tasks keep their outputs, Q1/Q4 and protocol requireme
 3. Justify sampling adequacy for the intended inference, method and available material
 4. Draft data collection instruments and procedures
 5. Pre-specify analysis plan (primary outcomes, models, missingness, robustness)
-6. Plan validity/rigor + reproducibility (DMP + prereg optional)
+6. For C4 plan FAIR data handling within consent limits. For C5 disclose prior access, analysis and registration status.
 7. Produce method diagnostics for construct validity, internal validity, external validity, statistical conclusion validity, measurement validity, data leakage, missingness, confounding, and selection bias
 
 **Templates:** `templates/study-design.md`, `templates/analysis-plan.md`, `templates/data-management-plan.md`, `templates/method-diagnostic-report.md`, `templates/validity-threat-matrix.md`
 
-**Output:** `DesignSpec`, `AnalysisPlan`
-
----
-
-## data-management-plan
-
-**Purpose:** Create FAIR-compliant data management plans
-
-**Process:**
-1. Define data types, formats, and metadata standards
-2. Specify storage, backup, and security procedures
-3. Detail access, sharing, and reuse policies
-4. Address ethical and legal compliance
-
-**Output:** `DataManagementPlan`
+**Output:** `DesignSpec`, `AnalysisPlan`, `Instruments`, `DataManagementPlan` or `Preregistration` as selected
 
 ---
 
@@ -98,20 +84,6 @@ requested scope; formal C tasks keep their outputs, Q1/Q4 and protocol requireme
 4. Document scoring algorithms or indices
 
 **Output:** `OperationalizationMap`
-
----
-
-## prereg-writer
-
-**Purpose:** Generate OSF/AsPredicted preregistration documents
-
-**Process:**
-1. Ingest DesignSpec and AnalysisPlan
-2. Format according to target registry template (e.g., OSF standard, AsPredicted)
-3. Ensure exact mapping of hypotheses to statistical tests
-4. Lock analysis decisions to prevent p-hacking
-
-**Output:** `PreregistrationDoc`
 
 ---
 
@@ -458,21 +430,7 @@ required fields, and write export-ready `bibliography.bib`
 
 **Templates:** `templates/cover-letter.md`, `templates/submission-checklist.md`, `templates/title-page.md`, `templates/highlights.md`, `templates/suggested-reviewers.md`, `templates/author-contributions-credit.md`, `templates/funding-statement.md`, `templates/coi-statement.md`, `templates/data-availability.md`, `templates/ai-disclosure.md`, `templates/supplementary-inventory.md`
 
-**Output:** `SubmissionPackage`
-
----
-
-## credit-taxonomy-helper
-
-**Purpose:** Generate CRediT author contribution statements
-
-**Process:**
-1. Map team members to 14 CRediT roles
-2. Resolve degrees of contribution (lead, equal, supporting)
-3. Apply venue-specific formatting
-4. Verify all authors are accounted for
-
-**Output:** `CRediTStatement`
+**Output:** `SubmissionPackage` or the requested component such as `CRediTStatement`
 
 ---
 

@@ -24,11 +24,9 @@ domain_aware: true
 
 # Statement Generator Skill
 
-Generate boilerplate and standardized compliance statements required for journal submissions, translating complex ethics and data management packages into concise, journal-ready text.
-
 ## Purpose
 
-Generate standardized ethics, data availability, and conflict-of-interest statements for manuscript inclusion.
+Generate boilerplate and standardized compliance statements required for journal submissions, translating complex ethics and data management packages into concise, journal-ready text.
 
 ## Related Task IDs
 
@@ -47,8 +45,6 @@ Generate standardized ethics, data availability, and conflict-of-interest statem
 
 - `EthicsPackage`: Approved IRB and ethics materials
 - `DataManagementPlan`: Data governance and sharing plan
-- If a required input is missing or insufficient, write a gap note under `RESEARCH/[topic]/context/gap_notes.md` and ask for the missing artifact instead of inventing content.
-- Treat literature, data, citations, and project files as evidence sources; keep unsupported assumptions visibly marked.
 
 ## Process
 
@@ -76,9 +72,7 @@ Format the output as Markdown paragraphs, ready to be appended to the 'Declarati
 ## Output Contract
 
 - `Manuscript`: write `RESEARCH/[topic]/manuscript/manuscript.md`.
-- Separate finding, interpretation, and implication in the final artifact.
-- Do not invent citations, data, sample sizes, statistical results, or reviewer comments.
-- Apply `references/academic-output-rubric.md` before finalizing scholarly prose or review artifacts.
+- Apply `references/academic-output-rubric.md` for evidence, gaps and claim strength.
 
 ## Quality Bar
 

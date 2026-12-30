@@ -21,19 +21,13 @@ domain_aware: false
 
 # Code Specification Skill
 
-Generate a strict, testable constraint set before writing research code.
-
 ## Purpose
 
-Generate strict constraint sets and requirement specifications before coding, following OPSX-style methodology.
+Generate a strict, testable constraint set before writing research code.
 
 ## Related Task IDs
 
 - `I5` (code specification)
-
-## Output (contract path)
-
-- `RESEARCH/[topic]/code/code_specification.md`
 
 ## Inputs (ask for)
 
@@ -45,8 +39,6 @@ Generate strict constraint sets and requirement specifications before coding, fo
 ## Inputs
 
 - `UserQuery`: High-level method or feature description
-- If a required input is missing or insufficient, write a gap note under `RESEARCH/[topic]/context/gap_notes.md` and ask for the missing artifact instead of inventing content.
-- Treat literature, data, citations, and project files as evidence sources; keep unsupported assumptions visibly marked.
 
 ## Process
 
@@ -169,9 +161,7 @@ primary_artifact: code/code_specification.md
 ## Output Contract
 
 - `CodeSpec`: write `RESEARCH/[topic]/code/code_specification.md`.
-- Separate finding, interpretation, and implication in the final artifact.
-- Do not invent citations, data, sample sizes, statistical results, or reviewer comments.
-- Apply `references/academic-output-rubric.md` before finalizing scholarly prose or review artifacts.
+- Apply `references/academic-output-rubric.md` for evidence, gaps and claim strength.
 
 ## Quality Bar
 

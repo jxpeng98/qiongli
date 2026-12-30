@@ -30,20 +30,13 @@ domain_aware: false
 
 # Slidev Scholarly Builder Skill
 
-Generate a complete, ready-to-run Slidev presentation using `slidev-theme-scholarly` — with academic layouts, inline BibTeX citations, visual presets, and export capabilities.
-
 ## Purpose
 
-Generate a ready-to-run Slidev presentation using slidev-theme-scholarly with academic layouts, BibTeX citations, and theme presets.
+Generate a complete, ready-to-run Slidev presentation using `slidev-theme-scholarly` — with academic layouts, inline BibTeX citations, visual presets, and export capabilities.
 
 ## Related Task IDs
 
 - `K3` (Slidev presentation generation)
-
-## Output (contract path)
-
-- `RESEARCH/[topic]/presentation/slidev/`
-- `RESEARCH/[topic]/presentation/slides.bib`
 
 ## When to Use
 
@@ -57,8 +50,6 @@ Generate a ready-to-run Slidev presentation using slidev-theme-scholarly with ac
 - `SlideDeckSpec`: Slide-by-slide content specification from slide-architect
 - `Bibliography`: BibTeX references for inline citations
 - `FigureSpecs`: Adapted slide-ready figures
-- If a required input is missing or insufficient, write a gap note under `RESEARCH/[topic]/context/gap_notes.md` and ask for the missing artifact instead of inventing content.
-- Treat literature, data, citations, and project files as evidence sources; keep unsupported assumptions visibly marked.
 
 ## Process
 
@@ -463,9 +454,7 @@ Run deck commands from the deck directory with `slides.md` as the entry file.
 
 - `SlidevDeck`: write `RESEARCH/[topic]/presentation/slidev/`.
 - `BibTeXFile`: write `RESEARCH/[topic]/presentation/slides.bib`.
-- Separate finding, interpretation, and implication in the final artifact.
-- Do not invent citations, data, sample sizes, statistical results, or reviewer comments.
-- Apply `references/academic-output-rubric.md` before finalizing scholarly prose or review artifacts.
+- Apply `references/academic-output-rubric.md` for evidence, gaps and claim strength.
 
 ## Quality Bar
 

@@ -31,14 +31,12 @@ Quick-reference index of canonical skills. Load the selected `skills/[stage]/[sk
 
 | Skill | Purpose |
 |-------|---------|
-| study-designer | Turn RQ into executable study design + analysis plan |
+| study-designer | Study design, instruments, analysis, data management (C4) and preregistration (C5) |
 | rival-hypothesis-designer | Construct competing theories to strengthen design |
 | robustness-planner | Pre-specify robustness checks and sensitivity analysis |
 | dataset-finder | Identify feasible datasets and access routes |
 | variable-constructor | Specify data columns, units, coding and derivation rules for selected measures |
 | data-dictionary-builder | Create structured data dictionaries |
-| data-management-plan | Generate FAIR-compliant data management plans |
-| prereg-writer | Generate preregistration documents (OSF/AsPredicted) |
 | variable-operationalizer | Choose how to measure constructs and justify instrument validity |
 
 ## D — Ethics & IRB
@@ -78,19 +76,18 @@ Quick-reference index of canonical skills. Load the selected `skills/[stage]/[sk
 |-------|---------|
 | prisma-checker | Verify PRISMA 2020 flow diagram and checklist |
 | reporting-checker | Validate CONSORT/STROBE/COREQ/SRQR/TRIPOD completeness |
-| tone-normalizer | Neutralize AI-typical phrasing patterns |
+| tone-normalizer | Audit claim strength and style, with a log of proposed edits |
 
 ## H — Submission & Rebuttal
 
 | Skill | Purpose |
 |-------|---------|
 | journal-fit-recommender | Rank journal fit from an existing manuscript and verified venue evidence |
-| submission-packager | Submission-ready packaging (cover letter + statements) |
+| submission-packager | Submission package or selected declarations, including CRediT author contributions (H1) |
 | rebuttal-assistant | Reviewer response workflow (response matrix + letter) |
 | peer-review-simulation | Requested referee-style manuscript critique; distinguish simulated lenses from actual independent reviewers |
 | fatal-flaw-detector | Identify deal-breaker issues before submission |
 | reviewer-empathy-checker | Ensure respectful, constructive rebuttal tone |
-| credit-taxonomy-helper | Generate CRediT author contribution statements |
 | limitation-auditor | Audit and strengthen the limitations section |
 
 ## I — Research Code

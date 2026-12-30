@@ -24,19 +24,13 @@ domain_aware: false
 
 # Presentation Planner Skill
 
-Design the story arc, content budget, and audience strategy for an academic talk — deciding what to show, what to cut, and how to structure the narrative for maximum impact within a time constraint.
-
 ## Purpose
 
-Design the story arc, content budget, and audience calibration for an academic presentation.
+Design the story arc, content budget, and audience strategy for an academic talk — deciding what to show, what to cut, and how to structure the narrative for maximum impact within a time constraint.
 
 ## Related Task IDs
 
 - `K1` (presentation planning)
-
-## Output (contract path)
-
-- `RESEARCH/[topic]/presentation/presentation_plan.md`
 
 ## When to Use
 
@@ -49,8 +43,6 @@ Design the story arc, content budget, and audience calibration for an academic p
 
 - `Manuscript`: Finalized or near-final manuscript
 - `UserQuery`: Talk type, time limit, audience description, venue details
-- If a required input is missing or insufficient, write a gap note under `RESEARCH/[topic]/context/gap_notes.md` and ask for the missing artifact instead of inventing content.
-- Treat literature, data, citations, and project files as evidence sources; keep unsupported assumptions visibly marked.
 
 ## Process
 
@@ -200,9 +192,7 @@ Prepare "backup" slides you CAN show if asked, but won't present by default:
 ## Output Contract
 
 - `PresentationPlan`: write `RESEARCH/[topic]/presentation/presentation_plan.md`.
-- Separate finding, interpretation, and implication in the final artifact.
-- Do not invent citations, data, sample sizes, statistical results, or reviewer comments.
-- Apply `references/academic-output-rubric.md` before finalizing scholarly prose or review artifacts.
+- Apply `references/academic-output-rubric.md` for evidence, gaps and claim strength.
 
 ## Quality Bar
 

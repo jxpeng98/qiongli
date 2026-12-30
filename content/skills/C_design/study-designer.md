@@ -45,7 +45,7 @@ sampling and evidence decisions when those change the design.
 ## When to Use
 
 - Choose or assess an empirical, qualitative or mixed-methods design.
-- Prepare formal C1 design, C2 instruments, C3 analysis plan or C4 governance outputs.
+- Prepare C1 design, C2 instruments, C3 analysis, C4 data management or C5 preregistration.
 - Revise a design when new evidence changes its feasibility or supported claims.
 
 ## Inputs
@@ -113,7 +113,36 @@ Document applicable assumptions, missingness/evidence gaps and threats. Select
 rivals and robustness procedures through `rival-hypothesis-designer` and
 `robustness-planner` when those tasks are needed. Proposed additions to an approved
 protocol remain proposals until authorized; preserve its original decisions and
-record amendments. Use `prereg-writer` for a selected or required C5 draft.
+record amendments.
+
+### C4 data management
+
+For a DMP alone, use the study design and applicable ethics, institution and
+funder requirements. Inventory formats, volume and sensitivity. Assign a steward,
+costs, naming/versioning rules, secure storage, backups, access by role and a
+verified retention and destruction policy. Mark unknown obligations as gaps.
+Apply FAIR through metadata, formats, identifiers and a feasible repository,
+license and access plan. Respect consent and de-identification limits even when
+sharing is requested. Explain restrictions or embargoes and what can be reused.
+Full C4 also requires the dataset plan below.
+
+### C5 preregistration
+
+Use `templates/preregistration-template.md` with the design, analysis plan and
+questions or hypotheses. First record collection dates, who examined which data,
+prior analyses and outstanding ethics/access decisions. Seeing outcomes before
+fitting a model still counts as prior knowledge. State the impact on confirmatory
+claims. Never backdate a draft or assume data were unseen.
+
+Distinguish primary, secondary and exploratory aims. Map each to measures or
+qualitative evidence, sampling and stopping rationale, analysis and interpretation.
+Specify applicable exclusions, transformations, missingness, multiplicity,
+diagnostics and sensitivity checks. Preserve protocol commitments and review.
+Keep the original plan and date each change with its reason and timing relative
+to data inspection. Check registry format and timing or label the draft generic
+and compliance unverified. Distinguish draft, submitted and registered states.
+Only a verified record establishes a registration ID or timestamp. Registration
+requires separate authorization and confers no ethics or access permission.
 
 ## Output Contract
 

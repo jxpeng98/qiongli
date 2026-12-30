@@ -251,8 +251,6 @@ pie title Gap Distribution by Type
 
 - `LiteratureCorpus`: Collected papers with extracted data
 - `SearchResults`: Search strategy outputs
-- If a required input is missing or insufficient, write a gap note under `RESEARCH/[topic]/context/gap_notes.md` and ask for the missing artifact instead of inventing content.
-- Treat literature, data, citations, and project files as evidence sources; keep unsupported assumptions visibly marked.
 
 ## Process
 
@@ -263,9 +261,7 @@ This skill is called by:
 ## Output Contract
 
 - `GapAnalysis`: write `RESEARCH/[topic]/gap_analysis.md`.
-- Separate finding, interpretation, and implication in the final artifact.
-- Do not invent citations, data, sample sizes, statistical results, or reviewer comments.
-- Apply `references/academic-output-rubric.md` before finalizing scholarly prose or review artifacts.
+- Apply `references/academic-output-rubric.md` for evidence, gaps and claim strength.
 
 ## Quality Bar
 

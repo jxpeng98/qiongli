@@ -34,7 +34,6 @@ checking does not require a reviewer persona or additional model.
 
 - `AnyArtifact`: Any output requiring quality assurance
 - If a required input is missing, report the affected check as incomplete. For project work, propose the gap for `context/gap_notes.md` through the existing write owner; a direct review can report it in chat.
-- Treat literature, data, citations, and project files as evidence sources; keep unsupported assumptions visibly marked.
 
 ## Process
 
@@ -143,9 +142,7 @@ review ran. Use the actual Host execution and the applicable review contract.
 ## Output Contract
 
 - `CritiqueLog`: for formal persistence, update `RESEARCH/[topic]/review/self_critique_log.md` through preview/approval/CAS; a chat review need not create a file.
-- Separate finding, interpretation, and implication in the final artifact.
-- Do not invent citations, data, sample sizes, statistical results, or reviewer comments.
-- Apply `references/academic-output-rubric.md` before finalizing scholarly prose or review artifacts.
+- Apply `references/academic-output-rubric.md` for evidence, gaps and claim strength.
 
 ## Quality Bar
 

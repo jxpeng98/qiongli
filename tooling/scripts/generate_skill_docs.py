@@ -15,7 +15,9 @@ from qiongli import skill_docs
 
 
 def generate_skill_reference_docs(root: Path) -> dict[str, str]:
-    entries = skill_docs.load_skill_doc_entries(root)
+    registry = skill_docs.load_skill_doc_entries(root)
+    entries = [entry for entry in registry if entry.canonical and not entry.deprecated]
+    aliases = [entry for entry in registry if entry.alias_of]
     profiles = "\n".join(f"- `{name}`" for name in skill_docs.load_domain_profile_ids(root))
     en = """# Skills guide
 
@@ -99,7 +101,19 @@ For changes to the framework, see [Extend Qiongli](/advanced/extend-qiongli).
 修改框架时，请先读[扩展 Qiongli](/zh/advanced/extend-qiongli)。
 """
             path = "docs/zh/reference/skills.md"
-        result[path] = "\n\n".join((intro.strip(), overview(entries), table(entries), footer.format(profiles=profiles).strip())) + "\n"
+        sections = [intro.strip(), overview(entries), table(entries)]
+        if aliases:
+            heading = ("## Compatibility names", "Previous name", "Use", "Component") if lang == "en" else (
+                "## 兼容旧名称", "旧名称", "当前主卡", "对应内容"
+            )
+            title, old, owner, component = heading
+            rows = [title, "", f"| {old} | {owner} | {component} |", "|---|---|---|"]
+            for entry in aliases:
+                label = entry.display_name if lang == "en" else entry.display_name_zh
+                rows.append(f"| `{entry.id}` | `{entry.alias_of}` | {label} |")
+            sections.append("\n".join(rows))
+        sections.append(footer.format(profiles=profiles).strip())
+        result[path] = "\n\n".join(sections) + "\n"
     return result
 
 

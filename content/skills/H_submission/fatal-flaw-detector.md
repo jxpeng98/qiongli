@@ -33,10 +33,6 @@ venue, and what would resolve them. Do not predict the editor's decision.
 
 - `H4` (fatal flaw analysis)
 
-## Output (contract path)
-
-- `RESEARCH/[topic]/revision/fatal_flaw_analysis.md`
-
 ## When to Use
 
 - The user requests a submission-blocker check or formal H4 analysis.

@@ -25,19 +25,13 @@ domain_aware: true
 
 # Meta Optimizer Skill
 
-Optimize the title, abstract, keywords, and submission metadata for maximum discoverability while maintaining scientific accuracy.
-
 ## Purpose
 
-Optimize title, abstract, keywords, and metadata for discoverability, impact, and venue compliance.
+Optimize the title, abstract, keywords, and submission metadata for maximum discoverability while maintaining scientific accuracy.
 
 ## Related Task IDs
 
 - `F6` (abstract, title, keyword optimization)
-
-## Output (contract path)
-
-- `RESEARCH/[topic]/manuscript/meta_optimization.md`
 
 ## When to Use
 
@@ -49,8 +43,6 @@ Optimize title, abstract, keywords, and metadata for discoverability, impact, an
 
 - `Manuscript`: Finalized manuscript draft
 - `VenueAnalysis`: Venue requirements
-- If a required input is missing or insufficient, write a gap note under `RESEARCH/[topic]/context/gap_notes.md` and ask for the missing artifact instead of inventing content.
-- Treat literature, data, citations, and project files as evidence sources; keep unsupported assumptions visibly marked.
 
 ## Process
 
@@ -140,15 +132,7 @@ Use the same flow but without explicit section headers. Check that every element
 ## Output Contract
 
 - `MetadataOptimization`: write `RESEARCH/[topic]/manuscript/meta_optimization.md`.
-- Separate finding, interpretation, and implication in the final artifact.
-- Do not invent citations, data, sample sizes, statistical results, or reviewer comments.
-- Apply `references/academic-output-rubric.md` before finalizing scholarly prose or review artifacts.
-
-### Evidence Ledger and Source Integrity
-
-- Update `RESEARCH/[topic]/evidence/claim-evidence-ledger.csv` when producing, revising, or validating central scholarly claims.
-- Follow `references/evidence-ledger-contract.md`: supported claims need source pointers; unsupported central claims become `gap_note` rows and `RESEARCH/[topic]/context/gap_notes.md` entries.
-- For final writing, proofread, submission, rebuttal, citation, or presentation-facing outputs, apply `references/citation-risk-policy.md` and write or update `RESEARCH/[topic]/proofread/citation-risk-report.md` when citation risk is material.
+- Apply `references/academic-output-rubric.md` for evidence, gaps, claim strength, the ledger and citation risk.
 
 ## Quality Bar
 

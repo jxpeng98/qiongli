@@ -38,10 +38,6 @@ can be copied into `search_strategy.md`.
 - `B1_5` concept and keyword extraction
 - Supports `B1` provider-backed search and `B3` snowballing seed rationale.
 
-## Output (contract path)
-
-- `RESEARCH/[topic]/literature/concept_extraction.md`
-
 ## Inputs
 
 - `RQSet`: research question, population/context, exposure/intervention or

@@ -899,6 +899,13 @@ def validate_skill_registry(root: Path, report: ValidationReport) -> None:
             f"skills/registry.yaml must declare canonical or alias_of for {skill_id}",
         )
         if entry.alias_of:
+            owner = registry_entries.get(entry.alias_of)
+            report.check(
+                bool(owner and owner.canonical and not owner.deprecated and not owner.alias_of
+                     and owner.stage == entry.stage and entry.outputs and set(entry.outputs) <= set(owner.outputs)),
+                f"Alias {skill_id} has one active owner for its outputs",
+                f"Alias {skill_id} needs an active canonical owner in {entry.stage} with matching outputs: {entry.alias_of}",
+            )
             report.check(
                 not entry.canonical,
                 f"Registry alias is not marked canonical for {skill_id}",
@@ -1044,7 +1051,7 @@ def validate_skill_structure(root: Path, report: ValidationReport) -> None:
                 ),
             )
             report.check(
-                entry.alias_of.lower() in content.lower(),
+                entry.alias_of.lower() in body.lower(),
                 f"Alias skill {skill_id} points readers to canonical skill",
                 (
                     f"{entry.file} is registered as alias_of={entry.alias_of} but does not mention "

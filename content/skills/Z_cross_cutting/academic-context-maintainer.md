@@ -111,8 +111,6 @@ Refresh the continuity layer at these stage transitions:
 
 - `TaskPacket`: Current stage/task packet plus latest stage artifacts
 - `AnyArtifact`: Any artifact that changes the project's academic state
-- If a required input is missing or insufficient, write a gap note under `RESEARCH/[topic]/context/gap_notes.md` and ask for the missing artifact instead of inventing content.
-- Treat literature, data, citations, and project files as evidence sources; keep unsupported assumptions visibly marked.
 
 ## Process
 
@@ -303,9 +301,7 @@ Bad continuity updates:
 - `StageSummary`: for a requested saved close, create
   `RESEARCH/[topic]/context/stage_summaries/[summary_id].md`; never replace a prior
   summary or erase source files. A chat-only overview needs no new artifact.
-- Separate finding, interpretation, and implication in the final artifact.
-- Do not invent citations, data, sample sizes, statistical results, or reviewer comments.
-- Apply `references/academic-output-rubric.md` before finalizing scholarly prose or review artifacts.
+- Apply `references/academic-output-rubric.md` for evidence, gaps and claim strength.
 
 ## Quality Bar
 

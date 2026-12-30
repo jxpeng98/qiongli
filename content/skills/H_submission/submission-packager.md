@@ -17,7 +17,7 @@ outputs:
     artifact: "submission/highlights.md"
   - type: SuggestedReviewers
     artifact: "submission/suggested_reviewers.md"
-  - type: AuthorContributionsCredit
+  - type: CRediTStatement
     artifact: "submission/author_contributions_credit.md"
   - type: FundingStatement
     artifact: "submission/funding_statement.md"
@@ -66,6 +66,7 @@ confirmation. A completed template is not proof of compliance or submission.
 
 - The user requests a package for a near-final manuscript.
 - A revision needs its applicable files refreshed.
+- For contributions alone, use the CRediT section without assembling other files.
 - For journal choice or manuscript adaptation alone, use H5 or A5 without
   automatically creating a submission package.
 
@@ -110,6 +111,20 @@ truthful author commitments, formal write boundaries and readiness gates.
 7. Verify the resulting files and cross-references where tools permit. Distinguish
    prepared, checked, pending and not applicable; a Markdown draft is not a checked
    PDF, uploaded supplement or completed portal step. Return remaining actions.
+
+### H1 author contributions (CRediT)
+
+Compare the author list with supplied contributions using all 14 roles in
+`templates/author-contributions-credit.md`. Assign only evidenced roles and
+confirmed lead/equal/supporting levels. Flag missing contributors, authors with
+no documented contribution, disputed roles or order and pending approvals.
+Keep AI use in the applicable disclosure. Never change the byline unilaterally.
+
+Check authorship separately under the venue's policy. Where ICMJE applies,
+verify substantive contribution, drafting or critical revision, final approval
+and accountability for each author. Funding or supervision alone cannot establish
+all four. Request confirmation for gaps. Use venue prose or a table for the
+`CRediTStatement` at `RESEARCH/[topic]/submission/author_contributions_credit.md`.
 
 ## Output Contract
 

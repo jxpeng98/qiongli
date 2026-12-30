@@ -44,7 +44,18 @@ planned diagnostic is not an applied decision or completed check.
 ## Evidence Integrity
 
 - Never invent citations, sample sizes, model outputs, statistical results, datasets, institutional requirements, or reviewer comments.
-- If evidence is missing, write a gap note that names the missing input and the artifact that should supply it.
+- Label assumptions. For insufficient evidence, name the missing input and ask
+  for the artifact that would resolve the gap. A direct answer can state this in
+  chat. Formal gap notes use `RESEARCH/[topic]/context/gap_notes.md` through
+  the existing preview/approval/CAS owner.
+- For formal work that creates, revises or checks central claims, follow
+  `references/evidence-ledger-contract.md`. Update
+  `RESEARCH/[topic]/evidence/claim-evidence-ledger.csv` with source pointers
+  or a `gap_note` row linked to the gap notes for unsupported claims.
+- For final writing, proofreading, submission, rebuttal, citation and presentation
+  outputs, apply `references/citation-risk-policy.md`. Record material risks in
+  `RESEARCH/[topic]/proofread/citation-risk-report.md` or the review artifact
+  allowed by that policy.
 - Preserve uncertainty, contradictions, boundary conditions, and plausible rival explanations.
 - Prefer field-specific terminology over generic template language.
 

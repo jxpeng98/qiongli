@@ -35,10 +35,6 @@ contribute.
 - `B6` literature mapping
 - Supports `B4` related-work writing and Stage F manuscript architecture.
 
-## Output (contract path)
-
-- `RESEARCH/[topic]/literature/literature_map.md`
-
 ## Inputs
 
 - `ExtractionTable`: `RESEARCH/[topic]/extraction_table.md`.

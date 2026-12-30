@@ -27,19 +27,13 @@ domain_aware: true
 
 # Dataset Finder Skill
 
-Systematically identify, evaluate, and compare candidate datasets — selecting the best feasible option for the study before implementation begins.
-
 ## Purpose
 
-Identify feasible primary or secondary datasets, access routes, and coverage limitations for an empirical design.
+Systematically identify, evaluate, and compare candidate datasets — selecting the best feasible option for the study before implementation begins.
 
 ## Related Task IDs
 
 - `C4` (data management and dataset planning)
-
-## Output (contract path)
-
-- `RESEARCH/[topic]/design/dataset_plan.md`
 
 ## When to Use
 
@@ -53,8 +47,6 @@ Identify feasible primary or secondary datasets, access routes, and coverage lim
 - `RQSet`: Research questions defining the target phenomenon and unit of analysis
 - `DesignSpec`: Study design constraining sampling frame, timeframe, and measures
 - `AnalysisPlan`: Planned estimands and identification strategy
-- If a required input is missing or insufficient, write a gap note under `RESEARCH/[topic]/context/gap_notes.md` and ask for the missing artifact instead of inventing content.
-- Treat literature, data, citations, and project files as evidence sources; keep unsupported assumptions visibly marked.
 
 ## Process
 
@@ -159,9 +151,7 @@ When a single dataset is insufficient:
 ## Output Contract
 
 - `DatasetPlan`: write `RESEARCH/[topic]/design/dataset_plan.md`.
-- Separate finding, interpretation, and implication in the final artifact.
-- Do not invent citations, data, sample sizes, statistical results, or reviewer comments.
-- Apply `references/academic-output-rubric.md` before finalizing scholarly prose or review artifacts.
+- Apply `references/academic-output-rubric.md` for evidence, gaps and claim strength.
 
 ## Quality Bar
 

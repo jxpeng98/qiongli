@@ -24,19 +24,13 @@ domain_aware: true
 
 # Contribution Crafter Skill
 
-Draft a compelling, structured contribution statement that clearly articulates the theoretical, methodological, and empirical novelty of the research to editors and reviewers.
-
 ## Purpose
 
-Draft a compelling contribution statement highlighting theoretical, methodological, and empirical novelty.
+Draft a compelling, structured contribution statement that clearly articulates the theoretical, methodological, and empirical novelty of the research to editors and reviewers.
 
 ## Related Task IDs
 
 - `A2` (contribution-novelty)
-
-## Output (contract path)
-
-- `RESEARCH/[topic]/framing/contribution_statement.md`
 
 ## When to Use
 
@@ -49,8 +43,6 @@ Draft a compelling contribution statement highlighting theoretical, methodologic
 
 - `RQSet`: Research questions and PICO boundaries
 - `GapAnalysis`: Identified literature gaps
-- If a required input is missing or insufficient, write a gap note under `RESEARCH/[topic]/context/gap_notes.md` and ask for the missing artifact instead of inventing content.
-- Treat literature, data, citations, and project files as evidence sources; keep unsupported assumptions visibly marked.
 
 ## Process
 
@@ -77,9 +69,7 @@ Draft a cohesive 2-3 paragraph "Contributions" section suitable for the end of a
 ## Output Contract
 
 - `ContributionStatement`: write `RESEARCH/[topic]/framing/contribution_statement.md`.
-- Separate finding, interpretation, and implication in the final artifact.
-- Do not invent citations, data, sample sizes, statistical results, or reviewer comments.
-- Apply `references/academic-output-rubric.md` before finalizing scholarly prose or review artifacts.
+- Apply `references/academic-output-rubric.md` for evidence, gaps and claim strength.
 
 ## Quality Bar
 

@@ -20,13 +20,13 @@ The descriptions and use cases below come from the same registry in both languag
 |---|---|---:|---|
 | `A_framing` | topic framing, questions, theory, gap, venue | 6 | "What exactly is my contribution?" |
 | `B_literature` | search, screen, extract, cite, map | 9 | "What does the literature say, and how do I build a corpus?" |
-| `C_design` | design, variables, robustness, datasets | 9 | "How should this study be designed and operationalized?" |
+| `C_design` | design, variables, robustness, datasets | 7 | "How should this study be designed and operationalized?" |
 | `D_ethics` | IRB, privacy, governance | 3 | "What ethics and data-protection materials do I need?" |
 | `E_synthesis` | evidence synthesis, quality, bias | 5 | "How do I combine and rate evidence?" |
 | `F_writing` | manuscript building, tables, figures, results writing | 8 | "How do I turn analysis into publishable text?" |
 | `G_compliance` | reporting checklists, tone, PRISMA | 3 | "Is this compliant and submission-ready?" |
 | `J_proofread` | AI detection, humanization, similarity, final polish | 4 | "How do I de-AI and finalize the manuscript?" |
-| `H_submission` | submission package, rebuttal, review simulation | 8 | "How do I package, defend, and stress-test the paper?" |
+| `H_submission` | submission package, rebuttal, review simulation | 7 | "How do I package, defend, and stress-test the paper?" |
 | `I_code` | academic code, stats, reproducibility | 10 | "How do I implement and verify research code?" |
 | `K_presentation` | academic talks, slide planning, Slidev, Beamer | 4 | "How do I turn the paper into a defensible talk?" |
 | `L_coursework` | assignment briefs, rubrics, learning outcomes, coursework revision | 4 | "How do I satisfy this assignment honestly and clearly?" |
@@ -70,14 +70,12 @@ Use Stage C when the question is already clear and the next problem is design va
 
 | Skill | Display Name | When to use | Produces |
 |---|---|---|---|
-| `study-designer` | Study Designer | After `/find-gap` and `/build-framework`, when you want to run an empirical, qualitative, or mixed-methods study. | `DesignSpec`, `AnalysisPlan`, `DataManagementPlan`, `Instruments`, `Preregistration` |
+| `study-designer` | Study Designer | Choose a design, specify measurements and analysis, plan data management or draft a preregistration. | `DesignSpec`, `AnalysisPlan`, `DataManagementPlan`, `Instruments`, `Preregistration` |
 | `rival-hypothesis-designer` | Rival Hypothesis Designer | After hypotheses (A1_5) and study design (C1) are drafted | `RivalHypotheses` |
 | `robustness-planner` | Robustness Planner | After analysis plan (C3) is drafted | `RobustnessPlan` |
 | `dataset-finder` | Dataset Finder | After study design specifies what data is needed | `DatasetPlan` |
 | `variable-constructor` | Variable Constructor | After study design is finalized | `VariableSpec` |
 | `data-dictionary-builder` | Data Dictionary Builder | After study design is finalized and instruments are selected | `DataDictionary` |
-| `data-management-plan` | Data Management Plan | Use when you need to generate fair-compliant data management plans specifying storage, backup, retention, sharing, and archival. | `DataManagementPlan` |
-| `prereg-writer` | Pre-registration Writer | After study design and analysis plan are finalized | `Preregistration` |
 | `variable-operationalizer` | Variable Operationalizer | After theoretical framework is established | `OperationalizationMap` |
 
 ### D. Ethics
@@ -125,7 +123,7 @@ Use Stage G when the paper exists and now needs formal checklist coverage, tone 
 |---|---|---|---|
 | `prisma-checker` | PRISMA Checker | Use when you need to verify prisma 2020 flow diagram and all 27 checklist items. | `PRISMAChecklist` |
 | `reporting-checker` | Reporting Checker | Before submission (final quality assurance pass) | `ReportingChecklist` |
-| `tone-normalizer` | Tone Normalizer | After manuscript draft is complete (but before final submission) | `ToneNormalization` |
+| `tone-normalizer` | Tone Normalizer | Check a draft for overstatement, unsupported certainty or style inconsistencies. | `ToneNormalization` |
 
 ### J. Proofread
 
@@ -144,13 +142,12 @@ Use Stage H when the manuscript is near submission or already under review.
 
 | Skill | Display Name | When to use | Produces |
 |---|---|---|---|
-| `submission-packager` | Submission Packager | You have a near-final manuscript draft ready for submission | `SubmissionPackage` |
+| `submission-packager` | Submission Packager | Prepare submission materials or check CRediT roles and authorship. | `SubmissionPackage`, `CRediTStatement` |
 | `rebuttal-assistant` | Rebuttal Assistant | After receiving a Revise & Resubmit (R&R) decision | `ResponseToReviewers`, `ResponseLetter` |
 | `peer-review-simulation` | Peer Review Simulation | Use for a requested referee-style manuscript review or formal H3 task; a focused check needs only relevant lenses. | `PeerReviewSimulation` |
 | `fatal-flaw-detector` | Fatal Flaw Detector | Before final submission (last quality gate) | `FatalFlawAnalysis` |
 | `journal-fit-recommender` | Journal Fit Recommender | Use when an existing manuscript needs manuscript-first reverse journal fit before submission. | `JournalFitRecommendation` |
 | `reviewer-empathy-checker` | Reviewer Empathy Checker | After drafting the response letter (from `rebuttal-assistant` H2) but BEFORE submitting | `EmpathyCheck` |
-| `credit-taxonomy-helper` | CRediT Taxonomy Helper | During submission packaging (H1) | `CRediTStatement` |
 | `limitation-auditor` | Limitation Auditor | Use during the late drafting or pre-submission phase when the Methods and Discussion sections are complete, to ensure the manuscript demonstrates scholarly humility and self-awareness before peer reviewers point out the flaws. | `LimitationSection`, `MitigationStrategy` |
 
 ### I. Code
@@ -224,6 +221,14 @@ Use Stage Z when the need cuts across stages rather than belonging to one paper 
 | `boundary-interviewer` | Boundary Interviewer | Use during brainstorms, Stage A framing, gap finding, or before high-risk study design, writing, submission, research code, and handoff work when research scope, claim strength, evidence threshold, validity risk, generalizability, or reviewer expectations remain unclear. | `AcademicIdeaFunnel`, `BoundaryReview` |
 | `model-collaborator` | Model Collaborator | Use when literature screening, peer review simulation, rebuttal drafting, qualitative coding, or code/statistics validation benefits from independent multi-model passes before synthesis. | `CollaborationTrace` |
 | `self-critique` | Self-Critique | Use for a requested research review or a required quality check; repeat only for affected fixes or the formal review contract. | `CritiqueLog` |
+
+## Compatibility names
+
+| Previous name | Use | Component |
+|---|---|---|
+| `data-management-plan` | `study-designer` | Data Management Plan |
+| `prereg-writer` | `study-designer` | Pre-registration Writer |
+| `credit-taxonomy-helper` | `submission-packager` | CRediT Taxonomy Helper |
 
 ## Subject guidance
 

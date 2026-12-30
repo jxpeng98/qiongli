@@ -25,19 +25,13 @@ domain_aware: true
 
 # Reporting Checker Skill
 
-Check whether a manuscript is complete and aligned with the appropriate reporting guideline, producing a structured "what's missing" action list with specific manuscript locations.
-
 ## Purpose
 
-Validate reporting guideline completeness for target study type (CONSORT, STROBE, COREQ, SRQR, TRIPOD, etc.).
+Check whether a manuscript is complete and aligned with the appropriate reporting guideline, producing a structured "what's missing" action list with specific manuscript locations.
 
 ## Related Task IDs
 
 - `G1` (reporting completeness)
-
-## Output (contract path)
-
-- `RESEARCH/[topic]/reporting_checklist.md`
 
 ## When to Use
 
@@ -50,8 +44,6 @@ Validate reporting guideline completeness for target study type (CONSORT, STROBE
 
 - `Manuscript`: Draft manuscript
 - `DesignSpec`: Study design for guideline selection
-- If a required input is missing or insufficient, write a gap note under `RESEARCH/[topic]/context/gap_notes.md` and ask for the missing artifact instead of inventing content.
-- Treat literature, data, citations, and project files as evidence sources; keep unsupported assumptions visibly marked.
 
 ## Process
 
@@ -113,9 +105,7 @@ Priority: Must-fix
 ## Output Contract
 
 - `ReportingChecklist`: write `RESEARCH/[topic]/reporting_checklist.md`.
-- Separate finding, interpretation, and implication in the final artifact.
-- Do not invent citations, data, sample sizes, statistical results, or reviewer comments.
-- Apply `references/academic-output-rubric.md` before finalizing scholarly prose or review artifacts.
+- Apply `references/academic-output-rubric.md` for evidence, gaps and claim strength.
 
 ## Quality Bar
 

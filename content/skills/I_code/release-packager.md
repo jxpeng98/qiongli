@@ -26,19 +26,13 @@ domain_aware: false
 
 # Release Packager Skill
 
-Package analysis code, data, and environment for reproducible public release — ensuring that anyone can reproduce your results from the shared materials.
-
 ## Purpose
 
-Package code, data, environment, and documentation for reproducible release (Zenodo, GitHub, Dataverse).
+Package analysis code, data, and environment for reproducible public release — ensuring that anyone can reproduce your results from the shared materials.
 
 ## Related Task IDs
 
 - `I5` (release packaging)
-
-## Output (contract path)
-
-- `RESEARCH/[topic]/release/`
 
 ## When to Use
 
@@ -51,8 +45,6 @@ Package code, data, environment, and documentation for reproducible release (Zen
 
 - `AnalysisCode`: Analysis code to package
 - `ReproducibilityReport`: Reproducibility audit results
-- If a required input is missing or insufficient, write a gap note under `RESEARCH/[topic]/context/gap_notes.md` and ask for the missing artifact instead of inventing content.
-- Treat literature, data, citations, and project files as evidence sources; keep unsupported assumptions visibly marked.
 
 ## Process
 
@@ -255,9 +247,7 @@ license: MIT
 ## Output Contract
 
 - `ReleasePackage`: write `RESEARCH/[topic]/release/`.
-- Separate finding, interpretation, and implication in the final artifact.
-- Do not invent citations, data, sample sizes, statistical results, or reviewer comments.
-- Apply `references/academic-output-rubric.md` before finalizing scholarly prose or review artifacts.
+- Apply `references/academic-output-rubric.md` for evidence, gaps and claim strength.
 
 ## Quality Bar
 

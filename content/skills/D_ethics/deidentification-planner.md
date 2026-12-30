@@ -25,19 +25,13 @@ domain_aware: false
 
 # Deidentification Planner Skill
 
-Plan concrete technical de-identification steps for sensitive data, balancing privacy protection against analytical utility.
-
 ## Purpose
 
-Design technical privacy measures via k-anonymity, differential privacy, or secure data pipelines for sensitive data.
+Plan concrete technical de-identification steps for sensitive data, balancing privacy protection against analytical utility.
 
 ## Related Task IDs
 
 - `D3` (de-identification plan)
-
-## Output (contract path)
-
-- `RESEARCH/[topic]/compliance/deidentification_plan.md`
 
 ## When to Use
 
@@ -50,8 +44,6 @@ Design technical privacy measures via k-anonymity, differential privacy, or secu
 
 - `DesignSpec`: Study design with data types
 - `EthicsPackage`: Ethics review requirements
-- If a required input is missing or insufficient, write a gap note under `RESEARCH/[topic]/context/gap_notes.md` and ask for the missing artifact instead of inventing content.
-- Treat literature, data, citations, and project files as evidence sources; keep unsupported assumptions visibly marked.
 
 ## Process
 
@@ -153,9 +145,7 @@ All of the following must be removed or generalized:
 ## Output Contract
 
 - `DeidentificationPlan`: write `RESEARCH/[topic]/compliance/deidentification_plan.md`.
-- Separate finding, interpretation, and implication in the final artifact.
-- Do not invent citations, data, sample sizes, statistical results, or reviewer comments.
-- Apply `references/academic-output-rubric.md` before finalizing scholarly prose or review artifacts.
+- Apply `references/academic-output-rubric.md` for evidence, gaps and claim strength.
 
 ## Quality Bar
 

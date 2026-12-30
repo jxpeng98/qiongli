@@ -97,6 +97,12 @@ class SkillDocGenerationTests(unittest.TestCase):
             for line in summary.splitlines()
             if line.startswith("| ") and not line.startswith("| Skill |")
         ]
-        self.assertCountEqual([item["id"] for item in registry["skills"]], discovered)
+        self.assertCountEqual([item["id"] for item in registry["skills"] if item["canonical"]], discovered)
+        pages = generate_skill_reference_docs(REPO_ROOT)
         for item in registry["skills"]:
             self.assertTrue((REPO_ROOT / "content" / item["file"]).is_file(), item["id"])
+            if item.get("alias_of"):
+                self.assertIn(item["alias_of"], discovered)
+                for page in pages.values():
+                    self.assertEqual(page.count(f"| `{item['id']}` |"), 1)
+                    self.assertIn(f"| `{item['id']}` | `{item['alias_of']}` |", page)

@@ -710,7 +710,7 @@ skill_catalog:
   tone-normalizer:
     file: "skills/G_compliance/tone-normalizer.md"
     category: "reporting-compliance"
-    focus: "Ruthlessly cut fluff, transition words, and absolute claims."
+    focus: "Audit tone and claim strength, recording proposed edits."
     default_outputs:
       - "compliance/tone_normalization.md"
   reviewer-empathy-checker:
@@ -815,13 +815,13 @@ skill_catalog:
   data-management-plan:
     file: "skills/C_design/data-management-plan.md"
     category: "study-design"
-    focus: "Generate FAIR-compliant data management plans with storage and sharing strategy."
+    focus: "Compatibility name for study-designer (C4 data management)."
     default_outputs:
       - "data_management_plan.md"
   prereg-writer:
     file: "skills/C_design/prereg-writer.md"
     category: "study-design"
-    focus: "Generate preregistration documents for OSF/AsPredicted platforms."
+    focus: "Compatibility name for study-designer (C5 preregistration)."
     default_outputs:
       - "preregistration.md"
   variable-operationalizer:
@@ -833,7 +833,7 @@ skill_catalog:
   credit-taxonomy-helper:
     file: "skills/H_submission/credit-taxonomy-helper.md"
     category: "submission-readiness"
-    focus: "Generate CRediT author contribution statements with ICMJE cross-check."
+    focus: "Compatibility name for submission-packager (H1 CRediT statement)."
     default_outputs:
       - "submission/author_contributions_credit.md"
   ai-fingerprint-scanner:

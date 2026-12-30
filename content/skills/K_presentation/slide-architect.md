@@ -27,19 +27,13 @@ domain_aware: false
 
 # Slide Architect Skill
 
-Design the content and visual structure of every slide — specifying layout, message, evidence, and speaker notes — in a backend-agnostic format that can be rendered by Slidev, Beamer, or PPTX.
-
 ## Purpose
 
-Design individual slide content specs using assertion-evidence format, with layout mapping to Slidev/Beamer/PPTX backends.
+Design the content and visual structure of every slide — specifying layout, message, evidence, and speaker notes — in a backend-agnostic format that can be rendered by Slidev, Beamer, or PPTX.
 
 ## Related Task IDs
 
 - `K2` (slide design)
-
-## Output (contract path)
-
-- `RESEARCH/[topic]/presentation/slide_deck_spec.md`
 
 ## When to Use
 
@@ -52,8 +46,6 @@ Design individual slide content specs using assertion-evidence format, with layo
 - `PresentationPlan`: Story arc, slide blueprint, and audience calibration
 - `Manuscript`: Source manuscript for content extraction
 - `FigureSpecs`: Publication figures to adapt for slides
-- If a required input is missing or insufficient, write a gap note under `RESEARCH/[topic]/context/gap_notes.md` and ask for the missing artifact instead of inventing content.
-- Treat literature, data, citations, and project files as evidence sources; keep unsupported assumptions visibly marked.
 
 ## Process
 
@@ -184,9 +176,7 @@ Can the paper figure be read from 5 meters away?
 ## Output Contract
 
 - `SlideDeckSpec`: write `RESEARCH/[topic]/presentation/slide_deck_spec.md`.
-- Separate finding, interpretation, and implication in the final artifact.
-- Do not invent citations, data, sample sizes, statistical results, or reviewer comments.
-- Apply `references/academic-output-rubric.md` before finalizing scholarly prose or review artifacts.
+- Apply `references/academic-output-rubric.md` for evidence, gaps and claim strength.
 
 ## Quality Bar
 

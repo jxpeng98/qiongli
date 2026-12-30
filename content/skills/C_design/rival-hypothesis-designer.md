@@ -25,22 +25,16 @@ domain_aware: false
 
 # Rival Hypothesis Designer Skill
 
+## Purpose
+
 Identify credible competing explanations and what the available evidence can distinguish.
 Follow the **Design judgment contract** in `references/stage-C-design.md`; preserve
 explicit protocol requirements without adding rivals to meet a default count.
 A narrow chat request does not imply a formal C1_5 write or downstream execution.
 
-## Purpose
-
-Construct competing theories and rival explanations to strengthen design by pre-empting reviewer objections.
-
 ## Related Task IDs
 
 - `C1_5` (rival hypothesis design)
-
-## Output (contract path)
-
-- `RESEARCH/[topic]/design/rival_hypotheses.md`
 
 ## When to Use
 
@@ -53,8 +47,6 @@ Construct competing theories and rival explanations to strengthen design by pre-
 
 - `DesignSpec`: Study design and identification strategy
 - `HypothesisSet`: Primary hypotheses or propositions
-- If a required input is missing or insufficient, write a gap note under `RESEARCH/[topic]/context/gap_notes.md` and ask for the missing artifact instead of inventing content.
-- Treat literature, data, citations, and project files as evidence sources; keep unsupported assumptions visibly marked.
 
 ## Process
 
@@ -127,9 +119,7 @@ approval/CAS. Do not silently amend an approved design, run tests or collect dat
 ## Output Contract
 
 - For formal C1_5, `RivalHypotheses`: write `RESEARCH/[topic]/design/rival_hypotheses.md`.
-- Separate finding, interpretation, and implication in the final artifact.
-- Do not invent citations, data, sample sizes, statistical results, or reviewer comments.
-- Apply `references/academic-output-rubric.md` before finalizing scholarly prose or review artifacts.
+- Apply `references/academic-output-rubric.md` for evidence, gaps and claim strength.
 
 ## Quality Bar
 

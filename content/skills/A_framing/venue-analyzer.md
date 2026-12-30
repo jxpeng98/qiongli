@@ -34,10 +34,6 @@ conference, using its actual requirements and the research that can be supported
 
 - `A5` (venue analysis)
 
-## Output (contract path)
-
-- `RESEARCH/[topic]/framing/venue_analysis.md`
-
 ## When to Use
 
 - A target is chosen and the user wants to understand or meet its requirements.

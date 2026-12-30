@@ -18,13 +18,13 @@ Codex 可以使用 `$qiongli` 或 `$qiongli-paper-read` 等快捷入口。
 |---|---|---:|---|
 | `A_framing` | 选题、问题、理论、gap、期刊定位 | 6 | “我的研究问题和贡献到底是什么？” |
 | `B_literature` | 检索、筛选、提取、引文、文献地图 | 9 | “文献怎么系统找、系统筛、系统整理？” |
-| `C_design` | 研究设计、变量、稳健性、数据可得性 | 9 | “这个研究该怎么设计和 operationalize？” |
+| `C_design` | 研究设计、变量、稳健性、数据可得性 | 7 | “这个研究该怎么设计和 operationalize？” |
 | `D_ethics` | IRB、隐私、治理 | 3 | “伦理与数据合规材料要怎么准备？” |
 | `E_synthesis` | 证据综合、质量评估、发表偏倚 | 5 | “已有证据要怎么整合和评级？” |
 | `F_writing` | 结构、结果解释、表格、图、摘要 | 8 | “如何把分析结果写成论文？” |
 | `G_compliance` | PRISMA、报告规范、学术语气 | 3 | “论文是否已经满足提交前规范？” |
 | `J_proofread` | AI 痕迹检查、人声化改写、相似度、终稿校对 | 4 | “怎么在投稿前去 AI 痕迹并做终稿校对？” |
-| `H_submission` | 投稿包、回复审稿、模拟评审 | 8 | “投稿前后怎么打包和应对审稿？” |
+| `H_submission` | 投稿包、回复审稿、模拟评审 | 7 | “投稿前后怎么打包和应对审稿？” |
 | `I_code` | 学术代码、统计、可复现性 | 10 | “研究代码如何实现、审查、复现？” |
 | `K_presentation` | 学术报告、幻灯片规划、Slidev、Beamer | 4 | “怎么把论文变成一个可讲、可答辩的学术报告？” |
 | `L_coursework` | 作业说明、评分标准、学习目标、课程作业修改 | 4 | “怎样诚实、清晰地完成这项课程作业？” |
@@ -68,14 +68,12 @@ Codex 可以使用 `$qiongli` 或 `$qiongli-paper-read` 等快捷入口。
 
 | Skill | 中文名 | 适用场景 | 产出类型 |
 |---|---|---|---|
-| `study-designer` | 研究设计 | 当研究问题已清楚，需要搭建设计、测量和分析方案时使用。 | `DesignSpec`, `AnalysisPlan`, `DataManagementPlan`, `Instruments`, `Preregistration` |
+| `study-designer` | 研究设计 | 选择设计、制定测量与分析方案、规划数据管理或起草预注册。 | `DesignSpec`, `AnalysisPlan`, `DataManagementPlan`, `Instruments`, `Preregistration` |
 | `rival-hypothesis-designer` | 竞争解释设计 | 当你需要主动处理替代解释和 competing theories 时使用。 | `RivalHypotheses` |
 | `robustness-planner` | 稳健性规划 | 当经验设计需要预先规定稳健性和敏感性分析时使用。 | `RobustnessPlan` |
 | `dataset-finder` | 数据集搜寻 | 当你不确定有哪些可行数据源和获取路径时使用。 | `DatasetPlan` |
 | `variable-constructor` | 变量构造 | 当你需要把抽象构念落成可审计变量和编码规则时使用。 | `VariableSpec` |
 | `data-dictionary-builder` | 数据字典构建 | 当需要为数据集建立权威的变量定义和编码手册时使用。 | `DataDictionary` |
-| `data-management-plan` | 数据管理计划 | 当需要按资助方或机构要求编写 DMP 时使用。 | `DataManagementPlan` |
-| `prereg-writer` | 预注册撰写 | 当需要在数据收集前锁定假设、设计和分析计划时使用。 | `Preregistration` |
 | `variable-operationalizer` | 变量操作化 | 当需要选择或设计测量工具、从构念到变量做 traceability 时使用。 | `OperationalizationMap` |
 
 ### D. Ethics
@@ -123,7 +121,7 @@ Codex 可以使用 `$qiongli` 或 `$qiongli-paper-read` 等快捷入口。
 |---|---|---|---|
 | `prisma-checker` | PRISMA检查 | 当系统综述或证据综合需要核对 PRISMA 完整性时使用。 | `PRISMAChecklist` |
 | `reporting-checker` | 报告规范检查 | 当你需要核查 CONSORT、STROBE、COREQ、SRQR 或 TRIPOD 时使用。 | `ReportingChecklist` |
-| `tone-normalizer` | 学术语气归一 | 当文本太松、太满、太绝对或废话过多时使用。 | `ToneNormalization` |
+| `tone-normalizer` | 学术语气归一 | 检查论断是否超出证据支持范围，并列出建议修改。 | `ToneNormalization` |
 
 ### J. Proofread
 
@@ -142,13 +140,12 @@ Codex 可以使用 `$qiongli` 或 `$qiongli-paper-read` 等快捷入口。
 
 | Skill | 中文名 | 适用场景 | 产出类型 |
 |---|---|---|---|
-| `submission-packager` | 投稿包组装 | 当稿件接近投稿，需要准备 cover letter、声明和补充材料时使用。 | `SubmissionPackage` |
+| `submission-packager` | 投稿包组装 | 准备投稿材料、核对署名或起草 CRediT 作者贡献声明。 | `SubmissionPackage`, `CRediTStatement` |
 | `rebuttal-assistant` | 审稿回复助手 | 当你需要把审稿意见转成逐点回复矩阵时使用。 | `ResponseToReviewers`, `ResponseLetter` |
 | `peer-review-simulation` | 同行评审模拟 | 需要模拟同行审稿或正式 H3 检查时使用；局部检查只用相关视角。 | `PeerReviewSimulation` |
 | `fatal-flaw-detector` | 致命缺陷检测 | 当你想先做一轮 desk-reject 风险扫描时使用。 | `FatalFlawAnalysis` |
 | `journal-fit-recommender` | 期刊匹配推荐 | 当已有稿件需要先读全文、证据和方法，再反向推荐投稿期刊时使用。 | `JournalFitRecommendation` |
 | `reviewer-empathy-checker` | 审稿沟通校准 | 当回复内容技术上正确，但语气可能过硬或防御性过强时使用。 | `EmpathyCheck` |
-| `credit-taxonomy-helper` | CRediT贡献声明 | 当投稿需要 CRediT 作者贡献声明或需理清署名伦理时使用。 | `CRediTStatement` |
 | `limitation-auditor` | 研究局限审计 | 完稿前梳理研究的缺陷、数据局限及其应对机制时使用。 | `LimitationSection`, `MitigationStrategy` |
 
 ### I. Code
@@ -222,6 +219,14 @@ Codex 可以使用 `$qiongli` 或 `$qiongli-paper-read` 等快捷入口。
 | `boundary-interviewer` | 学术边界追问器 | 当研究问题、claim 强度、证据阈值、方法有效性、外推范围、投稿承诺或阶段交接仍不清楚时使用。 | `AcademicIdeaFunnel`, `BoundaryReview` |
 | `model-collaborator` | 多模型协作 | 当你需要 Codex、Claude 和 Antigravity 分工协作或交叉复核时使用。 | `CollaborationTrace` |
 | `self-critique` | 自我批判 | 当你需要研究复核或任务要求质量检查时使用；只因具体修复或正式复核要求追加轮次。 | `CritiqueLog` |
+
+## 兼容旧名称
+
+| 旧名称 | 当前主卡 | 对应内容 |
+|---|---|---|
+| `data-management-plan` | `study-designer` | 数据管理计划 |
+| `prereg-writer` | `study-designer` | 预注册撰写 |
+| `credit-taxonomy-helper` | `submission-packager` | CRediT贡献声明 |
 
 ## 学科指导
 

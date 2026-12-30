@@ -192,7 +192,7 @@ handoff token and does not grant tool access. Automatic cross-Host task claims a
 simultaneous canonical writes remain a separate capability.
 
 An existing configured, authorized external Agent tool may return the same
-result envelope. The bounded Codex transport below is available when its CLI and
+result envelope. The bounded transports below are available when their CLI and
 Host execution tools are present; it grants no new cross-Host claim authority. Manual
 transfer without a tool-returned execution ID remains trace-only, not a fabricated
 `external-agent` receipt.
@@ -243,14 +243,13 @@ unavailable. Never manufacture a session identity from plain text.
    optional submission. Only the coordinator's authenticated MCP reads establish
    project evidence; external output cannot advance the checkpoint or approve apply.
 
-| Selection | Prepared transport | Permission boundary |
-|---|---|---|
-| `codex` | `codex exec --json --ephemeral` | Existing read-only sandbox |
-| `claude` | `claude --print --output-format json` | Built-in tools and MCP disabled for the supplied-snapshot proposal; no session persistence |
-| `deepseek` | `dsh --profile headless --json -` | Per-process `DSH_PERMISSION_MODE=read-only`; requires the configured headless profile |
-| `antigravity` | `agy --input-format stream-json --output-format stream-json` | One user message, plan mode and disabled slash-command expansion |
+Use the exact prepared command. Check the adapter's permissions before dispatch.
+Codex needs its read-only sandbox and ephemeral session. Claude needs built-in
+tools, MCP and session persistence disabled. DeepSeek requires per-process
+`DSH_PERMISSION_MODE=read-only`. Antigravity uses one user message in plan mode
+with slash-command expansion disabled.
 
-These flags and instructions are not complete isolation from configured hooks,
+These restrictions do not guarantee isolation from configured hooks,
 MCP tools or Host policy. Do not infer permission from configuration or transport
 availability. Keep all external proposals read-only; project writes remain in the
 existing reviewed preview/approval flow.
