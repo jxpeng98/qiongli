@@ -34,9 +34,16 @@ You can still invoke the other 18 shortcuts manually, including
 The main Skill can use their workflows directly for a natural-language request.
 The [internal index](/reference/skills) groups tasks into 20 research scenarios.
 The selected card points to specific methods when further detail is needed.
-All 82 names resolve in full packages. Focused packages keep aliases that carry
-subject-specific checks. Claude uses the same guidance
+All 82 names resolve in complete packages. Claude uses the same guidance
 through its main Skill. The independent `no-qiongli` entry is for reply-only requests.
+
+Each focused subject package stands alone. Start with one of the 20 shared
+cards. Use the profiles and reviewer checks listed in its `SKILL.md` only when
+relevant. Only aliases carrying local checks are included. For example, the
+economics-accounting bridge check compares identification and measurement
+against the same claim, sample and reporting window. When borrowing a method
+from an absent profile, disclose that limit and use its field in
+`references/discipline-guidance.md`. Keep the project's subject unchanged.
 
 For example, to code an existing measure, read C3 in `references/methods/variables.md`.
 For preregistration, go directly to C5 in the study design stage guide.
@@ -56,7 +63,7 @@ for a reviewer response. Shared forms keep separate project files such as
 | Reporting checklist or PRISMA flow | G1 or G2 in `reporting-checklist.md` |
 | Submission files, author declarations or reviewer responses | `submission-checklist.md`, `disclosures.md` or `revision.md` |
 
-Desktop core also groups some templates in `templates/sets/`. Use the Template
+The Desktop core and focused subject packages group selected templates in `templates/sets/`. Use the Template
 index in `skills-core.md` to find the named heading and end marker, then select
 the relevant section within them.
 

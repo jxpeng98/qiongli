@@ -155,6 +155,8 @@ class SubjectMaterializerTests(unittest.TestCase):
             root = Path(tmp_dir)
             workflow = root / "qiongli-workflow"
             (workflow / "skills" / "I_code").mkdir(parents=True)
+            (workflow / "references").mkdir()
+            (workflow / "references/workflow-contract.md").write_text("# Contract\n", encoding="utf-8")
             (workflow / "VERSION").write_text("v9.9.9\n", encoding="utf-8")
             (workflow / "SKILL.md").write_text("---\nname: qiongli\n---\n", encoding="utf-8")
             (workflow / "skills-core.md").write_text("# Core\n", encoding="utf-8")
@@ -764,6 +766,7 @@ class SubjectMaterializerTests(unittest.TestCase):
             registry_ids = {entry["id"] for entry in registry["skills"]}
             self.assertIn("econ-identification-auditor", registry_ids)
             self.assertIn("accounting-measurement-auditor", registry_ids)
+            self.assertIn("economics-accounting-bridge-auditor", registry_ids)
             self.assertNotIn("econ-replication-package-auditor", registry_ids)
 
             self.assertTrue((out / "skills" / "C_design" / "econ-identification-auditor.md").exists())
@@ -826,6 +829,80 @@ class SubjectMaterializerTests(unittest.TestCase):
                                      (REPO_ROOT / "content/templates" / name).read_bytes())
                 self.assertFalse((out / "templates/CLAUDE.project.md").exists())
                 self.assertFalse((out / "templates/context-manifest.json").exists())
+
+    def test_focused_routes_and_configs_resolve_with_only_selected_subjects(self) -> None:
+        content = REPO_ROOT / "content"
+        catalog = yaml.safe_load((content / "subjects/catalog.yaml").read_text())["subjects"]
+        shared = yaml.safe_load((content / "standards/mcp-agent-capability-map.yaml").read_text())
+        canonical = {s["id"] for s in yaml.safe_load((content / "skills/registry.yaml").read_text())["skills"]
+                     if s["canonical"]}
+        for subject, spec in catalog.items():
+            if subject == "core":
+                continue
+            for flavor in ("desktop", "full"):
+                with self.subTest(subject=subject, flavor=flavor), tempfile.TemporaryDirectory() as tmp:
+                    out = Path(tmp) / "qiongli"
+                    materialize_subject_package(MaterializeOptions(
+                        source=REPO_ROOT, out=out, subject=subject, coverage="focused", flavor=flavor,
+                    ))
+                    self.assertEqual(audit_package_resource_links(out), [])
+                    entry = (out / "SKILL.md").read_text()
+                    self.assertIn("## Reply only comes first", entry)
+                    self.assertNotIn("active_subject: auto", entry)
+                    self.assertIn("references/discipline-guidance.md", entry)
+                    profiles = {p.stem for p in (out / "skills/domain-profiles").glob("*.yaml")}
+                    self.assertEqual(profiles, set(spec["domain_profiles"]))
+                    for profile in profiles:
+                        self.assertIn(f"`skills/domain-profiles/{profile}.yaml`", entry)
+                    cards = yaml.safe_load((out / "skills/registry.yaml").read_text())["skills"]
+                    ids = {card["id"] for card in cards}
+                    checks = {item["skill"] for item in spec["skill_overrides"]}
+                    self.assertEqual(ids, canonical | checks | set(spec["subject_specific_skill_refs"]))
+                    for card in cards:
+                        self.assertTrue((out / card["file"]).is_file(), card["file"])
+                        self.assertTrue(set(card["depends_on"]) <= ids, card["id"])
+                        if card["id"] in spec["subject_specific_skill_refs"]:
+                            self.assertIn(card["file"], entry)
+                        if "alias_of" in card:
+                            self.assertIn(card["alias_of"], canonical)
+                    optional = set()
+                    for guide in (out / "references").rglob("*.md"):
+                        optional.update(re.findall(r"Optional subject check · `skills/[^/]+/([\w-]+)\.md`",
+                                                   guide.read_text()))
+                    self.assertEqual(optional, checks - canonical)
+                    config = yaml.safe_load((out / "standards/subject-refinement-contract.yaml").read_text())
+                    for key in ("overlays", "subject_skills", "method_lenses"):
+                        self.assertEqual(config[key], {})
+                    index = (out / "standards/mcp-agent-capability-map.yaml").read_text()
+                    capabilities = yaml.safe_load(index)
+                    self.assertEqual(capabilities["task_skill_mapping"], shared["task_skill_mapping"])
+                    self.assertEqual(set(capabilities["skill_registry"]), canonical | checks)
+                    self.assertEqual(capabilities["skill_catalog"], {
+                        name: shared["skill_catalog"][name] for name in canonical | checks
+                    })
+                    for item in re.findall(r'"((?:skills|roles|templates)/[^"]+)"', index):
+                        self.assertTrue((out / item).is_file(), item)
+                    if flavor == "desktop":
+                        self.assertIn("## Template index", (out / "skills-core.md").read_text())
+                        self.assertLessEqual(sum(p.is_file() for p in out.rglob("*")), 180)
+                    else:
+                        for name in spec["template_refs"]:
+                            self.assertTrue((out / "templates" / name).is_file(), name)
+
+    def test_focused_projection_rejects_missing_required_resources(self) -> None:
+        assemble = distribution.assemble_subject
+        for resource in ("skills/Z_cross_cutting/self-critique.md", "skills/domain-profiles/business-management.yaml"):
+            with self.subTest(resource=resource), tempfile.TemporaryDirectory() as tmp:
+                def omit_required_file(options):
+                    assemble(options)
+                    (options.out / resource).unlink()
+
+                with patch.object(distribution, "assemble_subject", omit_required_file):
+                    with self.assertRaisesRegex(SubjectMaterializationError, re.escape(resource)):
+                        materialize_subject_package(MaterializeOptions(
+                            source=REPO_ROOT, out=Path(tmp) / "out", subject="business",
+                            coverage="focused", flavor="desktop",
+                        ))
 
     def test_focused_template_links_do_not_allow_untrusted_sources(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -178,13 +178,13 @@ Before skill-only execution, check the current project root for:
 - `.qiongli/local_guidance.md`
 - `.qiongli/guidance.d/*.md`
 
-If `.qiongli/guidance_manifest.yaml` is missing, use implicit `active_subject: auto`: start from core guidance and infer any temporary subject or method lens from the current task. When the manifest exists, treat `active_subject`, `secondary_subjects`, `venue_profiles`, `method_lenses`, and `strictness` as project-local context only.
+If `.qiongli/guidance_manifest.yaml` is missing and adaptive refinement is enabled, use implicit `active_subject: auto`: start from core guidance and infer any temporary subject or method lens from the current task. When the manifest exists, treat `active_subject`, `secondary_subjects`, `venue_profiles`, `method_lenses`, and `strictness` as project-local context only.
 
 Load concise project rules when present, cite the loaded paths in the working notes, and apply them only where they do not conflict with Qiongli contracts. Project-local guidance must never override canonical workflow contracts, required outputs, evidence gates, quality gates, MCP evidence requirements, safety constraints, or the task packet. If local guidance conflicts with any required output or gate, follow the canonical requirement and record the conflict.
 
 ### Runtime Subject Refinement
 
-Qiongli installs as an adaptive core workflow. Start from `active_subject: auto`
+In a focused subject package, skip automatic refinement and use Subject Domain Packs below. In the adaptive core start from `active_subject: auto`
 unless `.qiongli/guidance_manifest.yaml` says otherwise. During a task, infer
 whether the request needs core-only guidance, a borrowed method lens, a suggested
 subject, a confirmed subject, or a locked subject.
@@ -202,7 +202,9 @@ changes only through project-local guidance proposals or an explicit
 
 ### Subject Domain Packs
 
-When Qiongli is installed through the CLI with a subject package, treat the subject-installed domain profile as the specialization layer for the canonical workflow. If `SUBJECT_MANIFEST.json` names `economics`, load `skills/domain-profiles/economics.yaml`; if it names `finance`, load `skills/domain-profiles/finance.yaml`. If project guidance is `active_subject: auto`, infer a temporary economics or finance domain from the task context, then apply the same profile rules.
+Check the installed subject in `SUBJECT_MANIFEST.json` and the available profiles in `skills/domain-profiles/`. Business uses `business-management`. Economics-accounting pairs `economics` for identification with `accounting` for measurement. Other focused subjects use their own ID. Read only a present profile relevant to the decision.
+
+If a neighboring profile is absent, disclose the gap and use the matching section in `references/discipline-guidance.md` within the current design. Borrowing a method leaves a locked subject intact. Apply automatic refinement only when enabled in the manifest.
 
 Domain profiles refine canonical contracts; they do not replace them. For each matched method, apply `canonical_references` as method anchors, `gate_relevance` as Q1-Q4 routing hints, `diagnostic_artifacts` as required local evidence, and `failure_triggers` as blocker language for unsupported claims.
 

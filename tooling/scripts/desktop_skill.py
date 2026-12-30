@@ -38,6 +38,11 @@ def include_linked_templates(root: Path, source: Path) -> None:
     """Complete a focused package from literal form links, never from arbitrary paths."""
     missing = {link.target for link in audit_package_resource_links(root)
                if link.target.startswith("templates/")}
+    capability_map = root / "standards/mcp-agent-capability-map.yaml"
+    if capability_map.is_file():
+        for target in re.findall(r'"(templates/[^"\n]+)"', capability_map.read_text(encoding="utf-8")):
+            if not (root / target).is_file():
+                missing.add(target)
     for target in sorted(missing):
         if not re.fullmatch(r"templates/[a-z0-9-]+\.(?:md|csv|json)", target):
             raise ValueError(f"Invalid focused template link: {target}")
@@ -99,33 +104,9 @@ def compact_core_desktop(root: Path, source_skills: Path) -> None:
 
     destinations = _group_templates(root)
     with core.open("a", encoding="utf-8") as out:
-        out.write("\n" + "\n\n".join(routes) + "\n\n## Template index\n\n")
-        for target in sorted(set(destinations.values())):
-            names = [name for name, path in destinations.items() if path == target]
-            out.write(f"- `{target}` · {', '.join(names)}\n")
-
-    def card_link(match: re.Match) -> str:
-        if match[1] not in sections:
-            return match[0]  # Allow the resource audit to flag unknown links.
-        return f"`skills-core.md` (§ {sections[match[1]]})"
-
-    def template_link(match: re.Match) -> str:
-        name = match[2]
-        if name not in destinations:
-            return match[0]
-        return f"`{destinations[name]}` (Template {name})"
-
-    for path in root.rglob("*.md"):
-        if "templates" in path.relative_to(root).parts:
-            continue  # Preserve the exact contents of reusable templates.
-        text = path.read_text(encoding="utf-8")
-        # Locked subject overrides are absent from the generic Desktop package.
-        updated = re.sub(r"(?m)^Optional subject check · `skills/.*\n\n", "", text)
-        updated = CARD.sub(card_link, updated)
-        updated = TEMPLATE.sub(template_link, updated)
-        if updated != text:
-            path.write_text(updated, encoding="utf-8")
-
+        out.write("\n" + "\n\n".join(routes) + "\n")
+    _template_index(core, destinations)
+    _project_links(root, sections, destinations)
     entry = root / "SKILL.md"
     instructions = entry.read_text(encoding="utf-8").replace(
         "Use `skills/registry.yaml` as the active skill list for this subject package.",
@@ -142,3 +123,143 @@ def compact_core_desktop(root: Path, source_skills: Path) -> None:
     missing = audit_package_resource_links(root)
     if missing:
         raise ValueError(f"Unresolved Desktop resource: {missing[0]}")
+
+
+def _template_index(core: Path, destinations: dict[str, str]) -> None:
+    with core.open("a", encoding="utf-8") as out:
+        out.write("\n## Template index\n\n")
+        for target in sorted(set(destinations.values())):
+            names = [name for name, path in destinations.items() if path == target]
+            out.write(f"- `{target}` · {', '.join(names)}\n")
+
+
+def _project_links(root: Path, sections: dict[str, str], destinations: dict[str, str]) -> None:
+    def card_link(match: re.Match) -> str:
+        if match[1] not in sections:
+            return match[0]  # Allow the resource audit to flag unknown links.
+        return f"`skills-core.md` (§ {sections[match[1]]})"
+
+    def template_link(match: re.Match) -> str:
+        name = match[2]
+        if name not in destinations:
+            return match[0]
+        return f"`{destinations[name]}` (Template {name})"
+
+    for path in root.rglob("*.md"):
+        if "templates" in path.relative_to(root).parts:
+            continue  # Preserve the exact contents of reusable templates.
+        text = path.read_text(encoding="utf-8")
+        # An explicit optional check is applicable only with its local overlay.
+        updated = re.sub(
+            r"(?m)^Optional subject check · `(skills/[A-Z]_[a-z_]+/[a-z0-9-]+\.md)` .*\n\n",
+            lambda m: m[0] if (root / m[1]).is_file() else "",
+            text,
+        )
+        updated = CARD.sub(card_link, updated)
+        updated = TEMPLATE.sub(template_link, updated)
+        if updated != text:
+            path.write_text(updated, encoding="utf-8")
+
+
+def _focus_standards(root: Path) -> None:
+    """Project the bundled indexes without requiring PyYAML in the ZIP fallback."""
+    # Only the two skill inventories are package-specific. Keep task wiring,
+    # output paths and boundary notes (including historical subflows) intact.
+    path = root / "standards/mcp-agent-capability-map.yaml"
+    if path.exists():
+        text = path.read_text(encoding="utf-8")
+        start = text.index("\nskill_registry:\n")
+        end = text.index("\nskill_boundary_notes:\n", start)
+        catalog = text[text.index("\nskill_catalog:\n", start):end]
+        records = re.split(r"(?m)(?=^  [a-z0-9-]+:$)", catalog)[1:]
+        selected = {}
+        for record in records:
+            name = record.split(":", 1)[0].strip()
+            link = re.search(r'^    file: "(skills/[A-Z]_[a-z_]+/[a-z0-9-]+\.md)"$', record, re.M)
+            if not link or Path(link[1]).stem != name:
+                raise ValueError(f"Invalid capability card: {name}")
+            if (root / link[1]).is_file():
+                selected[name] = record.rstrip()
+        summary = (root / "skills-summary.md").read_text(encoding="utf-8")
+        for relative, name in CARD.findall(summary):
+            if name not in selected:
+                raise ValueError(f"Missing focused scenario: {relative}")
+        inventory = "".join(f'  - "{name}"\n' for name in selected)
+        entries = "\n".join(selected.values())
+        path.write_text(text[:start] + f"\nskill_registry:\n{inventory}\nskill_catalog:\n{entries}\n"
+                        + text[end:], encoding="utf-8")
+
+    # The focused manifest disables adaptive loading. Its runtime asset
+    # directories are absent. Retain the decision and persistence rules.
+    contract = root / "standards/subject-refinement-contract.yaml"
+    if contract.exists():
+        text = contract.read_text(encoding="utf-8")
+        for key in ("overlays", "subject_skills", "method_lenses"):
+            text = re.sub(rf"(?m)^{key}:\n(?:  .*\n)+", key + ": {}\n", text)
+        contract.write_text(text, encoding="utf-8")
+
+
+def _focus_entry(root: Path, workflow: Path) -> None:
+    entry = root / "SKILL.md"
+    text = entry.read_text(encoding="utf-8")
+    # The frozen assembler assumes automatic subject refinement and a 1.x
+    # provider setup. Neither is available in a standalone focused package.
+    text = re.sub(r"(?ms)^## Runtime Subject Refinement\n.*?(?=^## |\Z)", "", text)
+    if not (root / "references/discipline-guidance.md").is_file():
+        entry.write_text(text, encoding="utf-8")
+        return
+
+    core = (workflow / "SKILL.md").read_text(encoding="utf-8")
+    principles = core[core.index("## Reply only comes first"):core.index("## Goals and evidence")]
+    persistence = core[core.index("## Tools and persistence"):core.index("On continuation reuse")]
+    header = text.split("\n## ", 1)[0]
+    mapping = re.search(r"(?ms)^## [^\n]+ Workflow Map\n.*?(?=^## |\Z)", text)
+    if not mapping:
+        raise ValueError("Missing focused workflow map")
+    profiles = sorted((root / "skills/domain-profiles").glob("*.yaml"))
+    auditors = sorted((root / "skills").glob("*/*-auditor.md"))
+    checks = [p for p in auditors if p.stem != "reproducibility-auditor"]
+    routes = [
+        header.rstrip(), "",
+        principles.rstrip(), "",
+        "## Route by intent", "",
+        "Select one outcome in `skills-summary.md` and the method needed for the open question. "
+        "For an explicit shortcut use `workflows/<command-name>.md`. For formal tasks read the "
+        "matching row in `references/task-routes.md` and preserve the outputs and gates in "
+        "`references/workflow-contract.md`.",
+        "",
+        "Use only the relevant local profile or reviewer check for the selected card.", "",
+        *(f"- `{p.relative_to(root).as_posix()}`" for p in profiles + checks),
+        "",
+        "Keep the project subject fixed when borrowing a method. If a neighboring profile is "
+        "absent, say so and consult only its field in `references/discipline-guidance.md`. "
+        "For profile selection see Subject Domain Packs in `references/platform-routing.md`.",
+    ]
+    if (root / "templates/sets").is_dir():
+        routes.extend(["", "Find grouped forms in the Template index in `skills-core.md`. "
+                       "Read the named section and keep the requested project output path."])
+    routes.extend([
+        "", mapping[0].strip(), "",
+        persistence.rstrip(), "",
+        "This package alone cannot search OpenAlex, Semantic Scholar, Crossref, PubMed, and arXiv. "
+        "Do not use `qiongli_collect_evidence` to judge built-in literature provider configuration. "
+        "Platform-native search alone is `native_only`, not `provider_connected`. "
+        "Use `strategy_only` if no provider MCP/MCPB and no platform-native search is available. "
+        "Work from supplied sources or draft a strategy and do not claim review-grade external "
+        "provider or native-search coverage.",
+    ])
+    entry.write_text("\n".join(routes) + "\n", encoding="utf-8")
+
+
+def focus_subject(root: Path, workflow: Path, source_templates: Path, *, desktop: bool) -> None:
+    """Finish a staged focused subject without importing another subject's assets."""
+    _focus_standards(root)
+    include_linked_templates(root, source_templates)
+    destinations = _group_templates(root) if desktop else {}
+    if destinations:
+        _template_index(root / "skills-core.md", destinations)
+    _focus_entry(root, workflow)
+    _project_links(root, {}, destinations)
+    missing = audit_package_resource_links(root)
+    if missing:
+        raise ValueError(f"Unresolved focused resource: {missing[0]}")

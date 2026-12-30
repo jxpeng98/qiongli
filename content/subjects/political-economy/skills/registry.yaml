@@ -13,7 +13,7 @@ skills:
     inputs: [DesignSpec, LiteratureMap, Manuscript]
     outputs: [PoliticalEconomyMechanismAudit]
     tags: [political-economy, political-mechanism, institution, policy, distributional-conflict]
-    depends_on: [study-designer, theory-mapper, contribution-crafter, manuscript-architect]
+    depends_on: [study-designer, question-refiner, manuscript-architect]
     compatible_models: [codex, claude, gpt]
     tooling_requirements: [filesystem]
     domain_aware: true

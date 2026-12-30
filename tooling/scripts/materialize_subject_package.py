@@ -21,6 +21,7 @@ from qiongli.subject_materializer import (  # noqa: E402
 from tooling.scripts.desktop_skill import (  # noqa: E402
     check_desktop_budget,
     compact_core_desktop,
+    focus_subject,
     include_linked_templates,
 )
 
@@ -33,7 +34,8 @@ def materialize_subject_package(options: MaterializeOptions) -> None:
     try:
         if options.coverage == "focused" and options.subject != "core":
             bundled = layout.workflow / "templates"
-            include_linked_templates(root, bundled if bundled.is_dir() else layout.templates)
+            focus_subject(root, layout.workflow, bundled if bundled.is_dir() else layout.templates,
+                          desktop=options.flavor == "desktop")
         if options.flavor == "desktop":
             if options.subject == "core":
                 compact_core_desktop(root, layout.skills)

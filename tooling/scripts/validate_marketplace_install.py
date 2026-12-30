@@ -316,7 +316,8 @@ def _assert_economics_accounting_desktop_package(skill_root: Path) -> None:
         ["core", "economics", "accounting", "economics-accounting"],
     )
     registry_ids = _load_registry_ids(skill_root)
-    for expected in ("econ-identification-auditor", "accounting-measurement-auditor", "stats-engine"):
+    for expected in ("econ-identification-auditor", "accounting-measurement-auditor",
+                     "economics-accounting-bridge-auditor", "stats-engine"):
         if expected not in registry_ids:
             raise ValueError(f"economics-accounting registry missing selected skill: {expected}")
     for excluded in ("biomedical", "beamer-builder", "ai-fingerprint-scanner"):
@@ -340,6 +341,8 @@ def _assert_economics_accounting_desktop_package(skill_root: Path) -> None:
         raise ValueError(f"economics-accounting package venue profiles mismatch: {venue_profiles}")
 
     manuscript = (skill_root / "skills" / "F_writing" / "manuscript-architect.md").read_text(encoding="utf-8")
+    _assert_file(skill_root / "skills/H_submission/economics-accounting-bridge-auditor.md",
+                 "joint identification and measurement check")
     if "## Economics and Accounting Overlay" not in manuscript:
         raise ValueError("economics-accounting manuscript-architect missing composite overlay")
 

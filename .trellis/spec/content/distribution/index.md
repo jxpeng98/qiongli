@@ -66,20 +66,30 @@ Keep related forms under `content/templates/` with separately selectable
 task or output headings. The card selects the scenario, the guide owns the
 decision, and the form records the fields. The workflow contract still owns
 the individual output paths. Preserve machine-readable headers, status fields,
-packet filenames and direct paths in the capability map and subject catalog.
-Focused distributions also include the top-level forms linked by shipped
-guidance. Only resolve literal Markdown, CSV and JSON template names from
-the template directory. Reject missing sources, traversal and symlink copies.
+packet filenames and direct paths used by the capability map. The subject
+catalog selects source forms before Desktop grouping. Focused distributions
+also include the top-level forms linked by shipped guidance and capabilities.
+Only resolve literal Markdown, CSV and JSON template names from the template
+directory. Reject missing sources, traversal and symlink copies.
 
 For Desktop/Web, build via `scripts/materialize_subject_package.py` or the
 standalone ZIP builder. The frozen Python assembler produces intermediate files.
-Only the core Desktop projection groups explicitly listed prose templates into
+Both core and focused Desktop packages group explicitly listed prose forms into
 `templates/sets/`. Preserve each template verbatim between its named heading
 and end marker. Retain direct paths for machine consumers, paper reading and
-agent packets. The package index takes its routes from each active card's
-`When to Use` section. Omit optional subject checks marked `Optional subject check ·`
-in the generic core only. Fail on missing resources or more than 180 files.
-Keep source forms at their original relative paths in full packages.
+agent packets. Core Desktop takes routes from each card's `When to Use`.
+Focused packages carry all 20 active cards, local checks, and only the
+selected profiles. Keep `Optional subject check ·` links only where the
+corresponding overlay is installed. Fail on unresolved required links or
+more than 180 Desktop files. Full packages retain the source form paths.
+
+Build focused packages through the distribution wrapper for both flavors and
+the npm and Python payloads. Keep the no-PyYAML Desktop build aligned.
+The local capability index lists installed shared cards. Preserve every
+task mapping and the selected typed outputs. The subject registry owns
+specialist audits and their dependencies. The economics-accounting bridge
+uses both component audits. Omit adaptive asset pointers when the focused
+manifest disables refinement. Keep the runtime source contracts unchanged.
 
 Keep historical IDs and paths as thin `alias_of` references with their typed
 outputs and no independent route. Each subject that ships an alias must include

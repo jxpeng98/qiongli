@@ -166,7 +166,9 @@ builder._copy_claude_desktop_skill(Path.cwd(), Path(sys.argv[1]), "core")
     def test_focused_desktop_fallback_matches_catalog_cards_and_templates(self) -> None:
         def payload(root):
             return {p.relative_to(root): p.read_bytes()
-                    for p in [*(root / "templates").rglob("*"), *(root / "skills").rglob("*.md")]
+                    for p in [*(root / "templates").rglob("*"), *(root / "skills").rglob("*.md"),
+                              *(root / "standards").glob("*.yaml"), *(root / "venue-profiles").glob("*.yaml"),
+                              *(root / "skills/domain-profiles").glob("*.yaml")]
                     if p.is_file()}
 
         module = self.build_module

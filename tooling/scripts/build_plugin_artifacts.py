@@ -23,7 +23,8 @@ from tooling.scripts.release_version import parse_release_version
 from tooling.scripts.desktop_skill import (
     check_desktop_budget,
     compact_core_desktop,
-    include_linked_templates,
+    CARD,
+    focus_subject,
 )
 from tooling.scripts.build_lite_mcp import (
     build_current_platform,
@@ -69,22 +70,20 @@ FALLBACK_SUBJECT_LAYERS = {
     "accounting": ["core", "accounting"],
     "economics-accounting": ["core", "economics", "accounting", "economics-accounting"],
     "finance": ["core", "finance"],
+    "political-economy": ["core", "political-economy"],
+    "geoeconomics": ["core", "geoeconomics"],
 }
 # Keep the dependency-free fallback aligned with the focused catalog. Tests
 # compare the selected IDs and template bytes with the normal assembler.
-FOCUSED_SKILLS = (
-    "question-refiner", "academic-searcher", "paper-extractor", "citation-formatter",
-    "study-designer", "stats-engine", "evidence-synthesizer", "manuscript-architect",
-    "reporting-checker", "submission-packager", "peer-review-simulation",
-    "code-builder", "reproducibility-auditor", "final-proofreader",
-)
 SUBJECT_SKILLS = {
     "business": ("business-journal-positioning-auditor",),
-    "economics": ("robustness-planner", "analysis-interpreter",
-                  "econ-identification-auditor", "econ-replication-package-auditor"),
-    "accounting": ("variable-constructor", "accounting-measurement-auditor"),
-    "economics-accounting": ("econ-identification-auditor", "accounting-measurement-auditor"),
+    "economics": ("econ-identification-auditor", "econ-replication-package-auditor"),
+    "accounting": ("accounting-measurement-auditor",),
+    "economics-accounting": ("econ-identification-auditor", "accounting-measurement-auditor",
+                             "economics-accounting-bridge-auditor"),
     "finance": ("finance-identification-risk-auditor",),
+    "political-economy": ("political-economy-mechanism-auditor",),
+    "geoeconomics": ("geoeconomic-statecraft-auditor",),
 }
 FOCUSED_TEMPLATES = (
     "paper-note.md",
@@ -568,6 +567,7 @@ def _copy_claude_desktop_skill_without_pyyaml(
                 "coverage": "focused",
                 "flavor": "desktop",
                 "layers": FALLBACK_SUBJECT_LAYERS[subject],
+                **({"adaptive_subject_refinement": {"enabled": False}} if subject != "core" else {}),
             },
             indent=2,
             sort_keys=True,
@@ -589,76 +589,26 @@ def _copy_claude_desktop_skill_without_pyyaml(
         compact_core_desktop(skill_dest, source / "skills")
         return
 
-    if subject == "business":
-        _write_fallback_skill_md(
-            skill_dest,
-            "Qiongli Business",
-            "Business-focused management, strategy, organization, marketing, and operations workflow for doctoral-level journal manuscripts.",
-            skill_name=skill_name,
-        )
-    elif subject == "economics-accounting":
-        _write_fallback_skill_md(
-            skill_dest,
-            "Qiongli Economics + Accounting",
-            "Cross-disciplinary economics and accounting workflow for archival, causal, and reporting-setting research.",
-            skill_name=skill_name,
-        )
-    elif subject == "finance":
-        _write_fallback_skill_md(
-            skill_dest,
-            "Qiongli Finance",
-            "Finance-focused corporate finance, asset pricing, market microstructure, and risk workflow for doctoral-level journal manuscripts.",
-            skill_name=skill_name,
-        )
-    elif subject == "accounting":
-        _write_fallback_skill_md(
-            skill_dest,
-            "Qiongli Accounting",
-            "Accounting-focused archival, disclosure, audit, and measurement workflow.",
-            skill_name=skill_name,
-        )
-    else:
-        _write_fallback_skill_md(
-            skill_dest,
-            "Qiongli Economics",
-            "Economics-focused empirical, theory, and reproducibility workflow.",
-            skill_name=skill_name,
-        )
+    _write_fallback_skill_md(skill_dest, *_subject_definitions(root)[subject], skill_name=skill_name)
     for rel in (*FOCUSED_TEMPLATES, *CODE_TEMPLATES.get(subject, ()), *AGENT_PACKET_TEMPLATES):
         _copy_path(source / "templates" / rel, skill_dest / "templates" / rel)
-    if subject in {"economics", "economics-accounting"}:
-        _copy_path(source / "skills" / "domain-profiles" / "economics.yaml", skill_dest / "skills" / "domain-profiles" / "economics.yaml")
-    if subject == "business":
-        _copy_path(root / "skills" / "domain-profiles" / "business-management.yaml", skill_dest / "skills" / "domain-profiles" / "business-management.yaml")
-        for venue in ("academy-of-management-journal", "organization-science", "strategic-management-journal"):
-            _copy_path(root / "subjects" / "business" / "venue-profiles" / f"{venue}.yaml", skill_dest / "venue-profiles" / f"{venue}.yaml")
-    if subject == "finance":
-        _copy_path(root / "skills" / "domain-profiles" / "finance.yaml", skill_dest / "skills" / "domain-profiles" / "finance.yaml")
-        for venue in ("journal-of-finance", "review-of-financial-studies", "journal-of-financial-economics"):
-            _copy_path(root / "subjects" / "finance" / "venue-profiles" / f"{venue}.yaml", skill_dest / "venue-profiles" / f"{venue}.yaml")
-    if subject == "accounting":
-        _copy_path(root / "skills" / "domain-profiles" / "accounting.yaml", skill_dest / "skills" / "domain-profiles" / "accounting.yaml")
-        for venue in ("accounting-review", "journal-of-accounting-research", "review-of-accounting-studies"):
-            _copy_path(
-                root / "subjects" / "accounting" / "venue-profiles" / f"{venue}.yaml",
-                skill_dest / "venue-profiles" / f"{venue}.yaml",
-            )
-    if subject == "economics-accounting":
-        _copy_path(root / "skills" / "domain-profiles" / "accounting.yaml", skill_dest / "skills" / "domain-profiles" / "accounting.yaml")
-        for venue in ("aer", "qje", "restud"):
-            _copy_path(root / "subjects" / "economics" / "venue-profiles" / f"{venue}.yaml", skill_dest / "venue-profiles" / f"{venue}.yaml")
-        for venue in ("accounting-review", "journal-of-accounting-research", "review-of-accounting-studies"):
-            _copy_path(
-                root / "subjects" / "economics-accounting" / "venue-profiles" / f"{venue}.yaml",
-                skill_dest / "venue-profiles" / f"{venue}.yaml",
-            )
-    elif subject == "economics":
-        for venue in ("aer", "qje", "restud"):
-            _copy_path(root / "subjects" / "economics" / "venue-profiles" / f"{venue}.yaml", skill_dest / "venue-profiles" / f"{venue}.yaml")
+    profiles = {"business": ("business-management",), "economics-accounting": ("economics", "accounting")}
+    for profile in profiles.get(subject, (subject,)):
+        rel = Path("skills/domain-profiles") / f"{profile}.yaml"
+        _copy_path(root / rel, skill_dest / rel)
+    for layer in FALLBACK_SUBJECT_LAYERS[subject][1:]:
+        for venue in sorted((root / "subjects" / layer / "venue-profiles").glob("*.yaml")):
+            if subject == "economics-accounting" and layer == "economics" and venue.stem not in {"aer", "qje", "restud"}:
+                continue
+            _copy_path(venue, skill_dest / "venue-profiles" / venue.name)
 
     entries = _fallback_registry_entries(root)
     registry_lines = ["skills:"]
-    for skill_id in (*FOCUSED_SKILLS, *SUBJECT_SKILLS[subject]):
+    summary = (skill_dest / "skills-summary.md").read_text(encoding="utf-8")
+    scenarios = [name for _, name in CARD.findall(summary)]
+    overlays = root / "subjects" / subject / "overlays" / "skills"
+    checks = sorted(p.stem for p in overlays.glob("*.md") if p.stem not in scenarios)
+    for skill_id in (*scenarios, *checks, *SUBJECT_SKILLS[subject]):
         rel = entries[skill_id]
         registry_lines.extend([f"  - id: {skill_id}", f"    file: {rel}"])
         src = source / rel
@@ -671,10 +621,10 @@ def _copy_claude_desktop_skill_without_pyyaml(
                 raise ValueError(f"Expected one subject skill for {skill_id}")
             src = matches[0]
         text = src.read_text(encoding="utf-8")
-        overlay_path = root / "subjects" / subject / "overlays" / "skills" / f"{skill_id}.md"
+        overlay_path = overlays / f"{skill_id}.md"
         if overlay_path.is_file():
             overlay = overlay_path.read_text(encoding="utf-8")
-            if skill_id == "stats-engine":
+            if skill_id == "stats-engine" and "## Quality Bar" in overlay:
                 for section in ("Quality Bar", "Common Pitfalls"):
                     text = _replace_markdown_section(text, overlay, section)
             else:
@@ -685,7 +635,7 @@ def _copy_claude_desktop_skill_without_pyyaml(
     registry_path = skill_dest / "skills" / "registry.yaml"
     registry_path.parent.mkdir(parents=True, exist_ok=True)
     registry_path.write_text("\n".join(registry_lines) + "\n", encoding="utf-8")
-    include_linked_templates(skill_dest, source / "templates")
+    focus_subject(skill_dest, source, source / "templates", desktop=True)
 
 
 def _write_fallback_skill_md(
@@ -775,6 +725,8 @@ def _subject_definitions(root: Path) -> dict[str, tuple[str, str]]:
     if validate_subject_catalog is None:
         return {
             "core": ("Qiongli Core", "General-purpose Qiongli academic workflow."),
+            "political-economy": ("Qiongli Political Economy", "Political institutions, actors and policy outcomes."),
+            "geoeconomics": ("Qiongli Geoeconomics", "Economic statecraft, supply chains and strategic competition."),
             "business": (
                 "Qiongli Business",
                 "Business-focused management, strategy, organization, marketing, and operations workflow for doctoral-level journal manuscripts.",

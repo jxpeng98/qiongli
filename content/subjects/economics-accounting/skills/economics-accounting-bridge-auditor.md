@@ -44,9 +44,9 @@ Prevent a bridge project from passing as either generic economics with accountin
 - `DesignSpec`: estimand, identifying variation, accounting construct, empirical proxy, fiscal timing, sample filters, source-item mapping, outcome window, and target venue.
 - `LiteratureMap`: economics identification standards, accounting disclosure/reporting/audit literatures, and adjacent capital-market or firm-outcome evidence.
 - `Manuscript`: introduction, theory, methods, results, robustness, contribution framing, and limitations when available.
-- `DomainProfile`: load `skills/domain-profiles/economics.yaml` when available and pair it with the active economics-accounting runtime manifest.
+- `DomainProfile`: pair `skills/domain-profiles/economics.yaml` for identification with `skills/domain-profiles/accounting.yaml` for measurement. Disclose any unavailable profile. Reuse existing identification and measurement findings for the same sample and period.
 
-If the estimand, accounting construct, or institutional disclosure/reporting setting is missing, write a blocked-check note under `RESEARCH/[topic]/context/gap_notes.md` and do not invent the bridge mechanism.
+If the estimand, accounting construct, or institutional disclosure/reporting setting is missing, report the blocked check. For a formal revision, propose it in `RESEARCH/[topic]/context/gap_notes.md` through the normal preview and approval process.
 
 ## Process
 

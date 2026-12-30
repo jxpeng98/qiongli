@@ -25,8 +25,12 @@ Codex 和 DeepSeek Harness（DSH）默认让模型从三个研究入口中选择
 
 其余 18 个快捷入口仍可在菜单中手动调用，例如 `$qiongli-lit-review` 和
 `$qiongli-stage-close`。主入口按需调用这些工作流和 [20 个研究场景](/zh/reference/skills)。
-每张主卡只在需要时指向具体方法。完整包保留全部 82 个名称，学科精简包仅保留带有学科专用检查的旧名称。
+每张主卡只在需要时指向具体方法。完整包保留全部 82 个名称。
 Claude 继续通过主入口使用同一套说明。`no-qiongli` 单独处理“仅回复”请求。
+
+7 个学科精简包均可独立使用。先选一张共用主卡，再按需查阅包内 `SKILL.md` 列出的学科配置和审查卡。
+旧名称只保留带有本学科检查的部分。例如，经会联合审查要核对因果识别和会计测量能否支持同一样本、同一报告期的同一主张。
+借用其他学科的方法时，若包内没有相应配置，应说明这一限制，按需读取 `references/discipline-guidance.md` 的对应小节，保留项目原有学科。
 
 例如，已有量表、只想确定变量如何编码时，读 `references/methods/variables.md`
 的 C3 小节即可。需要做预注册时，直接读研究设计阶段指南的 C5 小节。
@@ -45,7 +49,7 @@ Claude 继续通过主入口使用同一套说明。`no-qiongli` 单独处理“
 | 报告清单或 PRISMA 流程图 | `reporting-checklist.md` 的 G1 或 G2 |
 | 投稿文件、作者贡献与披露、返修信 | `submission-checklist.md`、`disclosures.md` 或 `revision.md` |
 
-Desktop 核心包另将部分模板合订在 `templates/sets/` 下。按 `skills-core.md`
+Desktop 核心包和学科精简包将部分模板合订在 `templates/sets/` 下。按 `skills-core.md`
 的 Template index 找到模板标题和结束标记，再取需要的小节。
 
 核对一句话是否得到原文支持时，只需读 `references/evidence-ledger-contract.md`

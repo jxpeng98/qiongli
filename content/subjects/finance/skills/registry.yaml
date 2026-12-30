@@ -13,7 +13,7 @@ skills:
     inputs: [DesignSpec, DataDictionary, AnalysisPlan]
     outputs: [FinanceIdentificationRiskAudit]
     tags: [finance, asset-pricing, corporate-finance, risk-adjusted, identification]
-    depends_on: [study-designer, robustness-planner, stats-engine, data-dictionary-builder]
+    depends_on: [study-designer, code-builder]
     compatible_models: [codex, claude, gpt]
     tooling_requirements: [filesystem]
     domain_aware: true
