@@ -3298,3 +3298,45 @@ preserving all 249 task states and dependencies and 46 accepted records.
 No live Host selection-rate or token savings measurement, installed configuration
 change, publication or new acceptance is claimed. The next program increment
 remains reviewed retrieval history in `retrieval_manifest.csv`.
+
+## December 30 — route research by outcome
+
+Source `e8d027d4` groups the 79 previously active cards into 20 scenarios.
+The three automatic research entries and manual shortcuts are unchanged.
+Full packages retain the same 82 paths and default outputs, with 62 compatibility
+names. All 76 task rows preserve their previous owner order after mapping and
+deduplication (207 required-skill entries became 162). Only the owner changed in
+49 steps across six pipelines. The 41 new method pages are individually reachable
+from the active cards. Existing stage guidance covers shared decisions.
+
+The selection index fell from 8,176 to 2,991 bytes. The 82 card files plus the
+new methods total 284,734 bytes against 560,287 for the previous cards. The
+whole tracked `content/` tree fell from 1,920,395 to 1,602,820 bytes. These are
+source measurements. Live selection rates and token consumption remain untested.
+
+Three read-only trials exercised variable coding, replying to a reviewer and
+bibliographic identity. The initial coding trial conflated missing values with
+exclusion. After clarifying the guide, a new ratio example kept zero, undefined
+and missing inputs separate and left selection and imputation open. The reviewer
+reply did not report an unrun sensitivity check. The bibliography trial preserved
+the preprint and journal keys pending version verification without a library write.
+
+The 176 focused tests and 48 native content tests passed. The 494-entry lock
+binds the packaged content to the source commit. The 2.x gate passed 6,474
+strict checks, seven route tests, 12 quality cases, capability validation, 93
+MCP/orchestration tests, the locked CLI build and 204 content/distribution
+tests. The projection check compares the indexes, registry, cards and methods
+byte for byte across the native exports, Marketplace and DSH npm. The existing
+`activation.rs` deprecation warning remains.
+
+Separately, 25 of 27 legacy subject materialization tests passed. All seven
+focused Desktop packages now contain 174–180 files. They retain old cards only
+for installed subject checks. Two core Desktop assertions still exceed the
+180-file upload budget. The frozen 1.x composer copied 199 files at `835053b9`
+and now copies 240 including the 41 new guides. That composer is outside the
+2.x change boundary. This is not a Desktop readiness claim.
+
+Only CLI-405 local progress changes. All 249 states and dependencies and 46
+accepted records remain unchanged. No installation, remote publication or new
+acceptance. The next program increment remains reviewed retrieval history in
+`retrieval_manifest.csv`.

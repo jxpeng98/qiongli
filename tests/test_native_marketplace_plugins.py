@@ -121,6 +121,19 @@ class NativeMarketplacePluginsTests(unittest.TestCase):
         plugins.build_plugins(self.source, market, version, COMMIT, self.binary, TARGET,
                               platforms=(*plugins.PLATFORMS, 'deepseek'))
 
+        # Entry-point parity alone cannot detect dropped guides in a nested directory.
+        guidance = {
+            plugins.skill_path(path): data for path, data in self.content.items()
+            if path in ('skills-summary.md', 'skills-core.md', 'skills/registry.yaml')
+            or path.startswith('workflow/references/methods/')
+            or (path.startswith('skills/') and path.endswith('.md'))
+        }
+        self.assertTrue(any('/references/methods/' in path for path in guidance))
+
+        def check_guidance(directory):
+            for relative, data in guidance.items():
+                self.assertEqual((directory / relative).read_bytes(), data, relative)
+
         def entries(directory):
             return {p.parent.name: p.read_bytes() for p in directory.glob('skills/*/SKILL.md')}
 
@@ -141,6 +154,7 @@ class NativeMarketplacePluginsTests(unittest.TestCase):
             plan.write_bytes(preview)
             subprocess.check_output([cli, 'app', 'apply', '--plan', plan, '--expected-plan-digest',
                                      json.loads(preview)['plan_digest_sha256'], '--approve-filesystem-write'], env=env)
+            check_guidance(exported)
             expected = entries(exported)
             adapter = self.content[f'distribution/host-{host}.md']
             shared = self.content['distribution/host-tool-availability.md']
@@ -148,6 +162,7 @@ class NativeMarketplacePluginsTests(unittest.TestCase):
             manifest(exported, f'.{host}-plugin/plugin.json')
             for platform in ([host, 'deepseek'] if host == 'codex' else [host]):
                 bundle = market / platform / 'plugins' / plugins.plugin_name(TARGET, version)
+                check_guidance(bundle)
                 self.assertEqual(entries(bundle), expected)
                 if platform != 'deepseek':
                     self.assertEqual(policies(bundle), policies(exported))
@@ -157,6 +172,8 @@ class NativeMarketplacePluginsTests(unittest.TestCase):
                 npm = plugins.deepseek_npm_files(self.metadata, self.content, version, BINARIES)
                 self.assertEqual({Path(p).parent.name: data for p, data in npm.items()
                                   if Path(p).match('skills/*/SKILL.md')}, expected)
+                for relative, data in guidance.items():
+                    self.assertEqual(npm[relative], data, relative)
                 plugins.verify_deepseek_npm(npm, version, COMMIT, BINARIES)
 
     def test_only_historical_content_can_omit_host_guidance(self):
