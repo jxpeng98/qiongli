@@ -3543,3 +3543,38 @@ The existing Rust deprecation warning in `activation.rs` remains.
 Local checks only. No live installation, upload, publication or change to
 acceptance. The next program increment remains reviewed retrieval history
 in `retrieval_manifest.csv`.
+
+## December 30 — consolidate formal research outputs and restore the fallback index
+
+CLI-405 local content `1e1afb56` retains 136 output requirements for 76 IDs
+at 118 distinct paths (105 files and 13 directories). The bilingual guides
+identify all 13 shared paths. Submission declarations share the checklist
+form. Diagnostics, threats and planned checks use one form with separate
+deliverables. CSV forms own deduplication and retrieval headers. The top-level
+forms fall from 57 to 55, excluding project setup and code. Source content
+shrinks by 5,362 bytes. The native lock pins 431 entries.
+
+Repository validator `36bff291` accepts repeated `--task-id`. A temporary
+project with all IDs in reverse order checked each path once, retaining
+each owner and removing 18 repeated path checks. Missing files and dummy
+literature evidence blocked. The populated fixture passed. An empty manuscript
+produced one strict warning naming all four owners. Read-only trials used
+the requested H1 statements and kept both C4 records linked by source ID.
+
+Fallback fix `ed5eab7e` projects the adaptive index from the subject catalog.
+With site packages disabled, all eight distinct builds matched regular file
+lists and manifests. Core matched the parsed eight-entry index. Fallback
+entry text and focused registry detail still differ. Nine regular ZIPs passed
+integrity, mapping, resource and file-budget checks, including the identical
+compatibility copy. Core has 158 files and 707,954 uncompressed bytes.
+The seven focused packages have 163–169 files and 4,115,121 bytes combined.
+
+Passed 144 targeted tests, 54 Desktop and routing tests and 48 native content
+tests. The 2.x gate passed 6,412 strict checks, 39 task tests, 12 academic
+cases, capability validation, 93 MCP and orchestration tests, the locked
+CLI build and 206 content and distribution tests. The existing Rust
+deprecation warning in `activation.rs` remains.
+
+Local checks only. No live installation, upload, publication or change to
+acceptance. The next program increment remains reviewed retrieval history
+in `retrieval_manifest.csv`.
