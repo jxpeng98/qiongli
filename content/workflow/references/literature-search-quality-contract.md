@@ -42,7 +42,7 @@ For `targeted_search` diagnostics:
 
 ## Stage Consumption
 
-`academic-searcher` produces `search_diagnostics.md` alongside the search bundle. `references/methods/citation-tracing.md` uses the diagnostics to select seeds, expand undercovered concept streams, and report saturation. `references/methods/screening.md` must carry diagnostic flags into screening records so weak search coverage is visible before PRISMA counts are finalized.
+`academic-searcher` produces `search_diagnostics.md` alongside the search bundle. `references/methods/search-expansion.md` uses the diagnostics to select seeds, expand undercovered concept streams, and report saturation. `references/methods/screening.md` must carry diagnostic flags into screening records so weak search coverage is visible before PRISMA counts are finalized.
 
 Project validation:
 - `validate_project_artifacts.py` calls the audit for `B1`.

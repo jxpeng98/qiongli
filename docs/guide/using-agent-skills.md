@@ -38,6 +38,12 @@ All 82 names resolve in full packages. Focused packages keep aliases that carry
 subject-specific checks. Claude uses the same guidance
 through its main Skill. The independent `no-qiongli` entry is for reply-only requests.
 
+For example, to code an existing measure, read C3 in `references/methods/variables.md`.
+For preregistration, go directly to C5 in the study design stage guide.
+Desktop core groups related templates in `templates/sets/`. Look up the template
+by name in the Template index in `skills-core.md`. Use only the text between
+its heading and end marker. Project output paths stay the same.
+
 ## Tools and saved changes
 
 | Entry | Boundary |

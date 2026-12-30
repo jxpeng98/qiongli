@@ -22,7 +22,7 @@ Determine what proposed collection, reuse, disclosure or sharing is supported by
 
 - D1 · Plan recruitment, risk mitigation, consent and the review submission → `references/stage-D-ethics.md`.
 - D2 · Draft supported ethics, availability and conflict statements → `references/stage-D-ethics.md`.
-- D3 · Check linkage and disclosure risks before sharing → `references/methods/privacy.md`.
+- D3 · Check linkage and disclosure risks before sharing → `references/stage-D-ethics.md`.
 
 ## Inputs
 

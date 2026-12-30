@@ -1,75 +1,23 @@
 # Assess threats to the intended inference
 
-In an economics package with an installed subject overlay,
-apply only the subject checks in `skills/C_design/robustness-planner.md` when relevant.
+Optional subject check · `skills/C_design/robustness-planner.md` (economics). Apply only the relevant checks from an installed overlay.
 
 ## C1_5 · Compare rival explanations
 
-### Step 1: Identify Rival Sources
+For each consequential rival, explain how it could generate the same finding.
+Consider alternative mechanisms, confounding, reverse timing, measurement or
+selection artifacts. In interpretive work, compare alternative readings,
+sources and incentives to report the event differently.
 
-Consider sources relevant to the focal claim; the categories below are prompts,
-not a quota. Record consequential unresolved rivals even when no test is feasible:
+| Rival and mechanism | Divergent prediction | Evidence or design contrast | Remaining ambiguity | Consequence |
+|---|---|---|---|---|
 
-| Source | What to Ask | Example |
-|--------|-------------|---------|
-| **Alternative theories** | What other theoretical framework predicts the same pattern? | SDT vs expectancy theory both predict motivation effects |
-| **Confounders** | What unmeasured variable produces a spurious association? | Firm size drives both digital adoption and performance |
-| **Reverse causality** | Could the DV cause the IV instead? | Productive workers choose remote work (not reverse) |
-| **Methodological artifacts** | Could the pattern be an artifact of measurement, timing, or selection? | Common-method bias in single-source surveys |
+For example, if more productive teams adopt a tool earlier, a cross-sectional
+difference may reflect selection. Inspect pre-adoption outcomes and timing.
+If those records are unavailable, narrow the claim and keep the rival open.
 
-For qualitative research, add:
-| Source | What to Ask | Example |
-|--------|-------------|---------|
-| **Alternative framings** | What other interpretive lens would organize the same data differently? | Power lens vs sensemaking lens on the same governance episodes |
-| **Informant bias** | Do participants have reasons to present a particular narrative? | Managers emphasize their rationality; employees emphasize constraints |
-
-### Step 2: Construct Each Rival in Detail
-
-For each grounded rival, specify these elements where supported. State unavailable
-evidence or an unresolved limitation instead of inventing a discriminating test:
-
-```
-Rival R[n]: [name]
-
-Mechanism:       Why this rival would produce the same observed pattern
-Observable       What data pattern would look different IF this rival
-Implication:     is the true explanation (not the focal hypothesis)
-Design Control:  How the study design already addresses this
-                 (control variable, fixed effect, matching, case selection)
-Empirical Test:  What additional test could distinguish focal from rival
-                 (interaction term, instrumental variable, disconfirming case)
-```
-
-### Step 3: Build the Rival Comparison Matrix
-
-| ID | Rival | Mechanism | Observable Difference | Design Control | Empirical Test | Status |
-|----|-------|-----------|----------------------|----------------|----------------|--------|
-
-Use stable rival IDs. Explain any assumptions needed to distinguish the focal
-claim from each rival. A pre-trend test, lagged variable or added control alone
-does not rule out an alternative explanation.
-
-### Step 4: Assess Rival Quality
-
-Evaluate each rival against these criteria:
-
-| Criterion | Question | Good Rival | Bad Rival |
-|-----------|----------|-----------|-----------|
-| **Plausible** | Would a reasonable reviewer propose this? | "Selection effects are common in observational studies" | "Aliens influenced the data" |
-| **Informative** | What could distinguish them under stated assumptions? | Feasible evidence or a clearly unresolved limitation | A test is claimed decisive without supporting assumptions |
-| **Non-trivial** | Does it challenge the core claim, not a peripheral detail? | Challenges the identification strategy | Questions a control variable's coding |
-| **Grounded** | Is there theory or evidence behind the rival? | Cites prior work showing this rival matters | Pure speculation |
-
-> **Anti-pattern**: Listing only statistical threats (heteroskedasticity, non-normality) as "rivals." These are estimation concerns, not rival explanations. Rivals must offer a **different substantive explanation** for the pattern.
-
-### Step 5: Feed Downstream
-
-For the agreed formal scope, propose these links and retain existing write
-approval/CAS. Do not silently amend an approved design, run tests or collect data.
-
-- Each rival with a planned test → add to `C3` analysis plan and `C3_5` robustness plan
-- Each rival with a design control → verify the control is in `C1` study design
-- Each rival without a test → acknowledge explicitly as a limitation in `F3` discussion
+Trace design controls to C1, planned tests to C3 or C3_5, and unresolved
+limitations to F3. Preserve a credible rival even when no test is feasible.
 
 ### Formal outputs
 

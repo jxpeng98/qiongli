@@ -28,5 +28,5 @@ Use `skills/F_writing/manuscript-architect.md` for this request.
 
 ## Process
 
-Use `references/methods/proposal.md` for a research proposal or opening report (开题报告). It is not a preregistration.
+Use `references/stage-F-writing.md` for a research proposal or opening report (开题报告). It is not a preregistration.
 Preserve the requested scope and formal task outputs.

@@ -81,8 +81,8 @@ class SkillContractAlignmentTests(unittest.TestCase):
         self.assertIn("开题报告", proposal)
 
         academic_write = ACADEMIC_WRITE_WORKFLOW.read_text(encoding="utf-8")
-        self.assertIn("`references/methods/proposal.md`", academic_write)
-        self.assertIn("`references/methods/proposal.md`", proposal)
+        self.assertIn("`references/stage-F-writing.md`", academic_write)
+        self.assertIn("`references/stage-F-writing.md`", proposal)
         self.assertIn("research proposal", academic_write)
         self.assertIn("Proposal / opening report", academic_write)
         self.assertIn("开题报告", academic_write)
@@ -110,10 +110,13 @@ class SkillContractAlignmentTests(unittest.TestCase):
         for task in ("E4", "E5"):
             self.assertIn("evidence-synthesizer", tasks[task]["required_skills"])
         card = (QUALITATIVE_CODING.parent / "evidence-synthesizer.md").read_text()
-        method = "references/methods/qualitative-analysis.md"
-        self.assertIn(method, QUALITATIVE_CODING.read_text())
-        self.assertEqual([line.split(" · ")[0] for line in card.splitlines() if method in line], ["- E5"])
-        self.assertRegex(card, r"(?m)^- E4 .*references/methods/appraisal\.md")
+        self.assertIn("references/stage-E-synthesis.md", QUALITATIVE_CODING.read_text())
+        self.assertRegex(card, r"(?m)^- E4 .*references/stage-E-synthesis\.md")
+        self.assertRegex(card, r"(?m)^- E5 · .*codebook.*references/stage-E-synthesis\.md")
+        appraisal, integration = STAGE_E_REFERENCE.read_text().split("## E5 —")
+        self.assertNotIn("### Qualitative coding", appraisal)
+        self.assertIn("### Qualitative coding", integration)
+        self.assertIn("synthesis/thematic_codebook.md", integration)
 
     def test_workflow_contract_includes_new_canonical_outputs(self) -> None:
         contract = WORKFLOW_CONTRACT.read_text(encoding="utf-8")

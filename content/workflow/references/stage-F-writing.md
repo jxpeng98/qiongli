@@ -10,7 +10,7 @@ This stage turns artifacts into a publishable narrative: outline → draft → c
 - `F4` → `manuscript/claims_evidence_map.md`, `evidence/claim-evidence-ledger.csv`
 - `F5` → `manuscript/figures_tables_plan.md`, `manuscript/tables/`, `manuscript/figures/`
 - `F6` → `manuscript/meta_optimization.md`
-- Proposal / opening report → `proposal/research_proposal.md` (see `references/methods/proposal.md`, no separate task ID)
+- Proposal / opening report → `proposal/research_proposal.md` (no separate task ID)
 
 ## Quality gate focus
 
@@ -111,15 +111,18 @@ no checkpoint transcript. Preserve stable claim IDs and review issue lineage.
 
 ## Proposal / Opening Report — Research Proposal Writing
 
-Use `references/methods/proposal.md` when the requested output is a research proposal, prospectus, opening report, 开题报告, or study plan. This is a pre-results approval artifact: it synthesizes the RQ, literature gap, theory, contribution, study design, analysis plan, ethics/data management, feasibility, timeline, and risks into `proposal/research_proposal.md`.
+Use `templates/research-proposal-template.md` for `proposal/research_proposal.md`.
+Adapt to the actual brief and language, including 开题报告. A thesis committee
+needs a feasible contribution, a funder needs deliverables and a registered
+report needs explicit design and analysis commitments.
 
-Definition of done:
-- The proposal states what will be studied, why it matters, how it will be executed, and what would count as success.
-- Missing citations, data access, ethics status, sample-size rationale, or institutional requirements are visible as gap notes.
-- Planned findings, interpretations, and implications are separated from completed results.
-- The proposal is not treated as a preregistration, systematic review protocol, or manuscript draft.
-
-Write into: `proposal/research_proposal.md`.
+Connect the problem and literature gap to theory, questions or propositions,
+the expected contribution and a justified design. Include sampling, instruments,
+analysis, ethics, data access and management, risks, milestones and alternatives.
+State what evidence would change the prediction. Distinguish prior findings
+from anticipated outcomes. Mark missing sources, permissions, sample rationale
+or institutional requirements as gaps. An opening report does not establish
+preregistration, approval or completed research.
 
 ---
 
@@ -186,26 +189,19 @@ pointers and citation keys. Do not substitute a differently shaped summary table
 
 ## F5 — Figures & Tables Plan
 
-Plan visuals early so the narrative has “anchors”.
+Use `templates/figures-tables-plan.md` for `manuscript/figures_tables_plan.md`.
+Give each display a stable ID, reader question, source locator, claim and caption.
 
-**Definition of done**
-- List of planned figures/tables with:
-  - purpose (what question it answers)
-  - data source
-  - caption claim (what it will show)
-- Mapping from results sections → figures/tables
-
-Write into: `manuscript/figures_tables_plan.md`.
-
-Recommended pairing:
-- `references/methods/displays.md` for `manuscript/tables/`
-- `references/methods/displays.md` for `manuscript/figures/`
-
-For qualitative papers, common `F5` outputs include:
-- data structure diagrams
-- process models
-- case comparison matrices
-- evidence tables linking cases/quotes to claims
+- **Tables** in `manuscript/tables/` support precise comparisons. Define the
+  sample, units, denominator, missingness, reference categories, adjustment,
+  weights or clustering and uncertainty. Distinguish missing values from zeros.
+- **Figures** in `manuscript/figures/` show patterns or mechanisms. Check axis
+  scales, intervals and transformations. Pair color with labels or shapes.
+  Inspect readability at final size and include a text alternative. For
+  qualitative work, trace cases and quotations to the source.
+- Reconcile totals, rounding, direction, order, sample and references with
+  the text. Report whether the display is planned, generated or inspected.
+  Preserve input version, script and parameters when available.
 
 ---
 

@@ -8,9 +8,9 @@ In Codex, use `$qiongli` or a shortcut such as `$qiongli-paper-read`.
 The shared guidance helps the model choose the relevant work; it does not require
 every stage to run. Task IDs identify research activities, not native CLI commands.
 
-Start with one outcome. For example, choose study design for a measurement
-question and read only the measurement guide if needed. A question about coding
-an existing measure uses the same card and the variable specification guide.
+Start with one outcome. For example, the study design card points to
+`references/methods/variables.md`. Read C1 to choose a measure, C3 to code
+an existing measure, or Codebook to document the fields.
 Formal tasks keep their own outputs. A list of possible outputs is not a checklist.
 
 The descriptions and use cases below come from the same registry in both languages.

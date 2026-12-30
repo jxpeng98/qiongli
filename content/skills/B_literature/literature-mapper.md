@@ -20,5 +20,5 @@ Use `skills/B_literature/paper-extractor.md` for this request.
 
 ## Process
 
-Select only the relevant part of `references/methods/literature-map.md`. B6 · Cluster papers by a stated comparison, preserving counterexamples. Preserve the exact machine-readable rows in `templates/literature-map.md`.
+Select only the relevant part of `references/methods/reading-notes.md`. B6 · Cluster papers by a stated comparison, preserving counterexamples. Preserve the exact machine-readable rows in `templates/literature-map.md`.
 Preserve the requested scope and formal task outputs.

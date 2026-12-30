@@ -21,5 +21,5 @@ Use `skills/G_compliance/reporting-checker.md` for this request.
 
 ## Process
 
-Select only the relevant part of `references/methods/prisma.md`. G2 · Reconcile PRISMA records, reports, studies and exclusions.
+Select only the relevant part of `references/stage-G-compliance.md`. G2 · Reconcile PRISMA records, reports, studies and exclusions.
 Preserve the requested scope and formal task outputs.

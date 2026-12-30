@@ -1,7 +1,6 @@
 # Interpret study results and write the discussion
 
-In an economics package with an installed subject overlay,
-apply only the subject checks in `skills/F_writing/analysis-interpreter.md` when relevant.
+Optional subject check · `skills/F_writing/analysis-interpreter.md` (economics). Apply only the relevant checks from an installed overlay.
 
 ## F3 · What does the observed result support?
 
@@ -93,33 +92,14 @@ current results and inherited claim limits; a changed upstream source requires
 checking dependent interpretations before drafting. The structure below is an
 aid for the requested discussion, not a quota of mechanisms or recommendations.
 
-### Step 1: Build the Story Spine
-Map the principal findings to the core narrative using a structured spine:
-1. **The Core Answer:** A direct, concise answer to the main research question based on the findings.
-2. **The Contextualization:** How these findings compare, contrast, or add nuance to the existing literature.
-3. **The 'So What' (Theoretical Implications):** How the findings change our understanding of the phenomenon or theoretical model.
-4. **Practical implications, when supported:** What the findings imply for a specified use, with its assumptions and limits.
+Start the discussion with the answer to the research question and its main
+limit. Compare each consequential result with inspected studies or rival
+accounts. Mark untested mechanisms as hypotheses and preserve unresolved
+disagreement. State the theoretical implication and, only when supported,
+a practical use with its assumptions and scope.
 
-### Step 2: Draft the Opening Paragraph
-- Start strong by restating the primary aim of the study.
-- Provide the clearest, most direct answer to the research question without repeating statistical details or raw data.
-- State the "bottom line" conclusion upfront.
-
-### Step 3: Draft the Interpretation and Comparison
-- Dedicate paragraphs to each major finding or theme.
-- Interpret the supported pattern and consequential alternatives. An untested explanation remains a hypothesis; a descriptive finding need not establish a mechanism.
-- Compare with the actual available literature. Preserve unresolved disagreement and mark missing comparison evidence rather than inventing a source or explanation.
-
-### Step 4: Draft the Implications
-- Separate theoretical implications from practical/managerial implications.
-- Ensure all claims are strictly tied to the empirical evidence presented in the Results section.
-
-### Step 5: Integration and Tone Check
-- Review the draft to ensure a balanced, scholarly tone. Avoid hyperbolic language (e.g., "proves," "solves").
-- Output the discussion draft to `manuscript/discussion.md`.
-- Output the structural mapping to `manuscript/discussion_story_spine.md`.
-
-### Formal outputs
-
-- `DiscussionDraft`: write `RESEARCH/[topic]/manuscript/discussion.md`.
-- `StorySpine`: write `RESEARCH/[topic]/manuscript/discussion_story_spine.md`.
+For formal F3, connect `manuscript/results_interpretation.md` and
+`manuscript/effect_interpretation.md` to the claim and source location in
+`manuscript/discussion_story_spine.md`. Write the discussion in
+`manuscript/discussion.md` and check consistency with the manuscript.
+A bounded question about an estimate needs only the supported explanation.

@@ -20,5 +20,5 @@ Use `skills/H_submission/peer-review-simulation.md` for this request.
 
 ## Process
 
-Select only the relevant part of `references/methods/manuscript-risks.md`. H4 · Triage threats, examine limitations and decide which claims still stand. For formal tasks keep `references/stage-H-submission.md`.
+Select only the relevant part of `references/methods/peer-review.md`. H4 · Triage threats, examine limitations and decide which claims still stand. For formal tasks keep `references/stage-H-submission.md`.
 Preserve the requested scope and formal task outputs.

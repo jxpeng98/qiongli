@@ -22,7 +22,7 @@ Audit a draft against the applicable reporting standard or trace a claim across 
 ## When to Use
 
 - G1 or G3 · Choose the checklist or reconcile claims, numbers and source locations → `references/stage-G-compliance.md`.
-- G2 · Reconcile PRISMA records, reports, studies and exclusions → `references/methods/prisma.md`.
+- G2 · Reconcile PRISMA records, reports, studies and exclusions → `references/stage-G-compliance.md`.
 
 ## Inputs
 

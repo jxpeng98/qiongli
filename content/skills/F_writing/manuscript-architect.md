@@ -29,10 +29,10 @@ Draft only the requested research output, from a proposal to a section or whole 
 
 ## When to Use
 
-- Research proposal or opening report (开题报告) · Specify feasible future work → `references/methods/proposal.md`.
+- Research proposal or opening report (开题报告) · Specify feasible future work → `references/stage-F-writing.md`.
 - B4, F1, F2 or F4 · Outline, write related work or another section, or map claims → `references/stage-F-writing.md`.
 - F3 · Interpret results, effect magnitude and implications in the discussion → `references/methods/interpretation.md`.
-- F5 · Plan tables or figures and check underlying quantities → `references/methods/displays.md`.
+- F5 · Plan tables or figures and check underlying quantities → `references/stage-F-writing.md`.
 - G3 · Check each claim against methods, results and evidence across sections → `references/stage-G-compliance.md`.
 - F6 · Align title, abstract and keywords with verified results → `references/stage-F-writing.md`.
 

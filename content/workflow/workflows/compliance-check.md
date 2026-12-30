@@ -39,7 +39,7 @@ Ask the user what kind of compliance checks they want to run (they can pick mult
 2. **G2 PRISMA Compliance (Systematic Reviews Only)**
    - Item-by-item PRISMA 2020 verification.
    - *Requires*: `search_log.md`, `extraction_table.md`, `manuscript/manuscript.md`
-   - *Guidance*: `references/methods/prisma.md`
+   - *Guidance*: `references/stage-G-compliance.md`
 
 3. **G3 Cross-Section Integrity Check**
    - Verifies that RQs match Methods, and Methods match Results (claim-evidence mapping).

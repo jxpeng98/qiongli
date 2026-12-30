@@ -20,9 +20,9 @@ Audit a computational result, inspect research code or prepare a reproducible ha
 
 ## When to Use
 
-- I4 · Verify that the reported results can be reproduced → `references/methods/reproduction.md`.
+- I4 · Verify that the reported results can be reproduced → `references/methods/code-review.md`.
 - I8 · Review code for numerical validity, logic and traceability → `references/methods/code-review.md`.
-- I9 · Assemble a releasable subset with documented omissions and reuse terms → `references/methods/release.md`.
+- I9 · Assemble a releasable subset with documented omissions and reuse terms → `references/stage-I-code.md`.
 
 ## Inputs
 

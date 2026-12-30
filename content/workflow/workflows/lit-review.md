@@ -164,7 +164,7 @@ and a dated amendment, not automatic expansion to reach a record quota.
 
 ### Phase 3.5: Citation Snowballing & Grey Literature
 
-Use `references/methods/citation-tracing.md` to:
+Use `references/methods/search-expansion.md` to:
 1. Identify seed papers (highly cited, seminal works from Phase 3)
 2. Execute forward citation search (who cites these?)
 3. Execute backward reference search (what do these cite?)
@@ -223,7 +223,7 @@ Output:
 
 ### Phase 6: Quality Assessment
 
-Use `references/methods/appraisal.md` to:
+Use `references/stage-E-synthesis.md` to:
 1. **Select appropriate RoB tool** based on study design:
    - RCTs → RoB 2
    - Non-randomized interventions → ROBINS-I
@@ -271,7 +271,7 @@ Output: `RESEARCH/[topic]/bibliography.bib`
 
 ### Phase 9: PRISMA Compliance Verification
 
-Use `references/methods/prisma.md` to:
+Use `references/stage-G-compliance.md` to:
 1. Complete PRISMA 2020 checklist
 2. Verify consistency across all counts and logs
 3. Generate compliance report

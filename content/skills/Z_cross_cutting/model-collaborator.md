@@ -21,6 +21,7 @@ Obtain an authorized independent assessment or coordinate a bounded research han
 ## When to Use
 
 - Required independent review or delegation · Check authorization, isolate inputs, dispatch and reconcile actual results → `references/methods/independent-review.md`.
+- Authorized external CLI review only · After the handoff checks, verify provider permissions, isolation and review of proposed changes → `references/methods/external-review.md`.
 
 ## Inputs
 
@@ -29,8 +30,6 @@ Use the requested reviewers, current source revision, scope, permitted evidence 
 ## Process
 
 Check whether independence is requested or required. A simulated lens or sequential role is self-review. Require actual dispatch and a returned result before crediting another reviewer.
-
-Only for an authorized external CLI review use `references/methods/external-review.md` after the handoff checks. Respect provider permissions, isolation and review of proposed changes.
 
 ## Output Contract
 

@@ -32,7 +32,7 @@ visible limitation.
 
 ### 2. Title/abstract screening
 
-Write `RESEARCH/[topic]/screening/title_abstract.md`.
+`ScreeningDecisionLog` → `RESEARCH/[topic]/screening/title_abstract.md`.
 
 Each row must preserve:
 
@@ -41,23 +41,18 @@ Each row must preserve:
 |---|---|---|---|---|---|---|---|---|---|
 ```
 
-Allowed decisions:
-
-- `include`
-- `exclude`
-- `uncertain`
-
-Every `exclude` row requires one specific exclusion reason tied to the protocol.
-Do not use vague reasons such as "not relevant" when a criterion-specific reason
-is available.
+Assign `include`, `exclude` or `uncertain`. Carry uncertain records forward.
+At both stages, preserve diagnostic flags and relevance reasons. Give one
+specific protocol criterion for each exclusion.
 
 ### 3. Full-text screening
 
-Write `RESEARCH/[topic]/screening/full_text.md` after retrieval attempts.
+After retrieval attempts, write `FullTextScreening` to
+`RESEARCH/[topic]/screening/full_text.md`.
 
 ```markdown
-| record_id | query_id | source | decision | exclusion_reason | fulltext_status | diagnostic_flags | evidence_anchor | notes |
-|---|---|---|---|---|---|---|---|---|
+| record_id | query_id | source | relevance_reason | decision | exclusion_reason | fulltext_status | diagnostic_flags | evidence_anchor | notes |
+|---|---|---|---|---|---|---|---|---|---|
 ```
 
 Use controlled `fulltext_status` values:
@@ -77,52 +72,12 @@ visible in PRISMA counts and cannot be silently converted into included studies.
 
 ### 4. PRISMA flow data
 
-Write `RESEARCH/[topic]/screening/prisma_flow.md` with counts that reconcile
-against `search_results.csv`, `dedup_log.csv`, `title_abstract.md`, and
+Write `PRISMAFlowData` to `RESEARCH/[topic]/screening/prisma_flow.md`. Reconcile
+counts against `search_results.csv`, `dedup_log.csv`, `title_abstract.md`, and
 `full_text.md`.
 
-Minimum fields:
-
-- records identified by source
-- records after deduplication
-- records screened
-- records excluded at title/abstract stage
-- reports sought for retrieval
-- reports not retrieved
-- reports assessed for eligibility
-- reports excluded at full-text stage with reasons
-- studies included
-
-### Formal outputs
-
-- `ScreeningDecisionLog`: write
-  `RESEARCH/[topic]/screening/title_abstract.md`.
-- `FullTextScreening`: write `RESEARCH/[topic]/screening/full_text.md`.
-- `PRISMAFlowData`: write `RESEARCH/[topic]/screening/prisma_flow.md`.
-- Consume `RESEARCH/[topic]/search_diagnostics.md`; unresolved diagnostic flags
-  must remain visible in screening outputs.
-- Separate finding, interpretation, and implication in narrative notes.
-- Do not invent citations, data, sample sizes, statistical results, eligibility
-  evidence, or reviewer comments.
-- Apply `references/academic-output-rubric.md` before finalizing scholarly prose
-  or review artifacts.
-
-## Quality Bar
-
-- [ ] Screening criteria are explicit before decisions start.
-- [ ] Every row keeps `record_id`, `query_id`, `source`,
-      `relevance_reason`, and `diagnostic_flags`.
-- [ ] Every exclusion has a criterion-specific reason.
-- [ ] Full-text status uses the controlled vocabulary above.
-- [ ] PRISMA counts reconcile with search and dedup artifacts.
-- [ ] Review-grade claims are blocked when diagnostics are unresolved.
-
-## Common pitfalls
-
-| Pitfall | Problem | Fix |
-| --- | --- | --- |
-| Screening before diagnostics | Coverage gaps get hidden | Inspect `search_diagnostics.md` first |
-| Vague exclusion reasons | PRISMA audit fails | Tie each exclusion to a criterion |
-| Dropping uncertain records | Borderline cases disappear | Carry `uncertain` to full-text stage |
-| Ignoring full-text status | Retrieval limits are invisible | Use controlled `fulltext_status` values |
-| Recomputing counts manually | PRISMA numbers drift | Reconcile against source artifacts |
+Count records by source, after deduplication, screened and excluded. Track
+reports sought, not retrieved, assessed and excluded by reason separately
+from studies included. Link multiple reports of one study. For formal reporting
+use G2 in `references/stage-G-compliance.md` and apply
+`references/academic-output-rubric.md` to the review.

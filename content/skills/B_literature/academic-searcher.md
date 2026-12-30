@@ -32,9 +32,9 @@ Find relevant studies or establish a defensible review corpus. Keep a request fo
 
 ## When to Use
 
-- B1_5 · Expand concepts and check seed recall → `references/methods/search-terms.md`.
+- B1_5 · Expand concepts and check seed recall → `references/methods/search-expansion.md`.
 - B1 or a quick search · Choose sources, run authorized queries and assess coverage → `references/methods/search-execution.md`.
-- B3 · Trace a seed and append deduplicated records → `references/methods/citation-tracing.md`.
+- B3 · Trace a seed and append deduplicated records → `references/methods/search-expansion.md`.
 - B1 screening · Check search_diagnostics.md before eligibility decisions → `references/methods/screening.md`.
 
 ## Inputs

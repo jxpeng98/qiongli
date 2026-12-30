@@ -1,9 +1,44 @@
-# Specify and document variables
+# Choose a measure or specify variables
 
-In an accounting package with an installed subject overlay,
-apply only the subject checks in `skills/C_design/variable-constructor.md` when relevant.
+Use **C1** to choose what to observe. For an existing measure, go straight to
+**C3** for data fields or to **Codebook** for an inventory.
+
+## C1 · Choose a measure
+
+Apply `references/stage-C-design.md` to each consequential measurement choice.
+
+1. Identify the construct's dimensions, level and role. Compare feasible items,
+   observations or proxies with the intended interpretation. Explain what each
+   alternative omits and whether a proxy would narrow the claim.
+2. Inspect the original measure and applicable validation evidence, including
+   source, version, population and context. Check content coverage, structure,
+   criterion evidence, sensitivity to change, burden and permissions as relevant.
+   When evidence is missing, request the instrument or seek authorized validation
+   studies before claiming support.
+3. Justify the reliability evidence for this use, such as internal consistency,
+   agreement or stability. Report estimates only with their source and sample.
+   A coefficient alone cannot establish construct validity.
+4. For translations, adaptations or new measures, record the original, each
+   change, rationale, checks completed and remaining validation needs. Consider
+   response bias, shared method, time mismatch and comparability across groups.
+   Separate proposed piloting from observed performance.
+
+| Construct and dimension | Measure, version and item or source | Population and timing | Evidence and locator | Decision and limit |
+|---|---|---|---|---|
+
+### Formal outputs
+
+- `OperationalizationMap`: write `RESEARCH/[topic]/design/operationalization.md`.
+
+### Method Diagnostics
+
+- Produce or consume `RESEARCH/[topic]/design/method-diagnostic-report.md` and `RESEARCH/[topic]/design/validity-threat-matrix.md` when design choices affect inference, measurement, or analysis.
+- Cover construct validity, internal validity, external validity, statistical conclusion validity, measurement validity, data leakage, missingness, confounding, and selection bias.
+- If method details are insufficient, write explicit insufficient-input notes instead of guessing.
 
 ## C3 · Define analysis variables
+
+Optional subject check · `skills/C_design/variable-constructor.md` (accounting). Apply only the relevant checks from an installed overlay.
 
 Keep coding separate from sample selection. Distinguish an observed zero, a
 structurally undefined ratio, missing inputs and a failed range check. Record
@@ -32,7 +67,7 @@ exclusion or imputation. Leave those decisions to the agreed analysis plan.
 
 - `VariableSpec`: write `RESEARCH/[topic]/design/variable_spec.md`.
 
-## Document all fields in the codebook
+## Codebook · Document all fields
 
 - Inventory identifiers, administrative fields, instrument items, design fields,
   weights and derived columns by dataset version and state (raw, cleaned and

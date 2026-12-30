@@ -44,6 +44,24 @@ class ResearchStandardValidatorTests(unittest.TestCase):
                     check(root, report)
                 self.assertTrue(any(filename in e for e in report.errors), report.errors)
 
+    def test_template_in_neighboring_section_does_not_fulfill_stage_i(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        source = root / "content/workflow/references/methods/code-delivery.md"
+        read = Path.read_text
+
+        def misplaced(path, *args, **kwargs):
+            text = read(path, *args, **kwargs)
+            if path == source:
+                field = '"task_id": "I5"'
+                text = text.replace(field, "") + "\n" + field + "\n"
+            return text
+
+        report = ValidationReport()
+        with patch.object(Path, "read_text", misplaced):
+            validator.validate_stage_i_templates(root, report)
+        self.assertEqual(len(report.errors), 1, report.errors)
+        self.assertIn("missing I5 template snippet", report.errors[0])
+
     def test_canonical_resources_are_required_even_with_generated_package(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

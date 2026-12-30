@@ -139,8 +139,14 @@ class TaskRoutes(unittest.TestCase):
         }.items():
             self.assertEqual(self.mapping["task_skill_mapping"][task]["required_skills"][0], owner)
         design = (CONTENT / "skills/C_design/study-designer.md").read_text()
-        self.assertRegex(design, r"(?m)^- C1 · .*references/methods/measurement\.md")
-        self.assertRegex(design, r"(?m)^- C3 · .*references/methods/variable-specification\.md")
+        self.assertRegex(design, r"(?m)^- C1 · .*references/methods/variables\.md")
+        self.assertRegex(design, r"(?m)^- C3 · .*references/methods/variables\.md")
+        variables = (REFS / "methods/variables.md").read_text()
+        selection, coding = variables.split("## C3 ·")
+        self.assertIn("## C1 ·", selection)
+        self.assertIn("validation evidence", selection)
+        self.assertIn("missing code never authorizes", coding)
+        self.assertIn("## Codebook ·", coding)
         self.assertNotIn("references/methods/", (CONTENT / "skills-summary.md").read_text())
 
     def test_lookup(self):

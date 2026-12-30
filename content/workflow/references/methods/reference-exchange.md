@@ -3,85 +3,25 @@
 Treat Zotero as a local reference database. Do not route scholarly discovery through Zotero by default.
 No third-party Zotero plugin is required. Confirm the library and use a preview before a write.
 
-## Inputs
+## Export and resolve conflicts
 
-- `Bibliography`: `RESEARCH/[topic]/bibliography.bib`.
-- `PaperNotes`: `RESEARCH/[topic]/notes/*.md`.
-- `SearchResults`: optional `RESEARCH/[topic]/search_results.csv`.
-- `references.json` and `references.ris` when already present.
-- If inputs are missing or insufficient, write
-  `RESEARCH/[topic]/context/gap_notes.md` or `zotero-import-report.md` conflict
-  notes. Do not invent titles, authors, years, venues, DOIs or abstracts. Preserve explicit citekeys; when absent, use the export
-  owner’s stable generated keys.
-- Treat bibliography entries, provider metadata, local Zotero records, Crossref
-  verification, and notes as evidence sources with different authority levels.
+Use `references/methods/bibliography.md` for identity, version, author order,
+source IDs and citekeys. Confirm duplicates against the actual edition. A
+preprint may report the journal DOI. Preserve distinct versions and any
+unresolved conflicts. Citekeys link project artifacts and do not create
+native Zotero fields. Record decisions in `dedup_log.csv` when applicable.
 
-## Method
+Use `qiongli_zotero_search` only for an authorized library lookup with at
+least one DOI, title, citekey or year filter. For file delivery choose only
+the requested formats. Preserve `RESEARCH/[topic]/bibliography.bib` as the
+canonical export and use `RESEARCH/[topic]/references.ris` or
+`RESEARCH/[topic]/references.json` for exchange. Pass
+`qiongli_zotero_export_import_files.records` as objects, omitting bridge-only
+abstract, status, tags and notes. Inspect the result for type, field loss,
+order, date, links and citekeys. Note missing fields and conflicts in
+`RESEARCH/[topic]/zotero-import-report.md`.
 
-### 1. Collect and normalize references
-
-Collect references from:
-
-- `RESEARCH/[topic]/bibliography.bib`
-- `RESEARCH/[topic]/references.json`
-- `RESEARCH/[topic]/references.ris`
-- `RESEARCH/[topic]/search_results.csv`
-- `RESEARCH/[topic]/notes/*.md`
-- `RESEARCH/[topic]/extraction_table.md`
-
-Normalize each record into fields: `citekey`, `title`, `authors`, `year`,
-`venue`, `doi`, `url`, `abstract`, `provider`, `source_id`, `status`, and
-`tags`. Keep `record_type`, `published_date`, `volume`, `issue`, `pages`,
-`publisher` and `metadata_conflicts` when available. Export accepts only its
-declared fields: omit bridge-only `abstract`, `status`, `tags` and note fields
-from `qiongli_zotero_export_import_files.records`.
-
-### 2. Resolve duplicates and conflicts
-
-Treat matching keys as identity candidates. Check version, edition, identifiers
-and publication type first; preserve distinct versions even if a preprint
-reports the DOI of its later formal publication.
-
-Deduplicate in this order:
-
-1. DOI
-2. PMID, PMCID, arXiv ID, or provider stable ID
-3. exact normalized title plus year
-4. title/year/first-author fallback with manual conflict note
-
-Conflicts are written to `zotero-import-report.md` and, when relevant,
-`RESEARCH/[topic]/dedup_log.csv`. Crossref verification may enrich blank fields
-or flag `qiongli:metadata-conflict`; it is not human verification.
-
-When the user explicitly requests their existing library, call
-`qiongli_zotero_search` with at least one DOI, title, citekey, or year filter.
-Do not use Zotero as an implicit discovery provider.
-
-Preserve source ID, source URL, ordered authors, publication type/date and existing
-citekey through normalization. `citekey` links Qiongli artifacts; it is not a
-native Zotero item field. Do not write it as an invented Zotero property or infer
-that a third-party citekey plugin is installed.
-
-### 3. Generate export files
-
-Always keep `bibliography.bib` as the canonical Qiongli export target. Generate
-interoperability files when requested or when Zotero companion write is
-unavailable:
-
-- `RESEARCH/[topic]/bibliography.bib`
-- `RESEARCH/[topic]/references.ris`
-- `RESEARCH/[topic]/references.json`
-- `RESEARCH/[topic]/zotero-import-report.md`
-
-Pass `qiongli_zotero_export_import_files.records` as an array of objects, not
-serialized strings. Request only the needed formats, inspect the returned files
-for author order, entry type, DOI/date and stable citekeys, and record missing
-fields/conflicts. Use `references/methods/bibliography.md` to confirm identity and authoritative
-metadata before describing the bibliography as verified.
-
-### 4. Write to local Zotero only after explicit confirmation
-
-Local Zotero sync sequence:
+## Write to local Zotero only after explicit confirmation
 
 1. Run `qiongli_zotero_status`.
 2. If status is `ok`, run `qiongli_zotero_upsert_references` as a dry-run.
@@ -117,47 +57,9 @@ preview (`duplicate_items` rejects them); never discard an unresolved version.
 Changed inputs, stale receipts, cancellation or partial failure require a new
 reviewed dry-run as appropriate. A successful dry-run is not a successful import.
 
-### 5. Fall back safely
+## File fallback
 
 If Zotero Desktop is unreachable, the Qiongli companion is missing, local mode is
 disabled, or an upsert fails, generate import files with
 `qiongli_zotero_export_import_files`. The report must include counts, conflict
 summary, Crossref verification summary, and manual import instructions.
-
-### Formal outputs
-
-Produce the formats requested by the user; these are canonical destinations
-when that artifact is needed, not a requirement to generate every format.
-
-- `Bibliography`: write `RESEARCH/[topic]/bibliography.bib`.
-- `RISExport`: write `RESEARCH/[topic]/references.ris`.
-- `CSLJSONExport`: write `RESEARCH/[topic]/references.json`.
-- `ZoteroImportReport`: write `RESEARCH/[topic]/zotero-import-report.md`.
-- Separate finding, interpretation, and implication in any narrative report.
-- Do not invent citations, metadata, sample sizes, statistical results, DOI
-  registry claims, or reviewer comments.
-- Apply `references/academic-output-rubric.md` before finalizing scholarly prose
-  or review artifacts.
-
-## Quality Bar
-
-- [ ] `bibliography.bib` has unique citekeys.
-- [ ] DOI values are normalized and conflicts are reported.
-- [ ] Required metadata gaps are flagged, not invented.
-- [ ] Local Zotero writes use the immediately preceding one-shot dry-run receipt
-      with explicit `dry_run: false` and `write_intent: "apply"`.
-- [ ] User-curated Zotero fields are preserved under the default fill-blank
-      policy.
-- [ ] Paper-reading notes are written as child notes, not into abstract or extra
-      metadata fields.
-- [ ] Import-file fallback produces the requested formats and a report.
-
-## Common pitfalls
-
-| Pitfall | Problem | Fix |
-| --- | --- | --- |
-| Searching Zotero by default | Local library biases discovery | Use Zotero only when explicitly requested |
-| Skipping or reusing a dry-run receipt | User library may be changed from an unreviewed plan | Dry-run the exact plan and use its one-shot receipt once |
-| Overwriting curated fields | Human metadata edits are lost | Fill blank fields unless user chooses stronger policy |
-| Treating Crossref as human review | Registry metadata can still conflict | Add verification tags and conflict notes |
-| No fallback files | Companion outage blocks the workflow | Generate import files and report |

@@ -48,9 +48,10 @@ central claims need the F4 integrity check; use F5 when figures/tables belong
 to the requested deliverable. Mark non-applicable interpretation outputs with
 their basis rather than inventing analyses to populate them.
 
-For formal readiness, run the applicable `reporting-checker` or `references/methods/prisma.md`
-and record unresolved requirements. The shared Stage F contract owns Q1/Q2
-checks. Return the draft and its material gaps; claim readiness only with the
+For formal readiness, check G1 or G2 (PRISMA) in
+`references/stage-G-compliance.md`. Record unresolved requirements. The shared
+Stage F contract owns Q1/Q2 checks. Return the draft and its material gaps.
+Claim readiness only with the
 required evidence. Submission packaging remains a separate requested outcome.
 
 Proposed artifacts are not saved files. Apply registered project changes only

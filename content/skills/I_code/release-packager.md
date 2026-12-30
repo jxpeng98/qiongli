@@ -22,5 +22,5 @@ Use `skills/I_code/reproducibility-auditor.md` for this request.
 
 ## Process
 
-Select only the relevant part of `references/methods/release.md`. I9 · Assemble a releasable subset with documented omissions and reuse terms.
+Select only the relevant part of `references/stage-I-code.md`. I9 · Assemble a releasable subset with documented omissions and reuse terms.
 Preserve the requested scope and formal task outputs.

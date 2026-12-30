@@ -57,7 +57,12 @@ Write into: `reporting_checklist.md`.
   inaccessible reports and duplicate reports are not interchangeable exclusions
 - Deviations from protocol are documented (if any)
 
-Write into: `prisma_checklist.md`.
+Use `templates/prisma-flowchart.md` to reconcile database, register and other
+routes with pre-screen removals, screenings, assessments and one main reason
+per excluded report. Link multiple reports of a study. Verify the numbers
+in the abstract, flow diagram and text against source logs. Leave missing or
+unreconciled counts unverified. Use `templates/prisma-checklist.md` to record
+applicability, location, status and remedy in `prisma_checklist.md`.
 
 ---
 

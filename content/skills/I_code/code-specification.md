@@ -20,5 +20,5 @@ Use `skills/I_code/code-builder.md` for this request.
 
 ## Process
 
-For I5, use `references/methods/code-specification.md` for this operation.
+For I5, use `references/methods/code-delivery.md` for this operation.
 Preserve the requested scope and formal task outputs.

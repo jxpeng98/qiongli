@@ -63,7 +63,7 @@ The boundary pass must ask one academic question at a time. The answer must stat
 Use **reporting-checker** for the applicable design and formal Q3 gate:
 - `RESEARCH/[topic]/reporting_checklist.md` (use `templates/reporting-checklist.md`)
 
-If this is a systematic review, apply the applicable checks in `references/methods/prisma.md`.
+If this is a systematic review, apply the applicable checks in `references/stage-G-compliance.md`.
 
 ### Step 3: Package Submission Artifacts
 

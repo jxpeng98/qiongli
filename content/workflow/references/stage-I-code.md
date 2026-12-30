@@ -107,7 +107,11 @@ evidence without a Stage I specification, plan, execution record, and review.
 
 ## I9 — Reproducible release package
 
-Use `references/methods/release.md` for the requested `release/` artifact.
+In `release/`, include a README with the execution order, dependency lock,
+portable relative paths, seeds and a rerun command. Give reuse terms, citation
+metadata, expected outputs and checksums when available. Supply access steps for
+restricted inputs and clearly label synthetic fixtures. Run in a clean environment
+when possible and record differences against the expected results.
 Include authorized files, environment/entrypoint, data-access instructions and
 the verified scope of reruns. Inspect for credentials, restricted data and private
 identifiers before sharing. Local assembly does not authorize publication or

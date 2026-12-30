@@ -23,5 +23,5 @@ Use `skills/E_synthesis/evidence-synthesizer.md` for this request.
 
 ## Process
 
-Select only the relevant part of `references/methods/qualitative-analysis.md`. E5 · Build an auditable thematic codebook from actual excerpts.
+Select only the relevant part of `references/stage-E-synthesis.md`. E5 · Build an auditable thematic codebook from actual excerpts.
 Preserve the requested scope and formal task outputs.

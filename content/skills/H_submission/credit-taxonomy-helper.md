@@ -25,5 +25,5 @@ Use `skills/H_submission/submission-packager.md` for this request.
 
 ## Process
 
-Select only the relevant part of `references/methods/submission.md`. H1 · Prepare the package or only an author contribution statement (CRediT). For formal tasks keep `references/stage-H-submission.md`.
+Select only the relevant part of `references/stage-H-submission.md`. H1 · Prepare the package or only an author contribution statement (CRediT).
 Preserve the requested scope and formal task outputs.

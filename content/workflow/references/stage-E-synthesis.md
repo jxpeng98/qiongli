@@ -119,7 +119,13 @@ Recommended minimal columns: `effect_size_table.md`
 |---|---|---|---|---:|---|---:|---:|---|---|
 ```
 
-Rule of thumb: if a future-you cannot recompute the value from the paper + notes, it’s not reproducible.
+Use `templates/effect-size-extraction-table.md`. Align direction, unit, time and
+reference group with the estimand. Use an appropriate mean difference, standardized
+difference, correlation or risk/odds measure. Record source statistics, formula,
+any small-sample correction and the uncertainty calculation. Preserve dependence
+across arms and repeated outcomes. Keep `analysis/effect_size_calc.py` when
+requested. If inputs are insufficient, document the gap. A threshold such as
+`p < .05` cannot supply an exact effect, direction or standard error.
 
 ---
 
@@ -151,20 +157,30 @@ Include:
 
 Write into: `synthesis/publication_bias.md`.
 
-Recommended sections:
-- funnel plot notes (if applicable)
-- Egger/Begg test notes (if applicable)
-- trim-and-fill / selection model discussion (if applicable)
+Compare protocols, registrations and reports to separate missing studies
+from missing outcomes. Justify the scale, model, dependence assumptions and
+whether enough independent estimates vary in precision for an asymmetry test.
+Consider heterogeneity and other small-study effects. Report uncertainty and
+sensitivity of the conclusion. If testing is unsuitable, use source-based
+assessment and explain its limits.
 
 ---
 
-## E4 — Certainty Grading (GRADE-style)
+## E4 — Study appraisal and certainty
 
-**Definition of done**
-- One Summary-of-Findings row per critical outcome
-- Reasons for downgrading/upgrading are explicit
+Use the agreed instrument and edition. Distinguish reporting completeness,
+bias in a particular result and certainty across studies for each outcome.
 
-Write into: `grade_sof.md`.
+- In `templates/quality-table.md` or `templates/rob2-table.md`, retain study IDs,
+  outcome and time, source anchors and reasons by domain. Check selection,
+  allocation or confounding, deviations, measurement, missing data and selective
+  reporting. Preserve unknowns, disagreements and required independent appraisal.
+  Do not collapse unlike instruments into one numerical score.
+- For qualitative evidence check sampling rationale, reflexivity, analytic
+  transparency, disconfirming cases and grounding in the source material.
+- In `grade_sof.md` use `templates/grade-summary-of-findings.md`. State the
+  starting certainty, risk of bias, inconsistency, indirectness, imprecision,
+  publication bias and the reasons for each change, including any upgrade.
 
 ---
 
@@ -176,6 +192,18 @@ Write into: `grade_sof.md`.
 - Qualitative synthesis tracks constructs and theme definitions in `synthesis/qualitative_data_dictionary.md` and `synthesis/thematic_codebook.md`
 - Limitations and certainty statements are calibrated (avoid overclaim)
 - Downstream manuscript drafting can reuse concise interpretation notes from E3/E5 in `manuscript/results_interpretation.md`
+
+### Qualitative coding
+
+Start with the actual passages, their context, case and locator. Assign initial
+codes and definitions using the agreed analytic tradition. Compare similar and
+contradictory cases, merge redundant codes and document revisions. Explain how
+themes answer the question and where the account fails. Preserve participants’
+own words with permission, distinguishing quotations from interpretation.
+
+Use `synthesis/qualitative_data_dictionary.md` for groups, segments, constructs
+and coding conventions. In `synthesis/thematic_codebook.md` give each theme's
+definition, boundaries, subthemes and anchored examples.
 
 Suggested structure: `synthesis.md`
 

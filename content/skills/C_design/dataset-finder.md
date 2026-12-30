@@ -23,5 +23,5 @@ Use `skills/C_design/study-designer.md` for this request.
 
 ## Process
 
-Select only the relevant part of `references/methods/dataset-selection.md`. C4 · Evaluate feasible datasets, access and coverage. For formal tasks keep `references/stage-C-design.md`.
+Select only the relevant part of `references/stage-C-design.md`. C4 · Evaluate feasible datasets, access and coverage.
 Preserve the requested scope and formal task outputs.

@@ -51,7 +51,7 @@ methods, figures, results or systematic-review-grade coverage.
 
 ## Evidence and interpretation
 
-Use `paper-extractor` for structured extraction and `references/methods/appraisal.md` when a
+Use `paper-extractor` for structured extraction and `references/stage-E-synthesis.md` when a
 critical appraisal is requested or required by formal B2. Choose the relevant
 questions about the problem, design, findings, contribution and limitations;
 the paper's type and evidence determine the depth.

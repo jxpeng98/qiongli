@@ -43,7 +43,7 @@ Assess fit or prepare the requested files for the confirmed venue and submission
 ## When to Use
 
 - A5 · Adapt to a chosen venue, or H5 · Compare candidate journals for an existing draft → `references/stage-H-submission.md`.
-- H1 · Prepare the package or only an author contribution statement (CRediT) → `references/methods/submission.md`.
+- H1 · Prepare the package or only an author contribution statement (CRediT) → `references/stage-H-submission.md`.
 
 ## Inputs
 

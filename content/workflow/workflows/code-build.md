@@ -17,7 +17,7 @@ Canonical Task IDs:
 - `I6` code planning
 - `I7` execution + performance packaging
 - `I8` code review
-- `I9` archival release packaging with `references/methods/release.md` under `release/`
+- `I9` archival release packaging with `references/stage-I-code.md` under `release/`
 
 ## Usage
 

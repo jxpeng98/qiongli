@@ -20,9 +20,9 @@ Critique a manuscript, decide whether a weakness blocks a claim or answer actual
 
 ## When to Use
 
-- H3 · Produce a bounded referee-style assessment → `references/methods/referee-review.md`.
-- H4 · Triage threats, examine limitations and decide which claims still stand → `references/methods/manuscript-risks.md`.
-- H2 · Draft point-by-point replies, or H2_5 · Check an existing reply without rewriting it → `references/methods/revision.md`.
+- H3 · Produce a bounded referee-style assessment → `references/methods/peer-review.md`.
+- H4 · Triage threats, examine limitations and decide which claims still stand → `references/methods/peer-review.md`.
+- H2 · Draft point-by-point replies, or H2_5 · Check an existing reply without rewriting it → `references/stage-H-submission.md`.
 
 ## Inputs
 

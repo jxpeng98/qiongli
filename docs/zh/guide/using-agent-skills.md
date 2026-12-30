@@ -28,6 +28,11 @@ Codex 和 DeepSeek Harness（DSH）默认让模型从三个研究入口中选择
 每张主卡只在需要时指向具体方法。完整包保留全部 82 个名称，学科精简包仅保留带有学科专用检查的旧名称。
 Claude 继续通过主入口使用同一套说明。`no-qiongli` 单独处理“仅回复”请求。
 
+例如，已有量表、只想确定变量如何编码时，读 `references/methods/variables.md`
+的 C3 小节即可。需要做预注册时，直接读研究设计阶段指南的 C5 小节。
+Desktop 核心包把相关模板合订在 `templates/sets/` 下，可在 `skills-core.md`
+的 Template index 中按名称查找。只取对应标题到结束标记之间的正文，项目输出路径不变。
+
 ## 工具与保存
 
 | 使用方式 | 边界 |

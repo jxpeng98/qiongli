@@ -32,10 +32,10 @@ Choose a design and an analysis that can address the question with the available
 
 - C1–C3 · Choose design, sampling, instruments or analysis for this claim → `references/stage-C-design.md`.
 - C1_5 or C3_5 · Specify competing accounts and decisive sensitivity checks → `references/methods/design-checks.md`.
-- C1 · Choose or validate a measure for a construct → `references/methods/measurement.md`.
-- C3 · Map chosen measures to columns, units, coding and derivations or document a codebook → `references/methods/variable-specification.md`.
-- C4 · Evaluate feasible datasets, access and coverage → `references/methods/dataset-selection.md`.
-- C4 data management or C5 preregistration · Document governance, prior inspection and changes → `references/methods/protocol.md`.
+- C1 · Choose or validate a measure for a construct → `references/methods/variables.md`.
+- C3 · Map chosen measures to columns, units, coding and derivations or document a codebook → `references/methods/variables.md`.
+- C4 · Evaluate feasible datasets, access and coverage → `references/stage-C-design.md`.
+- C4 data management or C5 preregistration · Document governance, prior inspection and changes → `references/stage-C-design.md`.
 
 ## Inputs
 

@@ -22,7 +22,8 @@ the requested result. A missing optional field does not start an interview.
 For coursework or dissertation requests, preserve the rubric, evidence and
 integrity boundaries. Read `/coursework` or `/dissertation` only for unresolved
 requirements or an explicitly requested L/M task. Use `/paper-write` for a full
-manuscript and `references/methods/proposal.md` for a research proposal or 开题报告.
+manuscript. For a research proposal or 开题报告, follow the Proposal / Opening
+Report section in `references/stage-F-writing.md`.
 
 ## Writing contract
 

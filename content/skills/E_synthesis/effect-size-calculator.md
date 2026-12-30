@@ -23,5 +23,5 @@ Use `skills/E_synthesis/evidence-synthesizer.md` for this request.
 
 ## Process
 
-Select only the relevant part of `references/methods/meta-analysis.md`. E2 or E3_5 · Calculate effects or examine missing results and sensitivity.
+Select only the relevant part of `references/stage-E-synthesis.md`. E2 or E3_5 · Calculate effects or examine missing results and sensitivity.
 Preserve the requested scope and formal task outputs.

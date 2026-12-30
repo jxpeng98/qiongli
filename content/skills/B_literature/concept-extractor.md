@@ -22,5 +22,5 @@ Use `skills/B_literature/academic-searcher.md` for this request.
 
 ## Process
 
-Select only the relevant part of `references/methods/search-terms.md`. B1_5 · Expand concepts and check seed recall.
+Select only the relevant part of `references/methods/search-expansion.md`. B1_5 · Expand concepts and check seed recall.
 Preserve the requested scope and formal task outputs.

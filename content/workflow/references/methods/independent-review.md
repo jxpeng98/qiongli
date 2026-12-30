@@ -2,9 +2,8 @@
 
 ## Method
 
-1. Choose the smallest useful arrangement: independent parallel reviews for
-   screening or competing interpretations; draft then review for a manuscript
-   or code change; one-agent self-review when independence is not required.
+1. Choose the smallest useful arrangement from the table below. Self-review
+   is enough when independence is optional and no other role is needed.
 2. Use the user's current model configuration. Do not install another runtime,
    request API keys or replace the configured model to fill a role. Load
    `references/platform-routing.md` for native 2.x execution and recovery.

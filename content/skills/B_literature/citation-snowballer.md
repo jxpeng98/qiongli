@@ -26,5 +26,5 @@ Use `skills/B_literature/academic-searcher.md` for this request.
 
 ## Process
 
-Select only the relevant part of `references/methods/citation-tracing.md`. B3 · Trace a seed and append deduplicated records. Respect `search_diagnostics.md` and the review protocol.
+Select only the relevant part of `references/methods/search-expansion.md`. B3 · Trace a seed and append deduplicated records. Respect `search_diagnostics.md` and the review protocol.
 Preserve the requested scope and formal task outputs.

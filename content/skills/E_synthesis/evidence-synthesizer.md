@@ -24,9 +24,9 @@ Decide which bodies of evidence can be combined, how and with what certainty.
 ## When to Use
 
 - E1, E3 or E5 · Choose a synthesis, pool compatible estimates or integrate findings → `references/stage-E-synthesis.md`.
-- E2 or E3_5 · Calculate effects or examine missing results and sensitivity → `references/methods/meta-analysis.md`.
-- E4 or appraisal · Assess bias, certainty and limitations for each outcome → `references/methods/appraisal.md`.
-- E5 · Build an auditable thematic codebook from actual excerpts → `references/methods/qualitative-analysis.md`.
+- E2 or E3_5 · Calculate effects or examine missing results and sensitivity → `references/stage-E-synthesis.md`.
+- E4 or appraisal · Assess bias, certainty and limitations for each outcome → `references/stage-E-synthesis.md`.
+- E5 · Build an auditable thematic codebook from actual excerpts → `references/stage-E-synthesis.md`.
 
 ## Inputs
 

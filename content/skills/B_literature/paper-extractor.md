@@ -25,7 +25,7 @@ Explain one paper or compare the mechanisms, methods and findings of several pap
 
 - B2 · Resolve a missing body or document access in retrieval_manifest.csv → `references/methods/full-text.md`.
 - B2 · Extract anchored methods, results and limitations for a note → `references/methods/reading-notes.md`.
-- B6 · Cluster papers by a stated comparison, preserving counterexamples → `references/methods/literature-map.md`.
+- B6 · Cluster papers by a stated comparison, preserving counterexamples → `references/methods/reading-notes.md`.
 
 ## Inputs
 

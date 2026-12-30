@@ -60,29 +60,13 @@ For presentation work, lock audience, slide-evidence, oral-claim, and disclosure
 
 ### 4a. Slidev Scholarly（如果选择 Slidev）
 
-按需查阅 `references/methods/slidev.md`。
-
-1. 初始化项目：`npx sch init my-talk --template academic`
-2. 配置 frontmatter（theme、authors、preset）
-3. 选择 visual preset（oxford-burgundy / yale-blue / ...）
-4. 使用学术 layouts（cover / section / methodology / results / compare / references）
-5. 使用 components（@citekey 引文 / Theorem / Block / Steps）
-6. 导入 figures 到 `/public/figures/`
-7. 配置 `references.bib`
-8. 预览：`npx slidev` → 导出 PDF：`npx slidev export`
+按需查阅 `references/methods/slidev.md`。优先沿用项目已有主题和构建命令，核对图表、引文与导出效果。
 
 **输出**: `RESEARCH/[topic]/presentation/slidev/` + `presentation/slides.bib`
 
 ### 4b. LaTeX Beamer（如果选择 Beamer）
 
-按需查阅 `references/methods/beamer.md`。
-
-1. 选择 Beamer 主题（metropolis / Madrid / Berlin / ...）
-2. 配置文档骨架（aspectratio、packages、metadata）
-3. 构建各类 frame（content / figure / table / columns / theorem）
-4. 添加 overlays / animations（\pause, \onslide, \only）
-5. 配置 BibLaTeX 引文（\textcite, \parencite）
-6. 编译：`latexmk -pdf slides.tex`
+按需查阅 `references/methods/beamer.md`。沿用项目的编译引擎和文献工具，核对公式、引文与最终 PDF。
 
 **输出**: `RESEARCH/[topic]/presentation/beamer/` + `presentation/slides.bib`
 

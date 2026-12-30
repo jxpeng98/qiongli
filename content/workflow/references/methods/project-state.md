@@ -11,30 +11,6 @@ This skill is not a runtime memory compactor. Keep these separate:
 - `handoff trace`: runtime ownership and orchestration lineage
 - `resume_state`: workflow checkpointing for incomplete execution steps
 
-## Canonical Outputs
-
-### 1. `context/research_state.md`
-
-Use this file as the current authoritative academic snapshot.
-
-It should answer:
-- What exact question is this project now trying to answer?
-- What definitions and boundaries are locked?
-- What is currently well-supported?
-- What remains uncertain or contested?
-- What has to be preserved in the next stage?
-
-### 2. `context/decision_log.md`
-
-Use this file as the auditable ledger of major choices.
-
-Each entry should make it clear:
-- what was decided
-- why it was decided
-- what alternatives were considered and rejected
-- what evidence justified the decision
-- what would trigger reopening it later
-
 ## Stage Refresh Matrix
 
 Refresh the continuity layer at these stage transitions:
@@ -71,74 +47,16 @@ Never summarize from memory alone. Read the stage outputs that actually changed 
 
 Write only project-level academic state. Avoid procedural chatter.
 
-Required sections:
-
-```markdown
-# Research State
-
-## Paper Identity
-- topic:
-- paper_type:
-- target_venue:
-- current_stage:
-- last_updated_by_task:
-
-## Current Research Question / Thesis
-- main_question_or_thesis:
-- contribution_claim:
-- why_this_question_now:
-
-## Scope Boundaries and Definitions
-- included_scope:
-- excluded_scope:
-- contested_terms_and_working_definitions:
-
-## Locked Decisions
-| Decision area | Current position | Confidence | Source artifacts |
-|---|---|---|---|
-
-## Current Evidence Position
-- strongest_supported_claims:
-- claims_not_yet_stable:
-- contradictory_or_null_evidence:
-
-## Active Risks and Fragility Points
-- conceptual_risks:
-- methodological_risks:
-- evidentiary_risks:
-- submission_risks:
-
-## Next-Stage Priorities
-1. ...
-2. ...
-3. ...
-
-## Source Artifact Anchors
-- `task_id`:
-- `artifact_paths`:
-- `what_changed_the_state`:
-```
+Use `templates/research-state.md` with its exact headings. Preserve paper
+identity, question, scope, locked decisions, evidence, risks and priorities.
+Anchor every substantive change to the relevant artifact and revision.
 
 ### 3. Update `context/decision_log.md`
 
-Log only decisions with downstream consequences. Do not turn this into a generic activity diary.
-
-Recommended structure:
-
-```markdown
-# Research Decision Log
-
-| Decision ID | Stage | Status | Decision | Rationale | Alternatives Rejected | Evidence Basis | Revisit Trigger | Downstream Impact |
-|---|---|---|---|---|---|---|---|---|
-| DEC-001 | A | locked | ... | ... | ... | `framing/research_question.md`; `gap_analysis.md` | New evidence invalidates boundary | Changes search strategy and contribution framing |
-```
-
-Use status values such as:
-- `locked`
-- `tentative`
-- `revisit-after-B`
-- `revisit-after-E`
-- `blocked`
+Use `templates/decision-log.md`. Keep stable decision IDs, stage, status,
+rationale, rejected alternatives, evidence, downstream effects and the trigger
+to reopen each decision. Distinguish locked, tentative, blocked and
+stage-dependent decisions. Preserve superseded history.
 
 ### 4. Preserve disagreement instead of flattening it
 
@@ -209,31 +127,6 @@ dependency risks. The user alone chooses files and performs deletion. Do not
 delete, trash, move, truncate or replace originals, execute cleanup through
 another agent, or produce executable deletion instructions. A user's selection
 is a review record, not permission for assistant-operated removal.
-
-## Output Discipline
-
-For the compact current state and decision log, good updates are:
-
-- selective rather than exhaustive
-- anchored to artifacts and task IDs
-- explicit about uncertainty
-- specific about what changed since the previous update
-- written in the language of claims, evidence, scope, and decisions
-
-Bad continuity updates:
-
-- retell the full workflow chronologically
-- copy entire manuscript paragraphs into the compact current-state file
-- hide uncertainty behind vague confidence language
-- blur stable findings with speculative ideas
-- record execution trivia that belongs in logs, not research state
-
-## Templates to Use
-
-- `templates/research-state.md`
-- `templates/decision-log.md`
-- `templates/stage-handoff.md`
-- `templates/stage-summary.md` for a requested stage consolidation
 
 ### Formal outputs
 

@@ -22,5 +22,5 @@ Use `skills/F_writing/manuscript-architect.md` for this request.
 
 ## Process
 
-Select only the relevant part of `references/methods/displays.md`. F5 · Plan tables or figures and check underlying quantities.
+Select only the relevant part of `references/stage-F-writing.md`. F5 · Plan tables or figures and check underlying quantities.
 Preserve the requested scope and formal task outputs.

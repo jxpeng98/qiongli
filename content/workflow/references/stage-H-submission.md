@@ -1,7 +1,6 @@
 # Stage H — Submission & Revision (H1–H5)
 
-In a geoeconomics package with an installed subject overlay,
-apply only the subject checks in `skills/A_framing/venue-analyzer.md` when relevant.
+Optional subject check · `skills/A_framing/venue-analyzer.md` (geoeconomics). Apply only the relevant checks from an installed overlay.
 
 ## Shared venue and review contract
 
@@ -154,8 +153,31 @@ items as pending instead of filling templates with assumed approvals:
 - `submission/ai_disclosure.md`
 - `submission/supplementary_inventory.md`
 
+Use `templates/submission-checklist.md` for dated sources, article type,
+submission round and verified files. In `templates/cover-letter.md`, explain
+the contribution to the venue’s readers. Check self-citations, file metadata,
+tracked changes and repository links against the actual anonymity rules.
+Preserve originals. Verify suggested reviewers’ expertise, contact sources
+and conflicts without contacting them. A prepared draft leaves uploading and
+submission pending.
+
+#### Author contributions (CRediT)
+
+Compare the author list with supplied contributions using all 14 roles in
+`templates/author-contributions-credit.md`. Assign only evidenced roles and
+confirmed lead/equal/supporting levels. Flag missing contributors, authors with
+no documented contribution, disputed roles or order and pending approvals.
+Keep AI use in the applicable disclosure. Never change the byline unilaterally.
+
+Check authorship separately under the venue's policy. Where ICMJE applies,
+verify substantive contribution, drafting or critical revision, final approval
+and accountability for each author. Funding or supervision alone cannot establish
+all four. Request confirmation for gaps. Use venue prose or a table for the
+`CRediTStatement` at `RESEARCH/[topic]/submission/author_contributions_credit.md`.
+
 ### H2 — Rebuttal / revision response
 
+Use `templates/rebuttal-response-matrix.md` and `templates/rebuttal-letter.md`.
 Address each actual reviewer point once in `revision/response_matrix.md` and
 `revision/response_letter.md`. Cite changed locations; distinguish completed work
 from proposed commitments. Respectful disagreement supported by evidence is valid.
@@ -176,7 +198,9 @@ editors/reviewers. Preserve the actual submission status in the handoff.
 
 In `revision/reviewer_empathy_check.md`, check completeness and respectful tone.
 Each response connects the comment to the action or reasoned disagreement and its
-support; it must not claim an unperformed change.
+support. Flag unperformed changes or incompatible promises. Report the point ID,
+excerpt, problem, supporting location and suggested remedy. For a requested
+audit alone, leave the actual reply unchanged.
 
 ### H3 — Peer review simulation
 

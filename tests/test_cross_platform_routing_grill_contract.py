@@ -200,8 +200,7 @@ class CrossPlatformRoutingGrillContractTests(unittest.TestCase):
             LAYOUT.skills / "I_code" / "code-builder.md",
             LAYOUT.skills / "I_code" / "code-specification.md",
             LAYOUT.skills / "I_code" / "code-planning.md",
-            LAYOUT.workflow / "references/methods/code-specification.md",
-            LAYOUT.workflow / "references/methods/code-planning.md",
+            LAYOUT.workflow / "references/methods/code-delivery.md",
         )
         combined = "\n".join(read(path) for path in paths)
 

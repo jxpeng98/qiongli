@@ -23,9 +23,9 @@ Plan, implement or reproduce the requested analysis with an explicit link from s
 ## When to Use
 
 - I1–I2 · Implement a method or reproduce a published analysis → `references/stage-I-code.md`.
-- I5 · Define inputs, outputs, invariants and failure cases → `references/methods/code-specification.md`.
-- I6 · Plan a locked specification and its checks → `references/methods/code-planning.md`.
-- I7 · Record execution, profiling and rerun evidence → `references/methods/code-execution.md`.
+- I5 · Define inputs, outputs, invariants and failure cases → `references/methods/code-delivery.md`.
+- I6 · Plan a locked specification and its checks → `references/methods/code-delivery.md`.
+- I7 · Record execution, profiling and rerun evidence → `references/methods/code-delivery.md`.
 - I3 · Clean a source or link several sources and reconcile the sample → `references/methods/data-preparation.md`.
 - Estimate a model and check assumptions, uncertainty and sensitivity → `references/methods/statistics.md`.
 

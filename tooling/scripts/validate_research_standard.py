@@ -101,31 +101,31 @@ WORKFLOW_TASK_EXPECTATIONS = {
     ".agent/workflows/proofread.md": {"J1", "J2", "J3", "J4"},
 }
 STAGE_I_TEMPLATE_EXPECTATIONS = {
-    "skills/I_code/code-specification.md": [
+    ("code-delivery", "I5", "skills/I_code/code-specification.md"): [
         "template_type: code_specification",
         '"task_id": "I5"',
         '"primary_artifact": "code/code_specification.md"',
         "```json",
     ],
-    "skills/I_code/code-planning.md": [
+    ("code-delivery", "I6", "skills/I_code/code-planning.md"): [
         "template_type: code_plan",
         '"task_id": "I6"',
         '"plan_artifact": "code/plan.md"',
         "```json",
     ],
-    "skills/I_code/code-execution.md": [
+    ("code-delivery", "I7", "skills/I_code/code-execution.md"): [
         "template_type: performance_profile",
         '"task_id": "I7"',
         '"performance_artifact": "code/performance_profile.md"',
         "```json",
     ],
-    "skills/I_code/reproducibility-auditor.md": [
+    ("code-review", "I4", "skills/I_code/reproducibility-auditor.md"): [
         "template_type: reproducibility_audit",
         '"task_id": "I4"',
         '"audit_artifact": "code/reproducibility_audit.md"',
         "```json",
     ],
-    "skills/I_code/code-review.md": [
+    ("code-review", "I8", "skills/I_code/code-review.md"): [
         "template_type: code_review",
         '"task_id": "I8"',
         '"review_artifact": "code/code_review.md"',
@@ -2551,20 +2551,26 @@ def validate_release_artifacts(root: Path, report: ValidationReport) -> None:
 
 
 def validate_stage_i_templates(root: Path, report: ValidationReport) -> None:
-    for card, snippets in STAGE_I_TEMPLATE_EXPECTATIONS.items():
-        name = "reproduction" if card.endswith("reproducibility-auditor.md") else Path(card).stem
-        relative_path = f"qiongli-workflow/references/methods/{name}.md"
+    for (name, task, card), snippets in STAGE_I_TEMPLATE_EXPECTATIONS.items():
+        guide = f"references/methods/{name}.md"
+        relative_path = f"qiongli-workflow/{guide}"
         pointer = read_text(root, card, report)
-        report.check(f"`references/methods/{name}.md`" in pointer,
-                     f"{card} links its Stage-I contract", f"{card} must reference {relative_path}")
-        content = read_text(root, relative_path, report)
-        if not content:
+        report.check(
+            f"`{guide}`" in pointer,
+            f"{card} links its Stage-I contract",
+            f"{card} must reference {guide}",
+        )
+        text = read_text(root, relative_path, report)
+        if not text:
             continue
+        # A field in a neighboring template cannot satisfy this task.
+        sections = re.split(r"(?m)^## (I[4-8]) · ", text)
+        content = dict(zip(sections[1::2], sections[2::2])).get(task, "")
         for snippet in snippets:
             report.check(
                 snippet in content,
                 f"{relative_path} includes {snippet}",
-                f"{relative_path} is missing Stage-I template snippet: {snippet}",
+                f"{relative_path} is missing {task} template snippet: {snippet}",
             )
 
 

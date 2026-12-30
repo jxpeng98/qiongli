@@ -94,19 +94,13 @@ Write into: `manuscript/manuscript.md` (usually Methods end or a dedicated secti
 
 ## D3 — De-identification Plan
 
-Treat as a technical privacy plan, not a vague promise.
+Record the permitted use, recipients and threats in `compliance/deidentification_plan.md`.
+De-identification alone cannot authorize sharing or guarantee anonymity.
 
-**Definition of done**
-- Data classification (direct identifiers / quasi-identifiers / sensitive attributes)
-- Threat model (who could re-identify and how)
-- Concrete transformation plan (suppression/generalization/aggregation/perturbation)
-- Re-identification risk evaluation approach
+1. Inventory direct identifiers and combinations such as dates, location, occupation and rare events. Include free text, filenames, metadata, voice, faces and linkage with outside datasets.
+2. For each field record purpose, retention need, transformation, responsible person and residual risk. Suppress unnecessary fields, separate keys and restrict access. Where linkage is needed, distinguish a coded identifier from anonymous data.
+3. Compare feasible generalization, suppression, aggregation or restricted access. Recheck rare combinations and the effect on group sizes, inference and reproducibility. Document the chosen threat model. A group-size rule alone cannot address sensitive attribute disclosure.
+4. For a proposed release, document recipient controls, review, permitted exports, key destruction and incident response. Verify the actual release artifact before claiming checks passed. If residual risk or permission is unresolved, keep release pending.
 
-Write into: `compliance/deidentification_plan.md`.
-
-Suggested table:
-
-```markdown
-| Field | Type (direct/quasi/sensitive) | Action | Rationale |
-|---|---|---|---|
-```
+| Data element | Threat and possible linkage | Mitigation | Utility cost | Remaining risk | Verification |
+|---|---|---|---|---|---|
