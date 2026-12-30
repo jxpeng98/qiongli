@@ -11,7 +11,7 @@ skills:
   # ══════════════════════════════════════════════════════════
   - id: question-refiner
     stage: A_framing
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/A_framing/question-refiner.md
     canonical: true
     summary: "State the question, its scope and the evidence that would distinguish the alternatives."
@@ -29,7 +29,7 @@ skills:
     domain_aware: false
   - id: contribution-crafter
     stage: A_framing
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/A_framing/contribution-crafter.md
     canonical: false
     alias_of: question-refiner
@@ -49,7 +49,7 @@ skills:
 
   - id: hypothesis-generator
     stage: A_framing
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/A_framing/hypothesis-generator.md
     canonical: false
     alias_of: question-refiner
@@ -69,7 +69,7 @@ skills:
 
   - id: theory-mapper
     stage: A_framing
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/A_framing/theory-mapper.md
     canonical: false
     alias_of: question-refiner
@@ -89,7 +89,7 @@ skills:
 
   - id: gap-analyzer
     stage: A_framing
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/A_framing/gap-analyzer.md
     canonical: false
     alias_of: question-refiner
@@ -109,7 +109,7 @@ skills:
 
   - id: venue-analyzer
     stage: A_framing
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/A_framing/venue-analyzer.md
     canonical: false
     alias_of: submission-packager
@@ -132,7 +132,7 @@ skills:
   # ══════════════════════════════════════════════════════════
   - id: academic-searcher
     stage: B_literature
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/B_literature/academic-searcher.md
     canonical: true
     summary: "Return a short, sourced selection or an auditable search and eligibility trail, as requested."
@@ -151,7 +151,7 @@ skills:
 
   - id: paper-screener
     stage: B_literature
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/B_literature/paper-screener.md
     canonical: false
     alias_of: academic-searcher
@@ -171,7 +171,7 @@ skills:
 
   - id: paper-extractor
     stage: B_literature
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/B_literature/paper-extractor.md
     canonical: true
     summary: "Return an anchored note or comparison matrix. Mark unavailable sections and conflicting evidence."
@@ -190,7 +190,7 @@ skills:
 
   - id: citation-snowballer
     stage: B_literature
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/B_literature/citation-snowballer.md
     canonical: false
     alias_of: academic-searcher
@@ -210,7 +210,7 @@ skills:
 
   - id: fulltext-fetcher
     stage: B_literature
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/B_literature/fulltext-fetcher.md
     canonical: false
     alias_of: paper-extractor
@@ -230,7 +230,7 @@ skills:
 
   - id: citation-formatter
     stage: B_literature
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/B_literature/citation-formatter.md
     canonical: true
     summary: "Deliver the requested records and flag unresolved identities. For a library change, preview the exact diff first."
@@ -249,7 +249,7 @@ skills:
 
   - id: concept-extractor
     stage: B_literature
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/B_literature/concept-extractor.md
     canonical: false
     alias_of: academic-searcher
@@ -269,7 +269,7 @@ skills:
 
   - id: literature-mapper
     stage: B_literature
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/B_literature/literature-mapper.md
     canonical: false
     alias_of: paper-extractor
@@ -289,7 +289,7 @@ skills:
 
   - id: reference-manager-bridge
     stage: B_literature
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/B_literature/reference-manager-bridge.md
     canonical: false
     alias_of: citation-formatter
@@ -312,7 +312,7 @@ skills:
   # ══════════════════════════════════════════════════════════
   - id: study-designer
     stage: C_design
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/C_design/study-designer.md
     canonical: true
     summary: "Give the selected design decision and its limits. A variable definition needs units, derivation and missing-value rules."
@@ -331,7 +331,7 @@ skills:
 
   - id: rival-hypothesis-designer
     stage: C_design
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/C_design/rival-hypothesis-designer.md
     canonical: false
     alias_of: study-designer
@@ -351,7 +351,7 @@ skills:
 
   - id: robustness-planner
     stage: C_design
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/C_design/robustness-planner.md
     canonical: false
     alias_of: study-designer
@@ -371,7 +371,7 @@ skills:
 
   - id: dataset-finder
     stage: C_design
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/C_design/dataset-finder.md
     canonical: false
     alias_of: study-designer
@@ -391,7 +391,7 @@ skills:
 
   - id: variable-constructor
     stage: C_design
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/C_design/variable-constructor.md
     canonical: false
     alias_of: study-designer
@@ -411,7 +411,7 @@ skills:
 
   - id: data-dictionary-builder
     stage: C_design
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/C_design/data-dictionary-builder.md
     canonical: false
     alias_of: study-designer
@@ -431,7 +431,7 @@ skills:
 
   - id: data-management-plan
     stage: C_design
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/C_design/data-management-plan.md
     canonical: false
     alias_of: study-designer
@@ -451,7 +451,7 @@ skills:
 
   - id: prereg-writer
     stage: C_design
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/C_design/prereg-writer.md
     canonical: false
     alias_of: study-designer
@@ -471,7 +471,7 @@ skills:
 
   - id: variable-operationalizer
     stage: C_design
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/C_design/variable-operationalizer.md
     canonical: false
     alias_of: study-designer
@@ -494,7 +494,7 @@ skills:
   # ══════════════════════════════════════════════════════════
   - id: ethics-irb-helper
     stage: D_ethics
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/D_ethics/ethics-irb-helper.md
     canonical: true
     summary: "Separate the proposed safeguards from verified approvals and outstanding decisions."
@@ -513,7 +513,7 @@ skills:
 
   - id: statement-generator
     stage: D_ethics
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/D_ethics/statement-generator.md
     canonical: false
     alias_of: ethics-irb-helper
@@ -533,7 +533,7 @@ skills:
 
   - id: deidentification-planner
     stage: D_ethics
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/D_ethics/deidentification-planner.md
     canonical: false
     alias_of: ethics-irb-helper
@@ -556,7 +556,7 @@ skills:
   # ══════════════════════════════════════════════════════════
   - id: effect-size-calculator
     stage: E_synthesis
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/E_synthesis/effect-size-calculator.md
     canonical: false
     alias_of: evidence-synthesizer
@@ -576,7 +576,7 @@ skills:
 
   - id: evidence-synthesizer
     stage: E_synthesis
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/E_synthesis/evidence-synthesizer.md
     canonical: true
     summary: "Link each conclusion to contributing studies or excerpts, uncertainty and counterevidence."
@@ -595,7 +595,7 @@ skills:
 
   - id: quality-assessor
     stage: E_synthesis
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/E_synthesis/quality-assessor.md
     canonical: false
     alias_of: evidence-synthesizer
@@ -615,7 +615,7 @@ skills:
 
   - id: publication-bias-checker
     stage: E_synthesis
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/E_synthesis/publication-bias-checker.md
     canonical: false
     alias_of: evidence-synthesizer
@@ -635,7 +635,7 @@ skills:
 
   - id: qualitative-coding
     stage: E_synthesis
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/E_synthesis/qualitative-coding.md
     canonical: false
     alias_of: evidence-synthesizer
@@ -658,7 +658,7 @@ skills:
   # ══════════════════════════════════════════════════════════
   - id: manuscript-architect
     stage: F_writing
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/F_writing/manuscript-architect.md
     canonical: true
     summary: "Return the requested outline, text or display with evidence anchors. Keep planned work explicit."
@@ -677,7 +677,7 @@ skills:
 
   - id: proposal-writer
     stage: F_writing
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/F_writing/proposal-writer.md
     canonical: false
     alias_of: manuscript-architect
@@ -697,7 +697,7 @@ skills:
 
   - id: analysis-interpreter
     stage: F_writing
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/F_writing/analysis-interpreter.md
     canonical: false
     alias_of: manuscript-architect
@@ -717,7 +717,7 @@ skills:
 
   - id: effect-size-interpreter
     stage: F_writing
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/F_writing/effect-size-interpreter.md
     canonical: false
     alias_of: manuscript-architect
@@ -737,7 +737,7 @@ skills:
 
   - id: table-generator
     stage: F_writing
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/F_writing/table-generator.md
     canonical: false
     alias_of: manuscript-architect
@@ -757,7 +757,7 @@ skills:
 
   - id: figure-specifier
     stage: F_writing
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/F_writing/figure-specifier.md
     canonical: false
     alias_of: manuscript-architect
@@ -777,7 +777,7 @@ skills:
 
   - id: meta-optimizer
     stage: F_writing
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/F_writing/meta-optimizer.md
     canonical: false
     alias_of: manuscript-architect
@@ -797,7 +797,7 @@ skills:
 
   - id: discussion-writer
     stage: F_writing
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/F_writing/discussion-writer.md
     canonical: false
     alias_of: manuscript-architect
@@ -820,7 +820,7 @@ skills:
   # ══════════════════════════════════════════════════════════
   - id: prisma-checker
     stage: G_compliance
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/G_compliance/prisma-checker.md
     canonical: false
     alias_of: reporting-checker
@@ -840,7 +840,7 @@ skills:
 
   - id: reporting-checker
     stage: G_compliance
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/G_compliance/reporting-checker.md
     canonical: true
     summary: "List each gap, its manuscript location and the smallest correction or evidence needed."
@@ -859,7 +859,7 @@ skills:
 
   - id: tone-normalizer
     stage: G_compliance
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/G_compliance/tone-normalizer.md
     canonical: false
     alias_of: final-proofreader
@@ -882,7 +882,7 @@ skills:
   # ══════════════════════════════════════════════════════════
   - id: submission-packager
     stage: H_submission
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/H_submission/submission-packager.md
     canonical: true
     summary: "Give a justified venue decision or the requested submission materials. Flag unverified requirements."
@@ -901,7 +901,7 @@ skills:
 
   - id: rebuttal-assistant
     stage: H_submission
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/H_submission/rebuttal-assistant.md
     canonical: false
     alias_of: peer-review-simulation
@@ -921,7 +921,7 @@ skills:
 
   - id: peer-review-simulation
     stage: H_submission
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/H_submission/peer-review-simulation.md
     canonical: true
     summary: "Tie each finding or reply to evidence, a proposed or completed action, and a location when available."
@@ -940,7 +940,7 @@ skills:
 
   - id: fatal-flaw-detector
     stage: H_submission
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/H_submission/fatal-flaw-detector.md
     canonical: false
     alias_of: peer-review-simulation
@@ -960,7 +960,7 @@ skills:
 
   - id: journal-fit-recommender
     stage: H_submission
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/H_submission/journal-fit-recommender.md
     canonical: false
     alias_of: submission-packager
@@ -980,7 +980,7 @@ skills:
 
   - id: reviewer-empathy-checker
     stage: H_submission
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/H_submission/reviewer-empathy-checker.md
     canonical: false
     alias_of: peer-review-simulation
@@ -1000,7 +1000,7 @@ skills:
 
   - id: credit-taxonomy-helper
     stage: H_submission
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/H_submission/credit-taxonomy-helper.md
     canonical: false
     alias_of: submission-packager
@@ -1020,7 +1020,7 @@ skills:
 
   - id: limitation-auditor
     stage: H_submission
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/H_submission/limitation-auditor.md
     canonical: false
     alias_of: peer-review-simulation
@@ -1043,7 +1043,7 @@ skills:
   # ══════════════════════════════════════════════════════════
   - id: code-builder
     stage: I_code
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/I_code/code-builder.md
     canonical: true
     summary: "Return the requested plan, code or observed results. Keep commands, dependencies and data lineage reproducible."
@@ -1062,7 +1062,7 @@ skills:
 
   - id: data-cleaning-planner
     stage: I_code
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/I_code/data-cleaning-planner.md
     canonical: false
     alias_of: code-builder
@@ -1082,7 +1082,7 @@ skills:
 
   - id: data-merge-planner
     stage: I_code
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/I_code/data-merge-planner.md
     canonical: false
     alias_of: code-builder
@@ -1102,7 +1102,7 @@ skills:
 
   - id: code-specification
     stage: I_code
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/I_code/code-specification.md
     canonical: false
     alias_of: code-builder
@@ -1122,7 +1122,7 @@ skills:
 
   - id: code-planning
     stage: I_code
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/I_code/code-planning.md
     canonical: false
     alias_of: code-builder
@@ -1142,7 +1142,7 @@ skills:
 
   - id: code-execution
     stage: I_code
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/I_code/code-execution.md
     canonical: false
     alias_of: code-builder
@@ -1162,7 +1162,7 @@ skills:
 
   - id: code-review
     stage: I_code
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/I_code/code-review.md
     canonical: false
     alias_of: reproducibility-auditor
@@ -1182,7 +1182,7 @@ skills:
 
   - id: reproducibility-auditor
     stage: I_code
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/I_code/reproducibility-auditor.md
     canonical: true
     summary: "Report what ran, divergence from expected results and blockers. For a release, inventory inclusions and exclusions."
@@ -1201,7 +1201,7 @@ skills:
 
   - id: release-packager
     stage: I_code
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/I_code/release-packager.md
     canonical: false
     alias_of: reproducibility-auditor
@@ -1221,7 +1221,7 @@ skills:
 
   - id: stats-engine
     stage: I_code
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/I_code/stats-engine.md
     canonical: false
     alias_of: code-builder
@@ -1244,7 +1244,7 @@ skills:
   # ══════════════════════════════════════════════════════════
   - id: presentation-planner
     stage: K_presentation
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/K_presentation/presentation-planner.md
     canonical: true
     summary: "Deliver a talk plan, slide specification or one requested deck format with source attribution."
@@ -1263,7 +1263,7 @@ skills:
 
   - id: slide-architect
     stage: K_presentation
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/K_presentation/slide-architect.md
     canonical: false
     alias_of: presentation-planner
@@ -1283,7 +1283,7 @@ skills:
 
   - id: slidev-scholarly-builder
     stage: K_presentation
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/K_presentation/slidev-scholarly-builder.md
     canonical: false
     alias_of: presentation-planner
@@ -1303,7 +1303,7 @@ skills:
 
   - id: beamer-builder
     stage: K_presentation
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/K_presentation/beamer-builder.md
     canonical: false
     alias_of: presentation-planner
@@ -1326,7 +1326,7 @@ skills:
   # ══════════════════════════════════════════════════════════
   - id: ai-fingerprint-scanner
     stage: J_proofread
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/J_proofread/ai-fingerprint-scanner.md
     canonical: false
     alias_of: final-proofreader
@@ -1346,7 +1346,7 @@ skills:
 
   - id: human-voice-rewriter
     stage: J_proofread
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/J_proofread/human-voice-rewriter.md
     canonical: false
     alias_of: final-proofreader
@@ -1366,7 +1366,7 @@ skills:
 
   - id: similarity-checker
     stage: J_proofread
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/J_proofread/similarity-checker.md
     canonical: false
     alias_of: final-proofreader
@@ -1386,7 +1386,7 @@ skills:
 
   - id: final-proofreader
     stage: J_proofread
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/J_proofread/final-proofreader.md
     canonical: true
     summary: "Return the requested diagnosis, revision or checklist. Mark ambiguous scientific changes for the author."
@@ -1408,7 +1408,7 @@ skills:
   # ══════════════════════════════════════════════════════════
   - id: assignment-brief-analyzer
     stage: L_coursework
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/L_coursework/assignment-brief-analyzer.md
     canonical: false
     alias_of: coursework-architect
@@ -1428,7 +1428,7 @@ skills:
 
   - id: rubric-mapper
     stage: L_coursework
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/L_coursework/rubric-mapper.md
     canonical: false
     alias_of: coursework-architect
@@ -1448,7 +1448,7 @@ skills:
 
   - id: coursework-architect
     stage: L_coursework
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/L_coursework/coursework-architect.md
     canonical: true
     summary: "Connect the requested outline or revision to the supplied criteria and the student’s own material."
@@ -1467,7 +1467,7 @@ skills:
 
   - id: coursework-reviser
     stage: L_coursework
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/L_coursework/coursework-reviser.md
     canonical: false
     alias_of: coursework-architect
@@ -1490,7 +1490,7 @@ skills:
   # ══════════════════════════════════════════════════════════
   - id: dissertation-planner
     stage: M_dissertation
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/M_dissertation/dissertation-planner.md
     canonical: true
     summary: "Identify the affected chapters, dependencies and next decision. Separate requested changes from verified completion."
@@ -1509,7 +1509,7 @@ skills:
 
   - id: chapter-architect
     stage: M_dissertation
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/M_dissertation/chapter-architect.md
     canonical: false
     alias_of: dissertation-planner
@@ -1529,7 +1529,7 @@ skills:
 
   - id: supervisor-feedback-integrator
     stage: M_dissertation
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/M_dissertation/supervisor-feedback-integrator.md
     canonical: false
     alias_of: dissertation-planner
@@ -1549,7 +1549,7 @@ skills:
 
   - id: dissertation-readiness-checker
     stage: M_dissertation
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/M_dissertation/dissertation-readiness-checker.md
     canonical: false
     alias_of: dissertation-planner
@@ -1572,7 +1572,7 @@ skills:
   # ══════════════════════════════════════════════════════════
   - id: metadata-enricher
     stage: Z_cross_cutting
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/Z_cross_cutting/metadata-enricher.md
     canonical: false
     alias_of: citation-formatter
@@ -1592,7 +1592,7 @@ skills:
 
   - id: academic-context-maintainer
     stage: Z_cross_cutting
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/Z_cross_cutting/academic-context-maintainer.md
     canonical: true
     summary: "Record the current decision, unresolved disputes, evidence locators and the next action for the recipient."
@@ -1611,7 +1611,7 @@ skills:
 
   - id: boundary-interviewer
     stage: Z_cross_cutting
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/Z_cross_cutting/boundary-interviewer.md
     canonical: false
     alias_of: question-refiner
@@ -1631,7 +1631,7 @@ skills:
 
   - id: model-collaborator
     stage: Z_cross_cutting
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/Z_cross_cutting/model-collaborator.md
     canonical: true
     summary: "Report actual reviewer coverage and disagreements. Identify missing assignments or results."
@@ -1650,7 +1650,7 @@ skills:
 
   - id: self-critique
     stage: Z_cross_cutting
-    version: "2.6.5"
+    version: "2.7.0"
     file: skills/Z_cross_cutting/self-critique.md
     canonical: true
     summary: "Return prioritized findings with source locators, impact and verification status."
