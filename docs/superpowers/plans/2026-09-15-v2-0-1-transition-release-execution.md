@@ -3340,3 +3340,33 @@ Only CLI-405 local progress changes. All 249 states and dependencies and 46
 accepted records remain unchanged. No installation, remote publication or new
 acceptance. The next program increment remains reviewed retrieval history in
 `retrieval_manifest.csv`.
+
+## December 30 — consolidate research references and fit Desktop core
+
+CLI-405 local work at `75d22915` and `6267faca` groups 41 method pages into
+22. C1 and C3 share one guide with separate sections. C5 registration, G2
+reporting and other stage decisions live with their existing requirements.
+All 76 task contracts, card metadata and five embedded code templates are
+unchanged. Method text fell from 199,435 to 109,615 bytes. All references
+together fell from 447,021 to 362,562 bytes, including the stage additions.
+
+The 2.x distribution scripts now compact the frozen assembler's intermediate
+Desktop core. The directory fell from 240 to 173 files. The ZIP path excludes
+`CLAUDE.project.md` as before and fell from 239 staged files to 172 in the
+verified archive. The 64 grouped templates in 16 books and 23 standalone
+templates match the ZIP input byte for byte. All 20 routes and 22 methods are
+reachable. Seven focused subject directories have 155–161 files. Standalone
+archive checks cover the core, its compatibility copy and all six packaged
+subjects. No release-line gate changed.
+
+Two local read-only trials found the registration template after prior data
+inspection and distinguished a zero denominator from missing data and an
+observed zero. All 227 focused tests and 48 native content tests passed.
+The 475-entry content lock pins `6267faca`. The 2.x gate passed 6,455 strict
+checks, seven route tests, 12 quality cases, capability validation, 93 MCP and
+orchestration tests, the locked CLI build and 205 content and distribution
+tests. The existing `activation.rs` deprecation warning remains.
+
+No live Desktop upload, installation, publication or new acceptance. The raw
+1.x assembler alone still produces intermediate files. The next program
+increment remains reviewed retrieval history in `retrieval_manifest.csv`.
