@@ -3433,3 +3433,40 @@ and DSH npm exports. The existing `activation.rs` deprecation warning remains.
 
 No live installation, upload, publication or change to acceptance. The next
 program increment remains reviewed retrieval history in `retrieval_manifest.csv`.
+
+## December 30 — share core decisions across seven focused subjects
+
+CLI-405 local source `bdfc6b8f` reduces 24 field overlays from 57,022 to
+17,785 bytes. They retain field decisions, evidence requirements and reasons
+to narrow claims. The seven Desktop entries reuse the core reply-only,
+research and write rules and shrink from 58,479 to 37,059 bytes combined.
+All 20 main cards and 76 task mappings work with the installed subject
+checks. The economics-accounting registry connects the joint review to
+both component audits and profiles. Absent neighboring profiles require
+disclosure and field guidance without changing a locked subject.
+
+The seven independent Desktop packages now contain 163–169 files each
+(1,194 to 1,160 total). The combined uncompressed size decreased from
+4,615,455 to 4,583,169 bytes. Restoring the joint review added a net 2,985
+bytes to the composite. Each subject groups 20 prose forms in six books,
+verified byte for byte against full output. All 160 previously unresolved
+Markdown links are closed in each flavor across the seven packages. Local
+archive checks passed for core (158 files), its identical compatibility copy,
+the six standard focused ZIPs and a separate accounting build. In an isolated
+Python without site packages all seven focused file sets matched. Only the
+entry text and registry metadata differed. The native lock pins 433 entries.
+
+Independent read-only trials kept a management project fixed when borrowing
+a finance event study and distinguished announcement returns from long-run
+performance. The composite reviewer separated policy identification from
+disclosure measurement and narrowed a quality claim to the observed word count.
+
+Passed 159 targeted tests, 23 distribution payload tests and 48 native
+content tests. The 2.x gate passed 6,414 strict checks, 11 route tests,
+12 academic cases, capability checks, 93 MCP and orchestration tests,
+the locked CLI build and 206 content and distribution tests. The existing
+Rust deprecation warning in `activation.rs` remains.
+
+Local checks only. No live installation, upload, publication or change to
+acceptance. The next program increment remains reviewed retrieval history
+in `retrieval_manifest.csv`.
