@@ -3505,3 +3505,41 @@ Rust deprecation warning in `activation.rs` remains.
 Local checks only. No live installation, upload, publication or change to
 acceptance. The next program increment remains reviewed retrieval history
 in `retrieval_manifest.csv`.
+
+## December 30 — group formal tasks by deliverable
+
+CLI-405 local content `edeb9bc4` groups 74 IDs into 28 shared decisions.
+Systematic review and submission packaging remain separate, giving 30 choices
+in the formal lookup. The 76 ID-to-workflow mappings, required skills, gates,
+dependencies and all 136 output entries remain intact. Thirteen paths are
+shared across IDs. Reuse verified work while checking each ID independently.
+
+The lookup shrinks from 8,904 to 3,846 bytes. It delegates paths to the
+generated contract and uses the selected ID for requirements in the shipped
+standards. Removing boilerplate from 20 cards and consolidating instructions
+across nine stage guides and four workflows brings net savings to 8,804 bytes.
+The native lock pins 433 entries. Core has 158 files and 713,324 uncompressed
+bytes. The seven subject ZIPs retain 163–169 files each and shrink from
+4,213,884 to 4,152,711 bytes combined. All nine archives passed validation,
+link and mapping checks, including the identical compatibility copy.
+Without PyYAML the task tables and contracts match. The fallback core has
+157 files because it omits the optional adaptive subject index. The normal
+core includes it.
+
+Local validator fix `1ad7db4c` resolves exact IDs from the contract. The old
+A–K filter rejected 14 L/M tasks and discarded their dependencies. Temporary
+projects confirmed the L5 alternatives and M7 readiness chain. Unknown IDs,
+unknown prerequisites and cycles fail. Independent read-only trials kept a
+G3 audit open pending F4 and preserved earlier attrition concerns in C3_5
+without claiming a proposed sensitivity check had run.
+
+Passed 132 targeted tests, 37 Desktop and subject tests and 48 native content
+tests. The 2.x gate passed 6,414 strict checks, 16 route tests, 12 academic
+cases, capability checks, 93 MCP and orchestration tests, the locked CLI
+build and 206 content and distribution tests. After the validator fix,
+the strict checks, skill audit and expanded 35-test task group passed.
+The existing Rust deprecation warning in `activation.rs` remains.
+
+Local checks only. No live installation, upload, publication or change to
+acceptance. The next program increment remains reviewed retrieval history
+in `retrieval_manifest.csv`.
