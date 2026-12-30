@@ -10,8 +10,11 @@ use std::{
     collections::BTreeSet,
     fs,
     path::PathBuf,
+    sync::atomic::{AtomicU64, Ordering},
     time::{SystemTime, UNIX_EPOCH},
 };
+
+static NEXT_FIXTURE_ID: AtomicU64 = AtomicU64::new(0);
 
 struct Fixture {
     root: PathBuf,
@@ -27,12 +30,13 @@ impl Fixture {
             .join("target/antigravity-bundle-tests");
         fs::create_dir_all(&base).unwrap();
         let root = base.join(format!(
-            "{}-{}",
+            "{}-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(UNIX_EPOCH)
                 .unwrap()
-                .as_nanos()
+                .as_nanos(),
+            NEXT_FIXTURE_ID.fetch_add(1, Ordering::Relaxed)
         ));
         #[cfg(windows)]
         qiongli_windows_security::create_owner_only_directory(&root).unwrap();
