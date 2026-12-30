@@ -23,7 +23,6 @@ from tooling.scripts.release_version import parse_release_version
 from tooling.scripts.desktop_skill import (
     check_desktop_budget,
     compact_core_desktop,
-    CARD,
     focus_subject,
 )
 from tooling.scripts.build_lite_mcp import (
@@ -72,18 +71,6 @@ FALLBACK_SUBJECT_LAYERS = {
     "finance": ["core", "finance"],
     "political-economy": ["core", "political-economy"],
     "geoeconomics": ["core", "geoeconomics"],
-}
-# Keep the dependency-free fallback aligned with the focused catalog. Tests
-# compare the selected IDs and template bytes with the normal assembler.
-SUBJECT_SKILLS = {
-    "business": ("business-journal-positioning-auditor",),
-    "economics": ("econ-identification-auditor", "econ-replication-package-auditor"),
-    "accounting": ("accounting-measurement-auditor",),
-    "economics-accounting": ("econ-identification-auditor", "accounting-measurement-auditor",
-                             "economics-accounting-bridge-auditor"),
-    "finance": ("finance-identification-risk-auditor",),
-    "political-economy": ("political-economy-mechanism-auditor",),
-    "geoeconomics": ("geoeconomic-statecraft-auditor",),
 }
 FOCUSED_TEMPLATES = (
     "paper-note.md",
@@ -534,45 +521,45 @@ def _copy_claude_desktop_skill(
                     coverage="focused",
                 )
             )
+            _rewrite_skill_entrypoint(skill_dest, skill_name)
         else:
             _copy_claude_desktop_skill_without_pyyaml(materialize_root, skill_dest, subject, skill_name=skill_name)
-    _rewrite_skill_entrypoint(skill_dest, skill_name)
     check_desktop_budget(skill_dest, subject)
 
 
-def _fallback_refinement_index(catalog: Path) -> str:
-    """Project the canonical block-style catalog without parsing or expanding YAML aliases."""
-    fields = ("display_name", "domain_profiles", "venue_profiles",
-              "subject_specific_skill_refs", "skill_overrides")
-    # Preserve catalog order so anchors for shared overrides precede their uses.
+def _catalog_blocks(catalog: Path) -> dict[str, dict[str, str]]:
+    """Split the repository's block-style catalog, retaining field text and source order."""
     text = catalog.read_text(encoding="utf-8")
     if not text.startswith("subjects:\n"):
         raise ValueError("Expected a block-style subjects catalog")
-    subjects = re.split(r"(?m)(?=^  [a-z0-9-]+:$)", text)[1:]
-    result = ["subjects:"]
-    seen = set()
-    for subject in subjects:
+    subjects = {}
+    for subject in re.split(r"(?m)(?=^  [a-z0-9-]+:$)", text)[1:]:
         header, *blocks = re.split(r"(?m)(?=^    [a-zA-Z0-9_-]+:)", subject)
         name = header.strip().removesuffix(":")
-        if name in seen:
+        if name in subjects:
             raise ValueError(f"Duplicate catalog subject {name}")
-        seen.add(name)
-        result.append(f"  {name}:")
-        selected = set()
+        fields = subjects[name] = {}
         for block in blocks:
             key = block.partition(":")[0].strip()
             if key in fields:
-                if key in selected:
-                    raise ValueError(f"Duplicate {name}.{key}")
-                selected.add(key)
-                result.append(block.rstrip())
-        if not set(fields[:3]) <= selected:
-            raise ValueError(f"Incomplete refinement index for {name}")
-        for key in fields[3:]:
-            if key not in selected:
-                result.append(f"    {key}: []")
-    if seen != FALLBACK_SUBJECT_LAYERS.keys():
+                raise ValueError(f"Duplicate {name}.{key}")
+            fields[key] = block.rstrip()
+    if subjects.keys() != FALLBACK_SUBJECT_LAYERS.keys():
         raise ValueError("Catalog and fallback subject sets differ")
+    return subjects
+
+
+def _fallback_refinement_index(catalog: Path) -> str:
+    """Preserve source order so shared override anchors precede their uses."""
+    required = {"display_name", "domain_profiles", "venue_profiles"}
+    optional = ("subject_specific_skill_refs", "skill_overrides")
+    result = ["subjects:"]
+    for name, blocks in _catalog_blocks(catalog).items():
+        if not required <= blocks.keys():
+            raise ValueError(f"Incomplete refinement index for {name}")
+        result.append(f"  {name}:")
+        result.extend(block for key, block in blocks.items() if key in required or key in optional)
+        result.extend(f"    {key}: []" for key in optional if key not in blocks)
     index = "\n".join(result) + "\n"
     anchors = set()
     for kind, label in re.findall(r"(?:^|\s)([&*])([\w-]+)", index):
@@ -631,21 +618,18 @@ def _copy_claude_desktop_skill_without_pyyaml(
         + "\n",
         encoding="utf-8",
     )
+    catalog = _catalog_blocks(root / "subjects/catalog.yaml")
+    groups, selected = _fallback_groups(catalog, subject)
+    _write_fallback_skill_md(skill_dest, *_subject_label(catalog[subject]), groups)
     if subject == "core":
-        _write_fallback_skill_md(
-            skill_dest,
-            "Qiongli Core",
-            "General-purpose Qiongli academic workflow.",
-            skill_name=skill_name,
-        )
         _copy_path_excluding(source / "templates", skill_dest / "templates", {"code"})
         _copy_path(source / "venue-profiles", skill_dest / "venue-profiles")
         _copy_path(source / "skills" / "registry.yaml", skill_dest / "skills" / "registry.yaml")
         _copy_path(source / "skills" / "domain-profiles", skill_dest / "skills" / "domain-profiles")
         compact_core_desktop(skill_dest, source / "skills", source)
+        _rewrite_skill_entrypoint(skill_dest, skill_name)
         return
 
-    _write_fallback_skill_md(skill_dest, *_subject_definitions(root)[subject], skill_name=skill_name)
     for rel in (*FOCUSED_TEMPLATES, *CODE_TEMPLATES.get(subject, ()), *AGENT_PACKET_TEMPLATES):
         _copy_path(source / "templates" / rel, skill_dest / "templates" / rel)
     profiles = {"business": ("business-management",), "economics-accounting": ("economics", "accounting")}
@@ -660,13 +644,12 @@ def _copy_claude_desktop_skill_without_pyyaml(
 
     entries = _fallback_registry_entries(root)
     registry_lines = ["skills:"]
-    summary = (skill_dest / "skills-summary.md").read_text(encoding="utf-8")
-    scenarios = [name for _, name in CARD.findall(summary)]
     overlays = root / "subjects" / subject / "overlays" / "skills"
-    checks = sorted(p.stem for p in overlays.glob("*.md") if p.stem not in scenarios)
-    for skill_id in (*scenarios, *checks, *SUBJECT_SKILLS[subject]):
-        rel = entries[skill_id]
-        registry_lines.extend([f"  - id: {skill_id}", f"    file: {rel}"])
+    for skill_id in selected:
+        if skill_id not in entries:
+            raise ValueError(f"Unknown subject skill {skill_id}")
+        rel, record = entries[skill_id]
+        registry_lines.append(record)
         src = source / rel
         if not src.is_file():
             # Subject-specific cards are stored outside the shared card tree.
@@ -692,52 +675,88 @@ def _copy_claude_desktop_skill_without_pyyaml(
     registry_path.parent.mkdir(parents=True, exist_ok=True)
     registry_path.write_text("\n".join(registry_lines) + "\n", encoding="utf-8")
     focus_subject(skill_dest, source, source / "templates", desktop=True)
+    _rewrite_skill_entrypoint(skill_dest, skill_name)
+
+
+def _subject_label(blocks: dict[str, str]) -> tuple[str, str]:
+    display = blocks["display_name"].partition(":")[2].strip()
+    goal = json.loads(blocks["package_goal"].partition(":")[2].strip())
+    return display, goal
+
+
+def _fallback_groups(catalog: dict[str, dict[str, str]], subject: str) -> tuple[list[str], list[str]]:
+    """Read only ordered headings and the catalog's block lists of skill IDs."""
+    anchors = {}
+    for name, fields in catalog.items():
+        headings = []
+        refs = []
+        for group in re.split(r"(?m)^      - order: ", fields["skill_groups"])[1:]:
+            order, _, body = group.partition("\n")
+            title = re.match(r"        heading: (.+)\n        subheading: (.+)\n", body)
+            if not order.isdigit() or not title:
+                raise ValueError(f"Invalid skill group in {name}")
+            headings.append(f"### {order}. {json.loads(title[1])}\n{json.loads(title[2])}")
+            match = re.search(r"(?m)^        skill_refs: *(.*)$", body)
+            if not match:
+                raise ValueError(f"Missing skill refs in {name}")
+            token = match[1]
+            ids = re.findall(r"(?m)^          - ([a-z0-9-]+)$", body)
+            if token.startswith("*"):
+                if token[1:] not in anchors or ids:
+                    raise ValueError(f"Invalid skill alias {token}")
+                ids = anchors[token[1:]]
+            elif token.startswith("&") and token[1:] not in anchors:
+                anchors[token[1:]] = ids
+            elif token:
+                raise ValueError(f"Unsupported skill list {token}")
+            if not ids:
+                raise ValueError(f"Empty skill group in {name}")
+            refs.extend(ids)
+        if name == subject:
+            if not headings:
+                raise ValueError(f"No skill groups in {name}")
+            extra = fields.get("subject_specific_skill_refs", "")
+            refs.extend(re.findall(r"(?m)^      - ([a-z0-9-]+)$", extra))
+            return headings, list(dict.fromkeys(refs))
+    raise ValueError(f"Unknown subject {subject}")
 
 
 def _write_fallback_skill_md(
-    skill_dest: Path,
-    display_name: str,
-    description: str,
-    *,
-    skill_name: str = DEFAULT_SKILL_NAME,
+    skill_dest: Path, display_name: str, goal: str, groups: list[str],
 ) -> None:
-    text = "\n".join(
-        [
-            "---",
-            f"name: {skill_name}",
-            f"description: {description}",
-            "---",
-            "",
-            f"# {display_name}",
-            "",
-            description,
-            "",
-            f"## {display_name.removeprefix('Qiongli ')} Workflow Map",
-            "",
-            f"Use `${skill_name}`, `workflows/`, `references/`, `templates/`, and `skills/registry.yaml` as the active subject contract.",
-            "",
-        ]
+    # Match the frozen assembler's discovery header. The shared Desktop
+    # projection replaces everything below the header except the group map.
+    version = (skill_dest / "VERSION").read_text(encoding="utf-8").strip()
+    description = (
+        f"Qiongli version: {version}. "
+        "Cross-platform academic research workflow for Codex, Claude / Claude Code, and CLI. "
+        "Use for academic research lifecycle work: paper planning, literature review, paper reading, "
+        "gap finding, study design, manuscript writing, statistics, analysis code, reproducibility, "
+        "proofread, rebuttal, submission, presentation, and stage-aware grill / critique. "
+        "Route natural academic requests even when the user does not explicitly invoke $qiongli "
+        "or a slash command."
     )
-    (skill_dest / "SKILL.md").write_text(text, encoding="utf-8")
-
-
-def _fallback_registry_entries(root: Path) -> dict[str, str]:
-    entries: dict[str, str] = {}
-    registries = [
-        root / "skills" / "registry.yaml",
-        *sorted((root / "subjects").glob("*/skills/registry.yaml")),
+    sections = [
+        f"---\nname: {DEFAULT_SKILL_NAME}\ndescription: {json.dumps(description)}\n---",
+        f"# {display_name}", goal, f"Installed Qiongli workflow version: `{version}`",
+        f"## {display_name.removeprefix('Qiongli ')} Workflow Map", *groups,
     ]
-    for registry in registries:
-        current_id: str | None = None
-        for line in registry.read_text(encoding="utf-8").splitlines():
-            id_match = re.match(r"\s*-\s*id:\s*[\"']?([^\"'\n#]+)", line)
-            if id_match:
-                current_id = id_match.group(1).strip()
-                continue
-            file_match = re.match(r"\s*file:\s*[\"']?([^\"'\n#]+)", line)
-            if current_id and file_match:
-                entries[current_id] = file_match.group(1).strip()
-                current_id = None
+    (skill_dest / "SKILL.md").write_text("\n\n".join(sections) + "\n", encoding="utf-8")
+
+
+def _fallback_registry_entries(root: Path) -> dict[str, tuple[str, str]]:
+    """Copy whole source records, including bilingual metadata, types and dependencies."""
+    entries = {}
+    for registry in [root / "skills/registry.yaml", *sorted((root / "subjects").glob("*/skills/registry.yaml"))]:
+        text = registry.read_text(encoding="utf-8")
+        for block in re.split(r"(?m)(?=^  - id: )", text)[1:]:
+            record = block.partition("\n  #")[0].rstrip()
+            name = record.splitlines()[0].partition(":")[2].strip()
+            paths = re.findall(r"(?m)^    file: (.+)$", record)
+            if (name in entries or len(paths) != 1 or not re.fullmatch(r"[a-z0-9-]+", name)
+                    or not re.fullmatch(rf"skills/[A-Z]_[a-z_]+/{name}\.md", paths[0])):
+                raise ValueError(f"Invalid or duplicate skill registry record {name}")
+            entries[name] = (paths[0], record)
     return entries
 
 
@@ -766,25 +785,8 @@ def _find_section_range(text: str, section: str) -> tuple[int, int] | None:
 
 def _subject_definitions(root: Path) -> dict[str, tuple[str, str]]:
     if validate_subject_catalog is None:
-        return {
-            "core": ("Qiongli Core", "General-purpose Qiongli academic workflow."),
-            "political-economy": ("Qiongli Political Economy", "Political institutions, actors and policy outcomes."),
-            "geoeconomics": ("Qiongli Geoeconomics", "Economic statecraft, supply chains and strategic competition."),
-            "business": (
-                "Qiongli Business",
-                "Business-focused management, strategy, organization, marketing, and operations workflow for doctoral-level journal manuscripts.",
-            ),
-            "economics": ("Qiongli Economics", "Economics-focused empirical, theory, and reproducibility workflow."),
-            "accounting": ("Qiongli Accounting", "Accounting-focused archival, disclosure, audit, and measurement workflow."),
-            "economics-accounting": (
-                "Qiongli Economics + Accounting",
-                "Cross-disciplinary economics and accounting workflow for archival, causal, and reporting-setting research.",
-            ),
-            "finance": (
-                "Qiongli Finance",
-                "Finance-focused corporate finance, asset pricing, market microstructure, and risk workflow for doctoral-level journal manuscripts.",
-            ),
-        }
+        blocks = _catalog_blocks(RepoLayout(root).subjects / "catalog.yaml")
+        return {name: _subject_label(fields) for name, fields in blocks.items()}
     catalog = validate_subject_catalog(root)
     return {
         subject_id: (subject.display_name, subject.package_goal)

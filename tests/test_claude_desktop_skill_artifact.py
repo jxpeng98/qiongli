@@ -174,6 +174,9 @@ builder._copy_claude_desktop_skill(Path.cwd(), Path(sys.argv[1]), "core")
                 return {p.relative_to(base) for p in base.rglob("*") if p.is_file()}
 
             self.assertEqual(files(out), files(regular))
+            self.assertEqual((out / "SKILL.md").read_bytes(), (regular / "SKILL.md").read_bytes())
+            self.assertEqual(yaml.safe_load((out / "skills/registry.yaml").read_text()),
+                             yaml.safe_load((regular / "skills/registry.yaml").read_text()))
             metadata = json.loads((out / "SUBJECT_MANIFEST.json").read_text())
             self.assertEqual(metadata, json.loads((regular / "SUBJECT_MANIFEST.json").read_text()))
             marker = metadata["adaptive_subject_refinement"]
@@ -207,6 +210,18 @@ builder._copy_claude_desktop_skill(Path.cwd(), Path(sys.argv[1]), "core")
         module = self.build_module
         with tempfile.TemporaryDirectory() as tmp:
             source = module._build_materialize_source(REPO_ROOT, Path(tmp))
+            subprocess.run(
+                [sys.executable, "-I", "-S", "-c", """
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path.cwd()))
+from tooling.scripts import build_plugin_artifacts as builder
+assert builder.materialize_subject_package is None
+source = Path(sys.argv[1])
+for subject in sorted(set(builder.FALLBACK_SUBJECT_LAYERS) - {"core"}):
+    builder._copy_claude_desktop_skill_without_pyyaml(source, source.parent / f"fallback-{subject}", subject)
+""", str(source)], cwd=REPO_ROOT, check=True,
+            )
             for subject in sorted(set(module.FALLBACK_SUBJECT_LAYERS) - {"core"}):
                 with self.subTest(subject=subject):
                     regular = Path(tmp) / subject
@@ -214,11 +229,31 @@ builder._copy_claude_desktop_skill(Path.cwd(), Path(sys.argv[1]), "core")
                     module.materialize_subject_package(module.MaterializeOptions(
                         source=source, out=regular, subject=subject, flavor="desktop", coverage="focused",
                     ))
-                    module._copy_claude_desktop_skill_without_pyyaml(source, fallback, subject)
+                    self.assertEqual((regular / "SKILL.md").read_bytes(), (fallback / "SKILL.md").read_bytes())
+                    self.assertEqual(yaml.safe_load((regular / "skills/registry.yaml").read_text()),
+                                     yaml.safe_load((fallback / "skills/registry.yaml").read_text()))
                     self.assertLessEqual(sum(p.is_file() for p in fallback.rglob("*")), self.DESKTOP_FILE_BUDGET)
                     self.assertEqual(payload(regular), payload(fallback))
                     self.assertTrue((fallback / "templates/revision.md").is_file())
                     self.assertTrue((fallback / "templates/synthesis.md").is_file())
+
+    def test_fallback_rejects_unknown_skill_groups_and_unsafe_registry_paths(self):
+        module = self.build_module
+        catalog = module._catalog_blocks(REPO_ROOT / "content/subjects/catalog.yaml")
+        catalog["economics"]["skill_groups"] = catalog["economics"]["skill_groups"].replace(
+            "*literature", "*missing"
+        )
+        with self.assertRaisesRegex(ValueError, "alias"):
+            module._fallback_groups(catalog, "economics")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "skills").mkdir()
+            registry = root / "skills/registry.yaml"
+            record = "  - id: test-card\n    file: skills/A_framing/test-card.md\n"
+            for bad in (record * 2, record.replace("A_framing", ".."), record.replace("test-card.md", "other.md")):
+                registry.write_text("skills:\n" + bad)
+                with self.assertRaisesRegex(ValueError, "registry"):
+                    module._fallback_registry_entries(root)
 
     def test_build_artifacts_creates_economics_desktop_skill_zip(self) -> None:
         tag = (RepoLayout(REPO_ROOT).workflow / "VERSION").read_text(encoding="utf-8").strip()
