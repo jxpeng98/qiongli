@@ -22,34 +22,12 @@ access from a successful local call. A connection check does not authorize a
 search, project creation or research-file changes. Continue the requested
 research task only within its existing scope and write approvals.
 
-Route to Qiongli when the user request involves academic research artifacts,
-judgment, or outputs:
-
-- topic framing, research question narrowing, hypothesis, contribution, theory, or
-  venue fit
-- paper/PDF/note reading, citation handling, bibliography work, literature search,
-  literature screening, extraction, synthesis, or gap mapping
-- study design, variable construction, instruments, data management, robustness
-  checks, preregistration, ethics, or IRB text
-- manuscript/proposal/abstract/table/figure/discussion/rebuttal/submission text
-- statistical interpretation, effect sizes, diagnostics, model output, robustness,
-  meta-analysis, or evidence synthesis
-- academic analysis code, notebooks, R/Stata/Python/Julia/MATLAB scripts, Quarto,
-  or replication packages when they affect data, models, tables, figures, results,
-  or reproducibility
-- scholarly proofreading, voice revision, citation-risk checking, reviewer response,
-  peer-review simulation, fatal-flaw analysis, or academic presentations
-- coursework, assignment briefs, marking rubrics, learning outcomes, capstone
-  coursework, dissertations, theses, dissertation handbooks, supervisor
-  feedback, viva preparation, or defense preparation when they require academic
-  claim, evidence, source, method, or integrity judgment
-
-Do not route to Qiongli for generic software feature work, generic file cleanup,
-format conversion without scholarly interpretation, or prose edits with no claim,
-evidence, citation, venue, method, or reviewer-risk consequence.
-
-For timed exams, quizzes, or assessed problem sets, use concept explanation and
-study support rather than drafting an answer for submission.
+For research artifacts, evidence, academic analysis code, methods, writing
+and peer review, use Route by intent in `SKILL.md`. An assignment brief or
+rubric belongs to `/coursework`. A thesis, supervisor feedback or viva belongs
+to `/dissertation`. Offer learning support only for assessed exams or quizzes.
+Generic software, file handling, conversion and edits without a research
+judgment need no academic workflow.
 
 ## Ambiguity Trigger
 

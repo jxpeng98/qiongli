@@ -14,43 +14,55 @@ authorship, plagiarism clearance or detector performance.
 
 ## Scope, integrity and stopping
 
-Preserve meaning, numbers, citations, technical terms, claim strength and required
-AI disclosure. Correct expression without adding author experiences, findings,
-examples or intentional mistakes. Flag unsupported claims for the appropriate
-review instead of silently strengthening or weakening them during proofreading.
+Retain the author's meaning, voice, terminology, qualifications, quantities,
+citations, quotations, negation, notation and AI disclosure. Follow the supplied
+sample and venue rules. Flag factual gaps without silently changing science,
+inventing experience or adding mistakes. Never optimize for detector scores or
+evasion. Use `skills/Z_cross_cutting/model-collaborator.md` for required
+independent review. Leave unavailable reviews open.
 
-Use one agent for ordinary work. Check the requested material once, fix actual
-issues and verify affected passages; unchanged correct text needs no rewrite.
-No detector percentage, self-confidence threshold, style quota or vote count is
-an acceptance criterion. Never optimize text to evade authorship/integrity checks.
-When independent review is explicitly required, use
-`skills/Z_cross_cutting/model-collaborator.md`; unavailable independent reviewers
-leave that requirement unresolved. Formal review counts and approval gates remain.
-
-For direct edits, return the passage or findings in chat. For formal work, record
-source scope, changes and missing evidence in the required artifacts. Registered
-project writes use preview/approval/CAS. Stop after the selected task; optional
-later J tasks are not automatically scheduled.
+Return a direct edit in chat. Formal work records scope, changes and unknowns
+in the selected outputs through preview/approval/CAS. Check affected passages
+against the original. Stop there unless a protocol requires more review.
 
 ## J1 — Language-Pattern Audit
 
-Use `references/scholarly-voice.md` to identify repetition,
-empty qualifiers, unclear structure or imprecise wording that harms this text.
-Patterns are contextual prompts for inspection, not evidence of who wrote it.
-Keep valid disciplinary phrasing. Report actual locations, excerpts, impact and
-suggested corrections; a clean report may have zero findings. State the reviewed
-scope and do not claim a full-manuscript scan from an excerpt.
+Locate repetition, vague qualifiers, ambiguous referents or translation artifacts
+that impair this specific passage. Quote each affected phrase, explain the effect
+and suggest a correction. A clean review can have zero findings. State the
+inspected scope. Wording cannot establish authorship.
 
 ## J2 — Scholarly Voice Revision
 
-Use `references/scholarly-voice.md` for requested expression changes.
-Reuse supplied passages and any available J1 findings. Select the smallest edit
-that resolves a demonstrated issue, verify the changed text against the source,
-and retain correctly expressed passages. A formal J2 artifact integrates changes
-into the manuscript; a bounded edit returns only the requested material.
-Use `references/scholarly-voice.md` for natural English/Chinese expression and
-paragraph continuity. Language-only changes preserve the existing claim IDs,
-evidence ledger and graph; ambiguous reasoning is flagged, not rewritten as fact.
+Use the supplied text and any existing J1 findings. Make the smallest useful
+change. Keep section order and fixed headings unless restructuring was requested.
+Integrate formal revisions in the manuscript. Preserve claim IDs, ledger and
+Graph for language-only changes. For coaching, explain decisions the author
+must make. Check paragraph continuity and flag missing logical steps.
+
+### English output
+
+Keep subject and verb easy to follow. Reduce noun chains, stacked modifiers
+and empty framing. Keep technical terms stable. Choose voice and first person
+to fit meaning and venue. Clarify pronouns only when the source supports the
+referent. A sequence alone cannot justify “therefore”. Preserve statistical
+“significant”, exact procedures and uncertainty.
+
+> We conducted an examination of the association in 120 firms. → We examined
+> the association in 120 firms.
+
+Keep any estimate, p-value, citation and causal caveat attached to that finding.
+
+### 中文输出
+
+沿用原稿的简繁体、术语和学科语体。先理顺段落意思，换话题时明确指代。
+用具体动词减少“对……进行……”和连续的“的”字结构。推论有依据时才用“因此”，
+有真实转折时才用“然而”。翻译时按目标语言重组语序，保留原意和证据边界。
+
+> 本研究对120家企业中的关联进行了检验。→ 本研究检验了120家企业中的关联。
+
+“相关”不能改成“导致”，“尚不能排除”不能简化成“没有”。逐项核对数字、
+引文和限制条件，再连贯通读。
 
 ## J3 — Source-Overlap and Attribution Check
 
@@ -59,7 +71,7 @@ quotation, attribution or a faithful paraphrase is needed. Standard terminology
 and conventional methods wording alone do not establish misconduct. Missing
 source text means the comparison is unavailable, not clean. Report the checked
 corpus and gaps; do not invent percentages or infer a whole-corpus clearance.
-Apply `references/citation-risk-policy.md` for the formal citation-risk output.
+Apply `references/evidence-ledger-contract.md` for the formal citation-risk output.
 
 ## J4 — Final Proofread
 
@@ -74,3 +86,8 @@ translation changes agency, causal strength or uncertainty; flag ambiguity inste
 of selecting a scientifically different meaning. Verify table/figure references,
 denominators and abstract numbers against the same manuscript version. A correct
 language edit does not close an unresolved methods or evidence issue from G/H.
+
+## Editing source
+
+Adapted for Qiongli's scholarly editing scope from
+[jxpeng98/skills humanizer](https://github.com/jxpeng98/skills/tree/32acfac4951d567d1f9ec2c6e934120d84f3436d/plugins/writing-tools/skills/humanizer).

@@ -7,8 +7,6 @@
    to review an existing one.
 2. Check the source evidence and only the relevant stage questions below. They
    are lenses, not a checklist to exhaust or a quota of questions to invent.
-   For a claim-to-source audit, use `references/evidence-verification.md` to
-   distinguish unsupported inference, contradictory evidence and unverified scope.
 3. For an ordinary check, review once. Fix concrete defects and verify the
    affected claims or outputs. Stop when those checks pass; repeat a broader
    review only for changed inputs, new evidence or the formal contract below.
@@ -85,21 +83,8 @@ another question bank here or load every stage. Apply the selected subject's
 judgment. These checks do not impose a fixed rival-hypothesis count, numeric
 quality score, universal power analysis or one qualitative validity criterion.
 
-| Current artifact | Existing check owner |
-|---|---|
-| Question, gap, concepts | `references/stage-A-framing.md` |
-| Search, screening, paper reading | `references/stage-B-literature.md` |
-| Design, estimand, measurement, sample | `references/stage-C-design.md` |
-| Consent, participant risk, data access | `references/stage-D-ethics.md` |
-| Synthesis, dependence, contradictory findings | `references/stage-E-synthesis.md` |
-| Manuscript claims and evidence | `references/stage-F-writing.md` |
-| Reporting requirements and integrity | `references/stage-G-compliance.md` |
-| Submission and reviewer responses | `references/stage-H-submission.md` |
-| Analysis code and reproducibility | `references/stage-I-code.md` |
-| Meaning-preserving language edits | `references/stage-J-proofread.md` |
-| Talk claims, figures and caveats | `references/stage-K-presentation.md` |
-| Coursework against supplied requirements | `references/stage-L-coursework.md` |
-| Dissertation chapters and supervisor decisions | `references/stage-M-dissertation.md` |
+Find the relevant stage in Stage Guides of `references/workflow-contract.md`.
+For claim verification use Verify a claim in `references/evidence-ledger-contract.md`.
 
 A capability mapping or reviewer role is routing guidance, not proof that a
 review ran. Use the actual Host execution and the applicable review contract.

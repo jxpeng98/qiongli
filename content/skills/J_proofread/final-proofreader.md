@@ -22,7 +22,7 @@ Improve scholarly expression, diagnose a problem, check attribution or proofread
 ## When to Use
 
 - G4 · Log claim-strength and style issues without applying edits → `references/stage-G-compliance.md`.
-- J1 · Diagnose wording or J2 · Revise expression in English or Chinese → `references/scholarly-voice.md`.
+- J1 · Diagnose wording or J2 · Revise expression in English or Chinese → `references/stage-J-proofread.md`.
 - J3 · Compare available sources or J4 · Check grammar, terms and cross-references → `references/stage-J-proofread.md`.
 
 ## Inputs

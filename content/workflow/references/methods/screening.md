@@ -16,19 +16,11 @@
 
 ### 1. Check search readiness before screening
 
-Inspect `search_diagnostics.md` when present.
-
-| Diagnostic state | Screening behavior |
-| --- | --- |
-| no unresolved flags | proceed with review-grade screening |
-| `known_item_missing` | triage may continue; review-grade claim blocks |
-| `query_too_narrow` | triage may continue; copy limitation into screening notes |
-| `provider_undercoverage` | triage may continue; do not claim exhaustive coverage |
-| `weak screening readiness` | block review-grade screening until resolved or protocol-visible limitation is written |
-
-If diagnostics are missing for a systematic-review or review-grade task, block
-and request `search_diagnostics.md`. For targeted reading, continue only with a
-visible limitation.
+For systematic or review-grade work require `search_diagnostics.md` and apply
+Screening readiness in `references/methods/search-execution.md`. Preserve
+`known_item_missing`, `provider_undercoverage`, `query_too_narrow` and
+`weak_screening_readiness` in affected rows. Limited triage must disclose
+missing diagnostics or unresolved flags. It cannot establish review-grade coverage.
 
 ### 2. Title/abstract screening
 

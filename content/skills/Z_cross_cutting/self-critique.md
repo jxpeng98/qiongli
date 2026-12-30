@@ -20,7 +20,8 @@ Test a claim, draft or completed analysis against its sources and applicable rev
 
 ## When to Use
 
-- Trace claims to original evidence or verify a targeted correction → `references/methods/claim-review.md`.
+- Compare a passage with original sources → Verify a claim in `references/evidence-ledger-contract.md`.
+- Review defects, verify corrections or track formal passes → `references/methods/claim-review.md`.
 
 ## Inputs
 
@@ -30,7 +31,7 @@ Use the requested scope, source versions, candidate artifact, protocol and prior
 
 Inspect the consequential claim first. Distinguish missing evidence from contradictory evidence. Fix only authorized defects and recheck affected dependencies.
 
-For original-source comparisons, use `references/evidence-verification.md`. Retain `review/self_critique_log.md` when a formal pass requires it.
+Retain `review/self_critique_log.md` when a formal pass requires it.
 
 ## Output Contract
 

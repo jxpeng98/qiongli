@@ -1,30 +1,21 @@
 # Stage Consolidation and Manual Retention Review
 
-Use for a saved stage close or a requested consolidation of completed research.
-The existing `academic-context-maintainer` owns this work. Prefer keeping the
-originals and reading the stage document first in the next stage; this reduces
-context load while retaining evidence. Disk cleanup is optional and separate.
+Use for a requested saved close or consolidation of completed research.
+For current decisions alone use `references/methods/project-state.md`.
 
 ## Preserve an accumulating history
 
-- Create one self-contained document at
-  `context/stage_summaries/[summary_id].md`, using `templates/stage-summary.md`.
-  Choose an unused stage/revision ID such as `STG-B-001`; never replace an earlier
-  summary. A reopened stage or correction gets a new ID and predecessor link.
-- In `context/research_state.md`, append a row to `Stage Summary History` with
-  the exact table headers from `templates/research-state.md`, including
-  `Previous summary`. Read that template before proposing a new history table;
-  do not rename columns from their prose descriptions. Preserve old rows and the
-  existing canonical research fields. The current state may evolve; earlier
-  stage documents preserve what was known at the time.
-- Reuse a matching existing summary if the requested scope and source bytes have
-  not changed. Do not create another copy merely because the request was repeated.
-- Each new document records added, revised, superseded, missing and unresolved
-  items since its predecessor, using the same claim/decision IDs and citekeys.
-  A changed conclusion must keep the earlier position, new evidence and reason
-  for the change. Similar names or matching hashes alone do not prove a rename.
-- Keep runtime/capture receipts with their existing owners. A stage summary is a
-  research document, not a new canonical graph store or replacement evidence ledger.
+- Use `templates/stage-summary.md` for a new
+  `context/stage_summaries/[summary_id].md`. A correction or reopened stage
+  needs an unused ID and a predecessor link. Reuse an existing summary only
+  when scope and source bytes still match.
+- Append to Stage Summary History in `context/research_state.md` using
+  the exact headers in `templates/research-state.md`, including Previous summary.
+  Preserve canonical fields and all earlier rows and documents.
+- Trace additions, changes, superseded positions, unresolved gaps and reasons
+  to stable claim IDs, decision IDs, citekeys and evidence. Similar names or
+  equal hashes alone cannot prove a rename. Leave runtime receipts with their
+  existing owners.
 
 ## Read before consolidating
 
@@ -57,12 +48,9 @@ skip review or expand the project scope.
 
 ## Humanize the consolidated prose
 
-After consolidating the content, apply the existing
-`references/scholarly-voice.md` direct-polish path and
-`references/scholarly-voice.md` to the new document's narrative. This is the
-default final language pass: make English or Chinese natural, clear and suited
-to its reader. Keep text that already reads well. Improve sentence flow and
-remove empty phrasing without shortening away substantive work.
+Apply the J2 direct-polish guidance in `references/stage-J-proofread.md`
+to the new narrative. Use the relevant language section. Keep clear passages
+and preserve substantive detail.
 
 Keep quotations, code, commands, URLs, paths, fingerprints, IDs, citekeys, table
 values, fixed headings, source coverage and history entries exact. Preserve

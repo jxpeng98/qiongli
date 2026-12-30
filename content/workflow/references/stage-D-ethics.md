@@ -2,11 +2,7 @@
 
 This stage produces ethics-ready materials and forces early clarity on privacy, consent, and data governance.
 
-## Canonical outputs (contract paths)
-
-- `D1` → `ethics_irb.md`
-- `D2` → `manuscript/manuscript.md` (ethics + availability statements section)
-- `D3` → `compliance/deidentification_plan.md`
+See the selected task in `references/workflow-contract.md` for formal outputs.
 
 ## Quality gate focus
 
@@ -37,60 +33,17 @@ and the D2/H1 statements; synthetic data do not prove that real data are anonymo
 
 ## D1 — Ethics / IRB Pack
 
-**Definition of done**
-- Participant population and recruitment are clearly described
-- Risks are identified and mitigations are stated
-- Consent/withdrawal process is documented (or justified as not applicable)
-- Data security + access control + retention are specified
+Use `templates/ethics-irb-pack.md` in `ethics_irb.md`. Include population,
+recruitment, procedures, risk likelihood and impact, mitigation, consent and
+withdrawal, identifiers, access controls, retention and D3 linkage. Explain
+inapplicable requirements.
 
-Suggested structure: `ethics_irb.md`
+## D2 — Manuscript statements
 
-```markdown
-# Ethics / IRB Pack
-
-## Study overview
-- Purpose:
-- Population:
-- Procedures:
-
-## Risk assessment
-| Risk | Likelihood | Impact | Mitigation |
-|---|---:|---:|---|
-
-## Consent
-- Consent process:
-- Withdrawal:
-
-## Privacy & security
-- Data minimization:
-- Storage:
-- Access control:
-- Retention:
-
-## Sensitive data handling
-- Identifiers collected:
-- De-identification linkage (D3):
-
-## Recruitment materials (if applicable)
-- ...
-```
-
----
-
-## D2 — Manuscript-Ready Ethics & Availability Statements
-
-Write statements that match the venue’s required disclosure format.
-
-**Definition of done**
-- Evidenced ethics approval or exemption status (or a clearly unresolved decision)
-- Informed consent statement (or not applicable)
-- Data availability statement
-- Code availability statement
-- Competing interests / funding (if applicable)
-
-Write into: `manuscript/manuscript.md` (usually Methods end or a dedicated section).
-
----
+Use `templates/ethics-statement.md` and `templates/data-availability.md` in
+the venue's format. Report actual review or exemption status, consent, data
+and code availability, conflicts and funding as applicable. Mark unresolved
+decisions. Keep manuscript statements consistent with D1 and D3 permissions.
 
 ## D3 — De-identification Plan
 

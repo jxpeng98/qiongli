@@ -26,7 +26,7 @@ diagnostics, access restrictions and approved commitments.
 Use the Writing Harness Contract in `references/stage-F-writing.md` to keep the
 Story Spine and evidence boundaries. Preserve Q2, Q3, stable claim IDs and
 source anchors. Follow `references/evidence-ledger-contract.md` for central
-claims and `references/citation-risk-policy.md` when citation risk is material.
+claims and its Citation risk section for final review.
 Use `references/stage-H-submission.md` to distinguish fit, submission files and
 reviewer responses. Keep required independent review separate from self-review.
 

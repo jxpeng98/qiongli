@@ -25,7 +25,10 @@ Restore a project decision, hand off work or consolidate an explicitly completed
 
 ## When to Use
 
-- Resume, refresh source links, close a stage or create a handoff → `references/methods/project-state.md`.
+- Resume or update research decisions → `references/methods/project-state.md`.
+- Prepare a transition → `references/stage-handoff-contract.md`.
+- Save a versioned summary or review file retention → `references/stage-consolidation.md`.
+- Inspect or repair source relationships → `references/academic-graph-continuity.md`.
 
 ## Inputs
 

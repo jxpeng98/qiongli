@@ -45,7 +45,7 @@ Use the question, seed works, scope and available provider status. A formal revi
 
 Separate discovery coverage from full-text access. Keep query and record provenance. A plan, candidate or abstract cannot establish a verified finding.
 
-For formal B1, preserve `search_diagnostics.md` and apply `references/literature-search-quality-contract.md`. Use `references/literature-provider-routing.md` when execution or access is at issue.
+For formal B1 use Screening readiness in the search guide before screening. Use `references/literature-provider-routing.md` when execution or access is at issue.
 
 ## Output Contract
 

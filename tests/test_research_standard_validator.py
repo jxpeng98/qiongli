@@ -143,6 +143,22 @@ class ResearchStandardValidatorTests(unittest.TestCase):
 
         self.assertEqual([], report.errors)
 
+    def test_search_gates_cannot_be_satisfied_by_a_different_section(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        source = root / "content/workflow/references/methods/search-execution.md"
+        read = Path.read_text
+
+        def misplaced(path, *args, **kwargs):
+            text = read(path, *args, **kwargs)
+            if path == source:
+                return text.replace("## Screening readiness", "## Other instructions")
+            return text
+
+        report = ValidationReport()
+        with patch.object(Path, "read_text", misplaced):
+            validate_literature_first_contracts(root, report, strict=True)
+        self.assertTrue(any("mode-aware gates" in error for error in report.errors), report.errors)
+
     def test_non_strict_literature_first_contract_does_not_require_files(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
             root = Path(tmp_dir)
@@ -163,7 +179,7 @@ class ResearchStandardValidatorTests(unittest.TestCase):
         self.assertIn("scripts/audit_literature_search_quality.py", joined)
         self.assertIn("scripts/materialize_literature_search_bundle.py", joined)
         self.assertIn("templates/search-diagnostics.md", joined)
-        self.assertIn("qiongli-workflow/references/literature-search-quality-contract.md", joined)
+        self.assertIn("qiongli-workflow/references/methods/search-execution.md", joined)
 
     def test_non_strict_quality_gate_contract_does_not_require_files(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:

@@ -3,7 +3,7 @@
 <!--
 Usage: Record quality diagnostics after search execution and before screening.
 Save to: RESEARCH/[topic]/search_diagnostics.md
-Review against references/literature-search-quality-contract.md.
+Review against references/methods/search-execution.md.
 -->
 
 # Search Diagnostics: [Review or Project Title]

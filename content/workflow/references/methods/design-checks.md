@@ -91,11 +91,5 @@ Separate findings, interpretations and implications. Do not invent citations,
 data, sample sizes, results or reviewer comments. Apply
 `references/academic-output-rubric.md` to scholarly prose.
 
-### Method Diagnostics
-
-Produce or consume `RESEARCH/[topic]/design/method-diagnostic-report.md` and
-`RESEARCH/[topic]/design/validity-threat-matrix.md` for formal choices affecting
-inference, measurement or analysis. Cover construct validity, internal validity,
-external validity, statistical conclusion validity, measurement validity,
-data leakage, missingness, confounding and selection bias; explain inapplicable items.
-Insufficient method details remain explicit gaps.
+For consequential choices follow Method diagnostics in
+`references/stage-C-design.md`.

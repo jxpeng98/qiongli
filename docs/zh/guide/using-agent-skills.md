@@ -33,6 +33,11 @@ Claude 继续通过主入口使用同一套说明。`no-qiongli` 单独处理“
 Desktop 核心包把相关模板合订在 `templates/sets/` 下，可在 `skills-core.md`
 的 Template index 中按名称查找。只取对应标题到结束标记之间的正文，项目输出路径不变。
 
+核对一句话是否得到原文支持时，只需读 `references/evidence-ledger-contract.md`
+的 **Verify a claim**。记录证据和检查引文风险分别看 **Record support** 和
+**Citation risk**。学科问题按需读 `references/discipline-guidance.md` 的对应小节。
+单纯润色一段文字可以直接用 J2，不用先做整篇审查或创建项目文件。
+
 ## 工具与保存
 
 | 使用方式 | 边界 |

@@ -12,7 +12,7 @@ preferred_skills:
   - citation-formatter
 
 quality_thresholds:
-  search_quality_contract: "references/literature-search-quality-contract.md"
+  search_quality_contract: "references/methods/search-execution.md"
   review_requirements: "Retain the selected review protocol, independent screening and applicable PRISMA reporting; targeted discovery does not imply a full review."
   require_search_log: true
 

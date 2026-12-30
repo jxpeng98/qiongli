@@ -154,7 +154,7 @@ Use the **academic-searcher** skill to:
 
 Output: Raw search results with counts
 
-**Iteration Check:** Apply `references/literature-search-quality-contract.md`.
+**Iteration Check:** Apply `references/methods/search-execution.md`.
 Formal systematic/review-grade searches retain its two-productive-provider gate,
 known-item checks, concept diagnostics and unresolved-gap rules. A small result
 count alone is not evidence of a poor search. Investigate actual coverage gaps or

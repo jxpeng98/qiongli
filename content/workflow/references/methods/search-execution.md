@@ -44,15 +44,22 @@ project. Follow the schemas in `references/stage-B-literature.md`.
    verified records and `references/methods/reference-exchange.md` only for
    requested exports or library actions.
 
-## Decide whether screening can start
+## Screening readiness
 
-Use `templates/search-diagnostics.md` for `search_diagnostics.md`. Record
-targeted or systematic mode, coverage by query and source, known-item recall,
-usable results by concept, deduplication ratio, unresolved clusters, limits
-and next actions. Apply `references/literature-search-quality-contract.md`.
+Apply these mode-aware gates after provider execution and deduplication. Use
+`templates/search-diagnostics.md` for `RESEARCH/[topic]/search_diagnostics.md`.
+Preserve its fields and sections, including actual provider and query coverage,
+known-item recall, deduplication ratio, gaps, flags and next actions.
 
-Review-grade work needs diagnostics, at least two productive providers,
-recall of required seeds, no unresolved zero-hit required block and no
-unresolved weak screening readiness. Explain which prerequisite failed and
-what could resolve it. Targeted work can proceed with explicit limitations
-without claiming exhaustive coverage.
+| Evidence | `systematic_review` or `review_grade` | `targeted_search` |
+|---|---|---|
+| All providers failed | Block | Block |
+| Only one productive provider | Require at least two productive providers | Warn and limit scope |
+| Required concept block has zero-hit queries | Revise or justify the block | Record a warning |
+| Known item missing | Recover, justify exclusion or document a search gap before reassessing readiness | Document before any later upgrade |
+| `weak_screening_readiness` | Unresolved weak screening readiness blocks review-grade screening | Allow limited triage only |
+
+Use systematic mode for PRISMA or comprehensive claims. A focused scan,
+seed search or venue check cannot be presented as exhaustive. Carry flags into
+screening and use unresolved concepts to select citation-tracing seeds.
+Preserve protocol limits unless an authorized amendment changes them.

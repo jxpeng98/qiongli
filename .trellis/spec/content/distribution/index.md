@@ -98,10 +98,10 @@ deletion. Validate shared-reference reachability and projection bytes; use
 isolated behavioral trials for response quality, since text assertions alone
 cannot establish model behavior or cross-model performance.
 
-`content/workflow/references/discipline-guidance.md` routes to conditional field
-guides under `references/disciplines/`. The root Skill and relevant design/analysis
-cards select only needed sections; the guides refine existing A–M tasks rather
-than adding workflow entries, Task IDs, runtime subjects or permission owners.
+Use one section of `content/workflow/references/discipline-guidance.md`
+for a field-specific decision. Its seven sections retain the primary sources
+and limits for each field. Shared decisions stay with A–M and the relevant
+methods. This adds no workflow entry, Task ID, runtime subject or write owner.
 Existing domain profiles retain their IDs and method contracts. A focused package
 may lack a neighboring profile; guidance must disclose that limit instead of
 claiming a read or switching the locked project subject. Profile heuristics and
@@ -122,11 +122,18 @@ unresolved dependencies; do not add a parallel state machine or mandatory interv
 Behavioral checks should inspect completed candidate artifacts and continuation
 after changed evidence, not treat matching instructional text as research quality.
 
-`references/evidence-verification.md` owns source-to-claim review guidance, shared
-by self-critique and actual independent collaboration. Its claim coverage extends
-the existing review packet; judgments do not replace ledger statuses, task/role
-registries or write authority. Public-paper trials keep tasks separate from
-review criteria and preserve source versions, access limits and partial failures.
+Keep source comparison, formal ledger rows and citation risk in separate
+sections of `references/evidence-ledger-contract.md`. Review judgments extend
+the existing review packet. They never authorize a write or replace ledger
+status. Preserve source versions, access limits and unchecked scope.
+
+For B1 use Screening readiness in `references/methods/search-execution.md`.
+The screening method owns both decision tables. Stage C owns common method
+diagnostics. J2 owns English and Chinese editing. Paper types and lifecycle
+checks share `references/full-cycle-workflow-harness.md`. Reading one section
+does not start the others. Keep the generated workflow contract, task lookup,
+Host configuration and wrapper resources independently addressable. Compare
+all shipped references across native exports, marketplace and DSH npm.
 
 Native Lite and Full share `qiongli_literature_read_fulltext` through the existing
 Lite tool registry. Its standalone input/output schemas under

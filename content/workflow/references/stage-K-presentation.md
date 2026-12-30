@@ -21,89 +21,25 @@ exports. Estimate delivery time and trim to the audience's needs rather than
 shrinking everything. A defense also needs questions on the weakest assumption,
 alternative explanation and contribution boundary, answered from actual evidence.
 
-## K1 — Presentation Planning
+## K1 — Plan the talk
 
-Use `presentation-planner`.
+In `presentation/presentation_plan.md` record audience, venue, one-sentence
+thesis, time by section, essential evidence, cuts and likely objections.
+Build an argument for the occasion instead of mirroring each paper section.
 
-Outputs:
+## K2 — Specify slides
 
-- `RESEARCH/[topic]/presentation/presentation_plan.md`
+Use `presentation/slide_deck_spec.md` for assertion headings, evidence,
+visual treatment and layout. Map each evidence slide to its source or a gap.
+Include speaker notes for demanding material.
 
-Required content:
+## K3 and K4 — Build the selected format
 
-- Audience and venue context
-- Talk thesis in one sentence
-- Time budget by section
-- Must-show evidence and must-cut material
-- Risk register for likely audience objections
-
-Quality gate:
-
-- The plan must not mirror the manuscript section-by-section. It must define a talk-specific narrative arc.
-
-## K2 — Slide Architecture
-
-Translate the approved talk plan into slides with one main point per slide.
-
-Outputs:
-
-- `RESEARCH/[topic]/presentation/slide_deck_spec.md`
-
-Required content:
-
-- Slide-by-slide assertion headings
-- Evidence payload for each claim slide
-- Visual treatment for tables, figures, quotes, equations, or diagrams
-- Backend-neutral layout notes
-
-Quality gate:
-
-- Every evidence slide must map to a source artifact or a gap note.
-
-## K3 — Slidev Build
-
-Use `references/methods/slidev.md`.
-
-Outputs:
-
-- `RESEARCH/[topic]/presentation/slidev/`
-- `RESEARCH/[topic]/presentation/slides.bib`
-
-Required content:
-
-- `slides.md` with academic citation support
-- Theme preset and export notes
-- Speaker notes for technical or evidence-heavy slides
-
-Quality gate:
-
-- The generated deck must be runnable with Slidev and must keep citations, equations, and figures inspectable.
-
-## K4 — Beamer Build
-
-Use `references/methods/beamer.md`.
-
-Outputs:
-
-- `RESEARCH/[topic]/presentation/beamer/`
-- `RESEARCH/[topic]/presentation/slides.bib`
-
-Required content:
-
-- `slides.tex` with BibLaTeX citation support
-- Theme choice, math support, and overlay plan
-- Build notes for PDF export
-
-Quality gate:
-
-- The generated Beamer deck must compile after bibliography files are present, or clearly list missing build prerequisites.
+Follow `references/methods/slidev.md` for K3 or `references/methods/beamer.md`
+for K4. Keep the shared bibliography in `presentation/slides.bib`. State whether
+the selected deck ran or compiled and list any missing prerequisites.
 
 ## Stage Handoff
 
-At the end of K-stage work, write or update `RESEARCH/[topic]/context/stage_handoff.md` with:
-
-- Completed presentation artifacts
-- Decisions about backend, audience, and time budget
-- Unresolved evidence gaps
-- Risks for live presentation or Q&A
-- Recommended next presentation revision task
+Carry completed files, audience, format, timing, evidence gaps, Q&A risks and
+the next revision into `RESEARCH/[topic]/context/stage_handoff.md`.

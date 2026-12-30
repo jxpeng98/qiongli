@@ -2,15 +2,7 @@
 
 This stage converts framing into an executable plan: design choices, measurement, estimands, and pre-specified analysis.
 
-## Canonical outputs (contract paths)
-
-- `C1` → `study_design.md`, `design/method-diagnostic-report.md`, `design/validity-threat-matrix.md`
-- `C1_5` → `design/rival_hypotheses.md`
-- `C2` → `instruments/`
-- `C3` → `analysis_plan.md`, `design/variable_spec.md`
-- `C3_5` → `design/robustness_plan.md`, `design/method-diagnostic-report.md`, `design/validity-threat-matrix.md`
-- `C4` → `data_management_plan.md`, `design/dataset_plan.md`
-- `C5` → `preregistration.md`
+Use the selected row in `references/workflow-contract.md` for formal outputs.
 
 ## Quality gate focus
 
@@ -108,6 +100,21 @@ and [saturation in thematic analysis](https://uwe-repository.worktribe.com/outpu
 
 ---
 
+## Method diagnostics
+
+For C1 and C3_5 record threats in `design/method-diagnostic-report.md` and
+`design/validity-threat-matrix.md` using the matching templates. Reuse these
+records when a measure, analysis or code plan depends on them.
+
+- Check construct validity, measurement validity, internal validity, external
+  validity and statistical conclusion validity. Trace data leakage, missingness,
+  confounding and selection bias to concrete design decisions.
+- For each applicable threat document the affected inference, evidence,
+  mitigation or robustness check, and residual limitation. Explain inapplicable
+  items. Record insufficient inputs and missing method requirements explicitly.
+- Carry the report into Stage I code planning when present. A proposed check
+  cannot be reported as completed.
+
 ## C1 — Study Design
 
 **Definition of done**
@@ -131,23 +138,10 @@ For qualitative studies, specify the applicable procedures and their rationale:
 
 ---
 
-## C1_5 — Rival Hypotheses / Alternative Explanations
+## C1_5 — Rival hypotheses
 
-Goal: identify credible alternative explanations and the limits of distinguishing them.
-
-**Definition of done**
-- Consequential rivals grounded in theory or available evidence
-- For each rival: how it could produce the pattern, what evidence could distinguish
-  it under stated assumptions, and any unresolved limitation
-
-Suggested table: `design/rival_hypotheses.md`
-
-```markdown
-| Rival | Mechanism | Observable implication | Design control / test |
-|---|---|---|---|
-```
-
----
+Use C1_5 in `references/methods/design-checks.md` for rival mechanisms,
+contrasting predictions and the evidence that would distinguish them.
 
 ## C2 — Instruments
 
@@ -180,20 +174,11 @@ Document field definitions separately in `design/variable_spec.md` using
 
 ---
 
-## C3_5 — Robustness / Sensitivity Plan
+## C3_5 — Robustness and sensitivity
 
-Pre-specify checks linked to the study's actual threats and method assumptions.
-For qualitative work, choose compatible procedures such as examining rival
-interpretations, deviant cases, reflexive memos or sources that are available.
-
-**Definition of done**
-- A prioritized list of robustness checks linked to specific threats
-- Interpretation rules for changes in magnitude, uncertainty, meaning or scope;
-  unresolved threats are not a pass, and results are not a vote by significance
-
-Write into: `design/robustness_plan.md`.
-
----
+Use C3_5 in `references/methods/design-checks.md` for threat-specific checks
+and interpretation rules. For qualitative work choose compatible procedures
+such as rival readings, deviant cases or reflexive memos.
 
 ## C4 — Dataset feasibility and data management
 

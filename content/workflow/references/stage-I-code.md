@@ -2,17 +2,7 @@
 
 This stage makes the computational parts reproducible: implementation, pipelines, audits, and cross-model review.
 
-## Canonical outputs (contract paths)
-
-- `I1` → `analysis/` (method implementation)
-- `I2` → `analysis/` (reproduction)
-- `I3` → `analysis/`, `data/cleaning_plan.md`, `data/merge_plan.md` (data pipeline)
-- `I4` → `code/reproducibility_audit.md`
-- `I5` → `code/code_specification.md`
-- `I6` → `code/plan.md`
-- `I7` → `code/performance_profile.md`, `code/container_config/`, `code/documentation/`, `analysis/`
-- `I8` → `code/code_review.md`
-- `I9` → `release/`
+See the selected task in `references/workflow-contract.md` for formal outputs.
 
 ## Quality gate focus
 
@@ -42,100 +32,41 @@ and the observed checks. For the selected `method_templates[*].required_artifact
 address `failure_modes` in the reproducibility audit when applicable. Report
 which diagnostics remain untested.
 
-## Recommended workflow pattern (CCG-style)
-
-For a formal implementation package, reuse this sequence and its required
-artifacts. A bounded debugging or analysis question uses only the relevant task:
-
-1. **Specification (`I5`)**: extract constraints (I/O schema, invariants, edge cases, metrics, tooling)
-2. **Planning (`I6`)**: produce a zero-decision plan (tasks, dependencies, checkpoints)
-3. **Execution (`I7`)**: implement + profile + document
-4. **Review (`I8`)**: check logic, statistical validity and failure cases; use actual independent review when required
-5. **Audit (`I4`)**: seeds, versions, determinism, data provenance, rerun instructions
-
 ## Academic Analysis Code
 
-Stage I code is academic analysis code, not application architecture. Start from
-the estimand, hypothesis, analysis plan, or manuscript-facing table/figure that
-the code must support. Only add abstractions that make the research pipeline more
-auditable.
+For I3 use `references/methods/data-preparation.md`. Keep raw inputs immutable.
+Preserve dataset lineage, analysis partitions and timing through transformations.
+Match the approved estimand and analysis plan. Keep analysis scripts readable.
+Avoid unrelated service layers or controllers.
 
-Required analysis-code constraints:
+For a formal package choose the relevant sections of `references/methods/code-delivery.md`.
 
-- Preserve dataset lineage: raw input, cleaning rules, exclusions, missingness,
-  joins, derived variables, and sample construction.
-- Treat model diagnostics and robustness checks as first-class outputs, not
-  optional plots added after the fact.
-- Write manuscript-facing tables, figures, and machine-readable result files to
-  predictable paths under `RESEARCH/[topic]/analysis/` or
-  `RESEARCH/[topic]/manuscript/`.
-- Record seeds, dependency notes, command logs, and rerun instructions.
-- Separate finding, interpretation, and implication in analysis reports.
-- Prefer scripts, notebooks, Quarto files, or small modules readable by
-  researchers over service layers, controllers, framework scaffolding, or
-  unnecessary classes.
+- I5 fixes the specification, input schema, invariants and edge cases.
+- I6 records the tasks, dependencies and checkpoints.
+- I7 implements, tests, profiles and documents the analysis. Keep an entrypoint,
+  synthetic checks, environment information and rerun instructions. Preserve
+  failed runs. Distinguish code written, tests passed and empirical replication.
 
-When exploratory analysis is requested, label outputs as exploratory and record
-assumptions. Do not let exploratory code silently become claim-supporting
-evidence without a Stage I specification, plan, execution record, and review.
+Keep machine-readable results, model diagnostics, robustness checks and
+manuscript-facing outputs linked to the exact data, code, command, environment
+and exit status. Generate tables from recorded results with the same sample,
+units and claim IDs. Label exploration and assumptions. An exploratory run
+cannot support a formal claim without specification, plan, execution and review.
 
-## I8 — Academic Code Review
+## I4 and I8 — Audit and review
 
-**Definition of done**
-- Review covers method fidelity, inferential validity, leakage risks, and reproducibility evidence
-- Findings are severity-ranked and tied to concrete code or artifact evidence
-- Blocking academic risks are separated from non-blocking cleanup
-- Prefer a dedicated academic code reviewer role when available, rather than folding I8 into implementation ownership
-
-## Data and execution checks
-
-- Preserve immutable raw inputs. Validate schema, units, ranges, missing-value
-  codes, identifier uniqueness and join cardinality before transformation. Report
-  unmatched rows, observation loss and derived-variable timing; do not silently
-  coerce ambiguous values or overwrite source data.
-- Keep training/tuning/test partitions and group/time boundaries through cleaning,
-  imputation and feature selection. A seed does not repair leakage or establish
-  deterministic hardware/library behavior.
-- Compare a small known calculation, synthetic invariant or trusted reference
-  implementation where it can catch a consequential error. Check model convergence,
-  dependence and uncertainty using the selected method's diagnostics.
-- Bind results to inputs, code/config/environment, command and exit status.
-  Distinguish code written, execution attempted, successful smoke check and empirical
-  replication. Failed runs and unavailable real data remain explicit limits.
-- Export tables/figures from recorded results rather than manually changing
-  numbers. Carry the same sample, units and claim IDs into Stage F.
+Use I4 of `references/methods/code-review.md` for reproduction evidence or
+I8 for method fidelity, inferential validity, leakage and blocking findings.
+Distinguish substantive threats from cleanup. Cite actual code and artifacts.
 
 ## I9 — Reproducible release package
 
-In `release/`, include a README with the execution order, dependency lock,
-portable relative paths, seeds and a rerun command. Give reuse terms, citation
-metadata, expected outputs and checksums when available. Supply access steps for
-restricted inputs and clearly label synthetic fixtures. Run in a clean environment
-when possible and record differences against the expected results.
-Include authorized files, environment/entrypoint, data-access instructions and
-the verified scope of reruns. Inspect for credentials, restricted data and private
-identifiers before sharing. Local assembly does not authorize publication or
-redistribution; do not claim a repository deposit without its actual result.
-
----
-
-## What “done” looks like for code artifacts
-
-### `analysis/`
-- Contains runnable scripts/notebooks with clear entrypoints
-- Includes a minimal dataset stub or synthetic data generator for verification
-- Writes outputs to a predictable location (avoid hidden state)
-- Records dataset lineage, model diagnostics, robustness checks, and
-  manuscript-facing output paths
-
-### `code/container_config/`
-- Optional but recommended when dependencies are fragile
-- Minimal `Dockerfile` or environment instructions
-
-### `code/documentation/`
-- `README.md` for how to run, reproduce, and interpret outputs
-
----
+In `release/` include authorized files, execution order, dependency lock,
+relative paths, seeds, access steps and a rerun command. Document reuse terms,
+citation metadata, outputs, available checksums and the scope of actual reruns.
+Label synthetic fixtures. Test in a clean environment where possible and report
+differences. Check for credentials, restricted data and private identifiers.
+Local assembly does not authorize redistribution or establish publication.
 
 ## Review ownership
 

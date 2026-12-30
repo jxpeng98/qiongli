@@ -130,8 +130,7 @@ confidential content. Do not contact authors/editors or submit a review automati
 ## Canonical outputs and completion
 
 Formal project writes retain the existing preview/approval/CAS owner. Use
-`references/evidence-ledger-contract.md` when producing, revising or validating
-central claims, and `references/citation-risk-policy.md` when citation risk is material. A chat answer
+`references/evidence-ledger-contract.md` for central claim support or citation risk. A chat answer
 need not create these files. Never invent a passed gate, statement or approval.
 
 ### H1 — Submission package
@@ -204,16 +203,13 @@ audit alone, leave the actual reply unchanged.
 
 ### H3 — Peer review simulation
 
-Write `revision/peer_review_simulation.md`: scope and actual participants,
-source-bound findings, reconciled disagreements, actions and unresolved checks.
-A full review covers relevant methods, positioning and internal consistency;
-a focused request uses only its needed lenses.
+Apply H3 in `references/methods/peer-review.md` to the relevant review
+questions and reconcile findings against the shared severity criteria.
 
 ### H4 — Fatal flaw analysis
 
-Write `revision/fatal_flaw_analysis.md`: evidenced blockers and material risks,
-severity, remedy and scope limits. If repair requires new research or a different
-claim/target, say so. No minimum number of flaws or guaranteed rejection claims.
+Use H4 in `references/methods/peer-review.md` for blockers, limitations and
+possible repairs. Keep unknowns separate from demonstrated threats.
 
 ### H5 — Manuscript-first journal fit
 

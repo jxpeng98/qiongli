@@ -61,14 +61,15 @@ A supplied passage or simple answer may need no additional reads. Paths and
 inputs in individual examples or card metadata apply only to that operation.
 They do not add deliverables to the selected task or authorize writes. Old component
 names redirect to these scenarios. Do not load the registry, all references or
-adjacent workflows. Consult `references/coverage-matrix.md` only for paper types.
+adjacent workflows. For paper types see Coverage by paper type in
+`references/full-cycle-workflow-harness.md`.
 
 | Requested outcome | Resource |
 |---|---|
 | Set a question or goal, find a gap, build theory | `workflows/paper.md`, `workflows/find-gap.md` or `workflows/build-framework.md` |
 | Plan the whole lifecycle or consolidate a completed stage | `workflows/paper-lifecycle.md` or `workflows/stage-close.md` |
 | Explain a paper, PDF, DOI or excerpt | `workflows/paper-read.md` (B2) |
-| Check a draft against original sources | `references/evidence-verification.md` |
+| Check a draft against original sources | Verify a claim in `references/evidence-ledger-contract.md` |
 | Find a few papers | `skills/B_literature/academic-searcher.md` |
 | Systematic review or other specified review protocol | `workflows/lit-review.md` (B1) for systematic review, otherwise `references/stage-B-literature.md` |
 | Synthesis or meta-analysis | `workflows/synthesize.md` (E) |
@@ -92,11 +93,12 @@ adjacent workflows. Consult `references/coverage-matrix.md` only for paper types
 
 - For unsettled Stage A ideas use `skills/A_framing/question-refiner.md` for the Academic Idea
   Funnel in `context/idea_funnel.md` and boundaries in `context/boundary_review.md`.
-- If the field changes the decision, use `references/discipline-guidance.md`
+- If the field changes the decision, read only the matching section of
+  `references/discipline-guidance.md`
   and the applicable `skills/domain-profiles/[domain].yaml`. Keep the stage's
   requirements and locked subject.
-- Apply `references/evidence-ledger-contract.md` and
-  `references/citation-risk-policy.md` to central claims. Stage F follows
+- Use Record support or Citation risk in `references/evidence-ledger-contract.md`
+  for formal claims or final reviews. Stage F follows
   `references/stage-F-writing.md` for the Story Spine and evidence limits.
 - Preserve required `self-critique` passes, `review/self_critique_log.md` and
   unresolved BLOCK findings. Use actual authorized reviewers for independent

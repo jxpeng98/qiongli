@@ -2,15 +2,8 @@
 
 This stage turns artifacts into a publishable narrative: outline → draft → claims/evidence → figures/tables → abstract/title.
 
-## Canonical outputs (contract paths)
-
-- `F1` → `manuscript/outline.md`
-- `F2` → `manuscript/manuscript.md` (section-level drafting)
-- `F3` → `manuscript/manuscript.md`, `manuscript/discussion.md`, `manuscript/discussion_story_spine.md`, `manuscript/results_interpretation.md`, `manuscript/effect_interpretation.md`
-- `F4` → `manuscript/claims_evidence_map.md`, `evidence/claim-evidence-ledger.csv`
-- `F5` → `manuscript/figures_tables_plan.md`, `manuscript/tables/`, `manuscript/figures/`
-- `F6` → `manuscript/meta_optimization.md`
-- Proposal / opening report → `proposal/research_proposal.md` (no separate task ID)
+For F1–F6 use the selected output row in `references/workflow-contract.md`.
+A proposal or opening report has its own section below and no separate task ID.
 
 ## Quality gate focus
 
@@ -63,51 +56,24 @@ the old estimate or promote a previous review into evidence for the new claim.
 
 ### Evidence and quality
 
-- Check for mainline drift, unsupported claims, logic jumps, contradiction with
-  settled decisions, and generic or vague claims. Preserve source meaning,
-  numbers, citations, uncertainty and the distinction between findings,
-  interpretation and implication. Never infer measurement from a study label.
-- Match analytical depth to the section's job and evidence. Discussion should
-  explain what the findings mean; methods and results may be descriptive.
-  Mechanisms, tensions, alternatives and implications are useful lenses, not a
-  per-paragraph quota. Narrow claims when evidence cannot support more depth.
-- Interpret qualitative themes when supported, keeping quotations and episodes
-  as evidence anchors. Do not invent mechanisms, negative cases or theoretical
-  contributions to satisfy a writing template.
-- Preserve the design's claim type from Stage A/C and the selected discipline
-  guide. A predictor is not necessarily a cause, an indirect path is not a
-  demonstrated mechanism, and a source interpretation is not a measured effect.
-- Check numerical statements against the actual result: population, denominator,
-  units, direction, time window and uncertainty. Distinguish statistical from
-  substantive importance. A nonsignificant result does not establish equivalence;
-  equivalence/noninferiority claims need their own design, margin and analysis.
-- Separate planned from performed methods and confirmatory from exploratory
-  analyses. Account for deviations, missing observations and null/contradictory
-  findings before compressing results into an abstract or recommendation.
-- For theory/humanities, make premises, source interpretation, objections and
-  scope inspectable without forcing empirical section names. For mixed methods,
-  explain what integration adds and where the strands disagree.
+Check for mainline drift, unsupported claims, contradictions and logic jumps.
+Keep findings, interpretations and implications distinct. Match analytical
+depth to the section's purpose. Preserve planned versus performed methods and
+confirmatory versus exploratory status. Account for deviations, missingness,
+contradictory cases and null results. Never infer measurement from a study label.
+
+Use F3 in `references/methods/interpretation.md` for inference and practical
+magnitude. Keep premises and objections inspectable for theoretical arguments,
+source readings for humanities and actual integration for mixed methods.
 
 ### Review and completion
 
-Check the requested unit before returning it. Revise concrete defects and verify
-what changed; further passes need new evidence, a remaining defect or an explicit
-review requirement. Honor configured minimum passes and required independent
-review, including settings carried by an existing run. A clean check is allowed
-and does not require invented revisions. Missing evidence or an exhausted budget
-does not establish readiness.
-
-Continue within the agreed scope when evidence settles the decision. Ask only
-for a consequential unresolved choice, scope change or required write approval;
-continue independent supported work while that branch is blocked. Registered
-project writes still use preview/approval/CAS and preserve user material.
-
-Finish when the requested deliverable meets its applicable checks, or report the
-specific unmet requirement. Record claim-support evidence and unresolved issues
-at the artifact or claim level needed for traceability; routine paragraphs need
-no checkpoint transcript. Preserve stable claim IDs and review issue lineage.
-
----
+Check the requested unit and verify concrete repairs. Use
+`references/methods/claim-review.md` for formal review loops, preserving
+configured minima, issue lineage and required independent review. A clean
+review needs no invented defect. Missing evidence or an exhausted budget
+cannot establish readiness. Report unmet criteria, continue supported work
+and preserve preview/approval/CAS for registered writes.
 
 ## Proposal / Opening Report — Research Proposal Writing
 
@@ -126,66 +92,31 @@ preregistration, approval or completed research.
 
 ---
 
-## F1 — Manuscript Outline
+## F1 — Outline
 
-**Definition of done**
-- Section headings match venue norms
-- Each section has bullet “promises” (what it will deliver)
-- Results section mirrors analysis plan outputs or the planned qualitative findings architecture
+Give each section a purpose and evidence commitment. Match the venue and
+paper type. Align planned findings with the analysis or qualitative argument.
 
-Write into: `manuscript/outline.md`.
+## F2 — Single section
 
----
+Write to the section's role, support claims about prior work with verified
+citations and check consistency with nearby passages and settled decisions.
 
-## F2 — Single Section / Component Drafting
+## F3 — Full draft
 
-Use when you want to draft one component precisely (e.g., “intro gap paragraph”).
-
-**Definition of done**
-- The component has a clear rhetorical role (setup / gap / contribution / method / evidence / limitation)
-- The component fulfills its section purpose at the depth supported by the evidence
-- Citations are present where claims of prior work are made
-- No new claims that contradict earlier artifacts
-
-Write into: `manuscript/manuscript.md` (or a section placeholder within it).
-
----
-
-## F3 — Full Draft
-
-**Definition of done (minimum)**
-- All sections required by the paper type and venue exist; do not force an empirical structure onto other paper types
-- Methods contain enough detail for replication or audit (given the artifact set), including sampling, access, data sources, analytic procedure, and reflexivity for qualitative work
-- Results are consistent with analysis plan and reported with uncertainty or transparent evidence structure
-- Findings in qualitative papers are analytic claims; quotes, vignettes, and episodes are evidence anchors rather than the finding itself
-- Related work and discussion interpret tensions, mechanisms, and alternative explanations instead of paraphrasing sources or results
-- Limitations discuss validity threats (not only “small sample”)
-- The narrative states where claims stop: boundary conditions, contradictory cases, and inferential limits are explicit
-- Discussion distinguishes participant attributions, author interpretation, and speculative implication
-- Result narration is externalized enough to support reuse in `manuscript/results_interpretation.md`
-- Effect magnitude is translated into practical terms in `manuscript/effect_interpretation.md` when applicable
-
-Write into:
-- `manuscript/manuscript.md`
-- `manuscript/results_interpretation.md`
-- `manuscript/effect_interpretation.md`
-
----
+Include required sections. Make sampling, access, data sources, procedures
+and any researcher reflexivity auditable. In qualitative work distinguish
+participants' accounts, anchored themes and the author's interpretation.
+Explain tensions, alternative explanations, validity threats and the limits
+of the argument. Carry interpretation and practical effect notes into the
+discussion. State when an output is inapplicable rather than inventing values.
 
 ## F4 — Claim–Evidence Map
 
-This is the anti-overclaim tool: every major claim must trace to evidence (data, analysis, or citations).
-
-**Definition of done**
-- All major claims in abstract/introduction/discussion appear in the map
-- Each claim has at least one evidence pointer
-- Claims are typed (novelty / mechanism / empirical effect / robustness / synthesis)
-
-Use `templates/claim-evidence-map.md` for `manuscript/claims_evidence_map.md`.
-Preserve its exact headers, stable claim IDs and distinction between evidence
-pointers and citation keys. Do not substitute a differently shaped summary table.
-
----
+Map major claims including the abstract and discussion. Use
+`templates/claim-evidence-map.md` for `manuscript/claims_evidence_map.md`.
+Retain its exact headers, IDs, evidence pointers and distinct citation keys.
+Reconcile each claim with Record support in `references/evidence-ledger-contract.md`.
 
 ## F5 — Figures & Tables Plan
 

@@ -2,18 +2,7 @@
 
 This stage produces defensible synthesis: narrative, qualitative, and/or quantitative pooling.
 
-## Canonical outputs (contract paths)
-
-- `E1` → `meta_analysis_plan.md`
-- `E2` → `effect_size_table.md`
-- `E3` → `meta_analysis_results.md`
-- `E3_5` → `synthesis/publication_bias.md`
-- `E4` → `grade_sof.md`
-- `E5` → `synthesis.md`, `synthesis/qualitative_data_dictionary.md`, `synthesis/thematic_codebook.md`
-
-Supporting artifact (core for transparency):
-- `synthesis_matrix.md`
-- `synthesis/qualitative_data_dictionary.md` and `synthesis/thematic_codebook.md` when the synthesis includes qualitative evidence
+See the selected task in `references/workflow-contract.md` for formal outputs.
 
 ## Quality gate focus
 
@@ -68,56 +57,15 @@ For quantitative synthesis, consult the applicable methods in
 
 ## E1 — Synthesis Strategy / Meta-analysis Plan
 
-**Definition of done**
-- For each outcome: choose synthesis type and justify (pool vs narrative vs qualitative)
-- Pre-specify effect measure(s), model(s), heterogeneity handling, and sensitivity plan
-- Document exclusion rules for pooling (e.g., incomparable measures)
-
-Minimum structure: `meta_analysis_plan.md`
-
-```markdown
-# Meta-analysis / Synthesis Plan
-
-## Outcomes & synthesis choice
-| Outcome | Synthesis type | Rationale |
-|---|---|---|
-
-## Effect measures
-- Primary:
-- Conversions / standardizations:
-
-## Model
-- Fixed vs random:
-- Estimator:
-
-## Heterogeneity
-- Metrics (I², τ²):
-- Subgroup / moderators (if any):
-
-## Sensitivity / robustness
-- Leave-one-out:
-- Influence diagnostics:
-- Alternative priors/models:
-
-## Missing-results bias
-- Planned checks (E3_5):
-```
-
----
+Use `templates/meta-analysis-plan.md` in `meta_analysis_plan.md`.
+For each outcome justify narrative, qualitative or quantitative synthesis.
+Prespecify pooling exclusions, measures, conversions, model and estimator,
+heterogeneity, moderators, sensitivity checks and missing-results assessment.
 
 ## E2 — Effect Size Table (Pool-ready)
 
-**Definition of done**
-- One row per study × outcome (or per comparison arm)
-- Effect size + uncertainty computed or derivable
-- Clear mapping to the source paper section/table/figure
-
-Recommended minimal columns: `effect_size_table.md`
-
-```markdown
-| study_id | citekey | outcome | effect_type | effect | se_or_ci | n_treat | n_ctrl | notes | source_location |
-|---|---|---|---|---:|---|---:|---:|---|---|
-```
+Keep a source locator, sample sizes and uncertainty for each study, outcome
+and comparison in `effect_size_table.md`.
 
 Use `templates/effect-size-extraction-table.md`. Align direction, unit, time and
 reference group with the estimand. Use an appropriate mean difference, standardized
@@ -131,21 +79,11 @@ requested. If inputs are insufficient, document the gap. A threshold such as
 
 ## E3 — Meta-analysis Execution & Write-up
 
-**Definition of done**
-- Pooled estimates per outcome with uncertainty
-- Heterogeneity reported and interpreted
-- Sensitivity analyses reported
-- Figures/tables referenced (forest plot, etc.) if generated
-- If magnitude interpretation will feed the manuscript discussion, key translations can be carried forward into `manuscript/effect_interpretation.md`
-
-Write into: `meta_analysis_results.md`.
-
-Include:
-- model choice and rationale
-- handling of multi-arm trials / dependency (if applicable)
-- decision log for exclusions
-
----
+Use `templates/meta-analysis-report.md` for `meta_analysis_results.md`.
+Report estimates and uncertainty by outcome, model rationale, dependence
+handling, exclusions, heterogeneity, sensitivity results and actual figures.
+Carry interpretable magnitudes to `manuscript/effect_interpretation.md`
+when relevant.
 
 ## E3_5 — Publication Bias / Missing-Results Bias
 
@@ -204,25 +142,3 @@ own words with permission, distinguishing quotations from interpretation.
 Use `synthesis/qualitative_data_dictionary.md` for groups, segments, constructs
 and coding conventions. In `synthesis/thematic_codebook.md` give each theme's
 definition, boundaries, subthemes and anchored examples.
-
-Suggested structure: `synthesis.md`
-
-```markdown
-# Synthesis
-
-## Included studies overview
-- N included:
-- Designs:
-
-## Findings by outcome/theme
-### Outcome/theme 1
-- What the evidence suggests:
-- Strength/uncertainty:
-- Key supporting studies:
-
-## Heterogeneity & moderators (if relevant)
-
-## Risk of bias / certainty summary
-
-## Implications & gaps
-```

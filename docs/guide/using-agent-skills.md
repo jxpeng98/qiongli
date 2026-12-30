@@ -44,6 +44,12 @@ Desktop core groups related templates in `templates/sets/`. Look up the template
 by name in the Template index in `skills-core.md`. Use only the text between
 its heading and end marker. Project output paths stay the same.
 
+To check a statement against a source, use **Verify a claim** in
+`references/evidence-ledger-contract.md`. Only use **Record support** when
+updating the ledger and **Citation risk** for attribution checks. For a field
+question, read the relevant section of `references/discipline-guidance.md`.
+A language edit alone needs neither the full review nor a project file.
+
 ## Tools and saved changes
 
 | Entry | Boundary |

@@ -45,7 +45,7 @@ Use the intended claim, unit, comparison or interpretive target, sources, timing
 
 Explain the weakest assumption, a credible rival and the observation that would change the decision. Distinguish planning permission from permission to access data.
 
-For consequential design decisions, document construct validity, internal and external validity, statistical conclusion validity, measurement, data leakage, missingness, confounding and selection in `design/method-diagnostic-report.md` and `design/validity-threat-matrix.md`. Explain inapplicable items.
+For consequential design decisions use Method diagnostics in `references/stage-C-design.md`.
 
 For formal Q1, use `standards/quality-gate-contract.yaml`. Record `q1_rq_method_alignment` in `quality-gate-report.md` under `semantic_checks`. Anchor the RQ-method-outcome matrix with structured evidence. Each `evidence_refs` item needs `artifact`, `anchor` and `supports`. Missing required evidence blocks the gate.
 

@@ -160,7 +160,7 @@ LITERATURE_FIRST_REQUIRED_FILES = (
     "packages/python-qiongli/src/qiongli/bridges/providers/literature_artifacts.py",
     "scripts/audit_literature_search_quality.py",
     "scripts/materialize_literature_search_bundle.py",
-    "qiongli-workflow/references/literature-search-quality-contract.md",
+    "qiongli-workflow/references/methods/search-execution.md",
     "templates/search-diagnostics.md",
     "tests/test_literature_diagnostics.py",
     "tests/test_literature_artifact_materialization.py",
@@ -780,7 +780,7 @@ def validate_portable_skill(root: Path, report: ValidationReport) -> None:
         for reference_path in (
             "references/workflow-contract.md",
             "references/platform-routing.md",
-            "references/coverage-matrix.md",
+            "references/full-cycle-workflow-harness.md",
             "references/academic-output-rubric.md",
         ):
             report.check(
@@ -1679,15 +1679,16 @@ def validate_cross_file_consistency(root: Path, report: ValidationReport) -> Non
 
     matrix_content = read_text(
         root,
-        "qiongli-workflow/references/coverage-matrix.md",
+        "qiongli-workflow/references/full-cycle-workflow-harness.md",
         report,
     )
     if matrix_content:
-        for token in ("Empirical", "Systematic Review", "Methods", "Theory"):
+        matrix_content = matrix_content.partition("## Coverage by paper type")[2].partition("\n## ")[0]
+        for token in ("Empirical", "Qualitative", "Systematic Review", "Methods", "Theory"):
             report.check(
                 token in matrix_content,
-                f"coverage-matrix.md includes {token}",
-                f"coverage-matrix.md missing {token} column",
+                f"full-cycle-workflow-harness.md includes {token}",
+                f"full-cycle-workflow-harness.md missing {token} column",
             )
         capability_rows = [
             row
@@ -1696,8 +1697,8 @@ def validate_cross_file_consistency(root: Path, report: ValidationReport) -> Non
         ]
         report.warn(
             len(capability_rows) >= 8,
-            "coverage-matrix.md has broad capability rows",
-            "coverage-matrix.md appears too short; expected at least 8 capability rows",
+            "full-cycle-workflow-harness.md has broad capability rows",
+            "full-cycle-workflow-harness.md appears too short; expected at least 8 capability rows",
         )
 
 
@@ -2686,9 +2687,9 @@ def validate_literature_first_contracts(
     stage_b = read_text(root, "qiongli-workflow/references/stage-B-literature.md", report)
     quality_contract = read_text(
         root,
-        "qiongli-workflow/references/literature-search-quality-contract.md",
+        "qiongli-workflow/references/methods/search-execution.md",
         report,
-    )
+    ).partition("## Screening readiness")[2].partition("\n## ")[0]
     diagnostics_template = read_text(root, "templates/search-diagnostics.md", report)
     project_validator = read_text(root, "scripts/validate_project_artifacts.py", report)
     materializer = read_text(root, "scripts/materialize_literature_search_bundle.py", report)
@@ -2702,7 +2703,7 @@ def validate_literature_first_contracts(
         (stage_b, "search_diagnostics.md", "Stage B reference documents search_diagnostics.md"),
         (
             stage_b,
-            "literature-search-quality-contract.md",
+            "`references/methods/search-execution.md`",
             "Stage B reference links the literature search quality contract",
         ),
         (

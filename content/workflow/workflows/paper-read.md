@@ -17,7 +17,7 @@ For a proposed claim, identify what observation would support it and what would
 weaken it. Compare the actual method, population, result and uncertainty with
 that threshold. Cite the decisive passage or table, including contrary evidence.
 If the test cannot be made, say what is missing. For a draft or changed source
-use `references/evidence-verification.md` and revisit only dependent conclusions.
+use `references/evidence-ledger-contract.md` and revisit only dependent conclusions.
 A request to explain a passage needs no separate audit.
 
 ## Scope and access

@@ -22,20 +22,8 @@ Do not launch local agents unless the caller explicitly sets `run_agents: true`.
 
 ## Required Checkpoints
 
-1. Stage A: topic, research question, contribution, boundary review, and
-   initial venue assumptions.
-2. Stage B: broad literature search, search logs, deduplication, full-text
-   status, and Zotero or retrieval evidence where available.
-3. Stage C/I: study design, data plan, analysis plan, or reproducibility
-   status.
-4. Stage F: manuscript outline, draft, claim-evidence map, figures or tables
-   plan.
-5. Stage G/J: reporting compliance, cross-section integrity, proofreading, and
-   citation-risk checks when material.
-6. Stage H: peer review simulation, fatal flaw analysis, and H5 reverse journal
-   fit.
-7. Feedback loop: response matrix, revision plan, reviewer empathy check, and
-   stage reopen decisions.
+Use Checkpoint evidence and Drift checks in the lifecycle guide. Include
+retrieval status, citation risk and any authorized stage reopen decisions.
 
 At a completed checkpoint, use `workflows/stage-close.md` when the user wants a
 saved consolidation. Add the detailed stage document and append its history link;

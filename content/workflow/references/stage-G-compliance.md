@@ -2,12 +2,7 @@
 
 This stage is “submission hardening”: reporting completeness, PRISMA checks, cross-section consistency, and tone calibration.
 
-## Canonical outputs (contract paths)
-
-- `G1` → `reporting_checklist.md`
-- `G2` → `prisma_checklist.md`
-- `G3` → `manuscript/claims_evidence_map.md` (updated)
-- `G4` → `compliance/tone_normalization.md`
+See the selected task in `references/workflow-contract.md` for formal outputs.
 
 ## Quality gate focus
 
@@ -77,16 +72,10 @@ Write/update: `manuscript/claims_evidence_map.md`.
 
 ---
 
-## G4 — Tone & Style Normalization
+## G4 — Tone and style
 
-Goal: remove reviewer triggers (overclaim, vagueness, hype).
-
-**Definition of done**
-- Overclaim language removed (“prove”, “guarantee”, “always”)
-- Hedging calibrated to evidence (“suggest”, “is consistent with”)
-- Paragraph-level topic sentences are explicit
-
-Write into: `compliance/tone_normalization.md` with:
-- a list of high-risk sentences
-- suggested rewrites
-- global style rules adopted (tense, voice, acronym policy)
+In `compliance/tone_normalization.md` locate overclaims, vague qualifications
+or inflated wording. Suggest revisions at the supported strength and state
+the applicable tense, voice and acronym conventions. Leave the manuscript
+untouched unless editing is requested. Use J2 in `references/stage-J-proofread.md`
+for language changes.

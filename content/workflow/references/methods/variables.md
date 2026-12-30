@@ -30,11 +30,8 @@ Apply `references/stage-C-design.md` to each consequential measurement choice.
 
 - `OperationalizationMap`: write `RESEARCH/[topic]/design/operationalization.md`.
 
-### Method Diagnostics
-
-- Produce or consume `RESEARCH/[topic]/design/method-diagnostic-report.md` and `RESEARCH/[topic]/design/validity-threat-matrix.md` when design choices affect inference, measurement, or analysis.
-- Cover construct validity, internal validity, external validity, statistical conclusion validity, measurement validity, data leakage, missingness, confounding, and selection bias.
-- If method details are insufficient, write explicit insufficient-input notes instead of guessing.
+For consequential choices follow Method diagnostics in
+`references/stage-C-design.md`.
 
 ## C3 · Define analysis variables
 

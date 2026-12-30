@@ -149,6 +149,33 @@ class TaskRoutes(unittest.TestCase):
         self.assertIn("## Codebook ·", coding)
         self.assertNotIn("references/methods/", (CONTENT / "skills-summary.md").read_text())
 
+    def test_shared_guides_are_reachable_without_reading_legacy_cards(self):
+        active = {name for task in self.mapping["task_skill_mapping"].values()
+                  for name in task["required_skills"]}
+        registry = yaml.safe_load((CONTENT / "skills/registry.yaml").read_text())["skills"]
+        sources = [(WORKFLOW / "SKILL.md").read_text(), *self.flows.values()]
+        sources.extend((CONTENT / row["file"]).read_text() for row in registry if row["id"] in active)
+        sources.extend(path.read_text() for path in (REFS / "methods").glob("*.md"))
+        linked = set(re.findall(r"`references/([\w-]+\.md)`", "\n".join(sources)))
+        # The Codex wrapper is a build template, not a research decision.
+        guides = {p.name for p in REFS.glob("*.md")} - {"codex-workflow-wrapper.md"}
+        self.assertEqual(guides - linked, set())
+
+    def test_discipline_sections_preserve_distinct_checks_and_sources(self):
+        guide = (REFS / "discipline-guidance.md").read_text()
+        for heading, marker in (
+            ("Economics, finance and accounting", "parallel trends"),
+            ("Business, society and policy", "deductive identification"),
+            ("Education and psychology", "clustering"),
+            ("Health and biomedical research", "time zero"),
+            ("Computing and engineering", "contamination"),
+            ("Environment and spatial research", "nondetection"),
+            ("Humanities, language and law", "effective date"),
+        ):
+            section = guide.partition(f"## {heading} · ")[2].partition("\n## ")[0]
+            self.assertIn(marker, section, heading)
+            self.assertIn("](https://", section, heading)
+
     def test_lookup(self):
         self.assertEqual((len(self.tasks), len(self.flows), len(self.cards)), (76, 21, 82))
         self.assertLessEqual(ROUTES.stat().st_size, 12800)

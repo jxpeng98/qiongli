@@ -6,7 +6,6 @@ import unittest
 from pathlib import Path
 
 from qiongli.source_layout import RepoLayout
-from scripts.audit_skill_sections import read_skill_guidance
 from scripts.audit_method_diagnostics import audit_method_diagnostic_report
 
 
@@ -26,10 +25,13 @@ class MethodDiagnosticsTests(unittest.TestCase):
             "skills/C_design/robustness-planner.md",
             "skills/C_design/variable-operationalizer.md",
         ):
-            content = read_skill_guidance(REPO_ROOT, RepoLayout(REPO_ROOT).resolve_source_path(relative))
-            for token in expected_tokens:
-                with self.subTest(relative=relative, token=token):
-                    self.assertIn(token, content)
+            card = RepoLayout(REPO_ROOT).resolve_source_path(relative).read_text()
+            self.assertIn("`references/stage-C-design.md`", card, relative)
+        guide = RepoLayout(REPO_ROOT).workflow / "references/stage-C-design.md"
+        diagnostics = guide.read_text().split("## Method diagnostics", 1)[1].split("\n## ", 1)[0]
+        for token in (*expected_tokens, "missingness", "confounding", "selection bias",
+                      "measurement validity", "statistical conclusion validity"):
+            self.assertIn(token, diagnostics)
 
     def test_complete_method_diagnostic_report_passes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
