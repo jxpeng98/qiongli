@@ -15,6 +15,7 @@ for import_root in (PYTHON_SOURCE_ROOT, REPO_ROOT):
         sys.path.insert(0, str(import_root))
 
 from qiongli.source_layout import RepoLayout
+from tooling.scripts.check_native_install_docs import PAGES, VERSION as PUBLIC_VERSION
 
 try:
     from tooling.scripts.release_version import ReleaseIdentity, parse_release_version
@@ -240,6 +241,77 @@ def _native_workspace_package_names(manifest: dict[str, object], native_root: Pa
     return tuple(sorted(names))
 
 
+NATIVE_ROOT = Path("packages/qiongli-native")
+CONTENT_LOCK = NATIVE_ROOT / "crates/qiongli-content/resources/qiongli-core.lock.json"
+HOST_SOURCE = NATIVE_ROOT / "apps/qiongli/src/cli_content.rs"
+HOST_DOCS = ("docs/advanced/plugin-installation.md", "docs/zh/advanced/plugin-installation.md")
+PIN_DOCS = (*PAGES, *HOST_DOCS)
+
+
+def check_native_versions(root: Path) -> list[str]:
+    """Compare release inputs without materializing packages or changing the checkout."""
+    native = root / NATIVE_ROOT
+    workspace = tomllib.loads((native / "Cargo.toml").read_text(encoding="utf-8"))["workspace"]
+    version = workspace["package"]["version"]
+    identity = parse_release_version(version)
+    failures = []
+
+    def check(path: Path | str, valid: bool, expected: str = version) -> None:
+        if not valid:
+            failures.append(f"{path}: expected {expected}")
+
+    check(NATIVE_ROOT / "Cargo.toml", identity.release_line == "native-2x", "a 2.x version")
+    check(NATIVE_ROOT / "Cargo.toml", workspace["metadata"]["qiongli"]["channel"] == identity.channel,
+          f"channel {identity.channel}")
+    names = _native_workspace_package_names({"workspace": workspace}, native)
+    locked = tomllib.loads((native / "Cargo.lock").read_text(encoding="utf-8"))["package"]
+    for name in names:
+        versions = [item["version"] for item in locked if item["name"] == name]
+        check(NATIVE_ROOT / "Cargo.lock", versions == [version], f"{name} {version}")
+
+    # The native npm package has no tracked package.json. Inspect the actual packer's manifest.
+    from tooling.scripts.native_registry_packages import TARGETS, npm_manifest
+    check("tooling/scripts/native_registry_packages.py",
+          npm_manifest(version, TARGETS)["version"] == version, f"npm {version}")
+
+    for path in ("content/.claude-plugin/plugin.json", "content/.codex-plugin/plugin.json",
+                 "packages/qiongli-full-mcpb/manifest.json", CONTENT_LOCK):
+        key = "content_version" if path == CONTENT_LOCK else "version"
+        check(path, json.loads((root / path).read_text(encoding="utf-8")).get(key) == version,
+              f"{key} {version}")
+
+    registry = "content/skills/registry.yaml"
+    pins = re.findall(r'(?m)^\s*version:\s*"?([^"\n]+)"?$', (root / registry).read_text(encoding="utf-8"))
+    check(registry, set(pins) == {version})
+    workflow = Path("content/workflow")
+    tag = identity.repo_tag
+    check(workflow / "VERSION", (root / workflow / "VERSION").read_text(encoding="utf-8").strip() == tag, tag)
+    skill = (root / workflow / "SKILL.md").read_text(encoding="utf-8")
+    check(workflow / "SKILL.md",
+          re.findall(r"Qiongli(?: Next)? version: (\S+)\. ", skill) == [tag]
+          and f"Installed Qiongli workflow version: `{tag}`" in skill, tag)
+
+    source = (root / HOST_SOURCE).read_text(encoding="utf-8")
+    table = source.partition("const PLUGIN_HOSTS:")[2].partition("];")[0]
+    hosts = re.findall(r'\(\s*"\d+",\s*"([^"]+)",\s*"([^"]+)"', table)
+    check(HOST_SOURCE, bool(hosts), "native Plugin Host entries")
+    # A local candidate cannot advance the public installation pages.
+    # The separate online install check verifies this pin against GitHub.
+    link = re.search(r"tooling/release/v(2\.\d+\.\d+)\.md", (root / "README.md").read_text())
+    published = link[1] if link else ""
+    for path in PAGES:
+        text = (root / path).read_text(encoding="utf-8")
+        pins = set(PUBLIC_VERSION.findall(text))
+        check(path, bool(published) and pins == {published}
+              and not re.search(r"releases/tag/v(?!2\.)", text), published or "published release")
+    for path in HOST_DOCS:
+        text = (root / path).read_text(encoding="utf-8")
+        targets = re.findall(r"^qiongli install plugin --target ([\w-]+)$", text, re.MULTILINE)
+        expected = [name for name, _ in hosts]
+        check(path, list(dict.fromkeys(targets)) == expected, f"Plugin Hosts {', '.join(expected)}")
+    return failures
+
+
 def _replace_native_content_versions(root: Path, identity: ReleaseIdentity) -> list[Path]:
     changed: list[Path] = []
     content_root = root / "content"
@@ -341,7 +413,10 @@ def _sync_native_versions(root: Path, identity: ReleaseIdentity) -> list[Path]:
 def sync_versions(root: Path, raw_version: str) -> list[Path]:
     root = root.resolve()
     identity = parse_release_version(raw_version)
-    if identity.release_line == "native-2x":
+    native = (root / NATIVE_ROOT / "Cargo.toml").is_file()
+    if native != (identity.release_line == "native-2x"):
+        raise ValueError(f"{raw_version} belongs to a different release line from {root}")
+    if native:
         return _sync_native_versions(root, identity)
 
     package_version = identity.package_version
@@ -444,7 +519,7 @@ def main(argv: list[str]) -> int:
         description="Sync the version sources owned by one Qiongli release line."
     )
     parser.add_argument(
-        "version",
+        "version", nargs="?",
         help="Stable, beta, or native alpha version, e.g. 1.19.1b1 or 2.0.0-alpha.3",
     )
     parser.add_argument(
@@ -458,7 +533,20 @@ def main(argv: list[str]) -> int:
         type=Path,
         help="Repository root (defaults to current repo root)",
     )
+    parser.add_argument("--check", action="store_true", help="Check native version pins and Plugin Hosts without writing.")
     args = parser.parse_args(argv)
+    if args.check:
+        if args.version or args.print_field:
+            parser.error("--check reads the native workspace version and takes no version or --print-field")
+        failures = check_native_versions(args.root.resolve())
+        for failure in failures:
+            print(f"[sync-versions] {failure}", file=sys.stderr)
+        if failures:
+            return 1
+        print("[sync-versions] Native release pins and Plugin Hosts agree")
+        return 0
+    if not args.version:
+        parser.error("a version is required unless using --check")
 
     package_version, skill_version, repo_version, npm_version = parse_version(args.version)
     if args.print_field:
@@ -489,6 +577,6 @@ def main(argv: list[str]) -> int:
 if __name__ == "__main__":
     try:
         raise SystemExit(main(sys.argv[1:]))
-    except ValueError as exc:
+    except (ValueError, OSError) as exc:
         print(f"[sync-versions] {exc}", file=sys.stderr)
         raise SystemExit(2)

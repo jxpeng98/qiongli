@@ -16,14 +16,14 @@ steps:
     stop_condition: "User confirms research question"
 
   - id: hypothesize
-    skill: hypothesis-generator
+    skill: question-refiner
     task_id: A1_5
     owner_functional_agent: theory-agent
     depends_on: [frame]
     outputs: [HypothesisSet]
 
   - id: venue
-    skill: venue-analyzer
+    skill: submission-packager
     task_id: A5
     owner_functional_agent: publication-agent
     depends_on: [frame]
@@ -38,7 +38,7 @@ steps:
     outputs: [SearchQueryPlan, SearchResults]
 
   - id: theory
-    skill: theory-mapper
+    skill: question-refiner
     task_id: A3
     owner_functional_agent: theory-agent
     depends_on: [frame, lit-search]
@@ -53,28 +53,28 @@ steps:
     outputs: [DesignSpec, AnalysisPlan]
 
   - id: dataset
-    skill: dataset-finder
+    skill: study-designer
     task_id: C4
     owner_functional_agent: data-agent
     depends_on: [design]
     outputs: [DatasetPlan]
 
   - id: variables
-    skill: variable-constructor
+    skill: study-designer
     task_id: C3
     owner_functional_agent: methodology-agent
     depends_on: [design, dataset]
     outputs: [VariableSpec]
 
   - id: rivals
-    skill: rival-hypothesis-designer
+    skill: study-designer
     task_id: C1_5
     owner_functional_agent: methodology-agent
     depends_on: [design]
     outputs: [RivalHypotheses]
 
   - id: robustness
-    skill: robustness-planner
+    skill: study-designer
     task_id: C3_5
     owner_functional_agent: methodology-agent
     depends_on: [design]
@@ -89,14 +89,14 @@ steps:
     optional: true
 
   - id: cleaning
-    skill: data-cleaning-planner
+    skill: code-builder
     task_id: I3
     owner_functional_agent: data-agent
     depends_on: [dataset, variables]
     outputs: [CleaningPlan]
 
   - id: merge
-    skill: data-merge-planner
+    skill: code-builder
     task_id: I3
     owner_functional_agent: data-agent
     depends_on: [dataset, variables, cleaning]
@@ -110,35 +110,35 @@ steps:
     outputs: [AnalysisCode]
 
   - id: stats
-    skill: stats-engine
+    skill: code-builder
     task_id: I2
     owner_functional_agent: analysis-agent
     depends_on: [code]
     outputs: [StatsReport]
 
   - id: interpret
-    skill: analysis-interpreter
+    skill: manuscript-architect
     task_id: F3
     owner_functional_agent: writing-agent
     depends_on: [stats]
     outputs: [ResultInterpretation]
 
   - id: effect-size
-    skill: effect-size-interpreter
+    skill: manuscript-architect
     task_id: F3
     owner_functional_agent: writing-agent
     depends_on: [stats]
     outputs: [EffectInterpretation]
 
   - id: tables
-    skill: table-generator
+    skill: manuscript-architect
     task_id: F5
     owner_functional_agent: writing-agent
     depends_on: [stats]
     outputs: [FormattedTables]
 
   - id: figures
-    skill: figure-specifier
+    skill: manuscript-architect
     task_id: F5
     owner_functional_agent: writing-agent
     depends_on: [stats]
@@ -159,14 +159,14 @@ steps:
     outputs: [ReportingChecklist]
 
   - id: tone
-    skill: tone-normalizer
+    skill: final-proofreader
     task_id: G4
     owner_functional_agent: writing-agent
     depends_on: [write]
     outputs: [ToneNormalization]
 
   - id: flaw-check
-    skill: fatal-flaw-detector
+    skill: peer-review-simulation
     task_id: H4
     owner_functional_agent: publication-agent
     depends_on: [write]

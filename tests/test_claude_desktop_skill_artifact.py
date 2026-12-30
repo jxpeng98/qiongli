@@ -1,13 +1,20 @@
 from __future__ import annotations
 
 import importlib.util
+import json
+import subprocess
 import sys
 import tempfile
 import unittest
 import zipfile
 from pathlib import Path
 
+import yaml
+
 from qiongli.source_layout import RepoLayout
+from scripts.validate_marketplace_install import _validate_claude_desktop_artifact
+
+from tests._isolation import isolate_legacy_build as setUpModule
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -39,7 +46,16 @@ class ClaudeDesktopSkillArtifactTests(unittest.TestCase):
         core_artifact_name = f"{artifact_prefix}-claude-desktop-skill-core-{tag}.zip"
 
         with tempfile.TemporaryDirectory() as tmp:
-            artifacts = self.build_module.build_artifacts(REPO_ROOT, tag, Path(tmp))
+            if self.build_module.parse_release_version(tag).release_line == "native-2x":
+                # Legacy plugin releases remain disabled. Exercise the same standalone
+                # Desktop ZIP builder against the current content and tag.
+                with self.assertRaisesRegex(ValueError, "does not support release line native-2x"):
+                    self.build_module.build_artifacts(REPO_ROOT, tag, Path(tmp))
+                artifacts = self.build_module._build_claude_desktop_skills(
+                    REPO_ROOT, tag, Path(tmp), Path(tmp) / "work"
+                )
+            else:
+                artifacts = self.build_module.build_artifacts(REPO_ROOT, tag, Path(tmp))
 
             desktop_artifacts = {
                 artifact.name: artifact
@@ -59,6 +75,11 @@ class ClaudeDesktopSkillArtifactTests(unittest.TestCase):
                 sorted(desktop_artifacts),
             )
 
+            for artifact in desktop_artifacts.values():
+                with zipfile.ZipFile(artifact) as archive:
+                    subject = archive.read(f"{skill_name}/SUBJECT").decode("utf-8").strip()
+                _validate_claude_desktop_artifact(artifact, tag, subject, skill_name=skill_name)
+
             with zipfile.ZipFile(desktop_artifacts[core_artifact_name]) as archive:
                 names = set(archive.namelist())
                 file_names = [name for name in names if not name.endswith("/")]
@@ -68,8 +89,18 @@ class ClaudeDesktopSkillArtifactTests(unittest.TestCase):
                 self.assertIn(f"{skill_name}/SUBJECT", names)
                 self.assertIn(f"{skill_name}/skills-core.md", names)
                 self.assertIn(f"{skill_name}/skills-summary.md", names)
+                self.assertEqual(len(names), len(archive.namelist()))
+                self.assertIsNone(archive.testzip())
+                self.assertIn(f"{skill_name}/references/methods/variables.md", names)
+                self.assertIn(f"{skill_name}/templates/sets/design.md", names)
+                self.assertIn(b"## Template preregistration-template\n",
+                              archive.read(f"{skill_name}/templates/sets/design.md"))
                 self.assertIn(f"{skill_name}/skills/registry.yaml", names)
                 self.assertIn(f"{skill_name}/workflows/paper.md", names)
+                for source in ("workflow/references/task-routes.md", "workflow/references/workflow-contract.md",
+                               "standards/research-workflow-contract.yaml", "standards/mcp-agent-capability-map.yaml"):
+                    self.assertEqual(archive.read(f"{skill_name}/{source.removeprefix('workflow/')}"),
+                                     (REPO_ROOT / "content" / source).read_bytes(), source)
                 self.assertNotIn(f"{skill_name}/.claude-plugin/plugin.json", names)
                 self.assertFalse(any(name.startswith(f"{skill_name}/commands/") for name in names))
                 self.assertLessEqual(len(file_names), self.DESKTOP_FILE_BUDGET)
@@ -84,6 +115,7 @@ class ClaudeDesktopSkillArtifactTests(unittest.TestCase):
                 self.assertEqual([], detailed_skill_specs)
 
                 skill_text = archive.read(f"{skill_name}/SKILL.md").decode("utf-8")
+                provider = archive.read(f"{skill_name}/references/literature-provider-routing.md").decode("utf-8")
                 subject_text = archive.read(f"{skill_name}/SUBJECT").decode("utf-8").strip()
                 version_text = archive.read(f"{skill_name}/VERSION").decode("utf-8").strip()
 
@@ -93,17 +125,15 @@ class ClaudeDesktopSkillArtifactTests(unittest.TestCase):
         self.assertIn("Core Workflow Map", skill_text)
         self.assertIn("provider_connected", skill_text)
         self.assertIn("strategy_only", skill_text)
-        self.assertIn("MCP settings UI", skill_text)
-        self.assertIn("qiongli_config_status", skill_text)
-        self.assertIn("qiongli_configure_provider", skill_text)
-        self.assertIn("qiongli_save_provider_config", skill_text)
-        self.assertIn("qiongli-literature-provider", skill_text)
-        self.assertIn(".mcpb", skill_text)
-        self.assertIn("manual Desktop install", skill_text)
-        self.assertIn("manual MCP install", skill_text)
-        self.assertIn("qiongli mcp serve --transport stdio", skill_text)
-        self.assertIn("qiongli_task_run", skill_text)
-        self.assertIn("agent runtime", skill_text)
+        self.assertIn("`references/literature-provider-routing.md`", skill_text)
+        for detail in ("MCP settings UI", "qiongli_config_status", "qiongli_configure_provider",
+                       "qiongli_save_provider_config", "qiongli-literature-provider.mcpb",
+                       "manual Desktop install", "manual MCP install", "workflows/prompts/templates",
+                       "qiongli mcp serve --transport stdio --profile full", "unavailable writes",
+                       "never launches model processes itself"):
+            self.assertIn(detail, provider)
+        self.assertNotIn("qiongli_task_run", skill_text)
+        self.assertNotIn("qiongli provider setup", skill_text)
         self.assertIn("OpenAlex", skill_text)
         self.assertIn("Semantic Scholar", skill_text)
         self.assertIn("Crossref", skill_text)
@@ -112,10 +142,118 @@ class ClaudeDesktopSkillArtifactTests(unittest.TestCase):
         self.assertNotIn("provider for OpenAlex and Semantic Scholar configuration", skill_text)
         self.assertIn("Platform-native search alone is `native_only`, not `provider_connected`", skill_text)
         self.assertIn("if no provider MCP/MCPB and no platform-native search is available", skill_text)
-        self.assertIn("workflows/prompts/templates", skill_text)
         self.assertNotIn("skills/[stage]/[skill-name].md", skill_text)
         self.assertEqual("core", subject_text)
         self.assertEqual(tag, version_text)
+
+    def test_core_desktop_without_pyyaml_uses_the_same_compact_layout(self) -> None:
+        # Import the actual builder without site packages. A mock after import
+        # cannot detect eager dependencies on PyYAML in other registry readers.
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "qiongli"
+            subprocess.run(
+                [sys.executable, "-I", "-S", "-c", """
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path.cwd()))
+from tooling.scripts import build_plugin_artifacts as builder
+assert builder.materialize_subject_package is None
+builder._copy_claude_desktop_skill(Path.cwd(), Path(sys.argv[1]), "core")
+""", str(out)],
+                cwd=REPO_ROOT,
+                check=True,
+            )
+            self.assertLessEqual(sum(p.is_file() for p in out.rglob("*")), self.DESKTOP_FILE_BUDGET)
+            self.assertTrue((out / "templates/sets/design.md").is_file())
+            self.assertTrue((out / "references/methods/variables.md").is_file())
+            self.assertFalse((out / "templates/code").exists())
+            regular = Path(tmp) / "regular"
+            self.build_module._copy_claude_desktop_skill(REPO_ROOT, regular, "core")
+
+            def files(base):
+                return {p.relative_to(base) for p in base.rglob("*") if p.is_file()}
+
+            self.assertEqual(files(out), files(regular))
+            self.assertEqual((out / "SKILL.md").read_bytes(), (regular / "SKILL.md").read_bytes())
+            self.assertEqual(yaml.safe_load((out / "skills/registry.yaml").read_text()),
+                             yaml.safe_load((regular / "skills/registry.yaml").read_text()))
+            metadata = json.loads((out / "SUBJECT_MANIFEST.json").read_text())
+            self.assertEqual(metadata, json.loads((regular / "SUBJECT_MANIFEST.json").read_text()))
+            marker = metadata["adaptive_subject_refinement"]
+            self.assertTrue(marker["enabled"])
+            self.assertTrue((out / marker["contract"]).is_file())
+            index = marker["resource_index"]
+            self.assertEqual(yaml.safe_load((out / index).read_text()),
+                             yaml.safe_load((regular / index).read_text()))
+
+    def test_core_fallback_rejects_incomplete_subjects_and_dangling_overrides(self):
+        source = (REPO_ROOT / "content/subjects/catalog.yaml").read_text()
+        with tempfile.TemporaryDirectory() as tmp:
+            catalog = Path(tmp) / "catalog.yaml"
+            for marker, replacement in (("  accounting:", "  other:"), ("*design_check", "*lost"),
+                                        ("    venue_profiles:", "    missing:"),
+                                        ("&design_check", "&manuscript_check"),
+                                        ("    package_goal:", "    display_name:")):
+                with self.subTest(marker=marker):
+                    catalog.write_text(source.replace(marker, replacement, 1))
+                    with self.assertRaises(ValueError):
+                        self.build_module._fallback_refinement_index(catalog)
+
+    def test_focused_desktop_fallback_matches_catalog_cards_and_templates(self) -> None:
+        def payload(root):
+            return {p.relative_to(root): p.read_bytes()
+                    for p in [*(root / "templates").rglob("*"), *(root / "skills").rglob("*.md"),
+                              *(root / "standards").glob("*.yaml"), *(root / "venue-profiles").glob("*.yaml"),
+                              *(root / "skills/domain-profiles").glob("*.yaml")]
+                    if p.is_file()}
+
+        module = self.build_module
+        with tempfile.TemporaryDirectory() as tmp:
+            source = module._build_materialize_source(REPO_ROOT, Path(tmp))
+            subprocess.run(
+                [sys.executable, "-I", "-S", "-c", """
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path.cwd()))
+from tooling.scripts import build_plugin_artifacts as builder
+assert builder.materialize_subject_package is None
+source = Path(sys.argv[1])
+for subject in sorted(set(builder.FALLBACK_SUBJECT_LAYERS) - {"core"}):
+    builder._copy_claude_desktop_skill_without_pyyaml(source, source.parent / f"fallback-{subject}", subject)
+""", str(source)], cwd=REPO_ROOT, check=True,
+            )
+            for subject in sorted(set(module.FALLBACK_SUBJECT_LAYERS) - {"core"}):
+                with self.subTest(subject=subject):
+                    regular = Path(tmp) / subject
+                    fallback = Path(tmp) / f"fallback-{subject}"
+                    module.materialize_subject_package(module.MaterializeOptions(
+                        source=source, out=regular, subject=subject, flavor="desktop", coverage="focused",
+                    ))
+                    self.assertEqual((regular / "SKILL.md").read_bytes(), (fallback / "SKILL.md").read_bytes())
+                    self.assertEqual(yaml.safe_load((regular / "skills/registry.yaml").read_text()),
+                                     yaml.safe_load((fallback / "skills/registry.yaml").read_text()))
+                    self.assertLessEqual(sum(p.is_file() for p in fallback.rglob("*")), self.DESKTOP_FILE_BUDGET)
+                    self.assertEqual(payload(regular), payload(fallback))
+                    self.assertTrue((fallback / "templates/revision.md").is_file())
+                    self.assertTrue((fallback / "templates/synthesis.md").is_file())
+
+    def test_fallback_rejects_unknown_skill_groups_and_unsafe_registry_paths(self):
+        module = self.build_module
+        catalog = module._catalog_blocks(REPO_ROOT / "content/subjects/catalog.yaml")
+        catalog["economics"]["skill_groups"] = catalog["economics"]["skill_groups"].replace(
+            "*literature", "*missing"
+        )
+        with self.assertRaisesRegex(ValueError, "alias"):
+            module._fallback_groups(catalog, "economics")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "skills").mkdir()
+            registry = root / "skills/registry.yaml"
+            record = "  - id: test-card\n    file: skills/A_framing/test-card.md\n"
+            for bad in (record * 2, record.replace("A_framing", ".."), record.replace("test-card.md", "other.md")):
+                registry.write_text("skills:\n" + bad)
+                with self.assertRaisesRegex(ValueError, "registry"):
+                    module._fallback_registry_entries(root)
 
     def test_build_artifacts_creates_economics_desktop_skill_zip(self) -> None:
         tag = (RepoLayout(REPO_ROOT).workflow / "VERSION").read_text(encoding="utf-8").strip()

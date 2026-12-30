@@ -13,7 +13,7 @@ skills:
     inputs: [DesignSpec, LiteratureMap, Manuscript]
     outputs: [BusinessJournalPositioningAudit]
     tags: [business, management, theory-contribution, journal-positioning]
-    depends_on: [study-designer, theory-mapper, contribution-crafter, venue-analyzer]
+    depends_on: [study-designer, question-refiner, submission-packager]
     compatible_models: [codex, claude, gpt]
     tooling_requirements: [filesystem]
     domain_aware: true

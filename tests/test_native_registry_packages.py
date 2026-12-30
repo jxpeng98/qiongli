@@ -20,6 +20,8 @@ import yaml
 
 from tooling.scripts import native_registry_packages as packages
 
+from tests._isolation import isolate as setUpModule
+
 
 class NativeRegistryPackagesTests(unittest.TestCase):
     def test_pip_resolves_native_wheels_instead_of_falling_back_to_legacy(self):

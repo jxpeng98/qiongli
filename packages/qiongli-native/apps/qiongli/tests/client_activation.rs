@@ -125,7 +125,11 @@ fn grant_fixture(binary: &Path, pack_sha256: &str, target: ClientActivationTarge
     let mut artifact = ArtifactIdentityV1 {
         product: ProductId::Qiongli,
         version: env!("CARGO_PKG_VERSION").to_owned(),
-        channel: ReleaseChannel::Alpha,
+        channel: match env!("CARGO_PKG_VERSION_PRE").split('.').next() {
+            Some("alpha") => ReleaseChannel::Alpha,
+            Some("beta") => ReleaseChannel::Beta,
+            _ => ReleaseChannel::Stable,
+        },
         profile: CapabilityProfile::Lite,
         os: OperatingSystem::current().expect("test OS must be supported"),
         arch: Architecture::current().expect("test architecture must be supported"),

@@ -10,6 +10,8 @@ import tomllib
 import unittest
 from pathlib import Path
 
+from tests._isolation import isolate as setUpModule
+
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 with (REPO_ROOT / "pyproject.toml").open("rb") as handle:
@@ -254,7 +256,7 @@ class ReleaseDownloadsTests(unittest.TestCase):
             result = subprocess.run(
                 [
                     sys.executable,
-                    "scripts/update_stable_download_sections.py",
+                    str(REPO_ROOT / "scripts/update_stable_download_sections.py"),
                     "--tag",
                     "v1.6.0",
                     "--root",
@@ -262,7 +264,7 @@ class ReleaseDownloadsTests(unittest.TestCase):
                     "--asset-root",
                     str(REPO_ROOT),
                 ],
-                cwd=REPO_ROOT,
+                cwd=Path.home(),
                 text=True,
                 capture_output=True,
                 check=False,
@@ -303,13 +305,13 @@ class ReleaseDownloadsTests(unittest.TestCase):
             result = subprocess.run(
                 [
                     sys.executable,
-                    "scripts/generate_release_downloads.py",
+                    str(REPO_ROOT / "scripts/generate_release_downloads.py"),
                     "--tag",
                     "v1.1.0-beta.2",
                     "--out-dir",
                     str(out_dir),
                 ],
-                cwd=REPO_ROOT,
+                cwd=Path.home(),
                 text=True,
                 capture_output=True,
                 check=False,
@@ -630,13 +632,13 @@ class ReleaseDownloadsTests(unittest.TestCase):
             result = subprocess.run(
                 [
                     sys.executable,
-                    "scripts/generate_release_downloads.py",
+                    str(REPO_ROOT / "scripts/generate_release_downloads.py"),
                     "--tag",
                     "v2.0.0-alpha.1",
                     "--out-dir",
                     tmp_dir,
                 ],
-                cwd=REPO_ROOT,
+                cwd=Path.home(),
                 text=True,
                 capture_output=True,
                 check=False,
@@ -870,7 +872,7 @@ class ReleaseDownloadsTests(unittest.TestCase):
             result = subprocess.run(
                 [
                     "bash",
-                    "scripts/generate_release_notes.sh",
+                    str(REPO_ROOT / "scripts/generate_release_notes.sh"),
                     "--tag",
                     "v1.1.0-beta.2",
                     "--from-tag",
@@ -879,7 +881,7 @@ class ReleaseDownloadsTests(unittest.TestCase):
                     str(note_path),
                     "--overwrite",
                 ],
-                cwd=REPO_ROOT,
+                cwd=Path.home(),
                 env={
                     **os.environ,
                     "PATH": os.pathsep.join(
@@ -917,13 +919,15 @@ class ReleaseDownloadsTests(unittest.TestCase):
             result = subprocess.run(
                 [
                     sys.executable,
-                    "scripts/generate_stable_release_notes.py",
+                    str(REPO_ROOT / "scripts/generate_stable_release_notes.py"),
+                    "--changelog",
+                    str(REPO_ROOT / "CHANGELOG.md"),
                     "--tag",
                     "v1.5.0",
                     "--output",
                     str(note_path),
                 ],
-                cwd=REPO_ROOT,
+                cwd=Path.home(),
                 text=True,
                 capture_output=True,
                 check=False,

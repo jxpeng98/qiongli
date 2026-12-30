@@ -23,7 +23,7 @@ use crate::zotero::companion::{CompanionClient, DEFAULT_CONNECTOR_URL, ZoteroSta
 use crate::zotero::export::{ZoteroExportError, ZoteroExportRequest, export_selected_import_files};
 use crate::{
     LiteConfigHandler, LiteDispatchTarget, LiteLiteratureHandler, LiteOrchestrationHandler,
-    LiteToolId, LiteToolRegistry, LiteZoteroHandler, RuntimeError,
+    LiteToolRegistry, LiteZoteroHandler, RuntimeError,
 };
 
 pub const MCP_PROTOCOL_VERSION: &str = "2025-11-25";
@@ -400,7 +400,7 @@ impl LiteMcpServer {
             .registry
             .tools()
             .iter()
-            .map(|tool| json!(tool))
+            .map(crate::ToolDefinition::native_listing)
             .collect::<Vec<_>>();
         if self.configuration.is_some() {
             for tool in &mut tools {
@@ -497,7 +497,12 @@ impl LiteMcpServer {
         let Some(tool_id) = self.registry.resolve(name) else {
             return json_rpc_error(Some(id), -32601, "Tool not found");
         };
-        if first_unknown_key(&arguments, allowed_arguments(tool_id)).is_some() {
+        if !self
+            .registry
+            .tools()
+            .iter()
+            .any(|tool| tool.name == name && accepts_argument_names(&tool.input_schema, &arguments))
+        {
             return json_rpc_error(Some(id), -32602, "Unsupported argument");
         }
 
@@ -836,7 +841,7 @@ fn json_rpc_error(id: Option<Value>, code: i64, message: impl Into<String>) -> V
 
 fn tool_result(id: Value, structured_content: Value) -> Value {
     let structured_content = redact_tool_output(structured_content);
-    let text = serde_json::to_string_pretty(&structured_content)
+    let text = serde_json::to_string(&structured_content)
         .unwrap_or_else(|_| "{\"status\":\"ok\"}".to_string());
     let response = json_rpc_result(
         id.clone(),
@@ -874,96 +879,15 @@ fn tool_error(id: Value, reason_code: &str, message: &str) -> Value {
     )
 }
 
-fn first_unknown_key<'a>(arguments: &'a Value, allowed: &[&str]) -> Option<&'a str> {
-    arguments
-        .as_object()?
-        .keys()
-        .find(|key| !allowed.contains(&key.as_str()))
-        .map(String::as_str)
-}
-
-fn allowed_arguments(tool_id: LiteToolId) -> &'static [&'static str] {
-    match tool_id {
-        LiteToolId::ConfigStatus | LiteToolId::LiteratureStatus => &["cwd"],
-        LiteToolId::ZoteroStatus => &[],
-        LiteToolId::LiteratureReadFulltext => &[
-            "url",
-            "offset",
-            "limit",
-            "refresh",
-            "expected_sha256",
-            "expected_doi",
-        ],
-        LiteToolId::ZoteroSearch => &[
-            "doi",
-            "title",
-            "year",
-            "citekey",
-            "creator",
-            "tag",
-            "collection_path",
-            "limit",
-        ],
-        LiteToolId::ZoteroUpsertReferences => &[
-            "items",
-            "collection_path",
-            "update_policy",
-            "dry_run",
-            "write_intent",
-            "dry_run_receipt",
-        ],
-        LiteToolId::SaveProviderConfig => &["provider", "field", "value"],
-        LiteToolId::ConfigureProvider => &["provider", "host", "port"],
-        LiteToolId::SearchPlan => &[
-            "cwd",
-            "query",
-            "platform",
-            "search_mode",
-            "searchMode",
-            "native_search_available",
-            "native_search_usable",
-            "nativeSearchAvailable",
-            "native_search_tools",
-            "nativeSearchTools",
-            "query_variants",
-            "queryVariants",
-            "include_working_papers",
-            "includeWorkingPapers",
-            "from_year",
-            "fromYear",
-            "to_year",
-            "toYear",
-            "venue_filter",
-            "venueFilter",
-            "document_types",
-            "documentTypes",
-        ],
-        LiteToolId::LiteratureSearch => &[
-            "query",
-            "search_mode",
-            "providers",
-            "limit",
-            "per_provider_limit",
-            "total_limit",
-            "from_year",
-            "to_year",
-            "venue_filter",
-        ],
-        LiteToolId::LiteratureExportEvidence => &[
-            "cwd",
-            "query",
-            "provider_status",
-            "search_plan",
-            "results",
-            "diagnostics",
-            "query_plan",
-            "search_results",
-            "search_diagnostics",
-        ],
-        LiteToolId::ZoteroExportImportFiles => &["records", "formats"],
-        LiteToolId::OrchestratorRoute => &["request", "platform"],
-        LiteToolId::TaskPlan => &["task_id", "paper_type", "topic"],
-    }
+/// Check only argument names. Each handler still validates values, scopes and approvals.
+#[must_use]
+pub fn accepts_argument_names(schema: &Value, arguments: &Value) -> bool {
+    let (Some(properties), Some(fields)) =
+        (schema["properties"].as_object(), arguments.as_object())
+    else {
+        return false;
+    };
+    fields.keys().all(|key| properties.contains_key(key))
 }
 
 fn default_zotero_client() -> Option<CompanionClient> {

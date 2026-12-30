@@ -1,63 +1,22 @@
-# Ethics / IRB Pack Template
+# Ethics and consent
 
-<!--
-Usage: Draft IRB-ready text and checklists (institution-specific fields may differ).
-Save to: RESEARCH/[topic]/ethics_irb.md
--->
+## D1 · Review materials
 
-# Ethics / IRB Package
+`ethics_irb.md` — [title, purpose, design, procedures, population and inclusion rationale]
+[Recruitment, incentives, consent, capacity, recording and withdrawal limits]
+[Vulnerable groups, safeguards, anticipated benefits]
 
-## 1) Study Summary
-- Title:
-- Purpose:
-- Design:
-- Population:
-- Procedures:
+| Harm | Likelihood and impact | Mitigation | Monitoring, reporting and participant support |
+|---|---|---|---|
 
-## 2) Risk/Benefit Assessment
-- Potential risks:
-- Risk level: minimal / more-than-minimal
-- Mitigations:
-- Potential benefits:
+| Sensitive field | Necessity | Access and encryption | Retention | D3 protection | Sharing conditions |
+|---|---|---|---|---|---|
 
-## 3) Recruitment & Consent
-- Recruitment channels:
-- Incentives/compensation:
-- Consent process:
-- Withdrawal process:
+[Dissemination, restricted access, outstanding decisions]
+[Applicable attachments · `instruments/consent_form.md`, `instruments/recruitment_script.md`]
 
-## 4) Privacy & Confidentiality
-- Data collected (PII/sensitive fields):
-- Minimization strategy:
-- Access control:
-- Storage/encryption:
-- Retention schedule:
-- De-identification plan:
+## D2 · Manuscript statement
 
-## 5) Vulnerable Populations (If Any)
-- Why inclusion is necessary:
-- Additional safeguards:
-
-## 6) Adverse Events / Support Resources (If Applicable)
-- Monitoring:
-- Reporting:
-- Participant resources:
-
-## 7) Data Sharing / Dissemination
-- Publications/preprints:
-- Data/code sharing plan:
-- Restricted access plan (if needed):
-
-## 8) Manuscript-ready Statements
-### Ethics statement (draft)
-[Text]
-
-### Data availability statement (draft)
-[Text]
-
----
-
-## Attachments (Optional)
-- Consent form: `RESEARCH/[topic]/instruments/consent_form.md`
-- Recruitment script: `RESEARCH/[topic]/instruments/recruitment_script.md`
-
+`manuscript/manuscript.md` — [review body, decision or exemption, reference ID,
+date, scope and source] [who obtained consent and how, withdrawal, participant
+protections, data restrictions and sharing terms] [unresolved approval or consent gaps]

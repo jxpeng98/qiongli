@@ -31,6 +31,8 @@ from qiongli.multi_agent_smoke import (
     render_report_markdown,
 )
 
+from tests._isolation import isolate as setUpModule
+
 
 class MultiAgentSmokeTests(unittest.TestCase):
     def test_overall_status_prioritizes_fail_then_warn(self) -> None:

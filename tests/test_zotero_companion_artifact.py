@@ -11,6 +11,9 @@ from pathlib import Path
 import scripts.build_zotero_companion as zotero_builder
 
 
+from tests._isolation import isolate as setUpModule
+
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PACKAGE_ROOT = REPO_ROOT / "packages" / "qiongli-zotero-companion"
 ZOTERO_UPDATE_URL = (
@@ -27,8 +30,8 @@ class ZoteroCompanionArtifactTests(unittest.TestCase):
             for path in zotero_builder.REQUIRED_FILES
         ]
         result = subprocess.run(
-            ["git", "check-attr", "text", "eol", "--", *relative_paths],
-            cwd=REPO_ROOT,
+            ["git", "-C", str(REPO_ROOT), "check-attr", "text", "eol", "--", *relative_paths],
+            cwd=Path.home(),
             text=True,
             capture_output=True,
             check=False,
@@ -57,7 +60,7 @@ class ZoteroCompanionArtifactTests(unittest.TestCase):
             result = subprocess.run(
                 [
                     sys.executable,
-                    "scripts/build_zotero_companion.py",
+                    str(REPO_ROOT / "scripts/build_zotero_companion.py"),
                     "--dist-dir",
                     str(dist),
                     "--release-tag",
@@ -65,7 +68,7 @@ class ZoteroCompanionArtifactTests(unittest.TestCase):
                     "--repo",
                     "jxpeng98/qiongli",
                 ],
-                cwd=REPO_ROOT,
+                cwd=Path.home(),
                 text=True,
                 capture_output=True,
                 check=False,

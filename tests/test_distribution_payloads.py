@@ -4,21 +4,22 @@ import importlib.util
 import json
 import os
 import shutil
-import subprocess
 import sys
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
 from qiongli.source_layout import RepoLayout
+
+from tests._isolation import isolate_legacy_build as setUpModule, materialize, scratch_dir
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 LAYOUT = RepoLayout(REPO_ROOT)
 AUDIT_PATH = LAYOUT.scripts / "audit_distribution_payloads.py"
 EVALUATE_ROUTER_PATH = LAYOUT.scripts / "evaluate_subject_router.py"
-MATERIALIZER_PATH = LAYOUT.scripts / "materialize_distribution_payloads.py"
 
 
 def _load_audit_module():
@@ -140,28 +141,22 @@ class DistributionPayloadTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.audit_module = _load_audit_module()
         cls.evaluate_router_module = _load_evaluate_router_module()
-        cls._materialized_tmp = tempfile.TemporaryDirectory()
-        cls.materialized_root = Path(cls._materialized_tmp.name) / "qiongli-dist"
-        subprocess.run(
-            [
-                sys.executable,
-                str(MATERIALIZER_PATH),
-                "--target",
-                "all",
-                "--out",
-                str(cls.materialized_root),
-                "--force",
-            ],
-            cwd=REPO_ROOT,
-            check=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-        )
+        source, result = materialize("all")
+        result.check_returncode()
+        cls.materialized_root = shutil.copytree(source, scratch_dir() / "audit")
 
-    @classmethod
-    def tearDownClass(cls) -> None:
-        cls._materialized_tmp.cleanup()
+        # These tests mutate only the generated files. Build each expected
+        # subject from the unchanged source once and share its read-only files.
+        expected = scratch_dir()
+        build = cls.audit_module.materialize_subject_package
+
+        def cached_subject(options):
+            package = expected / options.subject / options.flavor / options.coverage / "qiongli-workflow"
+            if not package.exists():
+                build(replace(options, out=package))
+            shutil.copytree(package, options.out, copy_function=os.link)
+
+        cls.enterClassContext(patch.object(cls.audit_module, "materialize_subject_package", cached_subject))
 
     def test_current_distribution_payloads_match_sources(self) -> None:
         issues = self.audit_module.audit(self.materialized_root)
@@ -209,73 +204,48 @@ class DistributionPayloadTests(unittest.TestCase):
                     )
                     self.assertEqual([], failures)
 
+    def _audit_change(self, path: Path, content: str) -> str:
+        original = path.read_bytes()
+        try:
+            path.write_text(content, encoding="utf-8")
+            issues = self.audit_module.audit(self.materialized_root)
+            return "\n".join(f"{issue.label}: {issue.detail}" for issue in issues)
+        finally:
+            path.write_bytes(original)
+
     def test_audit_detects_stale_npm_payload(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            self._copy_distribution_tree(root)
-
-            stale_file = root / "packages/npm-qiongli/payload/qiongli-workflow/skills/registry.yaml"
-            stale_file.write_text(stale_file.read_text(encoding="utf-8") + "\n# stale payload marker\n", encoding="utf-8")
-
-            issues = self.audit_module.audit(root)
-            joined = "\n".join(f"{issue.label}: {issue.detail}" for issue in issues)
-            self.assertIn("npm payload skills/ vs source skills/", joined)
-            self.assertIn("registry.yaml", joined)
+        path = self.materialized_root / "packages/npm-qiongli/payload/qiongli-workflow/skills/registry.yaml"
+        joined = self._audit_change(path, path.read_text(encoding="utf-8") + "\n# stale payload marker\n")
+        self.assertIn("npm payload skills/ vs source skills/", joined)
+        self.assertIn("registry.yaml", joined)
 
     def test_audit_detects_stale_npm_platform_target_registry(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            self._copy_distribution_tree(root)
-
-            registry = root / "packages/npm-qiongli/payload/content/distribution/platform-targets.json"
-            payload = json.loads(registry.read_text(encoding="utf-8"))
-            payload["targets"]["npm-plugin-lite"]["validator"] = "stale-validator"
-            registry.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-
-            issues = self.audit_module.audit(root)
-            joined = "\n".join(f"{issue.label}: {issue.detail}" for issue in issues)
-            self.assertIn("npm platform target registry", joined)
-            self.assertIn("platform-targets.json differs", joined)
+        registry = self.materialized_root / "packages/npm-qiongli/payload/content/distribution/platform-targets.json"
+        payload = json.loads(registry.read_text(encoding="utf-8"))
+        payload["targets"]["npm-plugin-lite"]["validator"] = "stale-validator"
+        joined = self._audit_change(registry, json.dumps(payload, indent=2, sort_keys=True) + "\n")
+        self.assertIn("npm platform target registry", joined)
+        self.assertIn("platform-targets.json differs", joined)
 
     def test_audit_detects_generated_symlink(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            self._copy_distribution_tree(root)
-
-            target = root / LAYOUT.workflow.relative_to(REPO_ROOT) / "SKILL.md"
-            link = root / "packages/npm-qiongli/payload/qiongli-workflow/SKILL-link.md"
-            link.symlink_to(target)
-
-            issues = self.audit_module.audit(root)
-            joined = "\n".join(f"{issue.label}: {issue.detail}" for issue in issues)
-            self.assertIn("symlink", joined)
-            self.assertIn("SKILL-link.md", joined)
+        root = self.materialized_root
+        target = root / LAYOUT.workflow.relative_to(REPO_ROOT) / "SKILL.md"
+        link = root / "packages/npm-qiongli/payload/qiongli-workflow/SKILL-link.md"
+        link.symlink_to(target)
+        self.addCleanup(link.unlink)
+        issues = self.audit_module.audit(root)
+        joined = "\n".join(f"{issue.label}: {issue.detail}" for issue in issues)
+        self.assertIn("symlink", joined)
+        self.assertIn("SKILL-link.md", joined)
 
     def test_audit_detects_stale_generated_subject_payload(self) -> None:
         for payload_root in (
             "packages/npm-qiongli/payload/subjects",
             "packages/python-qiongli/src/qiongli/payload/subjects",
         ):
-            with self.subTest(payload_root=payload_root), tempfile.TemporaryDirectory() as tmp:
-                root = Path(tmp)
-                self._copy_distribution_tree(root)
-
-                stale_file = (
-                    root
-                    / payload_root
-                    / "economics-accounting"
-                    / "focused"
-                    / "qiongli-workflow"
-                    / "skills"
-                    / "registry.yaml"
-                )
-                stale_file.write_text(
-                    stale_file.read_text(encoding="utf-8") + "\n# stale subject payload marker\n",
-                    encoding="utf-8",
-                )
-
-                issues = self.audit_module.audit(root)
-                joined = "\n".join(f"{issue.label}: {issue.detail}" for issue in issues)
+            with self.subTest(payload_root=payload_root):
+                path = self.materialized_root / payload_root / "economics-accounting/focused/qiongli-workflow/skills/registry.yaml"
+                joined = self._audit_change(path, path.read_text(encoding="utf-8") + "\n# stale subject payload marker\n")
                 self.assertIn("subject payload", joined)
                 self.assertIn("economics-accounting/focused", joined)
                 self.assertIn("registry.yaml", joined)
@@ -285,24 +255,11 @@ class DistributionPayloadTests(unittest.TestCase):
             "packages/python-qiongli/src/qiongli/payload/overlays/finance.yaml",
             "packages/npm-qiongli/python-runtime/method-packs/finance/event-study.yaml",
         ):
-            with self.subTest(resource_path=resource_path), tempfile.TemporaryDirectory() as tmp:
-                root = Path(tmp)
-                self._copy_distribution_tree(root)
-
-                stale_file = root / resource_path
-                stale_file.write_text(
-                    stale_file.read_text(encoding="utf-8")
-                    + "\n# stale runtime subject resource marker\n",
-                    encoding="utf-8",
-                )
-
-                issues = self.audit_module.audit(root)
-                joined = "\n".join(f"{issue.label}: {issue.detail}" for issue in issues)
+            with self.subTest(resource_path=resource_path):
+                path = self.materialized_root / resource_path
+                joined = self._audit_change(path, path.read_text(encoding="utf-8") + "\n# stale runtime subject resource marker\n")
                 self.assertIn("runtime subject resource", joined)
-                self.assertIn(stale_file.name, joined)
-
-    def _copy_distribution_tree(self, root: Path) -> None:
-        shutil.copytree(self.materialized_root, root, symlinks=False, dirs_exist_ok=True)
+                self.assertIn(path.name, joined)
 
 
 if __name__ == "__main__":

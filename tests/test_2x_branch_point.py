@@ -14,6 +14,8 @@ from scripts.validate_2x_branch_point import (
     validate_record,
 )
 
+from tests._isolation import isolate as setUpModule
+
 
 class BranchPointEvidenceTests(unittest.TestCase):
     def test_repository_branch_point_evidence_is_valid(self) -> None:

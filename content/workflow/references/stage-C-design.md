@@ -2,15 +2,7 @@
 
 This stage converts framing into an executable plan: design choices, measurement, estimands, and pre-specified analysis.
 
-## Canonical outputs (contract paths)
-
-- `C1` → `study_design.md`
-- `C1_5` → `design/rival_hypotheses.md`
-- `C2` → `instruments/`
-- `C3` → `analysis_plan.md`, `design/variable_spec.md`
-- `C3_5` → `design/robustness_plan.md`
-- `C4` → `data_management_plan.md`, `design/dataset_plan.md`
-- `C5` → `preregistration.md`
+Use the selected row in `references/workflow-contract.md` for formal outputs.
 
 ## Quality gate focus
 
@@ -108,78 +100,28 @@ and [saturation in thematic analysis](https://uwe-repository.worktribe.com/outpu
 
 ---
 
+## Method diagnostics
+
+Use `templates/method-diagnostic-report.md` for C1 and C3_5. Keep its report
+and matrix in the design draft or, for formal work, in
+`design/method-diagnostic-report.md` and `design/validity-threat-matrix.md`.
+Assess each category, explain exclusions and link threats to inferences.
+For C3_5 update affected rows against C3 and reuse their IDs. Preserve the
+design rationale, unresolved risks and missing inputs. Carry the report into
+Stage I. Planned checks are not results.
+
 ## C1 — Study Design
 
-**Definition of done**
+Use `templates/study-design.md` for `study_design.md`. Justify the design
+and trace each question through sampling, measurement, timing and procedure
+to the inference it supports. Address threats now and state transfer limits.
+For qualitative work justify case boundaries and collection rules, within-
+or cross-case comparisons, reflexivity, memoing and the search for rival readings.
 
-- Study type justified (experiment / quasi / observational / qualitative / mixed)
-- Unit of analysis + sampling frame is clear
-- Constructs / sensitizing concepts → measures / evidence sources → data collection procedure is specified
-- Case boundaries, setting, and analytic strategy are explicit for qualitative work
-- Threats to validity addressed at design time (not only in “limitations”)
+## C1_5 — Rival hypotheses
 
-**Recommended minimum sections: `study_design.md`**
-
-```markdown
-# Study Design
-
-## Research question alignment
-| RQ/Hypothesis | Construct(s) | Data source | Outcome/metric or evidence form |
-|---|---|---|---|
-
-## Design choice & rationale
-- Design type:
-- Identification logic (if causal):
-- Analytic tradition / qualitative strategy (if qualitative):
-- Why alternatives were rejected:
-
-## Sample / data
-- Population/frame:
-- Inclusion/exclusion:
-- Available/target sample, adequacy rationale and limits:
-
-## Measures / operationalization
-| Construct / sensitizing concept | Measure / protocol / evidence source | Reliability/validity or trustworthiness notes |
-|---|---|---|
-
-## Procedure
-- Recruitment / collection:
-- Timeline:
-
-## Validity & risk
-- Internal:
-- Construct:
-- External:
-- Statistical conclusion:
-- Credibility / transferability / dependability / confirmability (if qualitative):
-```
-
-For qualitative studies, specify the applicable procedures and their rationale:
-- case selection rationale and setting boundaries
-- interview / observation / document collection rules
-- within-case vs cross-case logic
-- reflexivity and memoing plan
-- disconfirming-case / rival-interpretation plan
-
----
-
-## C1_5 — Rival Hypotheses / Alternative Explanations
-
-Goal: identify credible alternative explanations and the limits of distinguishing them.
-
-**Definition of done**
-- Consequential rivals grounded in theory or available evidence
-- For each rival: how it could produce the pattern, what evidence could distinguish
-  it under stated assumptions, and any unresolved limitation
-
-Suggested table: `design/rival_hypotheses.md`
-
-```markdown
-| Rival | Mechanism | Observable implication | Design control / test |
-|---|---|---|---|
-```
-
----
+Use C1_5 in `references/methods/design-checks.md` for rival mechanisms,
+contrasting predictions and the evidence that would distinguish them.
 
 ## C2 — Instruments
 
@@ -190,114 +132,58 @@ Applies to surveys, interviews, coding schemes, rubrics, measurement protocols.
 - Administration protocol (timing, prompts, consent links)
 - Versioning plan (if iterative)
 
-Write under: `instruments/` (e.g., `instruments/survey.md`, `instruments/interview_guide.md`).
+Write under `instruments/`. For interviews or surveys use the matching section
+in `templates/instruments.md`.
 
 ---
 
 ## C3 — Analysis Plan
 
-Specify *before* results stabilize: estimands or analytic targets, models or coding logic, assumptions, missingness/evidence gaps, and inference choices.
+Before results stabilize, map each estimand or qualitative target to its
+sample, comparison, timing, model or coding logic in `templates/analysis-plan.md`.
+For `analysis_plan.md` justify inference and sensitivity choices under
+missing evidence, multiplicity and plausible alternative interpretations.
+Use C3 in `references/methods/variables.md` to freeze roles, coding and
+transformations in the plan or the formal `design/variable_spec.md`.
+Label later deviations.
 
-**Definition of done**
-- Primary estimand(s) or analytic targets clearly defined
-- Model family or qualitative analytic procedure specified
-- Missing data or evidence-gap strategy specified
-- Multiple comparisons / researcher degrees of freedom / rival-interpretation degrees of freedom addressed
-- Variable roles, coding, and transformation rules are frozen in `design/variable_spec.md`
+## C3_5 — Robustness and sensitivity
 
-Minimum structure: `analysis_plan.md`
+Use C3_5 in `references/methods/design-checks.md` for threat-specific checks
+and interpretation rules. For qualitative work choose compatible procedures
+such as rival readings, deviant cases or reflexive memos.
 
-```markdown
-# Analysis Plan
+## C4 — Dataset feasibility and data management
 
-## Estimands / analytic targets
-- Primary:
-- Secondary:
-- Focal process / meaning / mechanism claims (if qualitative):
+Use Selection or Management in `templates/data-management-plan.md`.
+Formal C4 retains both `design/dataset_plan.md` and `data_management_plan.md`.
+Compare actual dictionaries and access terms to the design. Check sample
+restrictions, missingness, biases and version changes. Verify matching keys,
+time alignment, linkage permission and expected losses. A catalogue listing
+or application alone cannot establish access.
 
-## Variables / coding frame
-| Role / code family | Variable / code | Measurement / evidence source | Notes |
-|---|---|---|---|
-
-## Models / analytic procedures
-- Primary model (if quantitative):
-- Qualitative analytic procedure (if qualitative):
-- Assumptions:
-- Diagnostics / trustworthiness checks:
-
-## Missing data / evidence gaps
-- Expected missingness or thin spots:
-- Handling:
-
-## Inference / interpretation rules
-- Effect sizes + uncertainty reporting:
-- Quote / episode / case-selection rules for write-up (if qualitative):
-- Multiple testing / rival interpretation control:
-
-## Robustness hooks (links to C3_5)
-- ...
-```
-
-Companion artifact: `design/variable_spec.md`
-
-```markdown
-# Variable / Code Specification
-
-| Role | Variable / code | Source | Unit / coding / evidence form | Transformation | Notes |
-|---|---|---|---|---|---|
-```
-
----
-
-## C3_5 — Robustness / Sensitivity Plan
-
-Pre-specify checks linked to the study's actual threats and method assumptions.
-For qualitative work, choose compatible procedures such as examining rival
-interpretations, deviant cases, reflexive memos or sources that are available.
-
-**Definition of done**
-- A prioritized list of robustness checks linked to specific threats
-- Interpretation rules for changes in magnitude, uncertainty, meaning or scope;
-  unresolved threats are not a pass, and results are not a vote by significance
-
-Write into: `design/robustness_plan.md`.
-
----
-
-## C4 — Data Management Plan (DMP)
-
-Treat as a reproducibility + ethics artifact.
-
-**Definition of done**
-- Storage, access control, retention, and sharing plan
-- De-identification linkage (D3) if human/sensitive data
-- Code/data availability statement draft inputs (for D2/H1)
-- Dataset feasibility, provenance, and access constraints are captured in `design/dataset_plan.md`
-- Transcript/audio/document handling rules are explicit when qualitative evidence is collected
-
-Write into:
-- `data_management_plan.md`
-- `design/dataset_plan.md`
-
-Recommended minimal structure for `design/dataset_plan.md`
-
-```markdown
-# Dataset Plan
-
-| Dataset | Coverage | Access | Key variables | Risks |
-|---|---|---|---|---|
-```
-
----
+For a management plan alone reuse the chosen sources. Check ethical,
+institutional and funder requirements for each format, including transcripts
+and recordings. Apply FAIR through metadata, identifiers and authorized
+access. Check D3 and consent before sharing. Explain restrictions and flag
+unverified retention or destruction obligations.
 
 ## C5 — Preregistration Draft
 
-Produce C5 when requested or required by the agreed protocol or applicable rules.
-Use a format appropriate to the study and intended registry; record the actual
-prior access and analysis history, including work on existing data.
+Use `templates/preregistration-template.md` with the design, analysis plan and
+questions or hypotheses. First record collection dates, who examined which data,
+prior analyses and outstanding ethics/access decisions. Seeing outcomes before
+fitting a model still counts as prior knowledge. State the impact on confirmatory
+claims. Never backdate a draft or assume data were unseen.
 
-**Definition of done**
-- Hypotheses/RQs, design, exclusion rules, and analysis plan are frozen in a prereg doc
-- Deviations policy and current draft/registration status described truthfully
+Distinguish primary, secondary and exploratory aims. Map each to measures or
+qualitative evidence, sampling and stopping rationale, analysis and interpretation.
+Specify applicable exclusions, transformations, missingness, multiplicity,
+diagnostics and sensitivity checks. Preserve protocol commitments and review.
+Keep the original plan and date each change with its reason and timing relative
+to data inspection. Check registry format and timing or label the draft generic
+and compliance unverified. Distinguish draft, submitted and registered states.
+Only a verified record establishes a registration ID or timestamp. Registration
+requires separate authorization and confers no ethics or access permission.
 
-Write into: `preregistration.md`.
+C5 uses `preregistration.md`. Preserve actual timestamps, prior analyses and consent limits.

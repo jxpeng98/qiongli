@@ -25,7 +25,7 @@ def _is_literal_resource_path(path: str) -> bool:
     return not any(marker in path for marker in IGNORED_MARKERS)
 
 
-def audit_package_resource_links(package_dir: Path) -> list[MissingResourceLink]:
+def audit_package_resource_links(package_dir: Path, *, content_root: Path | None = None) -> list[MissingResourceLink]:
     package_dir = package_dir.resolve()
     missing: list[MissingResourceLink] = []
     for markdown_path in sorted(package_dir.rglob("*.md")):
@@ -36,7 +36,10 @@ def audit_package_resource_links(package_dir: Path) -> list[MissingResourceLink]
             target = match.group(1).strip()
             if not _is_literal_resource_path(target):
                 continue
-            if not (package_dir / target).exists():
+            owner = package_dir
+            if content_root and not target.startswith(("references/", "workflows/")):
+                owner = content_root
+            if not (owner / target).exists():
                 missing.append(
                     MissingResourceLink(
                         source=str(markdown_path.relative_to(package_dir)),

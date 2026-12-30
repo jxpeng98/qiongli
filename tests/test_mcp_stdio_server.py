@@ -8,6 +8,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from tests._isolation import isolate as setUpModule
+
 
 class MCPStdioServerTests(unittest.TestCase):
     def test_stdio_server_handles_initialize_and_tools_list(self) -> None:
@@ -125,6 +127,7 @@ class MCPStdioServerTests(unittest.TestCase):
         return subprocess.run(
             [sys.executable, "-m", "bridges.mcp_server_stdio"],
             input=stdin,
+            cwd=root,
             capture_output=True,
             text=True,
             timeout=10,

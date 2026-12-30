@@ -2,36 +2,15 @@
 description: "Prepare research ethics documents, including consent, recruitment, data security, and ethics statements."
 ---
 
-# Research ethics and disclosure
-
-Use the requested part of `references/stage-D-ethics.md`. A question about a
-consent passage or a request for one availability statement can be answered
-from supplied material in chat.
-
-## Request
+# Assess permissions and research ethics
 
 $ARGUMENTS
 
-## Select the deliverable
+Use `references/stage-D-ethics.md` for a D1 ethics pack or D3
+de-identification plan. For a manuscript statement alone use D2.
+Match the population, data and intended use to documented permission.
+Distinguish proposed safeguards, pending review and confirmed approvals.
 
-- **D1, ethics pack.** Use `ethics-irb-helper` and `templates/ethics-irb-pack.md`
-  for `RESEARCH/[topic]/ethics_irb.md`. Check the relevant population, recruitment,
-  compensation, data types, consent, withdrawal, storage, retention and sharing
-  against the protocol. Include consent or recruitment drafts in `instruments/`
-  and update `data_management_plan.md` when the pack calls for them.
-- **D2, manuscript statement.** Use `statement-generator` for the requested
-  declaration. Write the supported status and access conditions in language the
-  manuscript reader can use. The formal destination is
-  `RESEARCH/[topic]/manuscript/manuscript.md`.
-- **D3, de-identification plan.** Use `deidentification-planner` for the actual
-  identifiers, linkage and sharing setting. The formal output is
-  `RESEARCH/[topic]/compliance/deidentification_plan.md`.
-
-## Formal checkpoint
-
-Reuse the selected project and its locked boundary in `context/boundary_review.md`.
-Use `boundary-interviewer` when an unresolved or changed population, use or
-destination affects consent or governance. Carry documented decisions forward.
-Leave approval, exemption and sharing permissions unresolved where evidence is
-missing, and continue supported drafting. Save requested project outputs through
-preview, explicit approval and revision-checked apply.
+Reuse the locked boundary in `context/boundary_review.md`. Revisit
+consequential changes to consent, risk or sharing through
+`references/methods/research-boundaries.md`. Flag affected work that must wait.

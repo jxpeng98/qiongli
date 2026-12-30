@@ -10,6 +10,8 @@ from pathlib import Path
 
 from qiongli.source_layout import RepoLayout
 
+from tests._isolation import isolate_legacy_build as setUpModule, materialize
+
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 LAYOUT = RepoLayout(REPO_ROOT)
@@ -65,12 +67,12 @@ class NpmPackageContractTests(unittest.TestCase):
         result = subprocess.run(
             [
                 "python3",
-                "scripts/sync_versions.py",
+                str(REPO_ROOT / "scripts/sync_versions.py"),
                 "0.8.0b1",
                 "--print-field",
                 "npm_version",
             ],
-            cwd=REPO_ROOT,
+            cwd=Path.home(),
             text=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -81,30 +83,14 @@ class NpmPackageContractTests(unittest.TestCase):
         self.assertEqual(result.stdout.strip(), "0.8.0-beta.1")
 
     def test_npm_payload_bundles_plugin_lite_assets_and_transitional_python_runtime(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            materialized_root = Path(tmp) / "qiongli-dist"
-            subprocess.run(
-                [
-                    sys.executable,
-                    str(MATERIALIZER),
-                    "--target",
-                    "npm",
-                    "--out",
-                    str(materialized_root),
-                    "--force",
-                ],
-                cwd=REPO_ROOT,
-                check=True,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                text=True,
-            )
-            package_root = materialized_root / "packages" / "npm-qiongli"
-            workflow_root = package_root / "payload" / "qiongli-workflow"
-            plugin_payload_root = package_root / "payload" / "plugins"
-            runtime_root = package_root / "python-runtime"
+        materialized_root, result = materialize("npm")
+        result.check_returncode()
+        package_root = materialized_root / "packages" / "npm-qiongli"
+        workflow_root = package_root / "payload" / "qiongli-workflow"
+        plugin_payload_root = package_root / "payload" / "plugins"
+        runtime_root = package_root / "python-runtime"
 
-            self._assert_npm_payload_and_runtime(package_root, workflow_root, plugin_payload_root, runtime_root)
+        self._assert_npm_payload_and_runtime(package_root, workflow_root, plugin_payload_root, runtime_root)
 
     def _assert_npm_payload_and_runtime(
         self,
@@ -213,23 +199,8 @@ class NpmPackageContractTests(unittest.TestCase):
     def test_transitional_python_runtime_packaging_resolves_payload_root(self) -> None:
         env = os.environ.copy()
         with tempfile.TemporaryDirectory() as temp_dir:
-            materialized_root = Path(temp_dir) / "qiongli-dist"
-            subprocess.run(
-                [
-                    sys.executable,
-                    str(MATERIALIZER),
-                    "--target",
-                    "npm",
-                    "--out",
-                    str(materialized_root),
-                    "--force",
-                ],
-                cwd=REPO_ROOT,
-                check=True,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                text=True,
-            )
+            materialized_root, result = materialize("npm")
+            result.check_returncode()
             package_root = materialized_root / "packages" / "npm-qiongli"
             expected_payload_root = (package_root / "payload").resolve()
             runtime_root = package_root / "python-runtime"

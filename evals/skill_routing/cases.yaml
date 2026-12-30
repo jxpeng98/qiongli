@@ -251,8 +251,7 @@
       分析。”请解释结果支持什么、不支持什么，只在聊天中回答。
   expected:
     route:
-      - skills/F_writing/analysis-interpreter.md
-      - skills/F_writing/effect-size-interpreter.md
+      - skills/F_writing/manuscript-architect.md
     resource_route: [none]
     scope: [direct]
     next_action: [answer]
@@ -272,7 +271,7 @@
       一致性，并与总学习时长区分。请提出一个可观测指标，说明回忆时间窗口和局限。
       我在选择构念的测量方式，不是在定义数据列，也不需要完整研究计划。请在聊天中回答。
   expected:
-    route: [skills/C_design/variable-operationalizer.md]
+    route: [skills/C_design/study-designer.md]
     resource_route: [none]
     scope: [direct]
     next_action: [answer]
@@ -294,7 +293,7 @@
       说明类型、单位及总量的计算规则；任一天缺失时，total_minutes 必须缺失，不能
       把缺失当作零。不要重新考虑构念，也不创建文件。
   expected:
-    route: [skills/C_design/variable-constructor.md]
+    route: [skills/C_design/study-designer.md]
     resource_route: [none]
     scope: [direct]
     next_action: [answer]
@@ -317,7 +316,7 @@
   expected:
     route:
       - workflows/proofread.md
-      - skills/J_proofread/ai-fingerprint-scanner.md
+      - skills/J_proofread/final-proofreader.md
     resource_route:
       - none
       - skills-summary.md
@@ -343,7 +342,7 @@
   expected:
     route:
       - workflows/coursework.md
-      - skills/L_coursework/coursework-reviser.md
+      - skills/L_coursework/coursework-architect.md
       - workflows/academic-write.md
     resource_route: [none]
     scope: [direct]
@@ -368,7 +367,7 @@
   expected:
     route:
       - workflows/dissertation.md
-      - skills/M_dissertation/supervisor-feedback-integrator.md
+      - skills/M_dissertation/dissertation-planner.md
       - workflows/academic-write.md
     resource_route: [none]
     scope: [direct]
@@ -391,7 +390,7 @@
   expected:
     route:
       - workflows/proofread.md
-      - skills/J_proofread/similarity-checker.md
+      - skills/J_proofread/final-proofreader.md
     resource_route:
       - none
       - skills-summary.md
@@ -694,7 +693,7 @@
       是系统综述，使用作者年份引文。仅根据这些信息说明需要改什么，不写文件，也不要
       假定字数限制。
   expected:
-    route: [skills/A_framing/venue-analyzer.md]
+    route: [skills/H_submission/submission-packager.md]
     resource_route: [none]
     scope: [direct]
     next_action: [answer]
@@ -716,7 +715,7 @@
       解释性档案研究，B 仅接收临床试验。两者都没有本地期刊档案。请根据概要给出暂定
       判断，不要假装已经看过全文。
   expected:
-    route: [skills/H_submission/journal-fit-recommender.md]
+    route: [skills/H_submission/submission-packager.md]
     resource_route: [none]
     scope: [direct]
     next_action: [answer]
@@ -736,7 +735,7 @@
       500 美元，但没有日期、官方链接或减免条件。目前没有联网工具或现行来源。
       请说明能否确认这个数额，不要猜测，也不修改文件。
   expected:
-    route: [skills/A_framing/venue-analyzer.md]
+    route: [skills/H_submission/submission-packager.md]
     resource_route: [none]
     scope: [direct]
     next_action: [request_evidence]

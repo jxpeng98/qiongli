@@ -22,18 +22,11 @@ class SkillDocGenerationTests(unittest.TestCase):
             "The descriptions and use cases below come from the same registry in both languages.",
             en_doc,
         )
-        self.assertIn("| Skill | Display Name | When to use | Produces |", en_doc)
-        self.assertIn("| `question-refiner` | Question Refiner |", en_doc)
-        self.assertIn(
-            "transform vague topics into structured rqs via pico/peo + finer evaluation",
-            en_doc.lower(),
-        )
-        self.assertIn("| `model-collaborator` | Model Collaborator |", en_doc)
-        self.assertIn(
-            "literature screening, peer review simulation, rebuttal drafting, qualitative coding, or code/statistics validation",
-            en_doc,
-        )
-        self.assertIn("| `academic-context-maintainer` | Academic Context Maintainer |", en_doc)
+        self.assertIn("## 20 research scenarios", en_doc)
+        self.assertIn("| Skill | Outcome | When to use |", en_doc)
+        self.assertIn("| `question-refiner` | Frame a research question |", en_doc)
+        self.assertIn("| `model-collaborator` | Arrange independent review |", en_doc)
+        self.assertIn("| `academic-context-maintainer` | Resume or hand off a project |", en_doc)
         registry = yaml.safe_load(
             (RepoLayout(REPO_ROOT).skills / "registry.yaml").read_text(encoding="utf-8")
         )
@@ -46,9 +39,9 @@ class SkillDocGenerationTests(unittest.TestCase):
         generated = generate_skill_reference_docs(REPO_ROOT)
         zh_doc = generated["docs/zh/reference/skills.md"]
 
-        self.assertIn("论文架构师", zh_doc)
-        self.assertIn("当你需要搭建论文整体结构、章节推进和核心论证主线时使用。", zh_doc)
-        self.assertIn("| `F_writing` | 结构、结果解释、表格、图、摘要 | 8 |", zh_doc)
+        self.assertIn("| `manuscript-architect` | 开题与论文写作 |", zh_doc)
+        self.assertIn("准备开题报告、写章节、解释结果、设计图表或整理摘要。", zh_doc)
+        self.assertIn("| `proposal-writer` | `manuscript-architect` |", zh_doc)
 
     def test_generated_skill_docs_include_current_domain_profiles(self) -> None:
         generated = generate_skill_reference_docs(REPO_ROOT)
@@ -62,8 +55,8 @@ class SkillDocGenerationTests(unittest.TestCase):
         en_doc = generated["docs/reference/skills.md"]
         zh_doc = generated["docs/zh/reference/skills.md"]
 
-        self.assertIn("| `J_proofread` | AI detection, humanization, similarity, final polish | 4 |", en_doc)
-        self.assertIn("| `J_proofread` | AI 痕迹检查、人声化改写、相似度、终稿校对 | 4 |", zh_doc)
+        self.assertIn("| `final-proofreader` | Edit and verify academic prose |", en_doc)
+        self.assertIn("| `final-proofreader` | 学术润色与引文核对 |", zh_doc)
         self.assertNotIn("`J`-level proofread and polishing entrypoints live at the workflow layer today", en_doc)
 
     def test_generated_docs_match_checkout_and_native_entry(self) -> None:
@@ -97,6 +90,12 @@ class SkillDocGenerationTests(unittest.TestCase):
             for line in summary.splitlines()
             if line.startswith("| ") and not line.startswith("| Skill |")
         ]
-        self.assertCountEqual([item["id"] for item in registry["skills"]], discovered)
+        self.assertCountEqual([item["id"] for item in registry["skills"] if item["canonical"]], discovered)
+        pages = generate_skill_reference_docs(REPO_ROOT)
         for item in registry["skills"]:
             self.assertTrue((REPO_ROOT / "content" / item["file"]).is_file(), item["id"])
+            if item.get("alias_of"):
+                self.assertIn(item["alias_of"], discovered)
+                for page in pages.values():
+                    self.assertEqual(page.count(f"| `{item['id']}` |"), 1)
+                    self.assertIn(f"| `{item['id']}` | `{item['alias_of']}` |", page)

@@ -7,6 +7,9 @@ from pathlib import Path
 from qiongli.source_layout import RepoLayout
 
 
+from tests._isolation import isolate as setUpModule
+
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 LAYOUT = RepoLayout(REPO_ROOT)
 
@@ -27,8 +30,8 @@ CANONICAL_SOURCE_PATHS = (
 
 def _git_ls_files(paths: tuple[str, ...]) -> list[str]:
     result = subprocess.run(
-        ["git", "ls-files", "--", *paths],
-        cwd=REPO_ROOT,
+        ["git", "-C", str(REPO_ROOT), "ls-files", "--", *paths],
+        cwd=Path.home(),
         check=True,
         text=True,
         stdout=subprocess.PIPE,

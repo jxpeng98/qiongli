@@ -35,34 +35,12 @@ access from a successful local call. A connection check does not authorize a
 search, project creation or research-file changes. Continue the requested
 research task only within its existing scope and write approvals.
 
-Route to Qiongli when the user request involves academic research artifacts,
-judgment, or outputs:
-
-- topic framing, research question narrowing, hypothesis, contribution, theory, or
-  venue fit
-- paper/PDF/note reading, citation handling, bibliography work, literature search,
-  literature screening, extraction, synthesis, or gap mapping
-- study design, variable construction, instruments, data management, robustness
-  checks, preregistration, ethics, or IRB text
-- manuscript/proposal/abstract/table/figure/discussion/rebuttal/submission text
-- statistical interpretation, effect sizes, diagnostics, model output, robustness,
-  meta-analysis, or evidence synthesis
-- academic analysis code, notebooks, R/Stata/Python/Julia/MATLAB scripts, Quarto,
-  or replication packages when they affect data, models, tables, figures, results,
-  or reproducibility
-- scholarly proofreading, voice revision, citation-risk checking, reviewer response,
-  peer-review simulation, fatal-flaw analysis, or academic presentations
-- coursework, assignment briefs, marking rubrics, learning outcomes, capstone
-  coursework, dissertations, theses, dissertation handbooks, supervisor
-  feedback, viva preparation, or defense preparation when they require academic
-  claim, evidence, source, method, or integrity judgment
-
-Do not route to Qiongli for generic software feature work, generic file cleanup,
-format conversion without scholarly interpretation, or prose edits with no claim,
-evidence, citation, venue, method, or reviewer-risk consequence.
-
-For timed exams, quizzes, or assessed problem sets, use concept explanation and
-study support rather than drafting an answer for submission.
+For research artifacts, evidence, academic analysis code, methods, writing
+and peer review, use Route by intent in `SKILL.md`. An assignment brief or
+rubric belongs to `/coursework`. A thesis, supervisor feedback or viva belongs
+to `/dissertation`. Offer learning support only for assessed exams or quizzes.
+Generic software, file handling, conversion and edits without a research
+judgment need no academic workflow.
 
 ## Ambiguity Trigger
 
@@ -80,33 +58,9 @@ and rationale; otherwise proceed using the existing evidence and decisions. Esca
 stage-aware grill loop when the user explicitly asks to be grilled, stress-tested,
 challenged like Reviewer 2, or checked for fatal flaws.
 
-## Natural Request Routing Examples
-
-| User intent | Route |
-|---|---|
-| "Read this paper / PDF / DOI" | `B2` or `/paper-read` |
-| "Find gaps / I don't know where to start" | Stage A + ambiguity grill, then `A4` or `/find-gap` |
-| "Find a few relevant papers" | Bounded `academic-searcher` lookup |
-| "Run a systematic literature review" | Formal `B1` or `/lit-review` |
-| "Write a literature-review section from these sources" | `/academic-write literature-review`; reuse the supplied corpus |
-| "Improve related work" | `B4` or `/academic-write related-work` |
-| "Design the study / variables / robustness" | `C1`, `C3`, `C3_5`, or `/study-design` |
-| "Interpret these results" | `F3`, `F4`, `F5`, or `stats-engine` depending on artifact |
-| "Modify this analysis script / notebook" | Stage I at the requested focus; reuse existing decisions and check affected behavior. Use `I5 -> I6 -> I7 -> I8` for an explicit full workflow |
-| "Proofread this passage / improve its voice" | Selected J task or `/proofread`; preserve meaning and disclosure |
-| "Prepare submission / cover letter" | `H1` or `/submission-prep` |
-| "Reply to reviewer comments" | `H2`, `H2_5`, or `/rebuttal` |
-| "Make slides" | Stage K or `/academic-present` |
-| "Analyze this assignment brief / coursework rubric" | Stage L or `/coursework` |
-| "Plan my coursework essay/report/case analysis" | Selected planning task in `/coursework` |
-| "Revise this coursework against the rubric" | `L6`, reusing supplied criteria; a language-only edit enters J directly |
-| "Plan my dissertation / thesis / capstone" | Stage M or `/dissertation` |
-| "Integrate supervisor feedback / prepare viva questions" | `M4`, `M7`, or `/dissertation` |
-
-Use the adjacent-intent distinctions in `SKILL.md`. A project/degree label
-supplies context; load its wrapper only for a required project-level decision or
-formal L/M task. Ask about an ambiguous review only when the answer changes the
-operation; do not interpret every use of “review” as a systematic review or panel.
+Use the Route by intent table in `SKILL.md` for academic requests. For explicit
+Task IDs follow `references/task-routes.md` across Hosts. The Host-specific
+instructions below govern access and execution.
 
 ## Claude Desktop / Claude.ai
 
@@ -115,7 +69,7 @@ operation; do not interpret every use of “review” as a systematic review or 
   not type a command.
 - When a direct Desktop plugin exposes workflow command wrappers, `/qiongli` is
   the unified entry router and should delegate to the same canonical workflow
-  files listed below.
+  files selected by the shared Skill.
 - Treat the direct Desktop plugin as the preferred install when available. Treat
   focused Desktop/Web skill ZIPs as fallback skill-only packages for manual skill
   upload.
@@ -128,26 +82,6 @@ operation; do not interpret every use of “review” as a systematic review or 
 ## Claude Code
 
 - `/qiongli` -> unified entry router that delegates by user intent
-- `A1–A5` -> `/paper` (master router picks framing tasks)
-- `A3` -> `/build-framework`
-- `A4` -> `/find-gap`
-- `B1` -> `/lit-review`
-- `B2` -> `/paper-read`
-- `B4` -> `/academic-write related-work [topic]`
-- `C1–C5` -> `/study-design`
-- `D1–D3` -> `/ethics-check`
-- `E1–E5` -> `/synthesize`
-- `F2` -> `/academic-write [section] [topic]`
-- `F3` -> `/paper-write`
-- `G1–G4` -> `/submission-prep` (reporting checks)
-- `H1` -> `/submission-prep`
-- `H2` -> `/rebuttal`
-- `H3–H4` -> `/paper` (peer-review simulation, fatal-flaw)
-- `I1–I8` -> `/code-build`
-- `J1–J4` -> `/proofread`
-- `K1–K4` -> `/academic-present`
-- `L1–L7` -> `/coursework`
-- `M1–M7` -> `/dissertation`
 - Natural academic requests should route to the same task IDs even when the user
   does not type the command wrapper.
 - If the request is ambiguous, use the Ambiguity Trigger before drafting.
@@ -255,13 +189,13 @@ Before skill-only execution, check the current project root for:
 - `.qiongli/local_guidance.md`
 - `.qiongli/guidance.d/*.md`
 
-If `.qiongli/guidance_manifest.yaml` is missing, use implicit `active_subject: auto`: start from core guidance and infer any temporary subject or method lens from the current task. When the manifest exists, treat `active_subject`, `secondary_subjects`, `venue_profiles`, `method_lenses`, and `strictness` as project-local context only.
+If `.qiongli/guidance_manifest.yaml` is missing and adaptive refinement is enabled, use implicit `active_subject: auto`: start from core guidance and infer any temporary subject or method lens from the current task. When the manifest exists, treat `active_subject`, `secondary_subjects`, `venue_profiles`, `method_lenses`, and `strictness` as project-local context only.
 
 Load concise project rules when present, cite the loaded paths in the working notes, and apply them only where they do not conflict with Qiongli contracts. Project-local guidance must never override canonical workflow contracts, required outputs, evidence gates, quality gates, MCP evidence requirements, safety constraints, or the task packet. If local guidance conflicts with any required output or gate, follow the canonical requirement and record the conflict.
 
 ### Runtime Subject Refinement
 
-Qiongli installs as an adaptive core workflow. Start from `active_subject: auto`
+In a focused subject package, skip automatic refinement and use Subject Domain Packs below. In the adaptive core start from `active_subject: auto`
 unless `.qiongli/guidance_manifest.yaml` says otherwise. During a task, infer
 whether the request needs core-only guidance, a borrowed method lens, a suggested
 subject, a confirmed subject, or a locked subject.
@@ -279,7 +213,9 @@ changes only through project-local guidance proposals or an explicit
 
 ### Subject Domain Packs
 
-When Qiongli is installed through the CLI with a subject package, treat the subject-installed domain profile as the specialization layer for the canonical workflow. If `SUBJECT_MANIFEST.json` names `economics`, load `skills/domain-profiles/economics.yaml`; if it names `finance`, load `skills/domain-profiles/finance.yaml`. If project guidance is `active_subject: auto`, infer a temporary economics or finance domain from the task context, then apply the same profile rules.
+Read the relevant subject-installed domain profile in `skills/domain-profiles/` for the subject in `SUBJECT_MANIFEST.json`. Business uses `business-management`. Economics-accounting pairs `economics` for identification with `accounting` for measurement. Other focused subjects use their own ID.
+
+If a neighboring profile is absent, disclose the gap and use the matching section in `references/discipline-guidance.md` within the current design. Borrowing a method leaves a locked subject intact. Use the manifest’s `resource_index` only when adaptive refinement is enabled.
 
 Domain profiles refine canonical contracts; they do not replace them. For each matched method, apply `canonical_references` as method anchors, `gate_relevance` as Q1-Q4 routing hints, `diagnostic_artifacts` as required local evidence, and `failure_triggers` as blocker language for unsupported claims.
 

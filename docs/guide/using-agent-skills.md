@@ -14,7 +14,9 @@ A narrow task loads the relevant guidance. Design follows the method and approve
 
 ## Choose an entry
 
-Codex and DeepSeek provide `qiongli`, `no-qiongli` and 20 workflow entries, including `qiongli-paper-read`, `qiongli-lit-review` and `qiongli-stage-close`. Codex uses `$` invocation. Claude uses the main research Skill and accepts natural-language requests.
+Codex and DeepSeek Harness let the model select `qiongli`, `qiongli-paper` or `qiongli-paper-read`. All 20 workflow shortcuts remain available on request. Codex uses `$`, for example `$qiongli-lit-review`. Claude, Pi and Antigravity can route requests through the main research Skill.
+
+Start from one of 20 scenarios. The 62 previous names continue to resolve. Formal tasks retain their IDs, required outputs and checks. Load the relevant method or template section only when needed.
 
 For discussion without file work, use `$no-qiongli` or say “reply only”. See [reply-only scope](../advanced/agent-skill-collaboration.md#reply-only).
 
@@ -22,7 +24,7 @@ For discussion without file work, use `$no-qiongli` or say “reply only”. See
 |---|---|
 | Standalone Skills | Guidance files using the Host's available tools |
 | Marketplace Plugin | Skills and Lite MCP, 15 tools |
-| CLI-installed Plugin | Skills and Full MCP, 33 tools |
+| CLI-installed Plugin | Skills and Full MCP, 35 tools |
 
 If tools are missing, check the connection without inventing results or bypassing approval. Saving requires a preview, approval and the current revision. Stage summaries preserve original files; you select and delete files yourself.
 

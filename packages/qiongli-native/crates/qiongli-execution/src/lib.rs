@@ -96,7 +96,7 @@ pub use orchestration_runtime::{
     DiscoveredOrchestrationRunV1, OrchestrationCheckpointStore, OrchestrationRoleInputBuilder,
     OrchestrationRoleInputContextV1, OrchestrationRoleInputError, OrchestrationRoleResultV1,
     OrchestrationRuntimeError, OrchestrationStepOutcome, OrchestrationTaskExecutor,
-    OrchestrationTaskRunResultV1, PersistedOrchestrationCheckpointV1,
+    OrchestrationTaskRunResultV1, PersistedOrchestrationCheckpointV1, RunDiscovery, UnavailableRun,
 };
 pub use policy::{
     AgentExecutionPolicy, ApprovalActor, ApprovalGrantV1, ExecutionLimitsV1, ExecutionProfile,

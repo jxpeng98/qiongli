@@ -13,6 +13,8 @@ import yaml
 from evals.skill_routing import probe
 from evals.skill_routing import resource_reader
 
+from tests._isolation import isolate as setUpModule
+
 
 def trace(response):
     return '\n'.join(map(json.dumps, [

@@ -290,6 +290,13 @@ impl ProjectStateService {
         let directory = runtime.join(directory_name);
         ensure_private_directory_beneath(&root_path, &directory)?;
         let existing = read_checkpoint_from_root(&root_path, directory_name, checkpoint_id)?;
+        if existing.is_none()
+            && expected_document_sha256.is_none()
+            && directory_name != ALL_CHAT_DIRECTORY
+            && checkpoint_ids(&directory, directory_name)?.len() >= MAX_CHECKPOINTS_PER_PROJECT
+        {
+            return Err(ProjectError::DocumentTooLarge);
+        }
         match (existing.as_ref(), expected_document_sha256) {
             (None, None) => {}
             (Some(document), Some(expected)) if document.sha256() == expected => {}
@@ -365,8 +372,23 @@ fn list_checkpoints_from_root(
     }
     let _lock = acquire_lock(&lock_path)?;
 
+    let checkpoint_ids = checkpoint_ids(&directory, directory_name)?;
+    checkpoint_ids
+        .into_iter()
+        .map(|checkpoint_id| {
+            let document = read_checkpoint_from_root(root, directory_name, &checkpoint_id)?
+                .ok_or(ProjectError::RecoveryRequired)?;
+            Ok(ProjectRuntimeCheckpointEntry {
+                checkpoint_id,
+                document,
+            })
+        })
+        .collect()
+}
+
+fn checkpoint_ids(directory: &Path, directory_name: &str) -> Result<Vec<String>, ProjectError> {
     let mut checkpoint_ids = Vec::new();
-    for entry in fs::read_dir(&directory).map_err(map_io)? {
+    for entry in fs::read_dir(directory).map_err(map_io)? {
         let file_name = entry
             .map_err(map_io)?
             .file_name()
@@ -388,17 +410,7 @@ fn list_checkpoints_from_root(
         }
     }
     checkpoint_ids.sort();
-    checkpoint_ids
-        .into_iter()
-        .map(|checkpoint_id| {
-            let document = read_checkpoint_from_root(root, directory_name, &checkpoint_id)?
-                .ok_or(ProjectError::RecoveryRequired)?;
-            Ok(ProjectRuntimeCheckpointEntry {
-                checkpoint_id,
-                document,
-            })
-        })
-        .collect()
+    Ok(checkpoint_ids)
 }
 
 fn read_checkpoint_from_root(
@@ -614,6 +626,49 @@ mod tests {
         drop(lease);
         assert!(service.acquire_chat_lease(&project_id).is_ok());
         fs::remove_dir_all(fixture_root).unwrap();
+    }
+
+    #[test]
+    fn concurrent_creates_share_the_last_slot_and_updates_preserve_capacity() {
+        let (root, _, service, project_id) = fixture();
+        for replace in [
+            ProjectStateService::replace_orchestration_checkpoint,
+            ProjectStateService::replace_worker_orchestration_checkpoint,
+        ] {
+            let create = |id: &str| replace(&service, &project_id, 1, id, None, b"{}");
+            let first = create(&checkpoint_id('a')).unwrap();
+            for index in 0..MAX_CHECKPOINTS_PER_PROJECT - 2 {
+                create(&format!("run_{index:032x}")).unwrap();
+            }
+            let barrier = std::sync::Barrier::new(2);
+            let attempt = |letter| {
+                barrier.wait();
+                create(&checkpoint_id(letter)).is_ok()
+            };
+            std::thread::scope(|scope| {
+                let other = scope.spawn(|| attempt('b'));
+                let current = attempt('c');
+                assert_ne!(current, other.join().unwrap());
+            });
+            assert_eq!(
+                create(&checkpoint_id('d')),
+                Err(ProjectError::DocumentTooLarge)
+            );
+            replace(
+                &service,
+                &project_id,
+                1,
+                &checkpoint_id('a'),
+                Some(&first.document_sha256),
+                b"{ }",
+            )
+            .unwrap();
+            assert_eq!(
+                create(&checkpoint_id('d')),
+                Err(ProjectError::DocumentTooLarge)
+            );
+        }
+        fs::remove_dir_all(root).unwrap();
     }
 
     #[test]

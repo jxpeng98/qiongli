@@ -2,15 +2,8 @@
 
 This stage turns artifacts into a publishable narrative: outline → draft → claims/evidence → figures/tables → abstract/title.
 
-## Canonical outputs (contract paths)
-
-- `F1` → `manuscript/outline.md`
-- `F2` → `manuscript/manuscript.md` (section-level drafting)
-- `F3` → `manuscript/manuscript.md`, `manuscript/results_interpretation.md`, `manuscript/effect_interpretation.md`
-- `F4` → `manuscript/claims_evidence_map.md`
-- `F5` → `manuscript/figures_tables_plan.md`, `manuscript/tables/`, `manuscript/figures/`
-- `F6` → `manuscript/meta_optimization.md`
-- Proposal / opening report → `proposal/research_proposal.md` (skill: `proposal-writer`; no separate task ID)
+For formal F1–F6 use the selected output row in `references/workflow-contract.md`.
+A proposal or opening report has its own section below and no separate task ID.
 
 ## Quality gate focus
 
@@ -264,18 +257,6 @@ coverage in background as well as analysis, and note placement and references
 when notes are used. Revise the demonstrated defect; do not append these internal
 checks as boilerplate to a requested passage.
 
-Check the delivered unit against its opening question and carry the same
-constructs, populations, outcomes and time frames through its later conclusions.
-Keep a measure's definition when compressing it: a total number of days in a
-state does not by itself measure an uninterrupted or durable state. When comparing
-results, attach uncertainty to the actual outcome tested before discussing a
-stronger interpretation. When the scope changes, explain that change. Check how
-each paragraph advances
-the preceding point; a set of individually fluent paragraphs may still fail as a
-section. Within the requested scope, repair a missing link or expose an unresolved
-premise before spending effort on stylistic polish. Do not infer whole-manuscript
-coherence from an isolated paragraph or silently reorganize an unrequested section.
-
 Keep two review conclusions distinct: whether the statements are supported, and
 whether the complete unit explains and connects them clearly. A source-accurate
 author list can still fail depth/coherence; fluent prose can still overclaim.
@@ -292,138 +273,120 @@ review. Citation strings, headings and editorial notes must not pad a short
 paragraph. Check the actual final text rather than estimating from its appearance;
 after editing, recount the changed unit. Return only the paragraph when that is
 the requested format; an internal length check needs no extra checklist or count.
-If evidence cannot support the requested length, identify the gap rather than
-adding unsupported claims or silently returning an undersized completed draft.
+If evidence cannot support the requested length, report the gap.
 
-Check the requested unit before returning it. Revise concrete defects and verify
-what changed; further passes need new evidence, a remaining defect or an explicit
-review requirement. Honor configured minimum passes and required independent
-review, including settings carried by an existing run. A clean check is allowed
-and does not require invented revisions. Missing evidence or an exhausted budget
-does not establish readiness.
-
-Continue within the agreed scope when evidence settles the decision. Ask only
-for a consequential unresolved choice, scope change or required write approval;
-continue independent supported work while that branch is blocked. Registered
-project writes still use preview/approval/CAS and preserve user material.
-
-Finish when the requested deliverable meets its applicable checks, or report the
-specific unmet requirement. Record claim-support evidence and unresolved issues
-at the artifact or claim level needed for traceability; routine paragraphs need
-no checkpoint transcript. Preserve stable claim IDs and review issue lineage.
-
----
+Check the requested unit and verify concrete repairs. Use
+`references/methods/claim-review.md` for formal review loops, preserving
+configured minima, issue lineage and required independent review. A clean
+review needs no invented defect. Missing evidence or an exhausted budget
+cannot establish readiness. Report unmet criteria, continue supported work
+and preserve preview/approval/CAS for registered writes.
 
 ## Proposal / Opening Report — Research Proposal Writing
 
-Use `proposal-writer` when the requested output is a research proposal, prospectus, opening report, 开题报告, or study plan. This is a pre-results approval artifact: it synthesizes the RQ, literature gap, theory, contribution, study design, analysis plan, ethics/data management, feasibility, timeline, and risks into `proposal/research_proposal.md`.
+Use `templates/research-proposal-template.md` for `proposal/research_proposal.md`.
+Adapt to the actual brief and language, including 开题报告. A thesis committee
+needs a feasible contribution, a funder needs deliverables and a registered
+report needs explicit design and analysis commitments.
 
-Definition of done:
-- The proposal states what will be studied, why it matters, how it will be executed, and what would count as success.
-- Missing citations, data access, ethics status, sample-size rationale, or institutional requirements are visible as gap notes.
-- Planned findings, interpretations, and implications are separated from completed results.
-- The proposal is not treated as a preregistration, systematic review protocol, or manuscript draft.
-
-Write into: `proposal/research_proposal.md`.
-
----
-
-## F1 — Manuscript Outline
-
-**Definition of done**
-- Section headings match venue norms
-- Each section has bullet “promises” (what it will deliver)
-- Results section mirrors analysis plan outputs or the planned qualitative findings architecture
-
-Write into: `manuscript/outline.md`.
+Connect the problem and literature gap to theory, questions or propositions,
+the expected contribution and a justified design. Include sampling, instruments,
+analysis, ethics, data access and management, risks, milestones and alternatives.
+State what evidence would change the prediction. Distinguish prior findings
+from anticipated outcomes. Mark missing sources, permissions, sample rationale
+or institutional requirements as gaps. An opening report does not establish
+preregistration, approval or completed research.
 
 ---
 
-## F2 — Single Section / Component Drafting
+## F1 — Outline
 
-Use when you want to draft one component precisely (e.g., “intro gap paragraph”).
+Use `templates/manuscript-outline.md` for `manuscript/outline.md`.
+Give each section a purpose and evidence commitment. Match the venue and
+paper type. Align planned findings with the analysis or qualitative argument.
 
-**Definition of done**
-- The component has a clear rhetorical role (setup / gap / contribution / method / evidence / limitation)
-- The component fulfills its section purpose at the depth supported by the evidence
-- Source-dependent claims, including background and notes, have matching support
-- No new claims that contradict earlier artifacts
+## F2 — Single section
 
-Write into: `manuscript/manuscript.md` (or a section placeholder within it).
+For B4, D2 and F2 edit the selected section of the same manuscript version.
+Preserve adjacent text. Verify citations for comparisons with prior work
+(B4) and document actual permissions for ethics statements (D2).
+A section edit alone cannot complete F3.
 
----
+## F3 — Full draft
 
-## F3 — Full Draft
-
-**Definition of done (minimum)**
-- All sections required by the paper type and venue exist; do not force an empirical structure onto other paper types
-- Methods contain enough detail for replication or audit (given the artifact set), including sampling, access, data sources, analytic procedure, and reflexivity for qualitative work
-- Results are consistent with analysis plan and reported with uncertainty or transparent evidence structure
-- Findings in qualitative papers are analytic claims; quotes, vignettes, and episodes are evidence anchors rather than the finding itself
-- Related work and discussion explain the evidence's significance to the question;
-  tensions, mechanisms and alternatives are developed when relevant and supported
-- Limitations discuss validity threats (not only “small sample”)
-- The narrative states where claims stop: boundary conditions, contradictory cases, and inferential limits are explicit
-- Discussion distinguishes participant attributions, author interpretation, and speculative implication
-- Result narration is externalized enough to support reuse in `manuscript/results_interpretation.md`
-- Effect magnitude is translated into practical terms in `manuscript/effect_interpretation.md` when applicable
-
-Write into:
-- `manuscript/manuscript.md`
-- `manuscript/results_interpretation.md`
-- `manuscript/effect_interpretation.md`
-
----
+Use `templates/manuscript-skeleton.md` for structure. Reconcile section
+drafts with the same manuscript version. Make sampling, access, sources,
+procedures and reflexivity auditable. For qualitative work distinguish
+participants' accounts from themes and interpretation. Put the discussion
+and supported interpretations in the draft. For separate files or formal
+F3 follow `references/methods/interpretation.md`. Explain inapplicable items.
 
 ## F4 — Claim–Evidence Map
 
-Build this map from the actual manuscript, not only the claims already in a ledger.
-Every substantive source-dependent or inferential assertion in the selected scope
-must trace to inspected evidence or an explicit unresolved gap.
-
-**Definition of done**
-- Coverage includes all selected body sections, captions and footnotes/endnotes
-- Compound assertions are separated when their evidence or qualifiers differ
-- Each claim has an inspected evidence pointer or a named gap, with manuscript location
-- Claim types retain the evidence-ledger vocabulary; source results, synthesis and inference remain distinct
-
-Use `templates/claim-evidence-map.md` for `manuscript/claims_evidence_map.md`.
-Preserve its exact headers, stable claim IDs and distinction between evidence
-pointers and citation keys. Do not substitute a differently shaped summary table.
-
----
+Use Record support in `references/evidence-ledger-contract.md` for each
+central claim, including the abstract and discussion. Use one map entry per
+claim with all locations in `templates/claim-evidence-map.md`. Preserve its
+headers and IDs. Keep distinct source locations in separate CSV rows.
 
 ## F5 — Figures & Tables Plan
 
-Plan visuals early so the narrative has “anchors”.
-
-**Definition of done**
-- List of planned figures/tables with:
-  - purpose (what question it answers)
-  - data source
-  - caption claim (what it will show)
-- Mapping from results sections → figures/tables
-
-Write into: `manuscript/figures_tables_plan.md`.
-
-Recommended pairing:
-- `table-generator` for `manuscript/tables/`
-- `figure-specifier` for `manuscript/figures/`
-
-For qualitative papers, common `F5` outputs include:
-- data structure diagrams
-- process models
-- case comparison matrices
-- evidence tables linking cases/quotes to claims
-
----
+Use one inventory in `templates/figures-tables-plan.md`. Link displays to
+the same data revision, claim and in-text references. Check table totals,
+rounding, reference groups, adjustment and weighting. Distinguish missing
+values from zero. Check scales, intervals, labels, transformations and final
+legibility. Use text alternatives and more than color alone. Trace qualitative
+illustrations to the source. Report what was actually generated and inspected.
 
 ## F6 — Abstract & Title Optimization (Indexing / SEO / Reviewer Scanning)
 
 **Definition of done**
 - Title reflects: construct + setting + method + contribution (as appropriate)
-- Abstract communicates the question, approach, supported answer and contribution
-  appropriate to the paper type; verified venue requirements govern its structure
+- Abstract includes: problem, gap, method, main result(s), implication
 - Keywords reflect both author terms and common index terms (without stuffing)
 
 Write into: `manuscript/meta_optimization.md`.
+
+For venue-specific work, use `references/stage-H-submission.md` to distinguish
+verified requirements from local profile advice. Apply the actual article type,
+word limit and keyword rules. Unverified conventions are suggestions, not gates.
+
+### Title
+
+Represent the question or supported contribution with recognizable field terms.
+Include context or method when it changes what the reader should expect. Choose
+length, punctuation, question form and abbreviations for clarity and the actual
+venue; there is no universal fifteen-word ceiling or preferred title formula.
+Do not imply causality, novelty or broader applicability than the paper supports.
+A request for one title does not require alternatives or a visible checklist.
+
+### Abstract
+
+Make the paper's question, approach, supported answer and significance clear to
+its intended reader. An empirical abstract usually needs the study design and
+specific findings; a theoretical paper needs its argument and contribution, and
+a proposal must distinguish plans from completed work. Select the details that
+let the reader understand and assess this paper. Do not force empirical methods
+or results into other article types.
+
+Use structured headings only where requested or required. Choose an opening that
+communicates something specific; an accurate “This paper examines…” is acceptable.
+Avoid generic importance claims used only to make the opening sound impressive.
+Keep technical terms consistent and explain those the intended reader needs.
+Follow the venue's citation policy rather than assuming abstracts never cite.
+
+Compare the finished abstract with the current manuscript, not an earlier draft:
+question, constructs, sample, findings, numbers, uncertainty and inference strength
+must agree. Recheck affected claims when results change. An earlier abstract can
+be a working draft; its drafting order is not a completion criterion.
+
+### Keywords and optional metadata
+
+Choose accurate search terms, including title terms when useful. Broader, narrower,
+method and domain terms are options, not a required mixture. Use controlled
+vocabularies and counts when the target venue requires them or they aid discovery;
+do not invent a controlled term or exclude a key construct just to avoid overlap.
+
+Only include submission metadata when requested. Reuse verified author details,
+funding, data availability, conflicts, acknowledgments and AI-use information;
+unknown fields remain unknown. Do not assign authorship or infer disclosures.
+Completion of a title/abstract task is separate from submission readiness.

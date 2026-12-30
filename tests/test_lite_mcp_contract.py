@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tooling.scripts.build_lite_mcp import build_current_platform
+from tests._isolation import isolate_legacy_build as setUpModule, lite_binary
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -16,7 +16,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 class LiteMCPContractTests(unittest.TestCase):
     def test_binary_initializes_and_lists_tools_without_node_or_python(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
-            binary = build_current_platform(REPO_ROOT, Path(tmp_dir))
+            binary = lite_binary()
             process = subprocess.run(
                 [str(binary), "--transport", "stdio"],
                 input=(
@@ -46,7 +46,7 @@ class LiteMCPContractTests(unittest.TestCase):
     def test_binary_config_status_does_not_leak_saved_secret(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
             root = Path(tmp_dir)
-            binary = build_current_platform(REPO_ROOT, root / "build")
+            binary = lite_binary()
             process = subprocess.run(
                 [str(binary), "--transport", "stdio"],
                 input=(
@@ -73,7 +73,7 @@ class LiteMCPContractTests(unittest.TestCase):
     def test_binary_preserves_content_length_framing(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
             root = Path(tmp_dir)
-            binary = build_current_platform(REPO_ROOT, root / "build")
+            binary = lite_binary()
             payload = json.dumps(
                 {
                     "jsonrpc": "2.0",

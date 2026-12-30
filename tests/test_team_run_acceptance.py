@@ -74,8 +74,11 @@ class TeamRunAcceptanceTests(unittest.TestCase):
         doc_en = (REPO_ROOT / "docs" / "advanced" / "agent-skill-collaboration.md").read_text(encoding="utf-8")
         doc_zh = (REPO_ROOT / "docs" / "zh" / "advanced" / "agent-skill-collaboration.md").read_text(encoding="utf-8")
 
-        self.assertIn("scripts/capture_team_run_acceptance.py", doc_en)
-        self.assertIn("scripts/capture_team_run_acceptance.py", doc_zh)
+        for guide in (doc_en, doc_zh):
+            self.assertIn("templates/agent-handoff.md", guide)
+            self.assertIn("templates/agent-review-packet.md", guide)
+        self.assertIn("Actual reviewer result", doc_en)
+        self.assertIn("真实审查结果", doc_zh)
 
         self.assertTrue((LAYOUT.release / "acceptance" / "team-run-b1-local-receipt.md").exists())
         self.assertTrue((LAYOUT.release / "acceptance" / "team-run-h3-local-receipt.md").exists())

@@ -1,13 +1,19 @@
 from __future__ import annotations
 
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import yaml
 
-from qiongli.subject_materializer import (
+from tooling.scripts.audit_skill_resource_links import audit_package_resource_links
+from tooling.scripts import materialize_subject_package as distribution
+
+# Exercise the same distribution entry point as scripts/materialize_subject_package.py.
+from tooling.scripts.materialize_subject_package import (
     MaterializeOptions,
     SubjectMaterializationError,
     materialize_subject_package,
@@ -149,6 +155,8 @@ class SubjectMaterializerTests(unittest.TestCase):
             root = Path(tmp_dir)
             workflow = root / "qiongli-workflow"
             (workflow / "skills" / "I_code").mkdir(parents=True)
+            (workflow / "references").mkdir()
+            (workflow / "references/workflow-contract.md").write_text("# Contract\n", encoding="utf-8")
             (workflow / "VERSION").write_text("v9.9.9\n", encoding="utf-8")
             (workflow / "SKILL.md").write_text("---\nname: qiongli\n---\n", encoding="utf-8")
             (workflow / "skills-core.md").write_text("# Core\n", encoding="utf-8")
@@ -758,6 +766,7 @@ class SubjectMaterializerTests(unittest.TestCase):
             registry_ids = {entry["id"] for entry in registry["skills"]}
             self.assertIn("econ-identification-auditor", registry_ids)
             self.assertIn("accounting-measurement-auditor", registry_ids)
+            self.assertIn("economics-accounting-bridge-auditor", registry_ids)
             self.assertNotIn("econ-replication-package-auditor", registry_ids)
 
             self.assertTrue((out / "skills" / "C_design" / "econ-identification-auditor.md").exists())
@@ -806,6 +815,121 @@ class SubjectMaterializerTests(unittest.TestCase):
                     msg=f"missing B2 paper-read template in focused package: {template_name}",
                 )
 
+    def test_focused_packages_include_linked_forms_without_copying_unrelated_files(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            for flavor in ("desktop", "full"):
+                out = Path(tmp) / flavor
+                materialize_subject_package(MaterializeOptions(
+                    source=REPO_ROOT, out=out, subject="economics", coverage="focused", flavor=flavor,
+                ))
+                self.assertFalse([link for link in audit_package_resource_links(out)
+                                  if link.target.startswith("templates/")])
+                for name in ("appraisal.md", "synthesis.md", "revision.md"):
+                    self.assertEqual((out / "templates" / name).read_bytes(),
+                                     (REPO_ROOT / "content/templates" / name).read_bytes())
+                self.assertFalse((out / "templates/CLAUDE.project.md").exists())
+                self.assertFalse((out / "templates/context-manifest.json").exists())
+
+    def assert_workflow_menu(self, entry: str) -> None:
+        names = {path.name for path in (REPO_ROOT / "content/workflow/workflows").glob("*.md")}
+        self.assertCountEqual(re.findall(r"`workflows/([\w-]+\.md)`", entry), names - {"qiongli.md"})
+        self.assertLess(entry.index("## Reply only comes first"), entry.index("## Route by intent"))
+
+    def test_focused_routes_and_configs_resolve_with_only_selected_subjects(self) -> None:
+        content = REPO_ROOT / "content"
+        catalog = yaml.safe_load((content / "subjects/catalog.yaml").read_text())["subjects"]
+        shared = yaml.safe_load((content / "standards/mcp-agent-capability-map.yaml").read_text())
+        canonical = {s["id"] for s in yaml.safe_load((content / "skills/registry.yaml").read_text())["skills"]
+                     if s["canonical"]}
+        for subject, spec in catalog.items():
+            if subject == "core":
+                continue
+            for flavor in ("desktop", "full"):
+                with self.subTest(subject=subject, flavor=flavor), tempfile.TemporaryDirectory() as tmp:
+                    out = Path(tmp) / "qiongli"
+                    materialize_subject_package(MaterializeOptions(
+                        source=REPO_ROOT, out=out, subject=subject, coverage="focused", flavor=flavor,
+                    ))
+                    self.assertEqual(audit_package_resource_links(out), [])
+                    entry = (out / "SKILL.md").read_text()
+                    self.assert_workflow_menu(entry)
+                    self.assertNotIn("active_subject: auto", entry)
+                    self.assertIn("references/discipline-guidance.md", entry)
+                    profiles = {p.stem for p in (out / "skills/domain-profiles").glob("*.yaml")}
+                    self.assertEqual(profiles, set(spec["domain_profiles"]))
+                    for profile in profiles:
+                        self.assertIn(f"`skills/domain-profiles/{profile}.yaml`", entry)
+                    cards = yaml.safe_load((out / "skills/registry.yaml").read_text())["skills"]
+                    ids = {card["id"] for card in cards}
+                    checks = {item["skill"] for item in spec["skill_overrides"]}
+                    self.assertEqual(ids, canonical | checks | set(spec["subject_specific_skill_refs"]))
+                    for card in cards:
+                        self.assertTrue((out / card["file"]).is_file(), card["file"])
+                        self.assertTrue(set(card["depends_on"]) <= ids, card["id"])
+                        if card["id"] in spec["subject_specific_skill_refs"]:
+                            self.assertIn(card["file"], entry)
+                        if "alias_of" in card:
+                            self.assertIn(card["alias_of"], canonical)
+                    optional = set()
+                    for guide in (out / "references").rglob("*.md"):
+                        optional.update(re.findall(r"Optional subject check · `skills/[^/]+/([\w-]+)\.md`",
+                                                   guide.read_text()))
+                    self.assertEqual(optional, checks - canonical)
+                    config = yaml.safe_load((out / "standards/subject-refinement-contract.yaml").read_text())
+                    for key in ("overlays", "subject_skills", "method_lenses"):
+                        self.assertEqual(config[key], {})
+                    index = (out / "standards/mcp-agent-capability-map.yaml").read_text()
+                    capabilities = yaml.safe_load(index)
+                    for key in ("task_skill_mapping", "task_execution"):
+                        self.assertEqual(capabilities[key], shared[key])
+                    for name in ("task-routes.md", "workflow-contract.md"):
+                        self.assertEqual((out / "references" / name).read_bytes(),
+                                         (content / "workflow/references" / name).read_bytes())
+                    contract = "standards/research-workflow-contract.yaml"
+                    self.assertEqual((out / contract).read_bytes(), (content / contract).read_bytes())
+                    self.assertEqual(set(capabilities["skill_registry"]), canonical | checks)
+                    self.assertEqual(capabilities["skill_catalog"], {
+                        name: shared["skill_catalog"][name] for name in canonical | checks
+                    })
+                    for item in re.findall(r'"((?:skills|roles|templates)/[^"]+)"', index):
+                        self.assertTrue((out / item).is_file(), item)
+                    if flavor == "desktop":
+                        self.assertIn("## Template index", (out / "skills-core.md").read_text())
+                        self.assertLessEqual(sum(p.is_file() for p in out.rglob("*")), 180)
+                    else:
+                        for name in spec["template_refs"]:
+                            self.assertTrue((out / "templates" / name).is_file(), name)
+
+    def test_focused_projection_rejects_missing_required_resources(self) -> None:
+        assemble = distribution.assemble_subject
+        for resource in ("skills/Z_cross_cutting/self-critique.md", "skills/domain-profiles/business-management.yaml"):
+            with self.subTest(resource=resource), tempfile.TemporaryDirectory() as tmp:
+                def omit_required_file(options):
+                    assemble(options)
+                    (options.out / resource).unlink()
+
+                with patch.object(distribution, "assemble_subject", omit_required_file):
+                    with self.assertRaisesRegex(SubjectMaterializationError, re.escape(resource)):
+                        materialize_subject_package(MaterializeOptions(
+                            source=REPO_ROOT, out=Path(tmp) / "out", subject="business",
+                            coverage="focused", flavor="desktop",
+                        ))
+
+    def test_focused_template_links_do_not_allow_untrusted_sources(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "out"
+            source = Path(tmp) / "source"
+            root.mkdir()
+            source.mkdir()
+            outside = Path(tmp) / "outside.md"
+            outside.write_text("private")
+            (source / "alias.md").symlink_to(outside)
+            for target in ("../outside.md", "alias.md", "CLAUDE.project.md", "missing.md"):
+                (root / "SKILL.md").write_text(f"`templates/{target}`")
+                with self.assertRaisesRegex(ValueError, "focused template"):
+                    distribution.include_linked_templates(root, source)
+            self.assertFalse((root / "templates").exists())
+
     def test_materializes_core_desktop_package_under_file_budget(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
             out = Path(tmp_dir) / "qiongli"
@@ -825,6 +949,62 @@ class SubjectMaterializerTests(unittest.TestCase):
             self.assertTrue((out / "templates" / "agent-handoff.md").exists())
             self.assertFalse((out / "templates" / "code").exists())
             self.assertFalse((out / "skills" / "F_writing" / "manuscript-architect.md").exists())
+
+            self.assertEqual(audit_package_resource_links(out), [])
+            index = (out / "skills-core.md").read_text(encoding="utf-8")
+            summary = (out / "skills-summary.md").read_text(encoding="utf-8")
+            self.assert_workflow_menu((out / "SKILL.md").read_text())
+            self.assertEqual(summary.count("`skills-core.md` (§ "), 20)
+            guides = {p.name for p in (out / "references/methods").glob("*.md")}
+            source_guides = REPO_ROOT / "content/workflow/references/methods"
+            self.assertEqual(guides, {p.name for p in source_guides.glob("*.md")})
+            for guide in guides:
+                self.assertIn(f"`references/methods/{guide}`", index)
+            books = {
+                p.relative_to(out).as_posix(): p.read_bytes()
+                for p in (out / "templates/sets").glob("*.md")
+            }
+            self.assertTrue(books)
+            all_books = b"\n".join(books.values())
+            for source in (REPO_ROOT / "content/templates").glob("*.*"):
+                standalone = out / "templates" / source.name
+                section = (f"## Template {source.stem}\n\n".encode() + source.read_bytes()
+                           + f"\n<!-- end {source.stem} -->".encode())
+                self.assertEqual(all_books.count(section), int(not standalone.exists()), source.name)
+                if standalone.exists():
+                    self.assertEqual(standalone.read_bytes(), source.read_bytes(), source.name)
+                else:
+                    self.assertIn(source.stem, index)
+            mapping = (out / "standards/mcp-agent-capability-map.yaml").read_text(encoding="utf-8")
+            for target in re.findall(r'"(templates/[\w.-]+)"', mapping):
+                self.assertTrue((out / target).is_file(), target)
+            for file in out.rglob("*.md"):
+                text = file.read_text(encoding="utf-8")
+                for name in re.findall(r"`skills-core.md` \(§ ([\w-]+)\)", text):
+                    self.assertEqual(index.count(f"\n## {name}\n"), 1, file)
+                for target, name in re.findall(r"`(templates/sets/[\w-]+\.md)` \(Template ([\w-]+)\)", text):
+                    self.assertIn(f"## Template {name}\n".encode(), books[target], file)
+
+    def test_desktop_rejects_unknown_links_and_overflow_without_dropping_files(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            out = Path(tmp_dir) / "qiongli"
+            options = MaterializeOptions(source=REPO_ROOT, out=out, subject="core", flavor="desktop")
+            distribution.assemble_subject(options)
+            with patch.object(distribution, "assemble_subject"):
+                for i in range(181):
+                    (out / "templates" / f"custom-{i}.md").touch()
+                with self.assertRaisesRegex(SubjectMaterializationError, "limit is 180"):
+                    materialize_subject_package(options)
+                self.assertEqual(len(list((out / "templates").glob("custom-*.md"))), 181)
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            out = Path(tmp_dir) / "qiongli"
+            options = MaterializeOptions(source=REPO_ROOT, out=out, subject="core", flavor="desktop")
+            distribution.assemble_subject(options)
+            (out / "extra.md").write_text("`skills/C_design/nonexistent.md`", encoding="utf-8")
+            with patch.object(distribution, "assemble_subject"):
+                with self.assertRaisesRegex(SubjectMaterializationError, "nonexistent.md"):
+                    materialize_subject_package(options)
 
     def test_replace_sections_requires_declared_base_section(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:

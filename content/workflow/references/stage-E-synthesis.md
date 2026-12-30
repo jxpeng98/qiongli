@@ -2,18 +2,7 @@
 
 This stage produces defensible synthesis: narrative, qualitative, and/or quantitative pooling.
 
-## Canonical outputs (contract paths)
-
-- `E1` → `meta_analysis_plan.md`
-- `E2` → `effect_size_table.md`
-- `E3` → `meta_analysis_results.md`
-- `E3_5` → `synthesis/publication_bias.md`
-- `E4` → `grade_sof.md`
-- `E5` → `synthesis.md`, `synthesis/qualitative_data_dictionary.md`, `synthesis/thematic_codebook.md`
-
-Supporting artifact (core for transparency):
-- `synthesis_matrix.md`
-- `synthesis/qualitative_data_dictionary.md` and `synthesis/thematic_codebook.md` when the synthesis includes qualitative evidence
+See the selected task in `references/workflow-contract.md` for formal outputs.
 
 ## Quality gate focus
 
@@ -93,133 +82,75 @@ For quantitative synthesis, consult the applicable methods in
 
 ## E1 — Synthesis Strategy / Meta-analysis Plan
 
-**Definition of done**
-- For each outcome: choose synthesis type and justify (pool vs narrative vs qualitative)
-- Pre-specify effect measure(s), model(s), heterogeneity handling, and sensitivity plan
-- Document exclusion rules for pooling (e.g., incomparable measures)
-
-Minimum structure: `meta_analysis_plan.md`
-
-```markdown
-# Meta-analysis / Synthesis Plan
-
-## Outcomes & synthesis choice
-| Outcome | Synthesis type | Rationale |
-|---|---|---|
-
-## Effect measures
-- Primary:
-- Conversions / standardizations:
-
-## Model
-- Fixed vs random:
-- Estimator:
-
-## Heterogeneity
-- Metrics (I², τ²):
-- Subgroup / moderators (if any):
-
-## Sensitivity / robustness
-- Leave-one-out:
-- Influence diagnostics:
-- Alternative priors/models:
-
-## Missing-results bias
-- Planned checks (E3_5):
-```
-
----
+Use E1 in `templates/synthesis.md`. Justify the approach and fallback by
+outcome before extraction. Keep the same units and exclusions through E2/E3.
+Label any change and its timing relative to the results.
 
 ## E2 — Effect Size Table (Pool-ready)
 
-**Definition of done**
-- One row per study × outcome (or per comparison arm)
-- Effect size + uncertainty computed or derivable
-- Clear mapping to the source paper section/table/figure
+Use E2 in `templates/synthesis.md`. Match direction, unit, time and reference
+group to the estimand. Justify the measure and any small-sample correction.
+Keep dependence across arms and repeated outcomes explicit. Save calculation
+code when requested. A threshold such as `p < .05` cannot supply an exact
+effect, direction or standard error.
 
-Recommended minimal columns: `effect_size_table.md`
-
-```markdown
-| study_id | citekey | outcome | effect_type | effect | se_or_ci | n_treat | n_ctrl | notes | source_location |
-|---|---|---|---|---:|---|---:|---:|---|---|
-```
-
-Rule of thumb: if a future-you cannot recompute the value from the paper + notes, it’s not reproducible.
+For a symmetric normal-based 95% interval on the analysis scale,
+`SE ≈ (upper - lower) / (2 * 1.96)`. Check the level, construction and scale
+first. Ratios often require logs. A t-based interval needs the relevant
+critical value and degrees of freedom. If recovery is unjustified, leave
+uncertainty missing and record the consequence for pooling.
 
 ---
 
 ## E3 — Meta-analysis Execution & Write-up
 
-**Definition of done**
-- Pooled estimates per outcome with uncertainty
-- Heterogeneity reported and interpreted
-- Sensitivity analyses reported
-- Figures/tables referenced (forest plot, etc.) if generated
-- If magnitude interpretation will feed the manuscript discussion, key translations can be carried forward into `manuscript/effect_interpretation.md`
-
-Write into: `meta_analysis_results.md`.
-
-Include:
-- model choice and rationale
-- handling of multi-arm trials / dependency (if applicable)
-- decision log for exclusions
-
----
+Use E3 in `templates/synthesis.md`. Reconcile estimates and exclusions with
+the E2 rows. Carry supported magnitudes into F3. A model specification or a
+failed run cannot supply a result.
 
 ## E3_5 — Publication Bias / Missing-Results Bias
 
-**Definition of done**
-- Missing-results risk is assessed with methods appropriate to the evidence;
-  explain when statistical checks are uninformative or inapplicable
-- Funnel asymmetry is not proof of publication bias; a nonsignificant test is
-  not proof of its absence, and trim-and-fill does not recover known truth
+Compare registrations, protocols and reports to distinguish missing studies
+from missing outcomes. Check independence, variation in precision, scale,
+heterogeneity and other small-study effects before testing asymmetry.
+If a test is unsuitable, explain why and assess the source evidence.
 
-Write into: `synthesis/publication_bias.md`.
+Record uncertainty and the impact on conclusions in `synthesis/publication_bias.md`.
+Asymmetry alone cannot prove bias, a null test cannot rule it out and
+trim-and-fill cannot recover known truth.
 
-Recommended sections:
-- funnel plot notes (if applicable)
-- Egger/Begg test notes (if applicable)
-- trim-and-fill / selection model discussion (if applicable)
+## E4 — Study appraisal and certainty
 
----
+Use the agreed instrument and edition. Distinguish reporting completeness,
+bias in a particular result and certainty across studies for each outcome.
 
-## E4 — Certainty Grading (GRADE-style)
-
-**Definition of done**
-- One Summary-of-Findings row per critical outcome
-- Reasons for downgrading/upgrading are explicit
-
-Write into: `grade_sof.md`.
+- In the Study or Result section of `templates/appraisal.md`, retain study IDs,
+  outcome and time, source anchors and reasons by domain. Check selection,
+  allocation or confounding, deviations, measurement, missing data and selective
+  reporting. Preserve unknowns, disagreements and required independent appraisal.
+  Do not collapse unlike instruments into one numerical score.
+- For qualitative evidence check sampling rationale, reflexivity, analytic
+  transparency, disconfirming cases and grounding in the source material.
+- In `grade_sof.md` use Certainty in `templates/appraisal.md`. State the
+  starting certainty, risk of bias, inconsistency, indirectness, imprecision,
+  publication bias and the reasons for each change, including any upgrade.
 
 ---
 
 ## E5 — Integrated Synthesis (Narrative + Quant)
 
-**Definition of done**
-- `synthesis.md` conclusions are supported by extraction + quality tables
-- `synthesis_matrix.md` makes the narrative traceable (themes × papers)
-- Qualitative synthesis tracks constructs and theme definitions in `synthesis/qualitative_data_dictionary.md` and `synthesis/thematic_codebook.md`
-- Limitations and certainty statements are calibrated (avoid overclaim)
-- Downstream manuscript drafting can reuse concise interpretation notes from E3/E5 in `manuscript/results_interpretation.md`
+Reuse the B1 matrix and `synthesis.md` when scope and evidence match. Use E5
+in `templates/synthesis.md` to link conclusions to extraction and appraisal.
+Recheck affected themes when evidence changes and carry limits into F3.
 
-Suggested structure: `synthesis.md`
+### Qualitative coding
 
-```markdown
-# Synthesis
+Start with the actual passages, their context, case and locator. Assign initial
+codes and definitions using the agreed analytic tradition. Compare similar and
+contradictory cases, merge redundant codes and document revisions. Explain how
+themes answer the question and where the account fails. Preserve participants’
+own words with permission, distinguishing quotations from interpretation.
 
-## Included studies overview
-- N included:
-- Designs:
-
-## Findings by outcome/theme
-### Outcome/theme 1
-- What the evidence suggests:
-- Strength/uncertainty:
-- Key supporting studies:
-
-## Heterogeneity & moderators (if relevant)
-
-## Risk of bias / certainty summary
-
-## Implications & gaps
-```
+Use `synthesis/qualitative_data_dictionary.md` for groups, segments, constructs
+and coding conventions. In `synthesis/thematic_codebook.md` give each theme's
+definition, boundaries, subthemes and anchored examples.

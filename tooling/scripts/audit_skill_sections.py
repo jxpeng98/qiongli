@@ -18,6 +18,14 @@ for import_root in (PYTHON_SOURCE_ROOT, REPO_ROOT):
 from qiongli.source_layout import RepoLayout
 
 
+def read_skill_guidance(root: Path, path: Path) -> str:
+    """Inspect a card and its directly linked methods for offline contract audits."""
+    text = path.read_text(encoding="utf-8")
+    paths = dict.fromkeys(re.findall(r"`(references/methods/[a-z0-9-]+\.md)`", text))
+    workflow = RepoLayout(root).workflow
+    return "\n".join([text, *((workflow / name).read_text(encoding="utf-8") for name in paths)])
+
+
 REQUIRED_SECTIONS = [
     "Purpose",
     "Inputs",
@@ -77,6 +85,7 @@ class SkillAuditResult:
 class AuditResult:
     root: Path
     skill_results: list[SkillAuditResult] = field(default_factory=list)
+    alias_count: int = 0
 
     @property
     def total_skills(self) -> int:
@@ -125,6 +134,18 @@ class AuditResult:
         return any(not item.is_complete for item in self.skill_results)
 
 
+def skill_alias_paths(root: Path) -> set[Path]:
+    skills = RepoLayout(root).skills
+    registry = skills / "registry.yaml"
+    if not registry.is_file():
+        return set()
+    index = yaml.safe_load(registry.read_text(encoding="utf-8")) or {}
+    return {
+        skills.parent / entry["file"] for entry in index.get("skills", [])
+        if entry.get("alias_of") and entry.get("canonical") is False
+    }
+
+
 def _read_skill_files(root: Path) -> list[Path]:
     skills_dir = RepoLayout(root).skills
     if not skills_dir.is_dir():
@@ -170,25 +191,15 @@ def _has_platform_neutral_wording(text: str) -> bool:
     return True
 
 
-def _constraint_coverage(text: str) -> dict[str, bool]:
-    lowered = text.lower()
+def rubric_coverage(text: str) -> dict[str, bool]:
+    policy = text.lower()
     return {
-        "canonical artifact path": bool(
-            re.search(r"RESEARCH/\[topic\]/[A-Za-z0-9_./-]+", text)
-            or re.search(r"artifact:\s*[\"'][A-Za-z0-9_./-]+\.(md|csv|json|bib|yaml|yml|txt|R|py)[\"']", text)
-            or re.search(r"`[A-Za-z0-9_./-]+\.(md|csv|json|bib|yaml|yml|txt|R|py)`", text)
-        ),
-        "task-stage relation": bool(
-            re.search(r"\b[A-K][0-9](?:_[0-9])?\b", text)
-            or re.search(r"^stage:\s*[A-Za-z0-9_ -]+$", text, flags=re.MULTILINE)
-        ),
-        "evidence handling": any(term in lowered for term in ("evidence", "citation", "literature", "source")),
         "insufficient-input behavior": any(
-            term in lowered for term in ("missing input", "missing inputs", "insufficient", "gap note", "if inputs are missing")
+            term in policy for term in ("missing input", "missing inputs", "insufficient", "gap note", "if inputs are missing")
         ),
-        "claim strength rules": all(term in lowered for term in ("finding", "interpretation", "implication")),
+        "claim strength rules": all(term in policy for term in ("finding", "interpretation", "implication")),
         "no hallucinated citations/data": any(
-            term in lowered
+            term in policy
             for term in (
                 "do not invent",
                 "do not fabricate",
@@ -198,6 +209,28 @@ def _constraint_coverage(text: str) -> dict[str, bool]:
                 "不编造",
             )
         ),
+    }
+
+
+def _constraint_coverage(text: str, rubric: str = "") -> dict[str, bool]:
+    lowered = text.lower()
+    # Only the three shared rules can be supplied by the shipped rubric.
+    # Paths, task identity, actual evidence handling and wording stay local.
+    policy = lowered
+    if re.search(r"\bapply\s+`references/academic-output-rubric\.md`", lowered):
+        policy += "\n" + rubric.lower()
+    return {
+        "canonical artifact path": bool(
+            re.search(r"RESEARCH/\[topic\]/[A-Za-z0-9_./-]+", text)
+            or re.search(r"artifact:\s*[\"'][A-Za-z0-9_./-]+\.(md|csv|json|bib|yaml|yml|txt|R|py)[\"']", text)
+            or re.search(r"`(?!(?:references|templates)/)[A-Za-z0-9_./-]+\.(md|csv|json|bib|yaml|yml|txt|R|py)`", text)
+        ),
+        "task-stage relation": bool(
+            re.search(r"\b[A-M][1-9](?:_5)?\b", text)
+            or re.search(r"^stage:\s*[A-Za-z0-9_ -]+$", text, flags=re.MULTILINE)
+        ),
+        "evidence handling": any(term in lowered for term in ("evidence", "citation", "literature", "source")),
+        **rubric_coverage(policy),
         "platform-neutral wording": _has_platform_neutral_wording(text),
     }
 
@@ -205,7 +238,15 @@ def _constraint_coverage(text: str) -> dict[str, bool]:
 def audit_skills(root: Path) -> AuditResult:
     root = root.resolve()
     result = AuditResult(root=root)
+    layout = RepoLayout(root)
+    aliases = skill_alias_paths(root)
+    reference = layout.workflow / "references/academic-output-rubric.md"
+    rubric = reference.read_text(encoding="utf-8") if reference.is_file() else ""
     for path in _read_skill_files(root):
+        # The registry/structure validators enforce the separate thin alias contract.
+        if path in aliases:
+            result.alias_count += 1
+            continue
         text = path.read_text(encoding="utf-8")
         section_names = extract_skill_sections(text)
         sections = {name: name.casefold() in section_names for name in REQUIRED_SECTIONS}
@@ -214,7 +255,7 @@ def audit_skills(root: Path) -> AuditResult:
                 path=path.relative_to(root),
                 stage=_stage_for(path, root, text),
                 sections=sections,
-                constraints=_constraint_coverage(text),
+                constraints=_constraint_coverage(text, rubric),
             )
         )
     return result
@@ -236,7 +277,8 @@ def render_markdown_report(result: AuditResult) -> str:
         "## Summary",
         "",
         f"- Total skills scanned: {result.total_skills}",
-        f"- Structurally complete skills: {result.complete_skills}/{result.total_skills}",
+        f"- Compatibility names checked separately: {result.alias_count}",
+        f"- Complete skills: {result.complete_skills}/{result.total_skills}",
         "",
         "## Required Section Coverage",
         "",

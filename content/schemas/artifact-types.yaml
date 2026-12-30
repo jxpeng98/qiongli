@@ -147,7 +147,7 @@ artifact_types:
   - name: DataManagementPlan
     description: "FAIR-aligned plan covering storage, governance, sharing, and retention"
     format: markdown
-    produced_by: [study-designer, data-management-plan]
+    produced_by: [study-designer]
     consumed_by: [ethics-irb-helper, deidentification-planner, submission-packager]
 
   - name: Instruments
@@ -159,7 +159,7 @@ artifact_types:
   - name: Preregistration
     description: "Preregistration draft specifying hypotheses, design, and decision rules"
     format: markdown
-    produced_by: [study-designer, prereg-writer]
+    produced_by: [study-designer]
     consumed_by: [reporting-checker, submission-packager]
 
   - name: DatasetPlan
@@ -623,7 +623,7 @@ artifact_types:
   - name: CRediTStatement
     description: "CRediT author contribution statement with ICMJE cross-check"
     format: markdown
-    produced_by: [credit-taxonomy-helper]
+    produced_by: [submission-packager]
     consumed_by: [submission-packager]
 
   # ── J_proofread outputs ──

@@ -1,62 +1,72 @@
-# Submission Checklist Template
+# H1 · Submission files and declarations
 
-<!--
-Usage: Final packaging checklist for a target venue submission.
-Save to: RESEARCH/[topic]/submission/submission_checklist.md
--->
+Select the requested section for this venue, article type and round.
+Record who confirmed each declaration and what remains open. Blank fields
+cannot establish absence.
 
-# Submission Checklist
+## Checklist
 
-## Manuscript: [Title]
-## Target venue: [Journal/Conference]
-## Date: [Date]
-## Article type / submission stage / track or edition: [Applicable context]
+`submission/submission_checklist.md` — [manuscript version, target, track, stage and date]
 
-Follow `references/stage-H-submission.md`. Record current applicable instructions;
-examples below are prompts, not universal requirements. Mark each item checked,
-pending or not applicable with a reason. A draft file is not an uploaded file.
-
-| Requirement | Applicable context | Source URL/title or supplied excerpt | Checked date / version | Status / manuscript location |
+| Requirement | Source URL or supplied excerpt | Version and check date | Actual file or location | Checked / pending / inapplicable and reason |
 |---|---|---|---|---|
 
----
+[Scope and length, format and references, figures, anonymity, statements,
+reporting checklist, supplements, editable source and portal requirements]
+[Outstanding checks, preparation status, separate upload status]
 
-## 1) Scope & Formatting
-- [ ] Question, contribution, evidence and article type fit the published scope
-- [ ] Word/page limits met
-- [ ] Reference style consistent
-- [ ] Figures/tables meet resolution + formatting rules
+## Title page
 
-## 2) Anonymization (If Double-blind)
-- [ ] Self-citations anonymized appropriately
-- [ ] Repo links anonymized
-- [ ] Acknowledgements removed
+`submission/title_page.md` — [title, running title, type, keywords, word and file counts]
+[Where allowed · author order, affiliations, ORCIDs, contact details, corresponding
+address, required declarations] [Blinded version and remaining identifiers to remove]
 
-## 3) Required Statements
-- [ ] Ethics statement (or “not applicable”)
-- [ ] Funding statement (`submission/funding_statement.md`)
-- [ ] COI statement (`submission/coi_statement.md`)
-- [ ] Data availability (`submission/data_availability.md`)
-- [ ] AI disclosure (if required) (`submission/ai_disclosure.md`)
-- [ ] Author contributions / CRediT (`submission/author_contributions_credit.md`)
+## Highlights
 
-## 4) Reporting Guideline
-- [ ] Reporting checklist completed (`reporting_checklist.md`)
-- [ ] Required checklist prepared; upload status recorded separately
+`submission/highlights.md` — [bullet and character limits from source]
 
-## 5) Supplementary Materials
-- [ ] Appendix / additional analyses
-- [ ] Instruments/materials (if required)
-- [ ] Replication package plan (code/data)
+- [One supported finding or contribution per bullet]
 
-## 6) Submission Artifacts
-- [ ] Manuscript PDF
-- [ ] Editable source (Word/LaTeX), if required at this stage
-- [ ] Cover letter (`submission/cover_letter.md`)
-- [ ] Title page (if required) (`submission/title_page.md`)
-- [ ] Highlights (if required) (`submission/highlights.md`)
-- [ ] Suggested reviewers (if requested) (`submission/suggested_reviewers.md`)
-- [ ] Supplementary inventory (`submission/supplementary_inventory.md`)
+## Reviewers
 
-## Notes
-- Portal steps / required fields:
+`submission/suggested_reviewers.md` — [policy for suggestions and objections]
+
+| Suggested or opposed | Name and affiliation | Permitted contact and source | Expertise or factual reason | Institution, coauthor, supervisory and financial conflicts |
+|---|---|---|---|---|
+
+## Supplements
+
+`submission/supplementary_inventory.md` — [file count and size limits]
+
+| Filename | Type and purpose | Required | Access and anonymity check | Status |
+|---|---|---|---|---|
+
+## CRediT
+
+`submission/author_contributions_credit.md`
+
+| Author | Role | Contribution and evidence | Confirmed level, if any | Approval or dispute |
+|---|---|---|---|---|
+
+Role vocabulary · Conceptualization, Methodology, Software, Validation, Formal
+analysis, Investigation, Resources, Data curation, Writing – original draft,
+Writing – review & editing, Visualization, Supervision, Project administration,
+Funding acquisition.
+
+[Unmatched authors or contributors, byline questions, venue wording]
+
+## Funding
+
+`submission/funding_statement.md` — [funder, recipient, grant ID, support,
+role in design, analysis, writing and publication decision, or confirmed absence]
+
+## Competing interests
+
+`submission/coi_statement.md` — [author, relationship or interest, entity,
+applicable period and relevance, or confirmed absence per author]
+
+## AI use
+
+`submission/ai_disclosure.md` — [tool, provider, version and dates, assisted tasks
+and affected text, human checks and responsibility, data shared and safeguards,
+or confirmed non-use] [Applicable policy and unresolved permissions]

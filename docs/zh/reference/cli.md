@@ -702,7 +702,9 @@ python3 scripts/validate_research_standard.py --strict
 python3 -m unittest tests.test_orchestrator_workflows -v
 ```
 
-项目产物校验（在你的项目里跑）：
+在仓库根目录运行产物校验脚本，`--cwd` 指向研究项目。要联合检查多个任务，可把
+`--task-id H1` 换成 `--task-id K3 --task-id K4`。脚本只检查一次共享文献库的存在性和非空性，
+仍分别检查两个演示目录以及各任务的前置条件。
 
 ```bash
 python3 scripts/validate_project_artifacts.py \
@@ -711,3 +713,18 @@ python3 scripts/validate_project_artifacts.py \
   --task-id H1 \
   --strict
 ```
+
+### 预览草稿产物 {#draft-output-plan}
+
+以下仓库脚本只读内置规则，不读取研究项目，也不写文件。
+
+```bash
+python3 scripts/validate_project_artifacts.py --plan --task-id F3
+python3 scripts/validate_project_artifacts.py --plan --task-id F3 --include-output manuscript/discussion.md
+python3 scripts/validate_project_artifacts.py --plan --task-id H1 --only-output submission/funding_statement.md --json
+```
+
+默认只预览所选任务。用 `--include-output` 将一个小节或按需文件单独列出，用
+`--only-output` 只列指定路径。两者都可重复，不能混用。路径相对于 `RESEARCH/[topic]/`。
+脚本列出触发条件，实际选用取决于研究材料和交付要求。预览不会授予写入权限或判定任务通过。
+正式校验请用上方的 `--cwd`、`--topic`，按需加 `--strict`，不要带草稿选项。

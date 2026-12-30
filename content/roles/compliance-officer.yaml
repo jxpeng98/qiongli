@@ -7,11 +7,9 @@ display_name: "Compliance Officer"
 description: "PRISMA/CONSORT checking, ethics compliance, submission packaging, and reporting guidelines."
 
 preferred_skills:
-  - prisma-checker
   - reporting-checker
-  - tone-normalizer
+  - final-proofreader
   - ethics-irb-helper
-  - deidentification-planner
   - submission-packager
 
 quality_thresholds:

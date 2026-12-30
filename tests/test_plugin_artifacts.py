@@ -13,6 +13,8 @@ from pathlib import Path
 from qiongli.platform_targets import load_platform_targets
 from qiongli.source_layout import RepoLayout
 
+from tests._isolation import isolate_legacy_build as setUpModule
+
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPT_PATH = RepoLayout(REPO_ROOT).scripts / "build_plugin_artifacts.py"
@@ -358,6 +360,7 @@ class PluginArtifactsTests(unittest.TestCase):
             )
             registry = (dest / "skills" / "registry.yaml").read_text(encoding="utf-8")
             self.assertIn("id: accounting-measurement-auditor", registry)
+            self.assertIn("id: economics-accounting-bridge-auditor", registry)
             manifest = json.loads((dest / "SUBJECT_MANIFEST.json").read_text(encoding="utf-8"))
             self.assertEqual(
                 ["core", "economics", "accounting", "economics-accounting"],
@@ -516,6 +519,8 @@ class PluginArtifactsTests(unittest.TestCase):
 
     def _make_fallback_root(self, root: Path) -> Path:
         shutil.copytree(RepoLayout(REPO_ROOT).workflow, root / "qiongli-workflow")
+        for folder in ("standards", "roles"):
+            shutil.copytree(REPO_ROOT / "content" / folder, root / folder)
         shutil.copytree(RepoLayout(REPO_ROOT).templates, root / "qiongli-workflow" / "templates", dirs_exist_ok=True)
         shutil.copytree(RepoLayout(REPO_ROOT).skills, root / "qiongli-workflow" / "skills", dirs_exist_ok=True)
         shutil.copytree(RepoLayout(REPO_ROOT).skills, root / "skills")

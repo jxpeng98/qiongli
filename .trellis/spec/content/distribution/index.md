@@ -178,10 +178,96 @@ controlled labels and whole-paper retrieval/coverage claims; no new enum is adde
 Stage C design cards, workflows, role perspectives and the core digest share
 `content/workflow/references/stage-C-design.md`. They retain method/protocol
 requirements without imposing generic sample, rival or robustness quotas. The
-preregistration card owns C5 and truthful collection/access/registration status;
-a draft never establishes registration or access permission. Literature review
+study designer owns C4 data management and C5 preregistration, including truthful
+collection/access/registration status. C4 retains the dataset finder's separate plan.
+A draft never establishes registration or access permission. Literature review
 guidance retains the existing search-quality contract and protocol boundaries;
 record counts alone do not justify broadening a search.
+
+Index the 20 active research scenarios only. Formal task routes, pipeline steps
+and role preferences use these owners without repeats within a task. Read the
+matching card, then load a linked `references/methods/` or stage guide only when
+the specific decision calls for it. Keep full task outputs in the task contract.
+A scenario's combined type vocabulary does not expand its default artifacts.
+
+`references/task-routes.md` groups 76 formal IDs by 30 research decisions.
+A row groups related deliverables. Separate workflow clauses with a middle
+dot and variants within a clause with a comma. Each ID including its suffix
+must resolve exactly once. Keep its workflow, required skills, prerequisites,
+outputs and gates independent. Reuse verified evidence and combine compatible
+edits without marking adjacent tasks complete.
+
+Use the generated `references/workflow-contract.md` for output paths,
+`dependency_catalog` for prerequisites and the capability map's
+`task_skill_mapping` and `task_execution` for skills, gates and tools.
+Look up only the selected ID. Keep these sections intact across full, core
+and subject distributions. Do not copy their inventories into the selector
+or repeat routing boilerplate on each card.
+
+Group required outputs by exact contract path, retaining directory markers
+and every owner. Check existence and emptiness once per path. Keep prerequisites,
+quality checks and run evidence specific to each task. A shared form can supply
+several separate files. Reference the CSV template for its header and keep
+decision rules in the stage guide.
+
+Ordinary saved drafts follow **Choose saved outputs** in
+`references/academic-output-rubric.md`. The repository validator reads this
+same table for a read-only `--plan`. Use exact paths from the selected IDs.
+A separate consumer wins over embedded or conditional use. Named outputs,
+existing records, protocol and venue requirements take precedence. Never
+apply a draft selection to formal validation, writes or completion gates.
+
+Keep decisions that share inputs in one guide with separately addressable task
+sections. For instance, C1 measurement, C3 coding and the field inventory share
+`methods/variables.md`. A single-stage requirement such as C5 belongs in the
+stage guide. Check each I4–I8 JSON template within its own task section.
+
+Keep related forms under `content/templates/` with separately selectable
+task or output headings. The card selects the scenario, the guide owns the
+decision, and the form records the fields. The workflow contract still owns
+the individual output paths. Preserve machine-readable headers, status fields,
+packet filenames and direct paths used by the capability map. The subject
+catalog selects source forms before Desktop grouping. Focused distributions
+also include the top-level forms linked by shipped guidance and capabilities.
+Only resolve literal Markdown, CSV and JSON template names from the template
+directory. Reject missing sources, traversal and symlink copies.
+
+For Desktop/Web, build via `scripts/materialize_subject_package.py` or the
+standalone ZIP builder. The frozen Python assembler produces intermediate files.
+Both core and focused Desktop packages group explicitly listed prose forms into
+`templates/sets/`. Preserve each template verbatim between its named heading
+and end marker. Retain direct paths for machine consumers, paper reading and
+agent packets. Core Desktop takes routes from each card's `When to Use`.
+Focused packages carry all 20 active cards, local checks, and only the
+selected profiles. Keep `Optional subject check ·` links only where the
+corresponding overlay is installed. Fail on unresolved required links or
+more than 180 Desktop files. Full packages retain the source form paths.
+
+Build focused packages through the distribution wrapper for both flavors and
+the npm and Python payloads. The no-PyYAML Desktop core must project
+`subjects/refinement-index.yaml` from the same catalog, with the same subjects,
+profile lists, overrides and manifest as the normal build. Compare parsed
+indexes because YAML key order and anchor names can differ. For core and
+all focused Desktop builds, compare entry bytes and parsed registry records
+in catalog order, including aliases, types, dependencies and translations.
+The dependency-free projection uses the canonical block-style catalog and
+copies full source registry records. Test it without site packages.
+The local capability index lists installed shared cards. Preserve every
+task mapping and the selected typed outputs. The subject registry owns
+specialist audits and their dependencies. The economics-accounting bridge
+uses both component audits. Omit adaptive asset pointers when the focused
+manifest disables refinement. Keep the runtime source contracts unchanged.
+
+Keep historical IDs and paths as thin `alias_of` references with their typed
+outputs and no independent route. Each subject that ships an alias must include
+its active owner. Focused subject lists retain aliases only for attached subject
+checks. Full packages still include every historical file and typed default.
+Four legacy IDs move across stage boundaries to keep one
+owner per decision. Framing owns boundary interviews, submission owns venue
+analysis, citation management owns metadata enrichment and proofreading owns
+tone. Other aliases stay within their stage. H1 contributions belong to the submission packager.
+Cards can explicitly apply `references/academic-output-rubric.md` for gaps, claim
+strength and evidence integrity. Keep task-specific limits and outputs local.
 
 A5 venue analysis and H1/H3/H4/H5 share
 `content/workflow/references/stage-H-submission.md` for venue evidence, manuscript
@@ -198,10 +284,10 @@ deletion. Validate shared-reference reachability and projection bytes; use
 isolated behavioral trials for response quality, since text assertions alone
 cannot establish model behavior or cross-model performance.
 
-`content/workflow/references/discipline-guidance.md` routes to conditional field
-guides under `references/disciplines/`. The root Skill and relevant design/analysis
-cards select only needed sections; the guides refine existing A–M tasks rather
-than adding workflow entries, Task IDs, runtime subjects or permission owners.
+Use one section of `content/workflow/references/discipline-guidance.md`
+for a field-specific decision. Its seven sections retain the primary sources
+and limits for each field. Shared decisions stay with A–M and the relevant
+methods. This adds no workflow entry, Task ID, runtime subject or write owner.
 Existing domain profiles retain their IDs and method contracts. A focused package
 may lack a neighboring profile; guidance must disclose that limit instead of
 claiming a read or switching the locked project subject. Profile heuristics and
@@ -222,11 +308,18 @@ unresolved dependencies; do not add a parallel state machine or mandatory interv
 Behavioral checks should inspect completed candidate artifacts and continuation
 after changed evidence, not treat matching instructional text as research quality.
 
-`references/evidence-verification.md` owns source-to-claim review guidance, shared
-by self-critique and actual independent collaboration. Its claim coverage extends
-the existing review packet; judgments do not replace ledger statuses, task/role
-registries or write authority. Public-paper trials keep tasks separate from
-review criteria and preserve source versions, access limits and partial failures.
+Keep source comparison, formal ledger rows and citation risk in separate
+sections of `references/evidence-ledger-contract.md`. Review judgments extend
+the existing review packet. They never authorize a write or replace ledger
+status. Preserve source versions, access limits and unchecked scope.
+
+For B1 use Screening readiness in `references/methods/search-execution.md`.
+The screening method owns both decision tables. Stage C owns common method
+diagnostics. J2 owns English and Chinese editing. Paper types and lifecycle
+checks share `references/full-cycle-workflow-harness.md`. Reading one section
+does not start the others. Keep the generated workflow contract, task lookup,
+Host configuration and wrapper resources independently addressable. Compare
+all shipped references and templates across native exports, marketplace and DSH npm.
 
 Native Lite and Full share `qiongli_literature_read_fulltext` through the existing
 Lite tool registry. Its standalone input/output schemas under
@@ -427,18 +520,39 @@ Native Codex local exports and Marketplace archives generate workflow Skills fro
 `workflow/references/codex-workflow-wrapper.md` template. Use the canonical English description by default, or the selected translation
 from `workflow/references/skill-descriptions.json`; preserve the stable `qiongli-<workflow>` name. Exclude
 the duplicate `qiongli` router; the main `$qiongli` Skill remains available.
-Skill cards, references and templates do not get independent wrappers. Each
-entry loads the shared Skill before its workflow, preserving Host tool limits,
-request scope and preview/approval/CAS. Wrapper paths permit only bounded
-lowercase slug names and `SKILL.md`; receipt validation covers their bytes.
-Claude retains the main research Skill and the independent reply-only entry.
-Old packs without the template
-retain their historical projection, so existing archives remain verifiable.
+Skill cards, references and templates do not get independent wrappers.
+`workflow/references/implicit-workflows.json` names the two workflow slugs
+(`paper`, `paper-read`) that join the main Skill for automatic research
+selection. Keep the independent reply-only entry available. All shortcuts
+remain user-invocable. The root owns natural intent routing, project goals use
+`paper.md`, and `paper-read.md` checks source support. Use the shared
+`references/task-routes.md` for exact task coverage instead of copying a menu.
 
-The opt-in DeepSeek Cordis bundle reuses this same wrapper generator and exact
-entry bodies. Its provider registers every generated workflow entry plus `qiongli`
-and `no-qiongli` in `skills.json`, with user invocation enabled. Current packs reserve `no-qiongli` for
-user invocation; older packs retain their recorded provider behavior.
+Group the 20 shortcuts by eight research decisions in the shared Skill's
+Route by intent section. Project that section into the Desktop core and focused
+entries, including the dependency-free builds. Keep one description-only
+frontmatter block and one `$ARGUMENTS` slot per shortcut. Each shortcut
+selects scope and links to the owning guide. Never chain shortcuts or copy
+form bodies, task output inventories or provider procedures into them.
+
+B1 and B2 both consult the provider routing guide for actual searches. B2
+excerpt answers need no retrieval. The reading-notes method owns optional
+native packet and note persistence, including separate reviews and revisions.
+Check H1 form coverage through the Stage H links against the task contract.
+
+Each wrapper applies the shared Skill before its workflow, preserving Host tool
+limits, request scope and preview/approval/CAS. Codex wrappers accept only
+bounded lowercase slugs with `SKILL.md` and a fixed `agents/openai.yaml`
+for explicit-only shortcuts. Receipts cover both files. Claude retains the main
+research Skill and independent reply-only entry. Packs without a discovery policy
+keep their original projection. Reject a malformed, duplicate or unknown selection.
+
+The opt-in DeepSeek Cordis bundle reuses the wrapper generator and registers
+every workflow entry plus `qiongli` and `no-qiongli` in `skills.json`.
+Its provider sets `modelInvocable` from the same selection and keeps
+`userInvocable` true. Current packs reserve `no-qiongli` for explicit use on the
+current reply unless the user extends the scope. Older packs retain their
+recorded invocation flags.
 Each entry's directory is its resource base. New DeepSeek archive receipts use
 schema 4, which requires the complete generated catalog and wrappers; schema 3
 retains the historical two-entry projection. Codex/Claude receipt schemas and
@@ -523,7 +637,7 @@ acceptance records keep their original evidence scope. Main integration does not
 change a published version or establish stable acceptance.
 
 `tooling/scripts/generate_skill_docs.py` owns the current bilingual Skills guide.
-It reuses the frozen registry reader and table renderer as build-time tooling,
+It reuses the frozen registry reader as build-time tooling,
 without changing the 1.x product. Update its prose or canonical registry metadata,
 then regenerate both reference pages. Keep channel package README generation in
 the existing native packaging owner.

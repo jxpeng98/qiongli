@@ -13,6 +13,8 @@ from unittest import mock
 
 from qiongli import cli as cli_module
 
+from tests._isolation import isolate as setUpModule
+
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -379,7 +381,8 @@ class InstallerCliTests(unittest.TestCase):
             fake_site_file = Path(tmp_dir) / "site-packages" / "qiongli" / "cli.py"
             fake_site_file.parent.mkdir(parents=True)
             fake_site_file.write_text("# installed package placeholder\n", encoding="utf-8")
-            with mock.patch.object(cli_module, "__file__", str(fake_site_file)):
+            with mock.patch.object(cli_module, "__file__", str(fake_site_file)), \
+                    mock.patch.object(Path, "cwd", return_value=REPO_ROOT):
                 payload_root = cli_module._packaged_payload_root()
 
         self.assertEqual(payload_root, REPO_ROOT)

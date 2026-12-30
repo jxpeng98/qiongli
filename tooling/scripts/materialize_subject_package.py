@@ -11,12 +11,37 @@ for import_root in (PYTHON_SOURCE_ROOT, REPO_ROOT):
     if str(import_root) not in sys.path:
         sys.path.insert(0, str(import_root))
 
+from qiongli.source_layout import RepoLayout  # noqa: E402
 from qiongli.subject_materializer import (  # noqa: E402
     MaterializeOptions,
     SubjectCatalogError,
     SubjectMaterializationError,
-    materialize_subject_package,
+    materialize_subject_package as assemble_subject,
 )
+from tooling.scripts.desktop_skill import (  # noqa: E402
+    check_desktop_budget,
+    compact_core_desktop,
+    focus_subject,
+    include_linked_templates,
+)
+
+
+def materialize_subject_package(options: MaterializeOptions) -> None:
+    """Compose a distribution package on top of the frozen 1.x assembler."""
+    assemble_subject(options)
+    root = Path(options.out)
+    layout = RepoLayout(options.source)
+    try:
+        if options.coverage == "focused" and options.subject != "core":
+            bundled = layout.workflow / "templates"
+            focus_subject(root, layout.workflow, bundled if bundled.is_dir() else layout.templates,
+                          desktop=options.flavor == "desktop")
+        if options.flavor == "desktop":
+            if options.subject == "core":
+                compact_core_desktop(root, layout.skills, layout.workflow)
+            check_desktop_budget(root, options.subject)
+    except (OSError, ValueError) as exc:
+        raise SubjectMaterializationError(f"Cannot assemble {options.flavor} {options.subject}: {exc}") from exc
 
 
 def main(argv: list[str] | None = None) -> int:

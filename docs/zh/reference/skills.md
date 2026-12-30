@@ -8,220 +8,103 @@ Codex 可以使用 `$qiongli` 或 `$qiongli-paper-read` 等快捷入口。
 共享指导帮助模型选择相关工作，不要求执行每个阶段。
 任务 ID 用来标识研究活动，不是原生 CLI 命令。
 
-下表列出内部研究 Skills，并不意味着每项都有独立的 Host 入口。
-补充卡片和学科档案为这些 Skills 提供参考，也不会创建额外代理或 MCP 工具。
-显示名称、使用场景和中文说明来自注册信息，中英文表格共享同一份技能清单。
+先选最接近交付物的研究场景。比如，选量表和定义变量都用“研究设计与预注册”。
+按需打开 `references/methods/variables.md` 中的一个小节。选量表读 C1，定义字段读 C3，整理数据字典读 Codebook。
+正式任务保留各自的交付要求，局部问题可以直接回答。
 
-## Stage 总览
+## 20 个研究场景
 
-| Stage | 关注点 | Skill 数量 | 使用者最常见的问题 |
-|---|---|---:|---|
-| `A_framing` | 选题、问题、理论、gap、期刊定位 | 6 | “我的研究问题和贡献到底是什么？” |
-| `B_literature` | 检索、筛选、提取、引文、文献地图 | 9 | “文献怎么系统找、系统筛、系统整理？” |
-| `C_design` | 研究设计、变量、稳健性、数据可得性 | 9 | “这个研究该怎么设计和 operationalize？” |
-| `D_ethics` | IRB、隐私、治理 | 3 | “伦理与数据合规材料要怎么准备？” |
-| `E_synthesis` | 证据综合、质量评估、发表偏倚 | 5 | “已有证据要怎么整合和评级？” |
-| `F_writing` | 结构、结果解释、表格、图、摘要 | 8 | “如何把分析结果写成论文？” |
-| `G_compliance` | PRISMA、报告规范、学术语气 | 3 | “论文是否已经满足提交前规范？” |
-| `J_proofread` | AI 痕迹检查、人声化改写、相似度、终稿校对 | 4 | “怎么在投稿前去 AI 痕迹并做终稿校对？” |
-| `H_submission` | 投稿包、回复审稿、模拟评审 | 8 | “投稿前后怎么打包和应对审稿？” |
-| `I_code` | 学术代码、统计、可复现性 | 10 | “研究代码如何实现、审查、复现？” |
-| `K_presentation` | 学术报告、幻灯片规划、Slidev、Beamer | 4 | “怎么把论文变成一个可讲、可答辩的学术报告？” |
-| `L_coursework` | 作业说明、评分标准、学习目标、课程作业修改 | 4 | “怎样诚实、清晰地完成这项课程作业？” |
-| `M_dissertation` | 毕业论文规划、章节地图、导师反馈、答辩准备 | 4 | “怎样规划、撰写、修改并答辩这篇 dissertation？” |
-| `Z_cross_cutting` | 元数据、多模型协作、自我批判 | 5 | “哪些能力是跨阶段通用的？” |
+| 主卡 | 研究场景 | 适用需求 |
+|---|---|---|
+| `question-refiner` | 选题与理论框架 | 厘清选题、研究问题、理论、假设与贡献，界定证据边界。 |
+| `academic-searcher` | 文献检索与筛选 | 设计检索式、追溯引文、筛选文献或核对检索覆盖。 |
+| `paper-extractor` | 论文精读与比较 | 读一篇原文、提取证据，或比较多篇论文。 |
+| `citation-formatter` | 引文与文献库管理 | 核实文献身份、整理引用，或与文献管理器交换记录。 |
+| `study-designer` | 研究设计与预注册 | 选择研究设计和测量、定义变量、规划分析与数据管理或起草预注册。 |
+| `ethics-irb-helper` | 伦理、隐私与数据使用 | 准备伦理材料、评估数据共享风险或起草有依据的声明。 |
+| `evidence-synthesizer` | 证据综合与荟萃分析 | 评估偏倚，综合定性证据，或计算和合并效应量。 |
+| `manuscript-architect` | 开题与论文写作 | 准备开题报告、写章节、解释结果、设计图表或整理摘要。 |
+| `reporting-checker` | 报告规范与一致性检查 | 按研究类型核对报告要求、流程计数和全文一致性。 |
+| `submission-packager` | 选刊与投稿准备 | 比较期刊、适配目标刊物、准备投稿材料或核实作者贡献。 |
+| `peer-review-simulation` | 同行评议与返修 | 模拟审稿、定位关键问题、回复真实意见或核查返修信。 |
+| `code-builder` | 数据处理与统计分析 | 准备数据、编写或执行分析代码并检查统计假设。 |
+| `reproducibility-auditor` | 代码审查与复现交付 | 审核代码、核对复现结果或准备可共享的材料。 |
+| `presentation-planner` | 学术报告与答辩演示 | 规划报告、设计幻灯片，或按需生成 Slidev 或 Beamer 演示。 |
+| `final-proofreader` | 学术润色与引文核对 | 诊断表达、润色段落、比对引文或校对终稿。 |
+| `coursework-architect` | 课程作业与评分要求 | 解读作业要求、对照评分标准规划或修改作业。 |
+| `dissertation-planner` | 学位论文与导师反馈 | 规划学位论文、处理导师反馈、检查章节或准备答辩。 |
+| `academic-context-maintainer` | 研究进度与交接 | 恢复研究进度、记录决策、交接或总结阶段成果。 |
+| `model-collaborator` | 独立复核与协作 | 研究任务需要独立复核、委派或跨平台协作时使用。 |
+| `self-critique` | 证据核查与自审 | 核查论断、复查具体修改或完成必要的自审。 |
 
-## 按 Stage 看 Canonical Skills
+::: details 兼容旧名称 (62)
 
-### A. Framing
+| 旧名称 | 当前主卡 | 对应内容 |
+|---|---|---|
+| `contribution-crafter` | `question-refiner` | 贡献提炼 |
+| `hypothesis-generator` | `question-refiner` | 假设生成 |
+| `theory-mapper` | `question-refiner` | 理论映射 |
+| `gap-analyzer` | `question-refiner` | 研究空白分析 |
+| `venue-analyzer` | `submission-packager` | 期刊匹配分析 |
+| `paper-screener` | `academic-searcher` | 文献筛选 |
+| `citation-snowballer` | `academic-searcher` | 引文滚雪球 |
+| `fulltext-fetcher` | `paper-extractor` | 全文获取 |
+| `concept-extractor` | `academic-searcher` | 检索概念提取 |
+| `literature-mapper` | `paper-extractor` | 文献地图 |
+| `reference-manager-bridge` | `citation-formatter` | 文献管理器桥接 |
+| `rival-hypothesis-designer` | `study-designer` | 竞争解释设计 |
+| `robustness-planner` | `study-designer` | 稳健性规划 |
+| `dataset-finder` | `study-designer` | 数据集搜寻 |
+| `variable-constructor` | `study-designer` | 变量构造 |
+| `data-dictionary-builder` | `study-designer` | 数据字典构建 |
+| `data-management-plan` | `study-designer` | 数据管理计划 |
+| `prereg-writer` | `study-designer` | 预注册撰写 |
+| `variable-operationalizer` | `study-designer` | 变量操作化 |
+| `statement-generator` | `ethics-irb-helper` | 声明生成 |
+| `deidentification-planner` | `ethics-irb-helper` | 去标识化规划 |
+| `effect-size-calculator` | `evidence-synthesizer` | 效应量计算 |
+| `quality-assessor` | `evidence-synthesizer` | 质量评估 |
+| `publication-bias-checker` | `evidence-synthesizer` | 发表偏倚检查 |
+| `qualitative-coding` | `evidence-synthesizer` | 定性数据编码 |
+| `proposal-writer` | `manuscript-architect` | 开题报告撰写 |
+| `analysis-interpreter` | `manuscript-architect` | 结果分析解释 |
+| `effect-size-interpreter` | `manuscript-architect` | 效应量解释 |
+| `table-generator` | `manuscript-architect` | 论文表格生成 |
+| `figure-specifier` | `manuscript-architect` | 图形规范定义 |
+| `meta-optimizer` | `manuscript-architect` | 题摘关键词优化 |
+| `discussion-writer` | `manuscript-architect` | 讨论部分起草 |
+| `prisma-checker` | `reporting-checker` | PRISMA检查 |
+| `tone-normalizer` | `final-proofreader` | 学术语气归一 |
+| `rebuttal-assistant` | `peer-review-simulation` | 审稿回复助手 |
+| `fatal-flaw-detector` | `peer-review-simulation` | 致命缺陷检测 |
+| `journal-fit-recommender` | `submission-packager` | 期刊匹配推荐 |
+| `reviewer-empathy-checker` | `peer-review-simulation` | 审稿沟通校准 |
+| `credit-taxonomy-helper` | `submission-packager` | CRediT贡献声明 |
+| `limitation-auditor` | `peer-review-simulation` | 研究局限审计 |
+| `data-cleaning-planner` | `code-builder` | 数据清洗规划 |
+| `data-merge-planner` | `code-builder` | 数据合并规划 |
+| `code-specification` | `code-builder` | 代码规范定义 |
+| `code-planning` | `code-builder` | 代码执行规划 |
+| `code-execution` | `code-builder` | 代码执行 |
+| `code-review` | `reproducibility-auditor` | 学术代码审查 |
+| `release-packager` | `reproducibility-auditor` | 发布打包 |
+| `stats-engine` | `code-builder` | 统计引擎 |
+| `slide-architect` | `presentation-planner` | 幻灯片架构 |
+| `slidev-scholarly-builder` | `presentation-planner` | Slidev 学术构建 |
+| `beamer-builder` | `presentation-planner` | Beamer 构建 |
+| `ai-fingerprint-scanner` | `final-proofreader` | AI指纹扫描 |
+| `human-voice-rewriter` | `final-proofreader` | 学术表达润色 |
+| `similarity-checker` | `final-proofreader` | 相似度检查 |
+| `assignment-brief-analyzer` | `coursework-architect` | 作业说明解析 |
+| `rubric-mapper` | `coursework-architect` | 评分标准映射 |
+| `coursework-reviser` | `coursework-architect` | 课程作业修改 |
+| `chapter-architect` | `dissertation-planner` | 论文章节架构 |
+| `supervisor-feedback-integrator` | `dissertation-planner` | 导师反馈整合 |
+| `dissertation-readiness-checker` | `dissertation-planner` | 毕业论文准备度检查 |
+| `metadata-enricher` | `citation-formatter` | 元数据补全 |
+| `boundary-interviewer` | `question-refiner` | 学术边界追问器 |
 
-当你还在定义研究问题、理论锚点、贡献定位、目标期刊时，用 Stage A。
-
-| Skill | 中文名 | 适用场景 | 产出类型 |
-|---|---|---|---|
-| `question-refiner` | 研究问题精炼 | 当选题还模糊、范围过大或研究问题不可执行时使用。 | `RQSet` |
-| `contribution-crafter` | 贡献提炼 | 当引言需要点明主要贡献，或需要为文章定位和强调创新点时使用。 | `ContributionStatement` |
-| `hypothesis-generator` | 假设生成 | 当你需要把研究问题转成可检验假设或 propositions 时使用。 | `HypothesisSet` |
-| `theory-mapper` | 理论映射 | 当你需要概念图、理论框架或机制关系图时使用。 | `TheoreticalFramework` |
-| `gap-analyzer` | 研究空白分析 | 当你需要从已有文献中证明 novelty 和贡献空间时使用。 | `GapAnalysis` |
-| `venue-analyzer` | 期刊匹配分析 | 研究初期需要探索投稿方向，或已选定期刊、会议并需要调整稿件时使用。 | `VenueAnalysis` |
-
-### B. Literature
-
-当你要构建某个主题的文献基础，尤其是系统综述或可复现检索流程时，用 Stage B。
-
-| Skill | 中文名 | 适用场景 | 产出类型 |
-|---|---|---|---|
-| `academic-searcher` | 学术检索 | 当你需要可复现的检索式、数据库搜索和 search log 时使用。 | `SearchQueryPlan`, `SearchResults`, `SearchLog`, `DedupLog`, `SearchDiagnostics` |
-| `paper-screener` | 文献筛选 | 当你需要按纳入排除标准筛选文献并留下决策记录时使用。 | `ScreeningDecisionLog`, `FullTextScreening`, `PRISMAFlowData` |
-| `paper-extractor` | 论文提取 | 当你需要把入选论文转成结构化笔记和 extraction table 时使用。 | `ExtractionTable`, `PaperNotes` |
-| `citation-snowballer` | 引文滚雪球 | 当已有种子文献但覆盖还不够时使用。 | `SnowballLog`, `SearchResults`, `DedupLog` |
-| `fulltext-fetcher` | 全文获取 | 当你已找到候选论文但缺少全文时使用。 | `FullTextStatus`, `RetrievalManifest` |
-| `citation-formatter` | 引文格式化 | 当写作前需要统一 bibliography、citekey 和引文格式时使用。 | `Bibliography` |
-| `concept-extractor` | 检索概念提取 | 当检索概念不稳定，需要补 controlled vocabulary 和 Boolean 术语时使用。 | `ConceptMap` |
-| `literature-mapper` | 文献地图 | 当你需要重组文献流派、机制簇和开放问题时使用。 | `LiteratureMap` |
-| `reference-manager-bridge` | 文献管理器桥接 | 当你需要与 Zotero、Mendeley 或 EndNote 双向交换文献时使用。 | `Bibliography`, `RISExport`, `CSLJSONExport`, `ZoteroImportReport` |
-
-### C. Design
-
-当问题已经较清楚，下一步变成“怎么设计研究、怎么找数据、怎么定义变量”时，用 Stage C。
-
-| Skill | 中文名 | 适用场景 | 产出类型 |
-|---|---|---|---|
-| `study-designer` | 研究设计 | 当研究问题已清楚，需要搭建设计、测量和分析方案时使用。 | `DesignSpec`, `AnalysisPlan`, `DataManagementPlan`, `Instruments`, `Preregistration` |
-| `rival-hypothesis-designer` | 竞争解释设计 | 当你需要主动处理替代解释和 competing theories 时使用。 | `RivalHypotheses` |
-| `robustness-planner` | 稳健性规划 | 当经验设计需要预先规定稳健性和敏感性分析时使用。 | `RobustnessPlan` |
-| `dataset-finder` | 数据集搜寻 | 当你不确定有哪些可行数据源和获取路径时使用。 | `DatasetPlan` |
-| `variable-constructor` | 变量构造 | 当你需要把抽象构念落成可审计变量和编码规则时使用。 | `VariableSpec` |
-| `data-dictionary-builder` | 数据字典构建 | 当需要为数据集建立权威的变量定义和编码手册时使用。 | `DataDictionary` |
-| `data-management-plan` | 数据管理计划 | 当需要按资助方或机构要求编写 DMP 时使用。 | `DataManagementPlan` |
-| `prereg-writer` | 预注册撰写 | 当需要在数据收集前锁定假设、设计和分析计划时使用。 | `Preregistration` |
-| `variable-operationalizer` | 变量操作化 | 当需要选择或设计测量工具、从构念到变量做 traceability 时使用。 | `OperationalizationMap` |
-
-### D. Ethics
-
-当研究涉及 IRB、人类受试者、敏感数据或数据治理要求时，用 Stage D。
-
-| Skill | 中文名 | 适用场景 | 产出类型 |
-|---|---|---|---|
-| `ethics-irb-helper` | 伦理与IRB助手 | 当研究涉及 IRB、人类受试者或敏感数据时使用。 | `EthicsPackage` |
-| `statement-generator` | 声明生成 | 当准备投稿并需要编写伦理及数据公开声明时使用。 | `Manuscript` |
-| `deidentification-planner` | 去标识化规划 | 当你需要技术层面的隐私保护和去标识化方案时使用。 | `DeidentificationPlan` |
-
-### E. Synthesis
-
-当你已经有了证据材料，现在要做证据整合、质量评估或偏倚检查时，用 Stage E。
-
-| Skill | 中文名 | 适用场景 | 产出类型 |
-|---|---|---|---|
-| `effect-size-calculator` | 效应量计算 | 当需要将原始统计数据转换为统一的效应量（如 Cohen's d）时使用。 | `EffectSizeTable`, `AnalysisCode` |
-| `evidence-synthesizer` | 证据综合 | 当你已有证据材料，需要做叙事综合或 meta-analysis 时使用。 | `EvidenceTable`, `SynthesisMatrix` |
-| `quality-assessor` | 质量评估 | 当你需要评估 risk of bias 和证据确定性时使用。 | `QualityTable`, `GRADESummary` |
-| `publication-bias-checker` | 发表偏倚检查 | 当你需要判断结果是否受发表偏倚影响时使用。 | `PublicationBiasReport` |
-| `qualitative-coding` | 定性数据编码 | 处理原始质性数据、摘要文本，需整理出现象与主题编码时使用。 | `DataDictionary`, `ThematicCodebook` |
-
-### F. Writing
-
-当你的主要问题变成“怎么把分析和证据写成论文文本”时，用 Stage F。
-
-| Skill | 中文名 | 适用场景 | 产出类型 |
-|---|---|---|---|
-| `manuscript-architect` | 论文架构师 | 当你需要搭建论文整体结构、章节推进和核心论证主线时使用。 | `ManuscriptOutline`, `Manuscript`, `ClaimGraph`, `FiguresTablesPlan` |
-| `proposal-writer` | 开题报告撰写 | 当你需要为论文、课题、基金或课程项目撰写 research proposal、开题报告、prospectus 或研究计划书时使用。 | `ResearchProposal` |
-| `analysis-interpreter` | 结果分析解释 | 当你需要把 quant 或 qualitative findings 写成有分析深度的结果叙述时使用。 | `ResultInterpretation` |
-| `effect-size-interpreter` | 效应量解释 | 当你需要把统计系数翻译成读者能理解的实际意义时使用。 | `EffectInterpretation` |
-| `table-generator` | 论文表格生成 | 当你需要把统计结果整理成论文级表格时使用。 | `FormattedTables` |
-| `figure-specifier` | 图形规范定义 | 当你需要先定义图的逻辑、编码和可及性要求时使用。 | `FigureSpecs` |
-| `meta-optimizer` | 题摘关键词优化 | 当你需要优化标题、摘要和关键词的可发现性时使用。 | `MetaOptimization` |
-| `discussion-writer` | 讨论部分起草 | 当结果部分写完，需要解释结果及其理论现实意义时使用。 | `DiscussionDraft`, `StorySpine` |
-
-### G. Compliance
-
-当论文已经成形，需要做规范检查、PRISMA 核对和语气收敛时，用 Stage G。
-
-| Skill | 中文名 | 适用场景 | 产出类型 |
-|---|---|---|---|
-| `prisma-checker` | PRISMA检查 | 当系统综述或证据综合需要核对 PRISMA 完整性时使用。 | `PRISMAChecklist` |
-| `reporting-checker` | 报告规范检查 | 当你需要核查 CONSORT、STROBE、COREQ、SRQR 或 TRIPOD 时使用。 | `ReportingChecklist` |
-| `tone-normalizer` | 学术语气归一 | 需要核查主张强度、空泛限定或重复表达时使用。 | `ToneNormalization` |
-
-### J. Proofread
-
-当稿件内容已经基本完成，下一步要做 AI 痕迹扫描、人声化改写、相似度检查和最终校对时，用 Stage J。
-
-| Skill | 中文名 | 适用场景 | 产出类型 |
-|---|---|---|---|
-| `ai-fingerprint-scanner` | AI指纹扫描 | 需要诊断具体语言问题时使用；单纯语法校对直接进入终稿校对。 | `AIDetectionReport` |
-| `human-voice-rewriter` | 学术表达润色 | 需要改善表达，或对照原稿复核润色稿含义时使用；不为检测分数而改写。 | `HumanizedManuscript` |
-| `similarity-checker` | 相似度检查 | 需要对照来源核查引用和重叠时使用，无需先启动改写。 | `SimilarityReport` |
-| `final-proofreader` | 终审校对 | 需要学术段落的语法、一致性校对或正式终稿检查时使用。 | `ProofreadChecklist` |
-
-### H. Submission
-
-当稿件接近投稿，或者已经进入审稿往返阶段时，用 Stage H。
-
-| Skill | 中文名 | 适用场景 | 产出类型 |
-|---|---|---|---|
-| `submission-packager` | 投稿包组装 | 当稿件接近投稿，需要准备 cover letter、声明和补充材料时使用。 | `SubmissionPackage` |
-| `rebuttal-assistant` | 审稿回复助手 | 当你需要把审稿意见转成逐点回复矩阵时使用。 | `ResponseToReviewers`, `ResponseLetter` |
-| `peer-review-simulation` | 同行评审模拟 | 需要模拟同行审稿或正式 H3 检查时使用；局部检查只用相关视角。 | `PeerReviewSimulation` |
-| `fatal-flaw-detector` | 致命缺陷检测 | 当你想先做一轮 desk-reject 风险扫描时使用。 | `FatalFlawAnalysis` |
-| `journal-fit-recommender` | 期刊匹配推荐 | 当已有稿件需要先读全文、证据和方法，再反向推荐投稿期刊时使用。 | `JournalFitRecommendation` |
-| `reviewer-empathy-checker` | 审稿沟通校准 | 当回复内容技术上正确，但语气可能过硬或防御性过强时使用。 | `EmpathyCheck` |
-| `credit-taxonomy-helper` | CRediT贡献声明 | 当投稿需要 CRediT 作者贡献声明或需理清署名伦理时使用。 | `CRediTStatement` |
-| `limitation-auditor` | 研究局限审计 | 完稿前梳理研究的缺陷、数据局限及其应对机制时使用。 | `LimitationSection`, `MitigationStrategy` |
-
-### I. Code
-
-当你做的是学术代码、统计执行、数据流水线和可复现性收口时，用 Stage I。它比通用工程 prompt 更强调“低自由度、强审计”。
-
-当前严格主链是：
-
-1. `code-specification`
-2. `code-planning`
-3. `code-execution`
-4. `code-review`
-5. `reproducibility-auditor`
-
-这也是 `code-build --focus full` 想要强化的使用方式。
-
-| Skill | 中文名 | 适用场景 | 产出类型 |
-|---|---|---|---|
-| `code-builder` | 学术代码构建 | 当你需要把论文方法转成可执行研究代码时使用。 | `AnalysisCode` |
-| `data-cleaning-planner` | 数据清洗规划 | 当原始数据清洗需要变成可审计流程时使用。 | `CleaningPlan` |
-| `data-merge-planner` | 数据合并规划 | 当多数据源需要安全合并并保留 provenance 时使用。 | `MergePlan` |
-| `code-specification` | 代码规范定义 | 当编码前必须先锁定约束、输入输出和验收标准时使用。 | `CodeSpec` |
-| `code-planning` | 代码执行规划 | 当你需要零自由裁量的实现计划和并行拆分时使用。 | `CodePlan` |
-| `code-execution` | 代码执行 | 当你需要按既定计划实现代码并记录 profiling 与验证证据时使用。 | `PerformanceProfile` |
-| `code-review` | 学术代码审查 | 当你需要第二模型审查代码逻辑、统计有效性和方法一致性时使用。 | `CodeReview` |
-| `reproducibility-auditor` | 可复现性审计 | 当你需要检查 seed、环境、rerun recipe 和复现证据时使用。 | `ReproducibilityReport` |
-| `release-packager` | 发布打包 | 当需要为投稿或归档准备代码/数据的可复现发布包时使用。 | `ReleasePackage` |
-| `stats-engine` | 统计引擎 | 当重点是统计建模、诊断和假设检验，而不是一般编码时使用。 | `StatsReport` |
-
-### K. Presentation
-
-当论文已经成形，下一步是把内容转成 seminar、conference talk 或 defense deck 时，用 Stage K。
-
-| Skill | 中文名 | 适用场景 | 产出类型 |
-|---|---|---|---|
-| `presentation-planner` | 报告规划 | 当你需要从论文出发策划一个学术报告的结构和取舍时使用。 | `PresentationPlan` |
-| `slide-architect` | 幻灯片架构 | 当你需要逐页定义幻灯片的内容、布局和演讲备注时使用。 | `SlideDeckSpec` |
-| `slidev-scholarly-builder` | Slidev 学术构建 | 当你选择 Slidev + scholarly 主题作为演示后端时使用。 | `SlidevDeck`, `BibTeXFile` |
-| `beamer-builder` | Beamer 构建 | 当你选择 LaTeX Beamer 作为演示后端时使用。 | `BeamerDeck`, `BibTeXFile` |
-
-### L. Coursework
-
-当任务是 coursework、assignment brief、marking rubric、learning outcomes、case analysis、reflection、portfolio 或 capstone coursework 时，用 Stage L。
-
-| Skill | 中文名 | 适用场景 | 产出类型 |
-|---|---|---|---|
-| `assignment-brief-analyzer` | 作业说明解析 | 当 coursework、capstone 或 dissertation brief 需要先解析再规划或写作时使用。 | `AssignmentBrief`, `AcademicIntegrityNotes` |
-| `rubric-mapper` | 评分标准映射 | 当课程作业需要对照 rubric 或 learning outcomes 规划和修改时使用。 | `RubricMap`, `LearningOutcomeMap` |
-| `coursework-architect` | 课程作业架构 | 当课程 essay、report、case、reflection、portfolio 或 capstone 需要写作结构时使用。 | `CourseworkOutline`, `CourseworkClaimEvidencePlan` |
-| `coursework-reviser` | 课程作业修改 | 当 coursework 草稿需要按 rubric 修改或做提交前检查时使用。 | `CourseworkRevisionPlan`, `CourseworkSubmissionChecklist` |
-
-### M. Dissertation
-
-当任务是 dissertation、thesis、capstone、major project、导师反馈整合或 viva/defense 准备时，用 Stage M。
-
-| Skill | 中文名 | 适用场景 | 产出类型 |
-|---|---|---|---|
-| `dissertation-planner` | 毕业论文规划 | 当 dissertation、thesis、capstone 或 major project 需要启动或重构规划时使用。 | `DissertationPlan` |
-| `chapter-architect` | 论文章节架构 | 当 dissertation 需要章节结构、章节状态或字数分配时使用。 | `DissertationChapterMap` |
-| `supervisor-feedback-integrator` | 导师反馈整合 | 当导师或委员会反馈需要转成可追踪的 dissertation 修改计划时使用。 | `DissertationFeedbackLog` |
-| `dissertation-readiness-checker` | 毕业论文准备度检查 | 当 dissertation 提交、viva 或 defense 前需要最终检查时使用。 | `DissertationReadinessReport` |
-
-### Z. Cross-Cutting
-
-当问题并不属于某一个论文 stage，而是跨阶段通用时，用 Stage Z。
-
-| Skill | 中文名 | 适用场景 | 产出类型 |
-|---|---|---|---|
-| `metadata-enricher` | 元数据补全 | 当 DOI、作者、年份或 venue 元数据在不同产物之间不一致时使用。 | `Bibliography` |
-| `academic-context-maintainer` | 学术上下文维护 | 需要阶段总结、内容汇总、进展追踪或逐文件评估手动清理时使用；助手不执行删除。 | `ResearchStateSnapshot`, `ResearchDecisionLog`, `StageSummary` |
-| `boundary-interviewer` | 学术边界追问器 | 当研究问题、claim 强度、证据阈值、方法有效性、外推范围、投稿承诺或阶段交接仍不清楚时使用。 | `AcademicIdeaFunnel`, `BoundaryReview` |
-| `model-collaborator` | 多模型协作 | 当你需要 Codex、Claude 和 Antigravity 分工协作或交叉复核时使用。 | `CollaborationTrace` |
-| `self-critique` | 自我批判 | 当你需要研究复核或任务要求质量检查时使用；只因具体修复或正式复核要求追加轮次。 | `CritiqueLog` |
+:::
 
 ## 学科指导
 
@@ -229,10 +112,9 @@ Codex 可以使用 `$qiongli` 或 `$qiongli-paper-read` 等快捷入口。
 1.x 的 `--domain` 开关不是原生 2.x CLI 选项。
 档案提供研究指导，不能代替证据或现行期刊政策。
 
-随包的 `references/discipline-guidance.md` 按需选择七组指南：经金会、管理与社会政策、
-教育心理、医药健康、计算机工程、环境地理、人文语言法学。各组整理常见研究问题、
-方法、证据和交付检查，并与 A–M 阶段衔接；只有相关内容会被加载。
-这些指南扩充参考内容，不增加运行时学科 ID 或 Host 技能入口。
+在 `references/discipline-guidance.md` 中按需读对应小节。经金会、管理与社会政策、
+教育心理、医药健康、计算机工程、环境地理、人文语言法学各有一节。
+各节只补充本学科的判断依据，共用检查见阶段和方法指南。学科 ID 和入口保持不变。
 
 当前包含的档案：
 

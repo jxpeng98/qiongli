@@ -13,7 +13,7 @@ CONTRACT = RepoLayout(REPO_ROOT).standards / "idea-funnel-contract.yaml"
 TEMPLATE = RepoLayout(REPO_ROOT).templates / "idea-funnel.md"
 ARTIFACT_TYPES = RepoLayout(REPO_ROOT).schemas / "artifact-types.yaml"
 REGISTRY = RepoLayout(REPO_ROOT).skills / "registry.yaml"
-SKILL = RepoLayout(REPO_ROOT).skills / "Z_cross_cutting" / "boundary-interviewer.md"
+BOUNDARY_GUIDE = RepoLayout(REPO_ROOT).workflow / "references/methods/research-boundaries.md"
 SKILLS_CORE = RepoLayout(REPO_ROOT).skills_core
 SKILLS_SUMMARY = RepoLayout(REPO_ROOT).skills_summary
 README = REPO_ROOT / "README.md"
@@ -104,7 +104,7 @@ class AcademicIdeaFunnelContractTests(unittest.TestCase):
         self.assertIn("AcademicIdeaFunnel", entries["boundary-interviewer"]["outputs"])
 
     def test_skill_and_quick_references_document_idea_funnel(self) -> None:
-        skill_text = SKILL.read_text(encoding="utf-8")
+        skill_text = BOUNDARY_GUIDE.read_text(encoding="utf-8")
 
         for phrase in (
             "context/idea_funnel.md",

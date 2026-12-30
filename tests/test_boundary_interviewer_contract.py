@@ -13,7 +13,7 @@ CONTRACT = RepoLayout(REPO_ROOT).standards / "boundary-review-contract.yaml"
 TEMPLATE = RepoLayout(REPO_ROOT).templates / "boundary-review.md"
 ARTIFACT_TYPES = RepoLayout(REPO_ROOT).schemas / "artifact-types.yaml"
 REGISTRY = RepoLayout(REPO_ROOT).skills / "registry.yaml"
-SKILL = RepoLayout(REPO_ROOT).skills / "Z_cross_cutting" / "boundary-interviewer.md"
+BOUNDARY_GUIDE = RepoLayout(REPO_ROOT).workflow / "references/methods/research-boundaries.md"
 SKILLS_CORE = RepoLayout(REPO_ROOT).skills_core
 SKILLS_SUMMARY = RepoLayout(REPO_ROOT).skills_summary
 README = REPO_ROOT / "README.md"
@@ -183,7 +183,7 @@ class BoundaryInterviewerContractTests(unittest.TestCase):
         self.assertIn("manuscript-architect", boundary_review["consumed_by"])
 
     def test_boundary_interviewer_skill_is_academic_not_generic_requirements(self) -> None:
-        self.assertTrue(SKILL.is_file())
+        self.assertTrue(BOUNDARY_GUIDE.is_file())
         registry = yaml.safe_load(REGISTRY.read_text(encoding="utf-8"))
         entries = {item["id"]: item for item in registry["skills"]}
 
@@ -195,7 +195,7 @@ class BoundaryInterviewerContractTests(unittest.TestCase):
         self.assertIn("claim-strength", entry["tags"])
         self.assertIn("evidence-threshold", entry["tags"])
 
-        skill_text = SKILL.read_text(encoding="utf-8")
+        skill_text = BOUNDARY_GUIDE.read_text(encoding="utf-8")
         for phrase in (
             "finding, interpretation, and implication",
             "rival explanations",
@@ -206,10 +206,10 @@ class BoundaryInterviewerContractTests(unittest.TestCase):
             self.assertIn(phrase, skill_text)
 
         self.assertIn("## boundary-interviewer", SKILLS_CORE.read_text(encoding="utf-8"))
-        self.assertIn("| boundary-interviewer |", SKILLS_SUMMARY.read_text(encoding="utf-8"))
+        self.assertIn("| question-refiner |", SKILLS_SUMMARY.read_text(encoding="utf-8"))
 
     def test_boundary_interviewer_documents_academic_grill_adaptation_and_credit(self) -> None:
-        skill_text = SKILL.read_text(encoding="utf-8")
+        skill_text = BOUNDARY_GUIDE.read_text(encoding="utf-8")
         readme = README.read_text(encoding="utf-8")
 
         for phrase in (
@@ -226,7 +226,7 @@ class BoundaryInterviewerContractTests(unittest.TestCase):
         self.assertIn("Academic Idea Funnel", readme)
 
     def test_boundary_skill_documents_downstream_continuation(self) -> None:
-        content = SKILL.read_text(encoding="utf-8")
+        content = BOUNDARY_GUIDE.read_text(encoding="utf-8")
 
         self.assertIn("After the user answers", content)
         self.assertIn("continue within the locked boundary", content)
@@ -248,7 +248,7 @@ class BoundaryInterviewerContractTests(unittest.TestCase):
                 self.assertIn("references/stage-F-writing.md", content)
             else:
                 self.assertIn("Academic Boundary Review Trigger", content, path.as_posix())
-            self.assertIn("boundary-interviewer", content, path.as_posix())
+            self.assertIn("references/methods/research-boundaries.md", content, path.as_posix())
             self.assertIn("claim strength", content, path.as_posix())
             self.assertIn("evidence threshold", content, path.as_posix())
 
@@ -279,7 +279,7 @@ class BoundaryInterviewerContractTests(unittest.TestCase):
 
         for path in workflow_paths:
             content = path.read_text(encoding="utf-8")
-            self.assertIn("boundary-interviewer", content, path.as_posix())
+            self.assertIn("references/methods/research-boundaries.md", content, path.as_posix())
             if path.name == "proofread.md":
                 self.assertIn("references/workflow-contract.md", content)
                 contract = RepoLayout(REPO_ROOT).workflow / "references" / "workflow-contract.md"

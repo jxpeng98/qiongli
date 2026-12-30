@@ -208,6 +208,10 @@ const ctx = {skills:{registerProvider(factory) { provider = factory(); }},
 const translationsUrl = new URL('dsh/skills/qiongli-workflow/references/skill-descriptions.json', root);
 const explicitReplyOnly = existsSync(new URL('dsh/skills/qiongli-workflow/no-qiongli/agents/openai.yaml', root));
 const translations = existsSync(translationsUrl) ? JSON.parse(await readFile(translationsUrl)) : null;
+const policy = new URL('implicit-workflows.json', translationsUrl);
+const automatic = existsSync(policy)
+  ? ['qiongli', ...JSON.parse(await readFile(policy)).map(slug => 'qiongli-' + slug)]
+  : null;
 const catalog = JSON.parse(await readFile(new URL('dsh/skills.json', root)));
 for (const language of translations ? ['auto', 'zh', 'en'] : [undefined]) {
 await apply(ctx, language ? {language} : {});
@@ -225,7 +229,9 @@ for (const entry of entries) {
   } else {
     assert.equal(skill.content, original);
   }
-  assert.deepEqual(skill.invocation, {modelInvocable:entry.name !== 'no-qiongli' || !explicitReplyOnly,userInvocable:true});
+  const invocation = {modelInvocable:automatic === null ? (entry.name !== 'no-qiongli' || !explicitReplyOnly) : automatic.includes(entry.name),userInvocable:true};
+  assert.deepEqual(entry.invocation, invocation);
+  assert.deepEqual(skill.invocation, invocation);
   assert.equal(skill.resourceBase.kind, 'directory');
 }
 await assert.rejects(provider.get({name:'../../private'}));

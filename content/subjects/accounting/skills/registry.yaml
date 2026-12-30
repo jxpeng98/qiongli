@@ -13,7 +13,7 @@ skills:
     inputs: [DesignSpec, DataDictionary, AnalysisPlan]
     outputs: [AccountingMeasurementAudit]
     tags: [accounting, measurement, archival, reporting, construct-validity]
-    depends_on: [study-designer, variable-constructor, data-dictionary-builder]
+    depends_on: [study-designer]
     compatible_models: [codex, claude, gpt]
     tooling_requirements: [filesystem]
     domain_aware: true

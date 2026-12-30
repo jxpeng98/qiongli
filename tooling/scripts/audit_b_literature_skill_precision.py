@@ -15,6 +15,7 @@ for import_root in (PYTHON_SOURCE_ROOT, REPO_ROOT):
         sys.path.insert(0, str(import_root))
 
 from qiongli.source_layout import RepoLayout
+from scripts.audit_skill_sections import read_skill_guidance
 
 
 PROVIDER_FACING_SKILLS = {"academic-searcher", "citation-snowballer", "fulltext-fetcher"}
@@ -65,7 +66,7 @@ def audit_b_literature_skill_precision(root: Path) -> BLiteraturePrecisionAuditR
     root = root.resolve()
     result = BLiteraturePrecisionAuditResult(root=root)
     for path in _read_b_skill_files(root):
-        text = path.read_text(encoding="utf-8")
+        text = read_skill_guidance(root, path)
         skill_id = _skill_id(path)
         result.skill_results.append(
             SkillPrecisionResult(

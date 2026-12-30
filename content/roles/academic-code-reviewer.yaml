@@ -7,11 +7,8 @@ display_name: "Academic Code Reviewer"
 description: "Independent audit of academic code for method fidelity, inferential validity, reproducibility evidence, and reviewer-visible risks."
 
 preferred_skills:
-  - code-review
   - reproducibility-auditor
-  - stats-engine
-  - code-specification
-  - code-planning
+  - code-builder
   - self-critique
 
 quality_thresholds:

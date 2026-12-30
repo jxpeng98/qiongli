@@ -90,7 +90,7 @@ EXPECTED_EXECUTION_CHAIN = [
     "validator-gate",
 ]
 WORKFLOW_TASK_EXPECTATIONS = {
-    ".agent/workflows/paper.md": EXPECTED_TASK_IDS,
+    ".agent/workflows/paper.md": set(),  # All IDs are checked in the shared lookup.
     ".agent/workflows/academic-write.md": {"F2"},
     ".agent/workflows/build-framework.md": {"A3"},
     ".agent/workflows/code-build.md": {"I1", "I2", "I3"},
@@ -106,31 +106,31 @@ WORKFLOW_TASK_EXPECTATIONS = {
     ".agent/workflows/proofread.md": {"J1", "J2", "J3", "J4"},
 }
 STAGE_I_TEMPLATE_EXPECTATIONS = {
-    "skills/I_code/code-specification.md": [
+    ("code-delivery", "I5", "skills/I_code/code-specification.md"): [
         "template_type: code_specification",
         '"task_id": "I5"',
         '"primary_artifact": "code/code_specification.md"',
         "```json",
     ],
-    "skills/I_code/code-planning.md": [
+    ("code-delivery", "I6", "skills/I_code/code-planning.md"): [
         "template_type: code_plan",
         '"task_id": "I6"',
         '"plan_artifact": "code/plan.md"',
         "```json",
     ],
-    "skills/I_code/code-execution.md": [
+    ("code-delivery", "I7", "skills/I_code/code-execution.md"): [
         "template_type: performance_profile",
         '"task_id": "I7"',
         '"performance_artifact": "code/performance_profile.md"',
         "```json",
     ],
-    "skills/I_code/reproducibility-auditor.md": [
+    ("code-review", "I4", "skills/I_code/reproducibility-auditor.md"): [
         "template_type: reproducibility_audit",
         '"task_id": "I4"',
         '"audit_artifact": "code/reproducibility_audit.md"',
         "```json",
     ],
-    "skills/I_code/code-review.md": [
+    ("code-review", "I8", "skills/I_code/code-review.md"): [
         "template_type: code_review",
         '"task_id": "I8"',
         '"review_artifact": "code/code_review.md"',
@@ -165,7 +165,7 @@ LITERATURE_FIRST_REQUIRED_FILES = (
     "packages/python-qiongli/src/qiongli/bridges/providers/literature_artifacts.py",
     "scripts/audit_literature_search_quality.py",
     "scripts/materialize_literature_search_bundle.py",
-    "qiongli-workflow/references/literature-search-quality-contract.md",
+    "qiongli-workflow/references/methods/search-execution.md",
     "templates/search-diagnostics.md",
     "tests/test_literature_diagnostics.py",
     "tests/test_literature_artifact_materialization.py",
@@ -842,7 +842,7 @@ def validate_portable_skill(root: Path, report: ValidationReport) -> None:
         for reference_path in (
             "references/workflow-contract.md",
             "references/platform-routing.md",
-            "references/coverage-matrix.md",
+            "references/full-cycle-workflow-harness.md",
             "references/academic-output-rubric.md",
         ):
             report.check(
@@ -883,6 +883,16 @@ def validate_portable_skill(root: Path, report: ValidationReport) -> None:
                 "openai.yaml default_prompt invokes $qiongli",
                 "openai.yaml default_prompt must include $qiongli",
             )
+
+
+# Historical component IDs retain their original stage in saved packets. Only
+# these decisions now belong to a scenario based in a different stage.
+CROSS_STAGE_SCENARIOS = {
+    "boundary-interviewer": "question-refiner",
+    "metadata-enricher": "citation-formatter",
+    "venue-analyzer": "submission-packager",
+    "tone-normalizer": "final-proofreader",
+}
 
 
 def validate_skill_registry(root: Path, report: ValidationReport) -> None:
@@ -961,6 +971,14 @@ def validate_skill_registry(root: Path, report: ValidationReport) -> None:
             f"skills/registry.yaml must declare canonical or alias_of for {skill_id}",
         )
         if entry.alias_of:
+            owner = registry_entries.get(entry.alias_of)
+            report.check(
+                bool(owner and owner.canonical and not owner.deprecated and not owner.alias_of
+                     and (owner.stage == entry.stage or CROSS_STAGE_SCENARIOS.get(skill_id) == owner.id)
+                     and entry.outputs and set(entry.outputs) <= set(owner.outputs)),
+                f"Alias {skill_id} has one active owner for its outputs",
+                f"Alias {skill_id} needs an active canonical owner with matching stage and outputs: {entry.alias_of}",
+            )
             report.check(
                 not entry.canonical,
                 f"Registry alias is not marked canonical for {skill_id}",
@@ -1104,7 +1122,7 @@ def validate_skill_structure(root: Path, report: ValidationReport) -> None:
                 ),
             )
             report.check(
-                entry.alias_of.lower() in content.lower(),
+                entry.alias_of.lower() in body.lower(),
                 f"Alias skill {skill_id} points readers to canonical skill",
                 (
                     f"{entry.file} is registered as alias_of={entry.alias_of} but does not mention "
@@ -1163,7 +1181,7 @@ def validate_generated_skill_docs(root: Path, report: ValidationReport) -> None:
             ),
         )
         report.check(
-            "Auto-generated" in actual_content or "自动生成" in actual_content,
+            "content/skills/registry.yaml" in actual_content and "scripts/generate_skill_docs.py" in actual_content,
             f"{relative_path} includes generated-file marker",
             f"{relative_path} must declare that it is generated from skills/registry.yaml",
         )
@@ -1329,6 +1347,9 @@ def validate_mcp_agent_map(root: Path, report: ValidationReport) -> None:
 
     registry_content = read_text(root, "skills/registry.yaml", report)
     registry_entries = parse_skill_registry_entries(registry_content) if registry_content else {}
+    active_skills = {
+        name for name, entry in registry_entries.items() if entry.canonical and not entry.deprecated
+    }
     report.check(
         skill_registry == set(registry_entries),
         "Capability-map skill registry matches skills/registry.yaml",
@@ -1552,11 +1573,11 @@ def validate_mcp_agent_map(root: Path, report: ValidationReport) -> None:
             f"{task_id} missing required_skills entries",
         )
         report.check(
-            required_skills.issubset(skill_registry),
-            f"{task_id} required_skills are registered",
+            required_skills.issubset(active_skills),
+            f"{task_id} required_skills are active scenarios",
             (
-                f"{task_id} references unknown skills: "
-                f"{ids_to_text(required_skills - skill_registry) or 'none'}"
+                f"{task_id} references unknown or inactive skills: "
+                f"{ids_to_text(required_skills - active_skills) or 'none'}"
             ),
         )
 
@@ -1651,6 +1672,27 @@ def validate_mcp_agent_map(root: Path, report: ValidationReport) -> None:
             )
 
 
+def parse_task_routes(text: str) -> dict[str, tuple[str, str]]:
+    """Resolve each ID to its shared decision and the workflow local to its clause."""
+    routes = {}
+    for line in text.splitlines():
+        if not line.startswith("| ") or line.startswith("| Research task |"):
+            continue
+        decision, choices = line.strip("| ").split(" | ")
+        for clause in choices.split(" · "):
+            workflow, _, results = clause.partition(" ")
+            if not decision or not re.fullmatch(r"/[a-z0-9-]+", workflow):
+                raise ValueError(f"Invalid workflow in {line}")
+            for result in results.split(", "):
+                task, _, label = result.partition(" ")
+                if not label.strip() or not re.fullmatch(r"[A-M]\d(?:_5)?", task):
+                    raise ValueError(f"Invalid task choice in {line}")
+                if task in routes:
+                    raise ValueError(f"Duplicate task {task}")
+                routes[task] = (decision, workflow)
+    return routes
+
+
 def validate_cross_file_consistency(root: Path, report: ValidationReport) -> None:
     markdown_contract = read_text(
         root,
@@ -1678,17 +1720,27 @@ def validate_cross_file_consistency(root: Path, report: ValidationReport) -> Non
 
     paper_workflow_content = read_text(root, ".agent/workflows/paper.md", report)
     if paper_workflow_content:
-        paper_ids = {
-            found for found in re.findall(r"\*\*([A-M][0-9_]+)\b", paper_workflow_content)
-        }
+        routes = read_text(root, "qiongli-workflow/references/task-routes.md", report)
+        try:
+            index = parse_task_routes(routes)
+            missing = EXPECTED_TASK_IDS - index.keys()
+            extra = index.keys() - EXPECTED_TASK_IDS
+            directory = RepoLayout(root).workflow / "workflows"
+            commands = {command for _, command in index.values()}
+            unknown = {cmd for cmd in commands if not (directory / f"{cmd[1:]}.md").is_file()}
+            issue = f"missing {sorted(missing)}, extra {sorted(extra)}, unknown workflows {sorted(unknown)}"
+            valid = not (missing or extra or unknown)
+        except ValueError as error:
+            valid, issue = False, str(error)
         report.check(
-            paper_ids == EXPECTED_TASK_IDS,
-            "paper.md menu covers all canonical Task IDs",
-            (
-                "paper.md Task ID coverage mismatch. Missing: "
-                f"{ids_to_text(EXPECTED_TASK_IDS - paper_ids) or 'none'}; "
-                f"Extra: {ids_to_text(paper_ids - EXPECTED_TASK_IDS) or 'none'}"
-            ),
+            "`references/task-routes.md`" in paper_workflow_content,
+            "paper.md links the shared task lookup",
+            "content/workflow/workflows/paper.md must link references/task-routes.md",
+        )
+        report.check(
+            valid,
+            "task-routes.md has a unique route for every canonical Task ID",
+            f"content/workflow/references/task-routes.md invalid routes ({issue})",
         )
         report.check(
             "quality gate applies (`Q1`-`Q4`)" in paper_workflow_content,
@@ -1716,15 +1768,16 @@ def validate_cross_file_consistency(root: Path, report: ValidationReport) -> Non
 
     matrix_content = read_text(
         root,
-        "qiongli-workflow/references/coverage-matrix.md",
+        "qiongli-workflow/references/full-cycle-workflow-harness.md",
         report,
     )
     if matrix_content:
-        for token in ("Empirical", "Systematic Review", "Methods", "Theory"):
+        matrix_content = matrix_content.partition("## Coverage by paper type")[2].partition("\n## ")[0]
+        for token in ("Empirical", "Qualitative", "Systematic Review", "Methods", "Theory"):
             report.check(
                 token in matrix_content,
-                f"coverage-matrix.md includes {token}",
-                f"coverage-matrix.md missing {token} column",
+                f"full-cycle-workflow-harness.md includes {token}",
+                f"full-cycle-workflow-harness.md missing {token} column",
             )
         capability_rows = [
             row
@@ -1733,8 +1786,8 @@ def validate_cross_file_consistency(root: Path, report: ValidationReport) -> Non
         ]
         report.warn(
             len(capability_rows) >= 8,
-            "coverage-matrix.md has broad capability rows",
-            "coverage-matrix.md appears too short; expected at least 8 capability rows",
+            "full-cycle-workflow-harness.md has broad capability rows",
+            "full-cycle-workflow-harness.md appears too short; expected at least 8 capability rows",
         )
 
 
@@ -1939,6 +1992,8 @@ def validate_workflow_entrypoints(root: Path, report: ValidationReport) -> None:
             f"{relative_path} references global skill",
             f"{relative_path} missing global skill or matching workflow reference",
         )
+        if native:
+            validate_playbook(root, relative_path, content, report)
         for task_id in sorted(expected_ids):
             report.check(
                 re.search(rf"\b{task_id}\b", content) is not None,
@@ -1947,8 +2002,52 @@ def validate_workflow_entrypoints(root: Path, report: ValidationReport) -> None:
             )
 
 
+UNSHIPPED_ACTION_PATTERN = re.compile(
+    r"(?:tooling/)?(?:scripts|tests)/[a-z0-9_]+\.(?:py|sh|mjs)|bridges\.orchestrator"
+)
+UNSHIPPED_ACTION_EXCEPTIONS = {
+    ("workflow/references/workflow-contract.md", "scripts/generate_workflow_contract_doc.py"),
+    ("workflow/references/platform-routing.md", "bridges.orchestrator"),
+}
+
+
+def validate_shipped_actions(root: Path, report: ValidationReport) -> None:
+    content_root = RepoLayout(root).content
+    for path in sorted(content_root.rglob("*")):
+        relative = path.relative_to(content_root).as_posix()
+        if not path.is_file() or relative.startswith("distribution/"):
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        unshipped = sorted(
+            {match.group(0) for match in UNSHIPPED_ACTION_PATTERN.finditer(text)}
+            - {token for name, token in UNSHIPPED_ACTION_EXCEPTIONS if name == relative}
+        )
+        report.check(
+            not unshipped,
+            f"content/{relative} names only Plugin-available actions",
+            f"content/{relative} names repository-only actions: {', '.join(unshipped)}",
+        )
+
+
+def validate_playbook(root: Path, path: str, content: str, report: ValidationReport) -> None:
+    ids = WORKFLOW_TASK_EXPECTATIONS[path]
+    prefix = "workflow-contract" if path.endswith("/paper.md") else f"stage-{min(ids)[0]}-[-a-z]+"
+    refs = re.findall(rf"`(references/{prefix}\.md)`", content)
+    report.check(
+        any((RepoLayout(root).workflow / ref).is_file() for ref in refs)
+        and not any(marker in content for marker in (
+            "globally installed", "Select Project Folder", "Ensure structure exists", "turbo-all",
+        )),
+        f"{path} links its bundled playbook",
+        f"{path} missing bundled playbook or requires global installation",
+    )
+
+
 def validate_docs(root: Path, report: ValidationReport) -> None:
-    for relative_path in ("README.md", "README_CN.md", "CLAUDE.md"):
+    for relative_path in ("README.md", "README_CN.md"):
         content = read_text(root, relative_path, report)
         if not content:
             continue
@@ -1960,35 +2059,13 @@ def validate_docs(root: Path, report: ValidationReport) -> None:
                 report.check(token in content, f'{relative_path} includes {token}',
                              f'{relative_path} missing native guide contract: {token}')
             continue
+        for token in ("qiongli install", "qiongli mcp check", "guide/cli-2x.md", "Skills", "MCP"):
+            report.check(token in content, f"{relative_path} includes {token}",
+                         f"{relative_path} missing {token}")
         report.check(
-            "standards/research-workflow-contract.yaml" in content,
-            f"{relative_path} mentions canonical contract",
-            f"{relative_path} missing canonical contract mention",
-        )
-        report.check(
-            "standards/mcp-agent-capability-map.yaml" in content,
-            f"{relative_path} mentions MCP-agent map",
-            f"{relative_path} should mention standards/mcp-agent-capability-map.yaml",
-        )
-        report.warn(
-            "scripts/validate_research_standard.py" in content,
-            f"{relative_path} includes validator command",
-            f"{relative_path} should document scripts/validate_research_standard.py",
-        )
-        report.warn(
-            "task-run" in content,
-            f"{relative_path} mentions task-run orchestration",
-            f"{relative_path} should mention task-run for capability-map orchestration",
-        )
-        report.warn(
             references_collaboration_guide(content),
             f"{relative_path} references collaboration guide",
-            f"{relative_path} should reference the agent-skill collaboration guide",
-        )
-        report.warn(
-            "scripts/install_qiongli.sh" in content,
-            f"{relative_path} includes installer command",
-            f"{relative_path} should document scripts/install_qiongli.sh",
+            f"{relative_path} missing collaboration guide",
         )
 
 
@@ -2003,7 +2080,6 @@ def validate_cross_platform_consistency(root: Path, report: ValidationReport) ->
 
     # Discover all workflow files
     workflow_files = sorted(p for p in workflow_dir.iterdir() if p.suffix == ".md")
-    workflow_names = {p.stem for p in workflow_files}
     report.check(
         len(workflow_files) > 0,
         "Workflow directory contains .md files",
@@ -2034,15 +2110,24 @@ def validate_cross_platform_consistency(root: Path, report: ValidationReport) ->
             f"{wf_path.name} frontmatter missing required 'description' field",
         )
 
-    # --- Check 2: CLAUDE.md references all workflows ---
-    claude_content = read_text(root, "CLAUDE.md", report)
-    if claude_content:
-        for wf_name in sorted(workflow_names):
-            report.warn(
-                f"/{wf_name}" in claude_content,
-                f"CLAUDE.md lists /{wf_name}",
-                f"CLAUDE.md missing quick command /{wf_name}",
-            )
+    validate_claude_guide(root, report)
+
+
+def validate_claude_guide(root: Path, report: ValidationReport) -> None:
+    guide = read_text(root, "CLAUDE.md", report)
+    report.check(
+        "@AGENTS.md" in guide and len(guide.encode()) <= 3072
+        and not re.search(r"\.agent/|qiongli-workflow/|install_qiongli", guide),
+        "CLAUDE.md delegates to AGENTS.md",
+        "CLAUDE.md must import AGENTS.md and omit legacy setup",
+    )
+    for path in re.findall(r"@([\w./-]+)|`([^`]+)`|\]\(([^)]+)\)", guide):
+        target = "".join(path)
+        report.check(
+            (root / target).resolve().is_relative_to(root.resolve()) and (root / target).exists(),
+            f"CLAUDE.md references {target}",
+            f"CLAUDE.md missing path {target}",
+        )
 
 
 def validate_orchestrator(root: Path, report: ValidationReport) -> None:
@@ -2185,7 +2270,7 @@ def validate_guides(root: Path, report: ValidationReport) -> None:
     if is_native_checkout(root):
         for path, tokens in {
             'docs/advanced/agent-skill-collaboration.md': (
-                'model-collaborator', 'templates/agent-handoff.md',
+                'model-collaborator', 'Actual reviewer result', 'templates/agent-handoff.md',
                 'templates/agent-review-packet.md', 'revision', 'preview',
                 'qiongli install plugin --hooks off', 'not-verified'),
             'docs/guide/cli-2x.md': (
@@ -2200,17 +2285,14 @@ def validate_guides(root: Path, report: ValidationReport) -> None:
     content = read_text(root, "docs/advanced/agent-skill-collaboration.md", report)
     if not content:
         return
-    for token in ("Task ID", "required_skills", "task-run", "--summarizer", "--profile-file", "doctor"):
+    for token in ("Full MCP", "model-collaborator", "Actual reviewer result",
+                  "templates/agent-handoff.md", "templates/agent-review-packet.md",
+                  "no-qiongli", "qiongli install plugin --hooks off"):
         report.check(
             token in content,
             f"collaboration guide includes {token}",
             f"docs/advanced/agent-skill-collaboration.md missing key token: {token}",
         )
-    report.check(
-        "RESEARCH_MCP_" in content,
-        "collaboration guide documents external MCP env contract",
-        "docs/advanced/agent-skill-collaboration.md should include RESEARCH_MCP_ env contract",
-    )
 
     install_content = read_text(root, "docs/guide/install.md", report)
     if not install_content:
@@ -2602,15 +2684,26 @@ def validate_release_artifacts(root: Path, report: ValidationReport) -> None:
 
 
 def validate_stage_i_templates(root: Path, report: ValidationReport) -> None:
-    for relative_path, snippets in STAGE_I_TEMPLATE_EXPECTATIONS.items():
-        content = read_text(root, relative_path, report)
-        if not content:
+    for (name, task, card), snippets in STAGE_I_TEMPLATE_EXPECTATIONS.items():
+        guide = f"references/methods/{name}.md"
+        relative_path = f"qiongli-workflow/{guide}"
+        pointer = read_text(root, card, report)
+        report.check(
+            f"`{guide}`" in pointer,
+            f"{card} links its Stage-I contract",
+            f"{card} must reference {guide}",
+        )
+        text = read_text(root, relative_path, report)
+        if not text:
             continue
+        # A field in a neighboring template cannot satisfy this task.
+        sections = re.split(r"(?m)^## (I[4-8]) · ", text)
+        content = dict(zip(sections[1::2], sections[2::2])).get(task, "")
         for snippet in snippets:
             report.check(
                 snippet in content,
                 f"{relative_path} includes {snippet}",
-                f"{relative_path} is missing Stage-I template snippet: {snippet}",
+                f"{relative_path} is missing {task} template snippet: {snippet}",
             )
 
 
@@ -2638,6 +2731,15 @@ def validate_skill_package_resource_links(root: Path, report: ValidationReport) 
     with tempfile.TemporaryDirectory(prefix='qiongli-resource-audit-') as temporary:
         relative_package = 'qiongli-workflow'
         package_dir = root / relative_package
+        if (root / 'content/workflow/SKILL.md').is_file():
+            layout = RepoLayout(root)
+            issues = audit_package_resource_links(layout.workflow, content_root=layout.content)
+            report.check(
+                not issues, 'Canonical workflow resource links resolve',
+                'Missing workflow resources: ' + '; '.join(
+                    f'{item.source}->{item.target}' for item in issues[:10]
+                ),
+            )
         if is_native_checkout(root):
             try:
                 fail_if_symlinks(RepoLayout(root).content)
@@ -2742,9 +2844,9 @@ def validate_literature_first_contracts(
     stage_b = read_text(root, "qiongli-workflow/references/stage-B-literature.md", report)
     quality_contract = read_text(
         root,
-        "qiongli-workflow/references/literature-search-quality-contract.md",
+        "qiongli-workflow/references/methods/search-execution.md",
         report,
-    )
+    ).partition("## Screening readiness")[2].partition("\n## ")[0]
     diagnostics_template = read_text(root, "templates/search-diagnostics.md", report)
     project_validator = read_text(root, "scripts/validate_project_artifacts.py", report)
     materializer = read_text(root, "scripts/materialize_literature_search_bundle.py", report)
@@ -2758,23 +2860,18 @@ def validate_literature_first_contracts(
         (stage_b, "search_diagnostics.md", "Stage B reference documents search_diagnostics.md"),
         (
             stage_b,
-            "literature-search-quality-contract.md",
+            "`references/methods/search-execution.md`",
             "Stage B reference links the literature search quality contract",
         ),
         (
             quality_contract,
-            "scripts/audit_literature_search_quality.py",
-            "Literature search quality contract references the audit script",
+            "mode-aware gates",
+            "Literature search quality contract requires mode-aware gates",
         ),
         (
             quality_contract,
             "templates/search-diagnostics.md",
             "Literature search quality contract references the diagnostics template",
-        ),
-        (
-            quality_contract,
-            "tests/test_literature_search_quality_audit.py",
-            "Literature search quality contract references the regression tests",
         ),
         (
             project_validator,
@@ -2964,6 +3061,7 @@ def main() -> int:
     validate_portable_skill(root, report)
     validate_cross_file_consistency(root, report)
     validate_pipelines(root, report)
+    validate_shipped_actions(root, report)
     validate_mcp_connector(root, report)
     validate_claude_bridge(root, report)
     validate_base_bridge(root, report)

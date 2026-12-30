@@ -140,28 +140,7 @@ pub(super) fn project(
     // AGY discovers every wrapper as a public Skill. Keep the shared resource
     // library and the self-contained reply-only entry, with one research router.
     // Receipt readers still accept legacy wrappers for verified update/removal.
-    files.retain(|path, _| {
-        !path
-            .strip_prefix("skills/qiongli-")
-            .and_then(|path| path.strip_suffix("/SKILL.md"))
-            .is_some_and(workflow_slug_is_valid)
-    });
-    let skill = files
-        .get_mut(SKILL_MANIFEST_PATH)
-        .ok_or(CodexPluginBundleError::ProjectionInvalid)?;
-    let text =
-        std::str::from_utf8(&skill.bytes).map_err(|_| CodexPluginBundleError::ProjectionInvalid)?;
-    let guidance = CODEX_HOST_ADAPTER_GUIDANCE
-        .replace("Codex", "Antigravity")
-        .replace(
-            "one `codex` host descriptor",
-            "one `other-local` host descriptor",
-        )
-        .replace("`codex`", "`agy`");
-    skill.bytes = text
-        .replace(CODEX_HOST_ADAPTER_GUIDANCE, &guidance)
-        .into_bytes();
-    skill.bytes.extend_from_slice(ENTRY_GUIDANCE.as_bytes());
+    adapt_local_entry(&mut files, "Antigravity", "`agy`", ENTRY_GUIDANCE)?;
     let executable = executable
         .to_str()
         .filter(|s| !s.chars().any(char::is_control))

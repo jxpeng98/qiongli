@@ -1,16 +1,11 @@
-# Manuscript Skeleton Template
-
-<!--
-Usage: Start a full draft in Markdown. Replace bracketed placeholders.
-Save to: RESEARCH/[topic]/manuscript/manuscript.md
--->
+<!-- F3 · manuscript/manuscript.md · Reuse existing sections by ID and version. -->
 
 # [Title]
 
-**Keywords:** [k1; k2; k3; k4; k5]
+**Keywords** · [terms selected for the venue]
 
 ## Abstract
-[150–250 words. Include: problem → gap → method/setting → key results/findings → implication.]
+[Problem, gap, approach, supported findings and implication within the venue limit.]
 
 ## 1. Introduction
 [Draft...]
@@ -27,10 +22,10 @@ Save to: RESEARCH/[topic]/manuscript/manuscript.md
 ### 3.6 Reflexivity / Ethics (if applicable)
 
 ## 4. Results / Findings
-[Tables/figures referenced in-text. Align with `manuscript/results_interpretation.md`, `manuscript/effect_interpretation.md` when applicable, `manuscript/tables/`, and `manuscript/figures/`.]
+[Verified findings, uncertainty and links to the F5 exhibits.]
 
 ## 5. Discussion
-[Interpretation + literature dialogue + implications. Reuse the bounded interpretation notes rather than re-inferring from scratch. Distinguish evidence, interpretation, and implication.]
+[Interpret findings and supported magnitudes within evidence limits. Reuse any reviewed discussion.]
 
 ## 6. Limitations
 [Threats to validity / trustworthiness + scope conditions.]

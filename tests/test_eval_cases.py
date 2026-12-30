@@ -17,6 +17,9 @@ import yaml
 from qiongli.source_layout import RepoLayout
 
 
+from tests._isolation import isolate as setUpModule
+
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 LAYOUT = RepoLayout(REPO_ROOT)
 EVAL_CASES_DIR = REPO_ROOT / "evals" / "cases"
@@ -973,7 +976,7 @@ class EvalCaseCoverageTests(unittest.TestCase):
                 str(output_dir),
                 *arguments,
             ],
-            cwd=REPO_ROOT,
+            cwd=Path.home(),
             capture_output=True,
             text=True,
             check=False,

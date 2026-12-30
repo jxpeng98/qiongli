@@ -1,34 +1,14 @@
-# Cover Letter Template
+# H1 · Cover letter
 
-<!--
-Usage: Draft a venue-specific cover letter.
-Save to: RESEARCH/[topic]/submission/cover_letter.md
--->
+`submission/cover_letter.md`
 
-# Cover Letter
+Dear [editor or program chairs],
 
-Dear [Editor/Program Chairs],
+Please consider “[title]” for [article type and venue].
 
-Please consider our manuscript, **"[Title]"**, for publication in **[Venue]**.
+[Problem, approach and supported result.] [Distinct contribution and relevance
+to this venue's readers.] [Required and confirmed declarations.]
 
-## 1) What the paper does (1 paragraph)
-[Problem context + what you did]
+Sincerely,
 
-## 2) Why it matters (1 paragraph)
-[Contribution + significance]
-
-## 3) Fit with the venue (2–3 sentences)
-[Why this venue’s audience cares]
-
-## 4) Compliance statements (short)
-- Ethics approval / consent: [statement]
-- Conflicts of interest: [statement]
-- Data/code availability: [statement]
-
-Thank you for your time and consideration.
-
-Sincerely,  
-[Name]  
-[Affiliation]  
-[Email]
-
+[Corresponding author, affiliation and email]

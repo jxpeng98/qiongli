@@ -12,6 +12,8 @@ from bridges.providers.literature_artifacts import materialize_search_bundle
 from bridges.providers.literature_search import run_scholarly_search
 from bridges.providers.screening_tracker import run_screening_tracker
 
+from tests._isolation import isolate_provider as setUpModule
+
 
 class LiteraturePipelineIntegrationTests(unittest.TestCase):
     def setUp(self) -> None:

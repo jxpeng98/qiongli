@@ -4899,3 +4899,408 @@ program-roadmap tests, generated-index consistency and whitespace checks. It
 confirms that all 249 task states/dependencies and all 46 complete accepted
 records remain unchanged; only CLI-405/409 progress text and dates change.
 The original native checks are reused under their stated input identities.
+## December 29 — reduce automatic Skill selection
+
+The maintainer chose three automatic research entries with all shortcuts still
+available manually. Apply the [principles, goals and evidence approach](https://x.com/poteto/status/2137630422595231887)
+through the existing names. `qiongli` owns research principles and routing,
+`qiongli-paper` identifies project and milestone success criteria, and
+`qiongli-paper-read` checks claims against source observations. Keep the
+independent reply-only choice. Canonical content at `77027a25` reduces the root
+from 17,239 to 8,382 bytes and the paper workflow from 11,057 to 2,457 bytes.
+These are file sizes. No latency or research quality gain is inferred.
+
+The lookup still covers 76 tasks with 82 cards. Codex and DSH project the same
+selection from the content pack. The updated lock binds 453 resources. No
+manual edits to installed clients, model settings or private research data.
+
+- Codex CLI 0.180.0 in disposable homes on macOS ARM64 showed 21 research
+  entries before and three after in `debug prompt-input` with projected Skills.
+  A separate local installation of the 2.1.1 Marketplace projection showed the
+  same three and `no-qiongli`. App-server `skills/list` returned 22 enabled
+  entries, no errors and matching cached Skill bytes. The probe counted entry
+  lines only after its first pass also counted the directory alias.
+  The clean Codex registration, cache and MCP integration test passed.
+- Two isolated Chinese trials used supplied synthetic material. The planning
+  response separated attendance changes from attribution and identified what
+  to check before the next meeting. The reading response distinguished a 20%
+  relative difference from 12.5 percentage points, rejected causal and
+  population overreach and preserved the unknown reminder medium.
+- All 22 projected entries passed Skill Creator validation. The 82 focused
+  routing, guidance and evaluation tests, two native wrapper checks and seven
+  roadmap tests passed. CLI-405 progress alone changed in the ledger. All 249
+  task states and dependencies and 46 accepted rows remain unchanged.
+- `scripts/check_research_2x.py` passed with direct virtualenv, Rust and Node
+  paths after mise declined to trust configuration under the isolated home.
+  No trust settings changed. The gate included 6,547 strict checks, 12 quality
+  cases, capability validation, 93 MCP/orchestration tests, locked CLI build
+  and 204 content/distribution tests. The existing coverage audit reports
+  74/82 complete cards. Native Codex and Claude bundle tests passed (4 and 5),
+  including drift refusal and verified removal. The existing activation.rs
+  deprecation warning remains.
+
+DSH checks exercised the generated provider and npm fixture. No live DSH or
+Claude session, authenticated model selection, publication or program acceptance
+is claimed. The next roadmap increment remains reviewed retrieval history in
+`retrieval_manifest.csv` through existing preview, approval and revision checks.
+
+## December 30 — consolidate internal research cards
+
+Reviewed all 82 registered IDs against the 76 task mappings, typed artifacts,
+templates and consumers. Source `46952107` keeps 75 directly required cards and
+four on-demand cards with distinct decisions or outputs (measure selection,
+codebook, proposal and research boundaries). The three automatic research
+entries and all manual shortcuts stay unchanged.
+
+| Previous name | Active owner | Preserved decision |
+|---|---|---|
+| `data-management-plan` | `study-designer`, C4 | Consent, FAIR access, preservation and disposal. The dataset plan remains separate |
+| `prereg-writer` | `study-designer`, C5 | Prior inspection, amendments and verified registration status |
+| `credit-taxonomy-helper` | `submission-packager`, H1 | Contributor roles, separate authorship checks and pending confirmations |
+
+The registry, capability map and subject packs keep the old lookup paths.
+Only active owners appear in the selection index. The H1 contribution output
+uses the registered `CRediTStatement` type in place of the unregistered
+`AuthorContributionsCredit` label. All original output paths remain intact.
+Cards distinguish measurement from coding, data cleaning from joining,
+claim-strength review from rewriting and response drafting from verification.
+The academic rubric owns shared evidence, gap and citation checks. The upgrade
+tool skips aliases and leaves the 79 current cards unchanged.
+
+The 82 Markdown files including compatibility pointers fell from 661,107 to
+560,287 bytes (15.3%). This measures source size only. All task mappings and
+catalog output paths match the prior branch. Both indexes account for all IDs.
+The 79 active cards passed the section audit. Registry and route checks cover
+alias targets, output ownership and the absence of alias dependencies.
+
+Four read-only synthetic trials covered restricted recordings with unknown
+retention, prior inspection of class means, an uncredited analyst and repeated
+student records with 8% missing grades. Responses respected consent, separated
+draft from registration, surfaced pending authorship and checked composite keys
+without choosing deletion from the missing percentage alone.
+
+Focused checks passed across audit, upgrade, documentation, route, resource,
+design, evidence and compatibility suites. The legacy packaging test passed
+after Cargo fetched locked dependencies. The temporary-path test now compares
+resolved paths on macOS. The native content suite passed 48 tests and the
+regenerated lock binds 453 entries to the content commit. The full
+`scripts/check_research_2x.py` gate passed 6,541 strict checks, six route tests,
+12 quality cases, capability checks, 93 MCP/orchestration tests, the locked CLI
+build and 204 content/distribution tests. The existing `activation.rs` deprecation
+warning remains. Seven roadmap tests passed. Only CLI-405 progress changed,
+preserving all 249 task states and dependencies and 46 accepted records.
+
+No live Host selection-rate or token savings measurement, installed configuration
+change, publication or new acceptance is claimed. The next program increment
+remains reviewed retrieval history in `retrieval_manifest.csv`.
+
+## December 30 — route research by outcome
+
+Source `e8d027d4` groups the 79 previously active cards into 20 scenarios.
+The three automatic research entries and manual shortcuts are unchanged.
+Full packages retain the same 82 paths and default outputs, with 62 compatibility
+names. All 76 task rows preserve their previous owner order after mapping and
+deduplication (207 required-skill entries became 162). Only the owner changed in
+49 steps across six pipelines. The 41 new method pages are individually reachable
+from the active cards. Existing stage guidance covers shared decisions.
+
+The selection index fell from 8,176 to 2,991 bytes. The 82 card files plus the
+new methods total 284,734 bytes against 560,287 for the previous cards. The
+whole tracked `content/` tree fell from 1,920,395 to 1,602,820 bytes. These are
+source measurements. Live selection rates and token consumption remain untested.
+
+Three read-only trials exercised variable coding, replying to a reviewer and
+bibliographic identity. The initial coding trial conflated missing values with
+exclusion. After clarifying the guide, a new ratio example kept zero, undefined
+and missing inputs separate and left selection and imputation open. The reviewer
+reply did not report an unrun sensitivity check. The bibliography trial preserved
+the preprint and journal keys pending version verification without a library write.
+
+The 176 focused tests and 48 native content tests passed. The 494-entry lock
+binds the packaged content to the source commit. The 2.x gate passed 6,474
+strict checks, seven route tests, 12 quality cases, capability validation, 93
+MCP/orchestration tests, the locked CLI build and 204 content/distribution
+tests. The projection check compares the indexes, registry, cards and methods
+byte for byte across the native exports, Marketplace and DSH npm. The existing
+`activation.rs` deprecation warning remains.
+
+Separately, 25 of 27 legacy subject materialization tests passed. All seven
+focused Desktop packages now contain 174–180 files. They retain old cards only
+for installed subject checks. Two core Desktop assertions still exceed the
+180-file upload budget. The frozen 1.x composer copied 199 files at `835053b9`
+and now copies 240 including the 41 new guides. That composer is outside the
+2.x change boundary. This is not a Desktop readiness claim.
+
+Only CLI-405 local progress changes. All 249 states and dependencies and 46
+accepted records remain unchanged. No installation, remote publication or new
+acceptance. The next program increment remains reviewed retrieval history in
+`retrieval_manifest.csv`.
+
+## December 30 — consolidate research references and fit Desktop core
+
+CLI-405 local work at `75d22915` and `6267faca` groups 41 method pages into
+22. C1 and C3 share one guide with separate sections. C5 registration, G2
+reporting and other stage decisions live with their existing requirements.
+All 76 task contracts, card metadata and five embedded code templates are
+unchanged. Method text fell from 199,435 to 109,615 bytes. All references
+together fell from 447,021 to 362,562 bytes, including the stage additions.
+
+The 2.x distribution scripts now compact the frozen assembler's intermediate
+Desktop core. The directory fell from 240 to 173 files. The ZIP path excludes
+`CLAUDE.project.md` as before and fell from 239 staged files to 172 in the
+verified archive. The 64 grouped templates in 16 books and 23 standalone
+templates match the ZIP input byte for byte. All 20 routes and 22 methods are
+reachable. Seven focused subject directories have 155–161 files. Standalone
+archive checks cover the core, its compatibility copy and all six packaged
+subjects. No release-line gate changed.
+
+Two local read-only trials found the registration template after prior data
+inspection and distinguished a zero denominator from missing data and an
+observed zero. All 227 focused tests and 48 native content tests passed.
+The 475-entry content lock pins `6267faca`. The 2.x gate passed 6,455 strict
+checks, seven route tests, 12 quality cases, capability validation, 93 MCP and
+orchestration tests, the locked CLI build and 205 content and distribution
+tests. The existing `activation.rs` deprecation warning remains.
+
+No live Desktop upload, installation, publication or new acceptance. The raw
+1.x assembler alone still produces intermediate files. The next program
+increment remains reviewed retrieval history in `retrieval_manifest.csv`.
+
+## December 30 — streamline shared references across research scenarios
+
+CLI-405 local source `a5b0e72c` reduces non-method resources from 40 to
+27 (252,947 to 174,062 bytes). Seven field sections retain the 13 distinct
+source URLs. Claim verification, ledger rows and citation risks share one
+guide. B1 screening gates live with search execution, C owns diagnostics,
+J2 owns language edits and the lifecycle guide owns paper coverage.
+All 13 stages, 22 methods, 20 scenarios and 82 card metadata records remain.
+The two task tables and Host discovery inputs have identical bytes. Total
+references fell from 362,562 to 276,593 bytes. These are source sizes, not a
+measurement of live Host token use.
+
+Two isolated reads of the unpacked Desktop skill distinguished school from
+student randomization units and an eight-point group difference from a causal
+eight-percent gain. Core ZIP checks found 159 files, all 87 template bodies
+and no unresolved literal resource links. Six focused ZIPs have 143–148 files.
+The previous local ZIP remains separate.
+
+Passed 256 focused tests, nine additional coursework/dissertation checks and
+48 native content tests. The 462-entry lock pins the updated sources.
+The 2.x gate passed 6,443 strict checks, 9 route tests, 12 quality
+cases, capability validation, 93 MCP and orchestration tests, the locked CLI
+build and 206 content and distribution tests. Byte comparisons now cover all
+references across native exports, Marketplace and DSH npm. The existing
+`activation.rs` deprecation warning remains.
+
+No installation, upload, publication or change to acceptance. The next
+program increment remains reviewed retrieval history in `retrieval_manifest.csv`.
+
+## December 30 — consolidate templates by research deliverable
+
+CLI-405 local content `ba760ea4` reduces the 87 top-level deliverable forms
+to 57 (145,538 to 67,329 bytes, excluding the project setup file and code
+directory). Shared forms keep separate output paths. C2, D1/D2, E1–E5,
+G1/G2, H1/H2, L and M use the relevant section only. Study appraisal, result
+bias and outcome certainty remain distinct. A project A–E rubric is optional.
+The forms retain 42 PRISMA rows, 22 RoB 2 prompts and 14 CRediT roles.
+All six CSV/JSON files, the query-plan YAML, task tables and discovery
+contracts are unchanged. The 432-entry native lock pins this source.
+
+The Desktop core archive has 158 files, 31 standalone templates and 26
+verbatim forms in seven books. All template and guide links resolve in core.
+The seven focused subject directories now include 26 previously omitted
+linked forms each (168–174 files). Outside templates, the existing focused
+selection still omits some cards and neighboring profiles named by shared
+guidance. The six focused ZIPs, core and compatibility copy pass local
+archive validation. `ebe1fd20` enables fallback imports without PyYAML.
+All five supported fallback subjects match the normal cards and templates
+byte for byte. A fresh core build matched all 158 saved ZIP entries.
+
+The two isolated reads used only the relevant form sections. The H2 letter
+kept a proposed analysis separate from a completed change. E2 recovered a
+standard error from a compatible interval while keeping the threshold-only
+case unresolved. Passed 321 focused checks, 48 native content tests and nine
+targeted packaging checks after the import fix. The 2.x gate passed
+6,413 strict checks, 11 route tests, 12 academic cases, capability validation,
+93 MCP and orchestration tests, the locked CLI build and 206 content and
+distribution tests with template comparisons across native, Marketplace
+and DSH npm exports. The existing `activation.rs` deprecation warning remains.
+
+No live installation, upload, publication or change to acceptance. The next
+program increment remains reviewed retrieval history in `retrieval_manifest.csv`.
+
+## December 30 — share core decisions across seven focused subjects
+
+CLI-405 local source `bdfc6b8f` reduces 24 field overlays from 57,022 to
+17,785 bytes. They retain field decisions, evidence requirements and reasons
+to narrow claims. The seven Desktop entries reuse the core reply-only,
+research and write rules and shrink from 58,479 to 37,059 bytes combined.
+All 20 main cards and 76 task mappings work with the installed subject
+checks. The economics-accounting registry connects the joint review to
+both component audits and profiles. Absent neighboring profiles require
+disclosure and field guidance without changing a locked subject.
+
+The seven independent Desktop packages now contain 163–169 files each
+(1,194 to 1,160 total). The combined uncompressed size decreased from
+4,615,455 to 4,583,169 bytes. Restoring the joint review added a net 2,985
+bytes to the composite. Each subject groups 20 prose forms in six books,
+verified byte for byte against full output. All 160 previously unresolved
+Markdown links are closed in each flavor across the seven packages. Local
+archive checks passed for core (158 files), its identical compatibility copy,
+the six standard focused ZIPs and a separate accounting build. In an isolated
+Python without site packages all seven focused file sets matched. Only the
+entry text and registry metadata differed. The native lock pins 433 entries.
+
+Independent read-only trials kept a management project fixed when borrowing
+a finance event study and distinguished announcement returns from long-run
+performance. The composite reviewer separated policy identification from
+disclosure measurement and narrowed a quality claim to the observed word count.
+
+Passed 159 targeted tests, 23 distribution payload tests and 48 native
+content tests. The 2.x gate passed 6,414 strict checks, 11 route tests,
+12 academic cases, capability checks, 93 MCP and orchestration tests,
+the locked CLI build and 206 content and distribution tests. The existing
+Rust deprecation warning in `activation.rs` remains.
+
+Local checks only. No live installation, upload, publication or change to
+acceptance. The next program increment remains reviewed retrieval history
+in `retrieval_manifest.csv`.
+
+## December 30 — consolidate workflows by research decision
+
+CLI-405 local source `3c2c9f12` groups 20 shortcuts under eight research
+decisions in the full, core and focused entries. Codex and DSH keep three
+automatic research entries, 18 manual shortcuts and separate reply-only
+handling. All 76 formal task mappings remain unchanged.
+
+The 20 workflow files shrink from 77,392 to 18,879 bytes. The content tree
+saves 55,731 bytes after moving detail into shared guidance. Stage and method
+guides own procedures, including B2 source and note saves. The task table
+owns required output paths and templates supply the forms. Shortcuts retain
+scope decisions and evidence or approval gates.
+
+Core has 158 files and 720,563 uncompressed bytes, down 57,445 bytes. Its
+compatibility copy is identical. Seven independent focused ZIPs retain
+163–169 files each and shrink from 4,583,169 to 4,213,884 bytes combined.
+Local archive, link and isolated fallback checks passed. The native lock
+pins 433 entries. An expanded export test compares workflow files byte for
+byte across CLI exports, marketplace packages and the DSH npm projection.
+
+Independent read-only trials limited a tutoring abstract to an observed
+six percentage point difference and withheld causal attribution. A second
+database timeout kept a review incomplete. The reviewer retained the agreed
+dates and required approval and a dated amendment before expanding scope.
+
+Passed 148 targeted tests and 48 native content tests. The 2.x gate passed
+6,414 strict checks, 13 route tests, 12 academic cases, capability checks,
+93 MCP and orchestration tests, the locked CLI build and 206 content and
+distribution tests. The expanded export test passed separately. The existing
+Rust deprecation warning in `activation.rs` remains.
+
+Local checks only. No live installation, upload, publication or change to
+acceptance. The next program increment remains reviewed retrieval history
+in `retrieval_manifest.csv`.
+
+## December 30 — group formal tasks by deliverable
+
+CLI-405 local content `edeb9bc4` groups 74 IDs into 28 shared decisions.
+Systematic review and submission packaging remain separate, giving 30 choices
+in the formal lookup. The 76 ID-to-workflow mappings, required skills, gates,
+dependencies and all 136 output entries remain intact. Thirteen paths are
+shared across IDs. Reuse verified work while checking each ID independently.
+
+The lookup shrinks from 8,904 to 3,846 bytes. It delegates paths to the
+generated contract and uses the selected ID for requirements in the shipped
+standards. Removing boilerplate from 20 cards and consolidating instructions
+across nine stage guides and four workflows brings net savings to 8,804 bytes.
+The native lock pins 433 entries. Core has 158 files and 713,324 uncompressed
+bytes. The seven subject ZIPs retain 163–169 files each and shrink from
+4,213,884 to 4,152,711 bytes combined. All nine archives passed validation,
+link and mapping checks, including the identical compatibility copy.
+Without PyYAML the task tables and contracts match. The fallback core has
+157 files because it omits the optional adaptive subject index. The normal
+core includes it.
+
+Local validator fix `1ad7db4c` resolves exact IDs from the contract. The old
+A–K filter rejected 14 L/M tasks and discarded their dependencies. Temporary
+projects confirmed the L5 alternatives and M7 readiness chain. Unknown IDs,
+unknown prerequisites and cycles fail. Independent read-only trials kept a
+G3 audit open pending F4 and preserved earlier attrition concerns in C3_5
+without claiming a proposed sensitivity check had run.
+
+Passed 132 targeted tests, 37 Desktop and subject tests and 48 native content
+tests. The 2.x gate passed 6,414 strict checks, 16 route tests, 12 academic
+cases, capability checks, 93 MCP and orchestration tests, the locked CLI
+build and 206 content and distribution tests. After the validator fix,
+the strict checks, skill audit and expanded 35-test task group passed.
+The existing Rust deprecation warning in `activation.rs` remains.
+
+Local checks only. No live installation, upload, publication or change to
+acceptance. The next program increment remains reviewed retrieval history
+in `retrieval_manifest.csv`.
+
+## December 30 — consolidate formal research outputs and restore the fallback index
+
+CLI-405 local content `1e1afb56` retains 136 output requirements for 76 IDs
+at 118 distinct paths (105 files and 13 directories). The bilingual guides
+identify all 13 shared paths. Submission declarations share the checklist
+form. Diagnostics, threats and planned checks use one form with separate
+deliverables. CSV forms own deduplication and retrieval headers. The top-level
+forms fall from 57 to 55, excluding project setup and code. Source content
+shrinks by 5,362 bytes. The native lock pins 431 entries.
+
+Repository validator `36bff291` accepts repeated `--task-id`. A temporary
+project with all IDs in reverse order checked each path once, retaining
+each owner and removing 18 repeated path checks. Missing files and dummy
+literature evidence blocked. The populated fixture passed. An empty manuscript
+produced one strict warning naming all four owners. Read-only trials used
+the requested H1 statements and kept both C4 records linked by source ID.
+
+Fallback fix `ed5eab7e` projects the adaptive index from the subject catalog.
+With site packages disabled, all eight distinct builds matched regular file
+lists and manifests. Core matched the parsed eight-entry index. Fallback
+entry text and focused registry detail still differ. Nine regular ZIPs passed
+integrity, mapping, resource and file-budget checks, including the identical
+compatibility copy. Core has 158 files and 707,954 uncompressed bytes.
+The seven focused packages have 163–169 files and 4,115,121 bytes combined.
+
+Passed 144 targeted tests, 54 Desktop and routing tests and 48 native content
+tests. The 2.x gate passed 6,412 strict checks, 39 task tests, 12 academic
+cases, capability validation, 93 MCP and orchestration tests, the locked
+CLI build and 206 content and distribution tests. The existing Rust
+deprecation warning in `activation.rs` remains.
+
+Local checks only. No live installation, upload, publication or change to
+acceptance. The next program increment remains reviewed retrieval history
+in `retrieval_manifest.csv`.
+
+## December 30 — choose draft outputs by research scenario
+
+CLI-405 local content `1d1c3ca8` shares the **Choose saved outputs** table
+between plugin guidance and repository validator `--plan`. Across all 76 IDs,
+81 paths stay separate, 12 become sections and 25 depend on the work. A
+consumer needing a separate record takes precedence. Single-task plans can
+differ. Existing records, explicit requests and binding requirements prevail.
+The preview reads no project and cannot authorize a write or return a verdict.
+The formal contract retains 136 bindings at 118 paths. A synthetic project
+passed formal validation with populated fixtures. Missing records, placeholder
+evidence and an empty shared manuscript blocked. The local Chinese CSV
+cross-checks all task bindings outside the distributed packages.
+
+Fallback fix `530d219c` reads subject headings, goals, groups and ordered skill
+references from the catalog and copies full registry records. With site
+packages disabled all eight entries matched regular builds byte for byte.
+Registry order, fields and the core refinement index matched after YAML
+parsing. Only YAML representation differed. Also checked prerelease entry
+names for core and economics-accounting. Nine ZIPs passed budget, link,
+integrity and task checks and reproduced the same draft plan. The 158-file
+core shrank to 705,627 uncompressed bytes. The seven focused packages total
+4,098,748 bytes at 163–169 files each. The native lock pins 431 entries.
+
+Passed 147 targeted tests, 55 Desktop and routing tests, 48 native content
+tests and the bilingual documentation build. The 2.x gate passed 6,412 strict
+checks, 42 task tests, 12 academic cases, capability validation, 93 MCP and
+orchestration tests, the locked CLI build and 206 distribution and content
+tests. Existing Rust deprecation and documentation highlighting and bundle
+size warnings remain. No live installation, publication or acceptance change.
+The next increment remains reviewed retrieval history in `retrieval_manifest.csv`.

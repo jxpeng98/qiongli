@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -17,6 +18,8 @@ from bridges.orchestrator import (
     RUNTIME_AGENT_CHOICES,
     _add_controller_agnostic_task_run_args,
 )
+
+from tests._isolation import isolate as setUpModule
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -73,6 +76,9 @@ class MetadataCaptureOrchestrator(ModelOrchestrator):
 
 
 class ControllerAgnosticOrchestrationTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.project = Path(self.enterContext(tempfile.TemporaryDirectory()))
+
     def test_runtime_agent_choices_replace_gemini_with_antigravity(self) -> None:
         self.assertEqual(("codex", "claude", "antigravity"), RUNTIME_AGENT_CHOICES)
 
@@ -114,7 +120,7 @@ class ControllerAgnosticOrchestrationTests(unittest.TestCase):
             task_id="F3",
             paper_type="empirical",
             topic="controller-triad",
-            cwd=REPO_ROOT,
+            cwd=self.project,
             execution_mode="triad",
             controller="codex",
             primary_agent="codex",
@@ -142,6 +148,7 @@ class ControllerAgnosticOrchestrationTests(unittest.TestCase):
                 "role",
                 "--help",
             ],
+            cwd=self.project,
             capture_output=True,
             text=True,
             check=False,
@@ -155,7 +162,7 @@ class ControllerAgnosticOrchestrationTests(unittest.TestCase):
 
         result = orchestrator.execute(
             mode=CollaborationMode.ROLE_BASED,
-            cwd=REPO_ROOT,
+            cwd=self.project,
             codex_task="Check code.",
             claude_task="Check prose.",
             antigravity_task="Run independent audit.",
@@ -175,7 +182,7 @@ class ControllerAgnosticOrchestrationTests(unittest.TestCase):
             task_id="F3",
             paper_type="empirical",
             topic="controller-metadata",
-            cwd=REPO_ROOT,
+            cwd=self.project,
             execution_mode="duo",
             controller="codex",
             primary_agent="codex",
@@ -248,7 +255,7 @@ class ControllerAgnosticOrchestrationTests(unittest.TestCase):
             task_id="F3",
             paper_type="empirical",
             topic="controller-fallback",
-            cwd=REPO_ROOT,
+            cwd=self.project,
             execution_mode="duo",
             controller="codex",
             primary_agent="codex",

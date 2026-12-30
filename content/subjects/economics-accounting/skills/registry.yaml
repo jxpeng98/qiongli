@@ -1,0 +1,19 @@
+skills:
+  - id: economics-accounting-bridge-auditor
+    stage: H_submission
+    version: "2.1.1"
+    file: skills/H_submission/economics-accounting-bridge-auditor.md
+    canonical: true
+    summary: "Check whether identification and measurement support the same disclosure claim and time window."
+    display_name: "Economics and Accounting Bridge Auditor"
+    when_to_use: "Reconcile identification, proxy validity and fiscal timing before a joint claim or submission."
+    summary_zh: "核对因果识别与会计测量能否支持同一披露主张及时间窗口。"
+    display_name_zh: "经济学与会计学联合审查"
+    when_to_use_zh: "在提出跨学科结论或投稿前，核对识别、代理变量效度和会计期间。"
+    inputs: [DesignSpec, LiteratureMap, Manuscript]
+    outputs: [EconomicsAccountingBridgeAudit]
+    tags: [economics-accounting, identification, measurement, disclosure, fiscal-window, reviewer-risk]
+    depends_on: [econ-identification-auditor, accounting-measurement-auditor]
+    compatible_models: [codex, claude, gpt]
+    tooling_requirements: [filesystem]
+    domain_aware: true

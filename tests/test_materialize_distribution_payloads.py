@@ -11,6 +11,8 @@ from pathlib import Path
 
 from qiongli.source_layout import RepoLayout
 
+from tests._isolation import isolate_legacy_build as setUpModule, materialize
+
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 LAYOUT = RepoLayout(REPO_ROOT)
@@ -37,7 +39,7 @@ class DistributionMaterializerTests(unittest.TestCase):
     def test_rejects_default_in_place_materialization(self) -> None:
         result = subprocess.run(
             [sys.executable, str(MATERIALIZER_PATH), "--target", "plugin"],
-            cwd=REPO_ROOT,
+            cwd=Path.home(),
             text=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -55,7 +57,7 @@ class DistributionMaterializerTests(unittest.TestCase):
 
             result = subprocess.run(
                 [sys.executable, str(MATERIALIZER_PATH), "--target", "plugin", "--out", str(out)],
-                cwd=REPO_ROOT,
+                cwd=Path.home(),
                 text=True,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
@@ -140,51 +142,33 @@ class DistributionMaterializerTests(unittest.TestCase):
             self.assertFalse((dest / ".env").exists())
 
     def test_plugin_target_materializes_to_staging_without_touching_source(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp) / "staging"
+        out, result = materialize("plugin")
 
-            result = subprocess.run(
-                [
-                    sys.executable,
-                    str(MATERIALIZER_PATH),
-                    "--target",
-                    "plugin",
-                    "--out",
-                    str(out),
-                    "--force",
-                ],
-                cwd=REPO_ROOT,
-                text=True,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                check=False,
-            )
-
-            self.assertEqual(0, result.returncode, result.stderr)
-            self.assertTrue((out / "plugins/qiongli/.codex-plugin/plugin.json").is_file())
-            self.assertTrue((out / "plugins/qiongli/commands/paper.md").is_file())
-            self.assertTrue((out / "plugins/qiongli/skills/qiongli-workflow/SKILL.md").is_file())
-            self.assertTrue((out / "plugins/qiongli/skills/qiongli-workflow/skills/registry.yaml").is_file())
-            self.assertTrue((out / "plugins/qiongli-next/.codex-plugin/plugin.json").is_file())
-            self.assertTrue((out / "plugins/qiongli-next/.claude-plugin/plugin.json").is_file())
-            self.assertTrue((out / "plugins/qiongli-next/.mcp.json").is_file())
-            self.assertTrue((out / "plugins/qiongli-next/skills/qiongli-workflow/SKILL.md").is_file())
-            self.assertTrue((out / "qiongli-workflow/skills/registry.yaml").is_file())
-            self.assertTrue((out / ".agent/workflows/paper.md").is_file())
-            self.assertFalse((out / ".gemini/qiongli.md").exists())
-            # This remains the full binary integration lane. The faster routing
-            # suite checks the portable source projection without invoking Cargo.
-            for channel in ("qiongli", "qiongli-next"):
-                plugin = out / "plugins" / channel
-                binary = plugin / "bin" / "qiongli-literature-provider"
-                identity = json.loads((binary.parent / "qiongli-literature-provider.target.json").read_text())
-                self.assertEqual(identity["sha256"], hashlib.sha256(binary.read_bytes()).hexdigest())
-                self.assertEqual(identity["size_bytes"], binary.stat().st_size)
-                skill = plugin / "skills/qiongli-workflow"
-                for relative in ("references/scholarly-voice.md", "references/stage-F-writing.md",
-                                 "skills/G_compliance/tone-normalizer.md", "skills/J_proofread/human-voice-rewriter.md"):
-                    canonical = (LAYOUT.workflow if relative.startswith("references/") else REPO_ROOT / "content") / relative
-                    self.assertEqual((skill / relative).read_bytes(), canonical.read_bytes())
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertTrue((out / "plugins/qiongli/.codex-plugin/plugin.json").is_file())
+        self.assertTrue((out / "plugins/qiongli/commands/paper.md").is_file())
+        self.assertTrue((out / "plugins/qiongli/skills/qiongli-workflow/SKILL.md").is_file())
+        self.assertTrue((out / "plugins/qiongli/skills/qiongli-workflow/skills/registry.yaml").is_file())
+        self.assertTrue((out / "plugins/qiongli-next/.codex-plugin/plugin.json").is_file())
+        self.assertTrue((out / "plugins/qiongli-next/.claude-plugin/plugin.json").is_file())
+        self.assertTrue((out / "plugins/qiongli-next/.mcp.json").is_file())
+        self.assertTrue((out / "plugins/qiongli-next/skills/qiongli-workflow/SKILL.md").is_file())
+        self.assertTrue((out / "qiongli-workflow/skills/registry.yaml").is_file())
+        self.assertTrue((out / ".agent/workflows/paper.md").is_file())
+        self.assertFalse((out / ".gemini/qiongli.md").exists())
+        # This remains the full binary integration lane. The faster routing
+        # suite checks the portable source projection without invoking Cargo.
+        for channel in ("qiongli", "qiongli-next"):
+            plugin = out / "plugins" / channel
+            binary = plugin / "bin" / "qiongli-literature-provider"
+            identity = json.loads((binary.parent / "qiongli-literature-provider.target.json").read_text())
+            self.assertEqual(identity["sha256"], hashlib.sha256(binary.read_bytes()).hexdigest())
+            self.assertEqual(identity["size_bytes"], binary.stat().st_size)
+            skill = plugin / "skills/qiongli-workflow"
+            for relative in ("references/scholarly-voice.md", "references/stage-F-writing.md",
+                             "skills/G_compliance/tone-normalizer.md", "skills/J_proofread/human-voice-rewriter.md"):
+                canonical = (LAYOUT.workflow if relative.startswith("references/") else REPO_ROOT / "content") / relative
+                self.assertEqual((skill / relative).read_bytes(), canonical.read_bytes())
 
     def test_plugin_materializer_does_not_depend_on_bash(self) -> None:
         source = MATERIALIZER_PATH.read_text(encoding="utf-8")
@@ -194,88 +178,34 @@ class DistributionMaterializerTests(unittest.TestCase):
         self.assertIn("def materialize_plugin_payload", source)
 
     def test_python_payload_contains_plugin_distribution_metadata(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp) / "staging"
+        out, result = materialize("python")
 
-            result = subprocess.run(
-                [
-                    sys.executable,
-                    str(MATERIALIZER_PATH),
-                    "--target",
-                    "python",
-                    "--out",
-                    str(out),
-                    "--force",
-                ],
-                cwd=REPO_ROOT,
-                text=True,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                check=False,
-            )
-
-            self.assertEqual(0, result.returncode, result.stderr)
-            source_metadata = out / "content" / "distribution" / "plugins.yaml"
-            payload_metadata = out / "packages" / "python-qiongli" / "src" / "qiongli" / "payload" / "content" / "distribution" / "plugins.yaml"
-            self.assertTrue(payload_metadata.is_file())
-            self.assertEqual(source_metadata.read_text(encoding="utf-8"), payload_metadata.read_text(encoding="utf-8"))
+        self.assertEqual(0, result.returncode, result.stderr)
+        source_metadata = out / "content" / "distribution" / "plugins.yaml"
+        payload_metadata = out / "packages" / "python-qiongli" / "src" / "qiongli" / "payload" / "content" / "distribution" / "plugins.yaml"
+        self.assertTrue(payload_metadata.is_file())
+        self.assertEqual(source_metadata.read_text(encoding="utf-8"), payload_metadata.read_text(encoding="utf-8"))
 
     def test_python_payload_contains_subject_catalog_metadata(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp) / "staging"
+        out, result = materialize("python")
 
-            result = subprocess.run(
-                [
-                    sys.executable,
-                    str(MATERIALIZER_PATH),
-                    "--target",
-                    "python",
-                    "--out",
-                    str(out),
-                    "--force",
-                ],
-                cwd=REPO_ROOT,
-                text=True,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                check=False,
-            )
-
-            self.assertEqual(0, result.returncode, result.stderr)
-            source_catalog = out / "content" / "subjects" / "catalog.yaml"
-            payload_catalog = out / "packages" / "python-qiongli" / "src" / "qiongli" / "payload" / "content" / "subjects" / "catalog.yaml"
-            self.assertTrue(payload_catalog.is_file())
-            self.assertEqual(source_catalog.read_text(encoding="utf-8"), payload_catalog.read_text(encoding="utf-8"))
+        self.assertEqual(0, result.returncode, result.stderr)
+        source_catalog = out / "content" / "subjects" / "catalog.yaml"
+        payload_catalog = out / "packages" / "python-qiongli" / "src" / "qiongli" / "payload" / "content" / "subjects" / "catalog.yaml"
+        self.assertTrue(payload_catalog.is_file())
+        self.assertEqual(source_catalog.read_text(encoding="utf-8"), payload_catalog.read_text(encoding="utf-8"))
 
     def test_python_payload_contains_shell_cli_sources(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp) / "staging"
+        out, result = materialize("python")
 
-            result = subprocess.run(
-                [
-                    sys.executable,
-                    str(MATERIALIZER_PATH),
-                    "--target",
-                    "python",
-                    "--out",
-                    str(out),
-                    "--force",
-                ],
-                cwd=REPO_ROOT,
-                text=True,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                check=False,
-            )
-
-            self.assertEqual(0, result.returncode, result.stderr)
-            payload_scripts = out / "packages" / "python-qiongli" / "src" / "qiongli" / "payload" / "scripts"
-            cli_source = (payload_scripts / "qiongli_cli.sh").read_text(encoding="utf-8")
-            bootstrap_source = (payload_scripts / "bootstrap_qiongli.sh").read_text(encoding="utf-8")
-            self.assertIn('CLI_FLAVOR="shell-bootstrap"', cli_source)
-            self.assertIn("qiongli <command>", cli_source)
-            self.assertIn('DEFAULT_REPO="jxpeng98/qiongli"', bootstrap_source)
-            self.assertIn("--profile <partial|full>", bootstrap_source)
+        self.assertEqual(0, result.returncode, result.stderr)
+        payload_scripts = out / "packages" / "python-qiongli" / "src" / "qiongli" / "payload" / "scripts"
+        cli_source = (payload_scripts / "qiongli_cli.sh").read_text(encoding="utf-8")
+        bootstrap_source = (payload_scripts / "bootstrap_qiongli.sh").read_text(encoding="utf-8")
+        self.assertIn('CLI_FLAVOR="shell-bootstrap"', cli_source)
+        self.assertIn("qiongli <command>", cli_source)
+        self.assertIn('DEFAULT_REPO="jxpeng98/qiongli"', bootstrap_source)
+        self.assertIn("--profile <partial|full>", bootstrap_source)
 
     def test_legacy_sync_helpers_are_marked_internal(self) -> None:
         sync_skill = SYNC_SKILL_PACKAGE.read_text(encoding="utf-8")

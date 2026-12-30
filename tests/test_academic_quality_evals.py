@@ -15,6 +15,9 @@ import yaml
 from scripts.run_academic_quality_evals import main, run_evals
 
 
+from tests._isolation import isolate as setUpModule
+
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 CASE_DIR = REPO_ROOT / "evals" / "academic_quality" / "cases"
 FIXTURE_ROOT = REPO_ROOT / "evals" / "academic_quality" / "fixtures"
@@ -300,7 +303,7 @@ class AcademicQualityEvalTests(unittest.TestCase):
                 "--fixture-root",
                 str(fixture_root),
             ],
-            cwd=REPO_ROOT,
+            cwd=Path.home(),
             capture_output=True,
             text=True,
             check=False,

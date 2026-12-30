@@ -9,6 +9,8 @@ from unittest import mock
 
 from bridges.mcp_client_config import install_mcp_config, remove_mcp_config
 
+from tests._isolation import isolate as setUpModule
+
 
 class MCPClientConfigTests(unittest.TestCase):
     def test_install_codex_mcp_config_dry_run_does_not_write(self) -> None:

@@ -15,7 +15,7 @@ steps:
     outputs: [RQSet]
 
   - id: hypothesize
-    skill: hypothesis-generator
+    skill: question-refiner
     task_id: A1_5
     owner_functional_agent: theory-agent
     depends_on: [frame]
@@ -36,7 +36,7 @@ steps:
     outputs: [Preregistration]
 
   - id: robustness
-    skill: robustness-planner
+    skill: study-designer
     task_id: C3_5
     owner_functional_agent: methodology-agent
     depends_on: [design]
@@ -57,7 +57,7 @@ steps:
     outputs: [AnalysisCode]
 
   - id: stats
-    skill: stats-engine
+    skill: code-builder
     task_id: I2
     owner_functional_agent: analysis-agent
     depends_on: [code]
