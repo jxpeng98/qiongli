@@ -1,6 +1,6 @@
 # Qiongli 2.4.0 — traceable research, substantive writing and Plugin reliability
 
-Current work continues in [the November 13 long-material observation](#november-13--long-material-delivery-and-fresh-session-recovery). Earlier sections retain their historical candidate identities and decisions.
+Current work continues in [the December 30 local integration](#v270-local-integration). Earlier sections retain their historical candidate identities and decisions.
 
 - Status: the maintainer authorizes continued development through release
   readiness on October 5, then confirms isolated AGY login and remote source
@@ -5601,3 +5601,57 @@ documentation site built.
 The [Cargo publisher](https://github.com/jxpeng98/qiongli/actions/runs/47137575534)
 published 2.6.5. All four target jobs installed it from crates.io and
 verified the CLI and MCP. The public registry marked the version available.
+
+## December 30 — v2.7.0 local integration {#v270-local-integration}
+
+The release branch starts at `6547e6da`, which adds the public installation and
+release records to v2.6.5 (`2702a893`). Merge `5298693c` keeps both that lineage
+and `85f54e60`. All 87 conflicted paths were reconciled. The scoped integration
+retains the native per-Host installers, Codex installation inventory handling,
+script-free npm installation, provider setup page, saved-document readers,
+writing-style options and the explicit one-reply scope of `no-qiongli`.
+
+### Research and packaging
+
+- Codex and DeepSeek Harness use three automatic research entries. Users can
+  still call all 20 workflow shortcuts. Twenty scenario cards own 62 previous
+  names, and the 22 method guides load on demand. The 76 formal IDs and 136
+  output bindings are unchanged. The 118 distinct draft destinations comprise
+  81 standalone paths, 12 sections and 25 conditional outputs.
+- The canonical `content/` tree went from 448 files (2,089,463 bytes) to 436
+  (1,354,001 bytes). The latter is the source size, not a token measurement.
+  `cc82a06b` pins content from `6c92cf03`. Pack SHA-256
+  `e6ca9b553d6a5a9cceca8a3fb9633e81da112648ade9e433203e3948a77c2250`.
+- Desktop core contains 162 files. The seven focused builds have 167–173
+  files, including the accounting compatibility build. Every unique archive
+  passed link and route checks. Python without site packages produced the
+  same file sets, byte-identical entries and equivalent parsed registry and
+  refinement-index records. The two YAML serializations can differ.
+- An isolated build from v2.6.5 and the candidate returned the same ordered
+  Lite (15) and Full (35) tool names. Compact JSON tool lists decreased from
+  14,095 to 11,206 and 46,542 to 36,006 UTF-8 bytes respectively. All six
+  empty-home comparisons agreed (configuration, literature, routing, project
+  listing, B1 planning and Zotero status). This measures discovery and the
+  selected calls only.
+
+### Local evidence and remaining checks
+
+- The research gate against `6547e6da` passed 6,438 strict checks, 20 card
+  audits, all 12 academic-quality cases and 361 tests across three groups.
+  The native change boundary passed against both previous heads. The six
+  installation pages match the public v2.6.5 assets and checksums. VitePress
+  built both languages.
+- On macOS ARM64, the saved-document and MCP stdio suites passed 5 and 16
+  tests respectively. The Zotero fixture needed a local loopback listener.
+  Host bundle tests exercise local projections and receipt checks. The real
+  Codex and Claude session tests remain outside that evidence. Five native
+  libraries passed 551 tests with two opt-in probes skipped. The Antigravity
+  migration fixture collided with another directory on the same clock tick.
+  Pi and Antigravity now use the same atomic counter pattern as Codex. All
+  nine tests passed in the parallel rerun.
+- Run `release_ready.sh --cli-github` against the clean integrated `2.x` head.
+  Its exact local manifest covers the tested target only. A reviewed `main`
+  integration, explicit release authorization, immutable tag, four-target
+  distribution and registry checks remain separate. Keep public pages on the
+  verified stable version until publication. The original Codex session replay
+  and installed-Host behavior remain open. No program acceptance changes.
