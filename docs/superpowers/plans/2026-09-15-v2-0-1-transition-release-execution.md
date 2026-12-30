@@ -3578,3 +3578,34 @@ deprecation warning in `activation.rs` remains.
 Local checks only. No live installation, upload, publication or change to
 acceptance. The next program increment remains reviewed retrieval history
 in `retrieval_manifest.csv`.
+
+## December 30 — choose draft outputs by research scenario
+
+CLI-405 local content `1d1c3ca8` shares the **Choose saved outputs** table
+between plugin guidance and repository validator `--plan`. Across all 76 IDs,
+81 paths stay separate, 12 become sections and 25 depend on the work. A
+consumer needing a separate record takes precedence. Single-task plans can
+differ. Existing records, explicit requests and binding requirements prevail.
+The preview reads no project and cannot authorize a write or return a verdict.
+The formal contract retains 136 bindings at 118 paths. A synthetic project
+passed formal validation with populated fixtures. Missing records, placeholder
+evidence and an empty shared manuscript blocked. The local Chinese CSV
+cross-checks all task bindings outside the distributed packages.
+
+Fallback fix `530d219c` reads subject headings, goals, groups and ordered skill
+references from the catalog and copies full registry records. With site
+packages disabled all eight entries matched regular builds byte for byte.
+Registry order, fields and the core refinement index matched after YAML
+parsing. Only YAML representation differed. Also checked prerelease entry
+names for core and economics-accounting. Nine ZIPs passed budget, link,
+integrity and task checks and reproduced the same draft plan. The 158-file
+core shrank to 705,627 uncompressed bytes. The seven focused packages total
+4,098,748 bytes at 163–169 files each. The native lock pins 431 entries.
+
+Passed 147 targeted tests, 55 Desktop and routing tests, 48 native content
+tests and the bilingual documentation build. The 2.x gate passed 6,412 strict
+checks, 42 task tests, 12 academic cases, capability validation, 93 MCP and
+orchestration tests, the locked CLI build and 206 distribution and content
+tests. Existing Rust deprecation and documentation highlighting and bundle
+size warnings remain. No live installation, publication or acceptance change.
+The next increment remains reviewed retrieval history in `retrieval_manifest.csv`.
