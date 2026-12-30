@@ -71,8 +71,10 @@ claim against a source use Verify a claim in `references/evidence-ledger-contrac
 For an ordinary critique use `skills/Z_cross_cutting/self-critique.md`.
 For independent review use `skills/Z_cross_cutting/model-collaborator.md`.
 
-For other direct work choose one outcome in `skills-summary.md`. For a
-formal task use `references/task-routes.md` to select the requested ID and
+For other direct work choose one outcome in `skills-summary.md`. Before
+saving a multi-file result use **Choose saved outputs** in
+`references/academic-output-rubric.md`. Keep one requested file in scope.
+For a formal task use `references/task-routes.md` to select the requested ID and
 its prerequisites, skills and gates. Find its outputs in
 `references/workflow-contract.md`. Read only the matching method or form section.
 Use Coverage by paper type in `references/full-cycle-workflow-harness.md`

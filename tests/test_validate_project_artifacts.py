@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import json
 import subprocess
 import sys
 import tempfile
@@ -99,6 +100,75 @@ class ValidateProjectArtifactsTests(unittest.TestCase):
             ])
             self.assertEqual(validate_project_artifacts.finalize(report, False, False), 0)
             self.assertEqual(validate_project_artifacts.finalize(report, True, False), 1)
+
+    def test_draft_plan_partitions_every_path_without_changing_formal_requirements(self):
+        source = validate_project_artifacts.read_contract(REPO_ROOT)
+        rubric = (REPO_ROOT / "content/workflow/references/academic-output-rubric.md").read_text()
+        catalog = yaml.safe_load(source)["task_catalog"]
+        paths = {p for task in catalog.values() for p in task["outputs"]}
+        for tasks in (list(catalog), list(reversed(catalog))):
+            plan = validate_project_artifacts.plan_draft_outputs(source, rubric, tasks)
+            self.assertEqual([len(plan[k]) for k in ("separate", "sections", "on_demand")], [81, 12, 25])
+            self.assertCountEqual([*plan["separate"], *plan["sections"], *plan["on_demand"]], paths)
+            self.assertLessEqual(set(plan["sections"].values()), set(plan["separate"]))
+            self.assertIn("bibliography.bib", plan["separate"])
+            self.assertIn("retrieval_manifest.csv", plan["separate"])
+            self.assertEqual(plan["sections"]["design/validity-threat-matrix.md"], "study_design.md")
+            self.assertIn("submission/ai_disclosure.md", plan["on_demand"])
+            self.assertNotIn("verdict", plan)
+        rules = validate_project_artifacts.read_draft_rules(source, rubric)
+        self.assertEqual({task for task, row in catalog.items() if len(row["outputs"]) > 1} - rules.keys(),
+                         {"B1", "B3", "F4", "K3", "K4"})
+        for task, row in catalog.items():
+            plan = validate_project_artifacts.plan_draft_outputs(source, rubric, [task])
+            self.assertCountEqual([*plan["separate"], *plan["sections"], *plan["on_demand"]], row["outputs"])
+            if task not in rules:
+                self.assertEqual(plan["separate"], row["outputs"])
+
+    def test_draft_selection_only_previews_requested_outputs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            def preview(*args):
+                run = subprocess.run([sys.executable, str(MODULE_PATH), "--plan", "--json", *args],
+                                     cwd=tmp, text=True, capture_output=True)
+                self.assertEqual(run.returncode, 0, run.stderr)
+                return json.loads(run.stdout)
+
+            draft = preview("--task-id", "f3", "--task-id", "F3")
+            self.assertEqual(draft["separate"], ["manuscript/manuscript.md"])
+            discussion = "manuscript/discussion.md"
+            self.assertEqual(draft["sections"][discussion], draft["separate"][0])
+            split = preview("--task-id", "F3", "--include-output", discussion)
+            self.assertIn(discussion, split["separate"])
+            self.assertNotIn(discussion, split["sections"])
+            coding = preview("--task-id", "E5")
+            self.assertEqual(coding["separate"], ["synthesis.md"])
+            self.assertEqual(len(coding["on_demand"]), 2)
+            h1 = preview("--task-id", "H1")
+            self.assertEqual(h1["separate"], ["submission/submission_checklist.md"])
+            self.assertEqual(len(h1["on_demand"]), 10)
+            paths = ["submission/funding_statement.md", "submission/coi_statement.md"]
+            only = preview("--task-id", "H1", "--only-output", paths[0], "--only-output", paths[1])
+            self.assertEqual(only["separate"], paths)
+            self.assertFalse(only["sections"] or only["on_demand"])
+            self.assertEqual(list(Path(tmp).iterdir()), [])
+
+    def test_draft_plan_rejects_cross_task_paths_and_validation_shortcuts(self):
+        for args in (["--plan", "--strict"], ["--plan", "--cwd", "."], ["--plan", "--topic", "t"],
+                     ["--plan", "--include-output", "../other"], ["--plan", "--only-output", "synthesis.md"],
+                     ["--plan", "--only-output", "manuscript/discussion.md", "--task-id", "H1"],
+                     ["--plan", "--task-id", "F3_5"], ["--include-output", "manuscript/discussion.md"],
+                     ["--only-output", "manuscript/discussion.md", "--cwd", ".", "--topic", "t"]):
+            run = subprocess.run([sys.executable, str(MODULE_PATH), "--task-id", "F3", *args],
+                                 text=True, capture_output=True)
+            self.assertEqual(run.returncode, 2, (args, run.stdout, run.stderr))
+            self.assertNotIn("Traceback", run.stderr)
+        source = validate_project_artifacts.read_contract(REPO_ROOT)
+        rubric = (REPO_ROOT / "content/workflow/references/academic-output-rubric.md").read_text()
+        for bad in (rubric.replace("study_design.md", "analysis_plan.md"),
+                    rubric.replace("| C3 |", "| C1 |"), rubric.replace("| F5 |", "| X1 |"),
+                    rubric.replace("design/variable_spec.md", "analysis_plan.md")):
+            with self.assertRaises(ValueError):
+                validate_project_artifacts.read_draft_rules(source, bad)
 
     def test_reject_unknown_tasks_and_dependencies(self) -> None:
         source = validate_project_artifacts.read_contract(REPO_ROOT)

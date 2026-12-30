@@ -444,6 +444,74 @@ def output_owners(contract: str, tasks: Iterable[str]) -> dict[str, list[str]]:
     return owners
 
 
+def read_draft_rules(contract: str, rubric: str) -> dict[str, tuple[list[str], list[str], str]]:
+    """The shipped decision table owns draft exceptions. All other paths stay separate."""
+    header = "## Choose saved outputs\n"
+    if rubric.count(header) != 1:
+        raise ValueError("Missing or duplicate draft output guidance")
+    section = rubric.partition(header)[2].partition("\n## ")[0]
+    rules = {}
+    for line in section.splitlines():
+        if not line.startswith("|") or line.startswith(("| Task |", "|---")):
+            continue
+        task, main, sections, trigger = line.strip("| ").split(" | ")
+        paths = load_task_outputs(contract, task)
+        primary = main.replace("`", "").split(", ")
+        inside = [] if sections == "—" else sections.replace("`", "").split(", ")
+        named = primary + inside
+        if (task in rules or len(set(named)) != len(named) or not set(named) <= set(paths)
+                or (inside and (len(primary) != 1 or not all(p.endswith(".md") for p in named)))
+                or not trigger or (trigger == "—") != (set(paths) == set(named))):
+            raise ValueError(f"Invalid draft output rule for {task}")
+        rules[task] = primary, inside, trigger
+    if not rules:
+        raise ValueError("Empty draft output guidance")
+    return rules
+
+
+def plan_draft_outputs(
+    contract: str,
+    rubric: str,
+    tasks: list[str],
+    include: Iterable[str] = (),
+    only: Iterable[str] = (),
+) -> dict[str, object]:
+    """Plan requested deliverables only. Never read a project or return a validation verdict."""
+    tasks = list(dict.fromkeys(tasks))
+    rules = read_draft_rules(contract, rubric)
+    owners = output_owners(contract, tasks)
+    extra, narrow = set(include), set(only)
+    if extra and narrow:
+        raise ValueError("Choose additional files or only named files")
+    unknown = (extra | narrow) - owners.keys()
+    if unknown:
+        raise ValueError(f"Output outside the selected tasks: {sorted(unknown)}")
+    if narrow and any(not any(t in owners[path] for path in narrow) for t in tasks):
+        raise ValueError("Name at least one output per selected task")
+
+    # One independent consumer takes precedence over an embedded or optional use.
+    separate = extra | narrow
+    sections = {}
+    triggers = {}
+    if not narrow:
+        for task in tasks:
+            paths = [path for path, ids in owners.items() if task in ids]
+            primary, inside, trigger = rules.get(task, (paths, [], "—"))
+            separate.update(primary)
+            for path in inside:
+                sections[path] = primary[0]
+            if trigger != "—":
+                triggers[task] = trigger
+    return {
+        "mode": "draft",
+        "tasks": tasks,
+        "separate": [path for path in owners if path in separate],
+        "sections": {p: parent for p, parent in sections.items() if p not in separate},
+        "on_demand": [] if narrow else [p for p in owners if p not in separate and p not in sections],
+        "triggers": triggers,
+    }
+
+
 def validate_task_outputs(
     contract: str, project_root: Path, tasks: str | list[str], report: ValidationReport,
 ) -> None:
@@ -520,8 +588,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description="Deterministic validator for RESEARCH/[topic]/ artifacts against the workflow contract."
     )
-    parser.add_argument("--cwd", required=True, type=Path, help="Project working directory")
-    parser.add_argument("--topic", required=True, help="Topic slug/name (maps to RESEARCH/[topic]/)")
+    parser.add_argument("--cwd", type=Path, help="Project working directory for validation")
+    parser.add_argument("--topic", help="Topic slug/name for validation (maps to RESEARCH/[topic]/)")
+    parser.add_argument("--plan", action="store_true", help="Preview ordinary draft paths without accessing a project")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--include-output", action="append", default=[], help="Also plan this exact path separately")
+    selection.add_argument("--only-output", action="append", default=[], help="Plan only named paths (repeatable)")
     parser.add_argument("--task-id", action="append", required=True, help="Task ID to validate. Repeat for shared outputs.")
     parser.add_argument(
         "--strict",
@@ -536,13 +608,38 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    report = ValidationReport()
-    repo_root = Path(__file__).resolve().parents[2]
-    cwd = args.cwd if args.cwd.is_absolute() else (Path.cwd() / args.cwd)
     task_ids = [task.strip().upper() for task in args.task_id]
-    topic = normalize_topic(args.topic)
+    contract = read_contract(REPO_ROOT)
+    if args.plan:
+        if args.strict or args.cwd is not None or args.topic is not None:
+            parser.error("--plan cannot be combined with project validation or --strict")
+        rubric = RepoLayout(REPO_ROOT).workflow / "references/academic-output-rubric.md"
+        try:
+            plan = plan_draft_outputs(contract, rubric.read_text(encoding="utf-8"), task_ids,
+                                      args.include_output, args.only_output)
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
+        if args.json_output:
+            print(json.dumps(plan, ensure_ascii=False, indent=2))
+        else:
+            print("Draft preview only. Formal requirements and write permissions remain unchanged.")
+            for path in plan["separate"]:
+                print(f"  Separate  {path}")
+            for path, parent in plan["sections"].items():
+                print(f"  Section   {path} -> {parent}")
+            for path in plan["on_demand"]:
+                print(f"  On demand {path}")
+            for task, trigger in plan["triggers"].items():
+                print(f"  {task}  {trigger}")
+        return 0
+    if args.include_output or args.only_output:
+        parser.error("Output selection requires --plan")
+    if args.cwd is None or args.topic is None:
+        parser.error("Validation requires --cwd and --topic")
 
-    contract = read_contract(repo_root)
+    report = ValidationReport()
+    cwd = args.cwd if args.cwd.is_absolute() else (Path.cwd() / args.cwd)
+    topic = normalize_topic(args.topic)
     artifact_root = load_artifact_root(contract)
     project_root = cwd / artifact_root.replace("[topic]", topic)
     report.check(

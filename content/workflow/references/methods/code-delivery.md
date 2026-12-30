@@ -217,7 +217,7 @@ primary_artifact: code/plan.md
 1. **Implement incrementally** with tests after each unit.
 2. **Validate** against the spec (I/O, invariants, edge cases).
 3. **Add a minimal runnable entrypoint** (script or CLI).
-4. **Profile** hot paths (time + memory) and record results.
+4. For performance work or formal I7, **profile** hot paths (time and memory) and record results.
 5. **Document** how to reproduce:
    - dependencies
    - commands

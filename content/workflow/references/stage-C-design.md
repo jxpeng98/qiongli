@@ -102,11 +102,11 @@ and [saturation in thematic analysis](https://uwe-repository.worktribe.com/outpu
 
 ## Method diagnostics
 
-Use the report and matrix in `templates/method-diagnostic-report.md` for C1
-and C3_5. Assess every category in `design/validity-threat-matrix.md`.
-Explain exclusions. Link each threat to its inference in
-`design/method-diagnostic-report.md`. For C3_5 update affected rows against
-the current C3 plan and use their IDs in the robustness plan. Preserve the
+Use `templates/method-diagnostic-report.md` for C1 and C3_5. Keep its report
+and matrix in the design draft or, for formal work, in
+`design/method-diagnostic-report.md` and `design/validity-threat-matrix.md`.
+Assess each category, explain exclusions and link threats to inferences.
+For C3_5 update affected rows against C3 and reuse their IDs. Preserve the
 design rationale, unresolved risks and missing inputs. Carry the report into
 Stage I. Planned checks are not results.
 
@@ -143,8 +143,9 @@ Before results stabilize, map each estimand or qualitative target to its
 sample, comparison, timing, model or coding logic in `templates/analysis-plan.md`.
 For `analysis_plan.md` justify inference and sensitivity choices under
 missing evidence, multiplicity and plausible alternative interpretations.
-Freeze roles, coding and transformations in `design/variable_spec.md` using
-C3 in `references/methods/variables.md`. Label later deviations.
+Use C3 in `references/methods/variables.md` to freeze roles, coding and
+transformations in the plan or the formal `design/variable_spec.md`.
+Label later deviations.
 
 ## C3_5 — Robustness and sensitivity
 

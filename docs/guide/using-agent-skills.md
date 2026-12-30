@@ -64,6 +64,30 @@ Describe the result or use the familiar ID. Only the selected variants run.
 Check each ID's outputs in `references/workflow-contract.md`. Each keeps
 its prerequisites and quality checks.
 
+### Choose what to save
+
+Answer a question or return a passage in chat. For a named file deliver that
+file and necessary evidence. For an ordinary draft start with the relevant
+row. Update existing records in place. Keep separate files required by a
+protocol, tool, institution or explicit request. Formal validation still
+checks every required output and prerequisite.
+
+| Task | Ordinary result | When to split or add files |
+|---|---|---|
+| Reading and export (B2, B5) | Paper notes or BibTeX | Record actual retrieval attempts and bibliography updates. Add comparisons, briefs, RIS or JSON as needed. |
+| Design (C1, C3, C3_5, C4) | Put diagnostics and threats in the study design and variable definitions in the analysis plan. | Use existing threat IDs for robustness checks. Keep access limits with the dataset choice and add a management plan for governance, ethics or funding requirements. |
+| Synthesis (E5) | Synthesis report | Add a dictionary and codebook for qualitative coding. |
+| Writing and exhibits (F3, F5) | Integrate interpretation and discussion in the manuscript. Use one exhibit inventory. | Split out an argument outline for review. Create directories for actual figures or tables. |
+| Submission and review (H1, H4, H5, J3) | Start with a checklist. Pair flaws with limits and mitigations. Include citation risks in the overlap review. | Add files and statements for venue or author requirements and JSON for structured venue comparisons. |
+| Data and code (I3, I7) | Keep cleaning, run evidence and rerun instructions. | Add a merge plan for joins. Supply profiling, container files or separate documentation for the corresponding work. |
+| Coursework and dissertations (L2, L4, M4) | Map outcomes to criteria, citations to evidence and revisions to supervisor comments. | Split records as required by the course, supervisor or institution. |
+
+Across all tasks, 81 paths stay separate, 12 can become sections and 25
+depend on the work. A selected task can differ. For example, B2 may need
+only a note for a supplied paper while B1 retains its audit trail.
+See **Choose saved outputs** in `references/academic-output-rubric.md`
+or [preview the plan](../reference/cli.md#draft-output-plan).
+
 ### Reuse shared outputs
 
 The 136 output requirements refer to 118 distinct project paths. These are all

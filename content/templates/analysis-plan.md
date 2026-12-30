@@ -1,7 +1,7 @@
 # C3 · Analysis plan
 
 `analysis_plan.md` — [study, questions, design, units, data, time points and exclusions]
-Use the applicable sections with `references/stage-C-design.md` and `design/variable_spec.md`.
+Use C3 in `references/stage-C-design.md`. Include variable definitions here or link the formal `design/variable_spec.md`.
 
 ## Targets
 

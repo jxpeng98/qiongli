@@ -25,7 +25,7 @@
 [Verified findings, uncertainty and links to the F5 exhibits.]
 
 ## 5. Discussion
-[Use the reviewed discussion from F3. Preserve its evidence limits.]
+[Interpret findings and supported magnitudes within evidence limits. Reuse any reviewed discussion.]
 
 ## 6. Limitations
 [Threats to validity / trustworthiness + scope conditions.]

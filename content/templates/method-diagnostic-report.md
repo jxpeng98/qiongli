@@ -8,7 +8,7 @@
 
 ## Validity Threat Matrix
 
-See `design/validity-threat-matrix.md`. [Threat IDs that limit each inference]
+[Threat IDs limiting each inference. Use the matrix below or link the formal `design/validity-threat-matrix.md`.]
 
 ## Method-Specific Checks
 

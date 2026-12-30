@@ -2,7 +2,7 @@
 
 This stage turns artifacts into a publishable narrative: outline → draft → claims/evidence → figures/tables → abstract/title.
 
-For F1–F6 use the selected output row in `references/workflow-contract.md`.
+For formal F1–F6 use the selected output row in `references/workflow-contract.md`.
 A proposal or opening report has its own section below and no separate task ID.
 
 ## Quality gate focus
@@ -20,24 +20,20 @@ A direct paragraph answer does not require the full artifact set or a gate repor
 
 ### Result-to-claim decisions
 
-Apply the three questions in `references/academic-output-rubric.md` to the claims
-that determine the requested text. Inspect the current output/source and inherited
-limits before reusing a draft or interpretation.
+Apply the three questions in `references/academic-output-rubric.md` to
+consequential claims. Reuse the checked version and inherited limits.
 
-| What must be decided? | Evidence needed | What can proceed? |
-|---|---|---|
-| Is this a result we can report? | Executed output or inspected source excerpt, version, sample/denominator, units and uncertainty or qualitative context | Draft verified findings. An unexecuted analysis remains planned; inconsistent numbers block that numerical claim until reconciled, while unaffected text can proceed |
-| Which wording does the evidence support? | C's claim type and assumptions, E/I's findings, source anchors and failed checks | State the strongest supported claim. Remove or narrow an unsupported causal/mechanistic assertion; adding "may" alone does not supply evidence |
-| Can we interpret magnitude or practical importance? | Metric, scaling, time horizon, population and a justified benchmark or conversion inputs | Explain the available estimate and uncertainty. Missing context limits the practical translation; do not manufacture a benchmark or substitute an example number |
-| How do contrary findings affect the argument? | Comparable results, negative cases, prespecified/exploratory status and source-specific limitations | Integrate supported convergence/divergence. An unexplained contradiction stays visible; choose narrower prose rather than inventing a mechanism |
-| Is the requested text complete? | Its source-to-claim checks, applicable formal outputs and unresolved dependencies | Return the checked unit, or label the specific incomplete part. Separate an evidence-bounded draft from a gate pass or submission-readiness claim |
+| Decision | Check and response |
+|---|---|
+| Report a result | Inspect execution output or source, sample, denominator, units, uncertainty or qualitative context. Keep unrun analyses planned. Resolve inconsistent numbers before using them. |
+| Choose wording | Match C's assumptions to E/I findings and failed checks. Narrow unsupported mechanisms or causal claims. Adding “may” alone supplies no evidence. |
+| Translate magnitude | Check scale, population, time and benchmark. Use F3 in `references/methods/interpretation.md`. Leave unsupported conversions open. |
+| Explain contradictions | Compare evidence, negative cases and prespecified versus exploratory status. Preserve unexplained disagreements. |
 
-Carry the claim ID, source locator, supported wording and limiting assumption in
-the existing interpretation artifact and claim-evidence records when those are in
-scope. On a changed upstream result, identify dependent manuscript passages,
-tables, abstracts and recommendations; revise them together within authorized
-scope or name the remaining affected work in the handoff. Do not silently reuse
-the old estimate or promote a previous review into evidence for the new claim.
+Carry the claim ID, locator, wording and limiting assumption into the
+relevant records. If a result changes, reconcile dependent passages,
+tables, abstracts and recommendations within scope. Identify outstanding
+edits in the handoff. A checked draft alone cannot establish readiness.
 
 ### Direction and freedom
 
@@ -62,8 +58,7 @@ depth to the section's purpose. Preserve planned versus performed methods and
 confirmatory versus exploratory status. Account for deviations, missingness,
 contradictory cases and null results. Never infer measurement from a study label.
 
-Use F3 in `references/methods/interpretation.md` for inference and practical
-magnitude. Keep premises and objections inspectable for theoretical arguments,
+Keep premises and objections inspectable for theoretical arguments,
 source readings for humanities and actual integration for mixed methods.
 
 ### Review and completion
@@ -110,9 +105,9 @@ A section edit alone cannot complete F3.
 Use `templates/manuscript-skeleton.md` for structure. Reconcile section
 drafts with the same manuscript version. Make sampling, access, sources,
 procedures and reflexivity auditable. For qualitative work distinguish
-participants' accounts from themes and interpretation. Follow F3 in
-`references/methods/interpretation.md` for the discussion and Story Spine.
-Mark inapplicable outputs explicitly.
+participants' accounts from themes and interpretation. Put the discussion
+and supported interpretations in the draft. For separate files or formal
+F3 follow `references/methods/interpretation.md`. Explain inapplicable items.
 
 ## F4 — Claim–Evidence Map
 

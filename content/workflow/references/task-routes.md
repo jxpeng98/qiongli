@@ -3,6 +3,8 @@
 Select the requested result within a row. Do not run adjacent variants
 automatically. A slash names a file in `workflows/`. For /paper use the
 matching cards directly. A narrow question can stay in chat.
+For ordinary drafts use **Choose saved outputs** in
+`references/academic-output-rubric.md`. Formal completion requires the full row.
 
 | Research task | Workflow and result |
 |---|---|

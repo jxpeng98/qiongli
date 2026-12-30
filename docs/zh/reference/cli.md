@@ -713,3 +713,18 @@ python3 scripts/validate_project_artifacts.py \
   --task-id H1 \
   --strict
 ```
+
+### 预览草稿产物 {#draft-output-plan}
+
+以下仓库脚本只读内置规则，不读取研究项目，也不写文件。
+
+```bash
+python3 scripts/validate_project_artifacts.py --plan --task-id F3
+python3 scripts/validate_project_artifacts.py --plan --task-id F3 --include-output manuscript/discussion.md
+python3 scripts/validate_project_artifacts.py --plan --task-id H1 --only-output submission/funding_statement.md --json
+```
+
+默认只预览所选任务。用 `--include-output` 将一个小节或按需文件单独列出，用
+`--only-output` 只列指定路径。两者都可重复，不能混用。路径相对于 `RESEARCH/[topic]/`。
+脚本列出触发条件，实际选用取决于研究材料和交付要求。预览不会授予写入权限或判定任务通过。
+正式校验请用上方的 `--cwd`、`--topic`，按需加 `--strict`，不要带草稿选项。

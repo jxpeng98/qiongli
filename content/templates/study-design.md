@@ -32,4 +32,4 @@ Reuse IDs from `context/decision_log.md` for design, unit and timing choices.
 
 [Link applicable `instruments/`, `analysis_plan.md`, `design/variable_spec.md`,
 `design/dataset_plan.md`, `ethics_irb.md`, `data_management_plan.md` and
-`preregistration.md`. Keep the diagnostic report and validity matrix separate.]
+`preregistration.md`. For formal C1 link the separate diagnostic report and validity matrix.]

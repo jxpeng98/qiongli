@@ -77,6 +77,13 @@ quality checks and run evidence specific to each task. A shared form can supply
 several separate files. Reference the CSV template for its header and keep
 decision rules in the stage guide.
 
+Ordinary saved drafts follow **Choose saved outputs** in
+`references/academic-output-rubric.md`. The repository validator reads this
+same table for a read-only `--plan`. Use exact paths from the selected IDs.
+A separate consumer wins over embedded or conditional use. Named outputs,
+existing records, protocol and venue requirements take precedence. Never
+apply a draft selection to formal validation, writes or completion gates.
+
 Keep decisions that share inputs in one guide with separately addressable task
 sections. For instance, C1 measurement, C3 coding and the field inventory share
 `methods/variables.md`. A single-stage requirement such as C5 belongs in the
@@ -107,7 +114,11 @@ Build focused packages through the distribution wrapper for both flavors and
 the npm and Python payloads. The no-PyYAML Desktop core must project
 `subjects/refinement-index.yaml` from the same catalog, with the same subjects,
 profile lists, overrides and manifest as the normal build. Compare parsed
-indexes because YAML key order and anchor names can differ.
+indexes because YAML key order and anchor names can differ. For core and
+all focused Desktop builds, compare entry bytes and parsed registry records
+in catalog order, including aliases, types, dependencies and translations.
+The dependency-free projection uses the canonical block-style catalog and
+copies full source registry records. Test it without site packages.
 The local capability index lists installed shared cards. Preserve every
 task mapping and the selected typed outputs. The subject registry owns
 specialist audits and their dependencies. The economics-accounting bridge

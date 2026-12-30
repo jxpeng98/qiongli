@@ -46,9 +46,9 @@ For a formal package choose the relevant sections of `references/methods/code-de
 
 - I5 fixes the specification, input schema, invariants and edge cases.
 - I6 records the tasks, dependencies and checkpoints.
-- I7 implements, tests, profiles and documents the analysis. Keep an entrypoint,
-  synthetic checks, environment information and rerun instructions. Preserve
-  failed runs. Distinguish code written, tests passed and empirical replication.
+- I7 retains the entrypoint, synthetic checks, environment, rerun instructions
+  and failed runs. Distinguish implementation, tests and empirical replication.
+  Use the full performance and delivery records for formal I7.
 
 Keep machine-readable results, model diagnostics, robustness checks and
 manuscript-facing outputs linked to the exact data, code, command, environment
