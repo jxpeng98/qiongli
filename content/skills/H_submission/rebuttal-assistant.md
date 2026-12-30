@@ -6,7 +6,7 @@ inputs:
   - type: ReviewerComments
   - type: Manuscript
 outputs:
-  - type: ResponseMatrix
+  - type: ResponseToReviewers
     artifact: "revision/response_matrix.md"
   - type: ResponseLetter
     artifact: "revision/response_letter.md"

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import shutil
 import tempfile
 import unittest
@@ -264,7 +265,11 @@ class ResearchStandardValidatorTests(unittest.TestCase):
             with self.subTest(filename=filename):
                 def broken(path, *args, **kwargs):
                     text = read(path, *args, **kwargs)
-                    return text.replace(marker, "missing") if path == root / filename else text
+                    if path != root / filename:
+                        return text
+                    if check is validator.validate_release_artifacts:
+                        return re.sub(r"\b(?:rollback|revert(?:ing)?)\b", "recovery", text, flags=re.I)
+                    return text.replace(marker, "missing")
 
                 report = ValidationReport()
                 with patch.object(Path, "read_text", broken):

@@ -1,4 +1,5 @@
 """Cross-check the shipped lookup against its contract and capability owners."""
+import json
 import re
 import unittest
 from pathlib import Path
@@ -126,6 +127,17 @@ class TaskRoutes(unittest.TestCase):
                     self.assertIn(item, yaml.safe_load(target.split("---", 2)[1])["outputs"])
                     self.assertIn(item["artifact"], self.cards[owner]["default_outputs"])
                     self.assertIn(item["artifact"], self.tasks[task]["outputs"])
+
+    def test_automatic_entry_descriptions_match_the_workflows(self):
+        catalog = json.loads((REFS / "skill-descriptions.json").read_text())
+        automatic = json.loads((REFS / "implicit-workflows.json").read_text())
+        self.assertEqual(automatic, ["paper", "paper-read"])
+        for slug in automatic:
+            entry = catalog["qiongli-" + slug]
+            source = (WORKFLOW / "workflows" / f"{slug}.md").read_text()
+            description = yaml.safe_load(source.split("---", 2)[1])["description"]
+            self.assertEqual(entry["en"]["description"], description)
+            self.assertTrue(entry["zh"]["description"].strip())
 
     def test_scenarios_route_by_outcome_and_load_specific_methods(self):
         for task, owner in {

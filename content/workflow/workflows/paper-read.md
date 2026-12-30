@@ -23,8 +23,14 @@ upgrade `retrieval_manifest.csv` status from this claim-level classification.
 For a formal B2 run or necessary lookup, follow `references/stage-B-literature.md`
 and `references/literature-provider-routing.md`. Check available tools and plan
 before retrieval. Use `references/methods/full-text.md` for needed body access.
-Record actual coverage in `retrieval_manifest.csv`. Mark abstract-only notes
-`evidence_limit: abstract_only`. Do not invent citations, page numbers, sample sizes, methods, results, effect sizes, datasets, author claims, or implications.
+Record actual coverage in `retrieval_manifest.csv`. Check visible
+`qiongli_literature_status` and update `qiongli_search_plan` before searching.
+Keep provider capability, actual execution mode and source provenance separate.
+
+Record `evidence_limit`: `full_text`, `abstract_only`, `metadata_only` or
+`unavailable`. For manually supplied metadata, record the source separately.
+An abstract-only note must remain visibly limited. Never invent citations, anchors, sample sizes, measurement
+procedures, results or implications to complete a template.
 
 Use B2 in `references/methods/reading-notes.md` for notes and the formal
 rollups. Reuse the citekey across `bibliography.bib`,

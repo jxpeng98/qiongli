@@ -28,7 +28,7 @@ These docs cover **2.6.5**. After installation, run `qiongli install` to connect
 |---|---|
 | Install, upgrade or fix a problem | [Getting started](guide/index.md) |
 | Read, search, design or write | [Research tasks](guide/task-recipes.md), [examples](examples/index.md) |
-| Set up Plugins, MCP, literature services or Zotero | [Connections and setup](advanced/index.md) |
+| Set up Plugins, MCP, literature services or Zotero | [Connections and setup](advanced/index.md), [Host capabilities](/guide/agent-host-capability-matrix) |
 | Look up commands and Skills | [Reference](reference/index.md), [CLI commands](guide/cli-2x.md) |
 | Change source or publish packages | [Development and maintenance](development/index.md) |
 | Find 1.x, Desktop or design records | [Historical material](legacy/index.md) |

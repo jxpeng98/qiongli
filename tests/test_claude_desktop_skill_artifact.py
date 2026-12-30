@@ -129,7 +129,8 @@ class ClaudeDesktopSkillArtifactTests(unittest.TestCase):
         for detail in ("MCP settings UI", "qiongli_config_status", "qiongli_configure_provider",
                        "qiongli_save_provider_config", "qiongli-literature-provider.mcpb",
                        "manual Desktop install", "manual MCP install", "workflows/prompts/templates",
-                       "qiongli mcp serve --transport stdio --profile full", "unavailable writes",
+                       "qiongli mcp serve --transport stdio --profile full", "setup guidance without writing",
+                       "user enters keys only on that page", "may still return setup unavailable",
                        "never launches model processes itself"):
             self.assertIn(detail, provider)
         self.assertNotIn("qiongli_task_run", skill_text)

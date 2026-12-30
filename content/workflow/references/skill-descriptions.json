@@ -103,10 +103,10 @@
   },
   "qiongli-paper": {
     "en": {
-      "description": "Choose a paper type and the stage or section you want to work on."
+      "description": "Define a paper’s research question, contribution, and success criteria for the project or its next milestone."
     },
     "zh": {
-      "description": "选择论文类型，以及当前要处理的阶段或部分。"
+      "description": "明确论文的研究问题、贡献，以及整个项目或下一阶段的完成标准。"
     }
   },
   "qiongli-paper-lifecycle": {
@@ -119,10 +119,10 @@
   },
   "qiongli-paper-read": {
     "en": {
-      "description": "Read a paper or excerpt, explain its findings, and create notes linked to the source."
+      "description": "Read a paper or excerpt, check a claim against the source, or prepare evidence-linked notes."
     },
     "zh": {
-      "description": "阅读单篇论文或所给片段，解释研究发现并整理可追溯至原文的笔记。"
+      "description": "解读论文或片段，对照原文核验主张，或整理带出处的阅读笔记。"
     }
   },
   "qiongli-paper-write": {

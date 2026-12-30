@@ -30,14 +30,17 @@ class SkillContractAlignmentTests(unittest.TestCase):
         entry = next(item for item in entries if item["id"] == "rebuttal-assistant")
         card = (REPO_ROOT / "content" / entry["file"]).read_text(encoding="utf-8")
         outputs = yaml.safe_load(card.split("---", 2)[1])["outputs"]
-        templates = {"ResponseToReviewers": "rebuttal-response-matrix.md",
-                     "ResponseLetter": "rebuttal-letter.md"}
+        sections = {"ResponseToReviewers": "Matrix", "ResponseLetter": "Letter"}
         self.assertCountEqual([item["type"] for item in outputs], entry["outputs"])
+        self.assertCountEqual(entry["outputs"], sections)
+        template = (REPO_ROOT / "content/templates/revision.md").read_text(encoding="utf-8")
+        contract = yaml.safe_load(WORKFLOW_CONTRACT.read_text(encoding="utf-8"))
+        required = contract["task_catalog"]["H2"]["outputs"]
         for item in outputs:
-            path = REPO_ROOT / "content" / "templates" / templates[item["type"]]
             with self.subTest(artifact=item["type"]):
-                self.assertIn(f"Save to: RESEARCH/[topic]/{item['artifact']}",
-                              path.read_text(encoding="utf-8"))
+                section = template.split(f"## {sections[item['type']]}\n", 1)[1].split("\n## ", 1)[0]
+                self.assertIn(f"`{item['artifact']}`", section)
+                self.assertIn(Path(item["artifact"]).parent.as_posix() + "/", required)
 
     def test_interpretation_cards_match_f3_output_paths_and_registry_types(self) -> None:
         contract = yaml.safe_load(WORKFLOW_CONTRACT.read_text(encoding="utf-8"))

@@ -14,6 +14,14 @@ interpretation and implications. Preserve these fields in notes and rollups.
 | `inference_strength` | `direct_evidence`, `reasonable_inference` or `unsupported_gap` |
 | `unsupported_gap` | What is missing, how it affects the claim and which material would resolve it |
 
+For numerical/design claims, distinguish recruited participants, available
+observations and the denominator of the reported analysis. Track allocation,
+measurement and analysis units separately; within-class allocation does not
+make a between-class treatment individually randomized. Preserve discrepancies
+between a design label and the described procedure, or between source passages,
+instead of silently reconciling them. Report absent uncertainty or clustering
+adjustments as unreported in the material read, not proven absent from the paper.
+
 For formal B2 populate `templates/paper-reading-matrix.md` from the notes
 and derive `templates/paper-reading-summary.md` from the same claim IDs,
 locators and gaps. A narrow request needs only the selected view. Never infer
