@@ -1,12 +1,15 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import subprocess
 import sys
 import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+
+import yaml
 
 from qiongli.source_layout import RepoLayout
 from scripts.validate_marketplace_install import _validate_claude_desktop_artifact
@@ -164,6 +167,34 @@ builder._copy_claude_desktop_skill(Path.cwd(), Path(sys.argv[1]), "core")
             self.assertTrue((out / "templates/sets/design.md").is_file())
             self.assertTrue((out / "references/methods/variables.md").is_file())
             self.assertFalse((out / "templates/code").exists())
+            regular = Path(tmp) / "regular"
+            self.build_module._copy_claude_desktop_skill(REPO_ROOT, regular, "core")
+
+            def files(base):
+                return {p.relative_to(base) for p in base.rglob("*") if p.is_file()}
+
+            self.assertEqual(files(out), files(regular))
+            metadata = json.loads((out / "SUBJECT_MANIFEST.json").read_text())
+            self.assertEqual(metadata, json.loads((regular / "SUBJECT_MANIFEST.json").read_text()))
+            marker = metadata["adaptive_subject_refinement"]
+            self.assertTrue(marker["enabled"])
+            self.assertTrue((out / marker["contract"]).is_file())
+            index = marker["resource_index"]
+            self.assertEqual(yaml.safe_load((out / index).read_text()),
+                             yaml.safe_load((regular / index).read_text()))
+
+    def test_core_fallback_rejects_incomplete_subjects_and_dangling_overrides(self):
+        source = (REPO_ROOT / "content/subjects/catalog.yaml").read_text()
+        with tempfile.TemporaryDirectory() as tmp:
+            catalog = Path(tmp) / "catalog.yaml"
+            for marker, replacement in (("  accounting:", "  other:"), ("*design_check", "*lost"),
+                                        ("    venue_profiles:", "    missing:"),
+                                        ("&design_check", "&manuscript_check"),
+                                        ("    package_goal:", "    display_name:")):
+                with self.subTest(marker=marker):
+                    catalog.write_text(source.replace(marker, replacement, 1))
+                    with self.assertRaises(ValueError):
+                        self.build_module._fallback_refinement_index(catalog)
 
     def test_focused_desktop_fallback_matches_catalog_cards_and_templates(self) -> None:
         def payload(root):

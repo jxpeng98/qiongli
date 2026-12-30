@@ -541,6 +541,51 @@ def _copy_claude_desktop_skill(
     check_desktop_budget(skill_dest, subject)
 
 
+def _fallback_refinement_index(catalog: Path) -> str:
+    """Project the canonical block-style catalog without parsing or expanding YAML aliases."""
+    fields = ("display_name", "domain_profiles", "venue_profiles",
+              "subject_specific_skill_refs", "skill_overrides")
+    # Preserve catalog order so anchors for shared overrides precede their uses.
+    text = catalog.read_text(encoding="utf-8")
+    if not text.startswith("subjects:\n"):
+        raise ValueError("Expected a block-style subjects catalog")
+    subjects = re.split(r"(?m)(?=^  [a-z0-9-]+:$)", text)[1:]
+    result = ["subjects:"]
+    seen = set()
+    for subject in subjects:
+        header, *blocks = re.split(r"(?m)(?=^    [a-zA-Z0-9_-]+:)", subject)
+        name = header.strip().removesuffix(":")
+        if name in seen:
+            raise ValueError(f"Duplicate catalog subject {name}")
+        seen.add(name)
+        result.append(f"  {name}:")
+        selected = set()
+        for block in blocks:
+            key = block.partition(":")[0].strip()
+            if key in fields:
+                if key in selected:
+                    raise ValueError(f"Duplicate {name}.{key}")
+                selected.add(key)
+                result.append(block.rstrip())
+        if not set(fields[:3]) <= selected:
+            raise ValueError(f"Incomplete refinement index for {name}")
+        for key in fields[3:]:
+            if key not in selected:
+                result.append(f"    {key}: []")
+    if seen != FALLBACK_SUBJECT_LAYERS.keys():
+        raise ValueError("Catalog and fallback subject sets differ")
+    index = "\n".join(result) + "\n"
+    anchors = set()
+    for kind, label in re.findall(r"(?:^|\s)([&*])([\w-]+)", index):
+        if kind == "*" and label not in anchors:
+            raise ValueError(f"Unresolved refinement alias {label}")
+        if kind == "&":
+            if label in anchors:
+                raise ValueError(f"Duplicate refinement anchor {label}")
+            anchors.add(label)
+    return index
+
+
 def _copy_claude_desktop_skill_without_pyyaml(
     root: Path,
     skill_dest: Path,
@@ -559,6 +604,18 @@ def _copy_claude_desktop_skill_without_pyyaml(
         if source_path.exists():
             _copy_path(source_path, skill_dest / dirname)
 
+    refinement = {"enabled": False}
+    if subject == "core":
+        index = _fallback_refinement_index(root / "subjects/catalog.yaml")
+        contract = "standards/subject-refinement-contract.yaml"
+        if not (skill_dest / contract).is_file():
+            raise ValueError("Missing core refinement contract")
+        resource_index = "subjects/refinement-index.yaml"
+        (skill_dest / "subjects").mkdir()
+        (skill_dest / resource_index).write_text(index, encoding="utf-8")
+        refinement = {"enabled": True, "default_mode": "auto", "contract": contract,
+                      "resource_index": resource_index}
+
     (skill_dest / "SUBJECT").write_text(subject + "\n", encoding="utf-8")
     (skill_dest / "SUBJECT_MANIFEST.json").write_text(
         json.dumps(
@@ -567,7 +624,7 @@ def _copy_claude_desktop_skill_without_pyyaml(
                 "coverage": "focused",
                 "flavor": "desktop",
                 "layers": FALLBACK_SUBJECT_LAYERS[subject],
-                **({"adaptive_subject_refinement": {"enabled": False}} if subject != "core" else {}),
+                "adaptive_subject_refinement": refinement,
             },
             indent=2,
             sort_keys=True,
