@@ -3248,3 +3248,53 @@ DSH checks exercised the generated provider and npm fixture. No live DSH or
 Claude session, authenticated model selection, publication or program acceptance
 is claimed. The next roadmap increment remains reviewed retrieval history in
 `retrieval_manifest.csv` through existing preview, approval and revision checks.
+
+## December 30 — consolidate internal research cards
+
+Reviewed all 82 registered IDs against the 76 task mappings, typed artifacts,
+templates and consumers. Source `46952107` keeps 75 directly required cards and
+four on-demand cards with distinct decisions or outputs (measure selection,
+codebook, proposal and research boundaries). The three automatic research
+entries and all manual shortcuts stay unchanged.
+
+| Previous name | Active owner | Preserved decision |
+|---|---|---|
+| `data-management-plan` | `study-designer`, C4 | Consent, FAIR access, preservation and disposal. The dataset plan remains separate |
+| `prereg-writer` | `study-designer`, C5 | Prior inspection, amendments and verified registration status |
+| `credit-taxonomy-helper` | `submission-packager`, H1 | Contributor roles, separate authorship checks and pending confirmations |
+
+The registry, capability map and subject packs keep the old lookup paths.
+Only active owners appear in the selection index. The H1 contribution output
+uses the registered `CRediTStatement` type in place of the unregistered
+`AuthorContributionsCredit` label. All original output paths remain intact.
+Cards distinguish measurement from coding, data cleaning from joining,
+claim-strength review from rewriting and response drafting from verification.
+The academic rubric owns shared evidence, gap and citation checks. The upgrade
+tool skips aliases and leaves the 79 current cards unchanged.
+
+The 82 Markdown files including compatibility pointers fell from 661,107 to
+560,287 bytes (15.3%). This measures source size only. All task mappings and
+catalog output paths match the prior branch. Both indexes account for all IDs.
+The 79 active cards passed the section audit. Registry and route checks cover
+alias targets, output ownership and the absence of alias dependencies.
+
+Four read-only synthetic trials covered restricted recordings with unknown
+retention, prior inspection of class means, an uncredited analyst and repeated
+student records with 8% missing grades. Responses respected consent, separated
+draft from registration, surfaced pending authorship and checked composite keys
+without choosing deletion from the missing percentage alone.
+
+Focused checks passed across audit, upgrade, documentation, route, resource,
+design, evidence and compatibility suites. The legacy packaging test passed
+after Cargo fetched locked dependencies. The temporary-path test now compares
+resolved paths on macOS. The native content suite passed 48 tests and the
+regenerated lock binds 453 entries to the content commit. The full
+`scripts/check_research_2x.py` gate passed 6,541 strict checks, six route tests,
+12 quality cases, capability checks, 93 MCP/orchestration tests, the locked CLI
+build and 204 content/distribution tests. The existing `activation.rs` deprecation
+warning remains. Seven roadmap tests passed. Only CLI-405 progress changed,
+preserving all 249 task states and dependencies and 46 accepted records.
+
+No live Host selection-rate or token savings measurement, installed configuration
+change, publication or new acceptance is claimed. The next program increment
+remains reviewed retrieval history in `retrieval_manifest.csv`.
