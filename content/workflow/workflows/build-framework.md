@@ -35,7 +35,7 @@ Use the **academic-searcher** skill to find:
 
 ### Step 3: Theory Analysis
 
-Use the **theory-mapper** skill to analyze each relevant theory:
+Use `references/stage-A-framing.md` to analyze each relevant theory:
 
 For each theory, extract:
 

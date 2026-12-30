@@ -58,7 +58,7 @@ skip review or expand the project scope.
 ## Humanize the consolidated prose
 
 After consolidating the content, apply the existing
-`skills/J_proofread/human-voice-rewriter.md` direct-polish path and
+`references/scholarly-voice.md` direct-polish path and
 `references/scholarly-voice.md` to the new document's narrative. This is the
 default final language pass: make English or Chinese natural, clear and suited
 to its reader. Keep text that already reads well. Improve sentence flow and

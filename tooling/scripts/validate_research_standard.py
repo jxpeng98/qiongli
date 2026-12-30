@@ -823,6 +823,16 @@ def validate_portable_skill(root: Path, report: ValidationReport) -> None:
             )
 
 
+# Historical component IDs retain their original stage in saved packets. Only
+# these decisions now belong to a scenario based in a different stage.
+CROSS_STAGE_SCENARIOS = {
+    "boundary-interviewer": "question-refiner",
+    "metadata-enricher": "citation-formatter",
+    "venue-analyzer": "submission-packager",
+    "tone-normalizer": "final-proofreader",
+}
+
+
 def validate_skill_registry(root: Path, report: ValidationReport) -> None:
     layout = RepoLayout(root)
     artifact_content = read_text(root, "schemas/artifact-types.yaml", report)
@@ -902,9 +912,10 @@ def validate_skill_registry(root: Path, report: ValidationReport) -> None:
             owner = registry_entries.get(entry.alias_of)
             report.check(
                 bool(owner and owner.canonical and not owner.deprecated and not owner.alias_of
-                     and owner.stage == entry.stage and entry.outputs and set(entry.outputs) <= set(owner.outputs)),
+                     and (owner.stage == entry.stage or CROSS_STAGE_SCENARIOS.get(skill_id) == owner.id)
+                     and entry.outputs and set(entry.outputs) <= set(owner.outputs)),
                 f"Alias {skill_id} has one active owner for its outputs",
-                f"Alias {skill_id} needs an active canonical owner in {entry.stage} with matching outputs: {entry.alias_of}",
+                f"Alias {skill_id} needs an active canonical owner with matching stage and outputs: {entry.alias_of}",
             )
             report.check(
                 not entry.canonical,
@@ -1274,6 +1285,9 @@ def validate_mcp_agent_map(root: Path, report: ValidationReport) -> None:
 
     registry_content = read_text(root, "skills/registry.yaml", report)
     registry_entries = parse_skill_registry_entries(registry_content) if registry_content else {}
+    active_skills = {
+        name for name, entry in registry_entries.items() if entry.canonical and not entry.deprecated
+    }
     report.check(
         skill_registry == set(registry_entries),
         "Capability-map skill registry matches skills/registry.yaml",
@@ -1497,11 +1511,11 @@ def validate_mcp_agent_map(root: Path, report: ValidationReport) -> None:
             f"{task_id} missing required_skills entries",
         )
         report.check(
-            required_skills.issubset(skill_registry),
-            f"{task_id} required_skills are registered",
+            required_skills.issubset(active_skills),
+            f"{task_id} required_skills are active scenarios",
             (
-                f"{task_id} references unknown skills: "
-                f"{ids_to_text(required_skills - skill_registry) or 'none'}"
+                f"{task_id} references unknown or inactive skills: "
+                f"{ids_to_text(required_skills - active_skills) or 'none'}"
             ),
         )
 
@@ -2537,7 +2551,12 @@ def validate_release_artifacts(root: Path, report: ValidationReport) -> None:
 
 
 def validate_stage_i_templates(root: Path, report: ValidationReport) -> None:
-    for relative_path, snippets in STAGE_I_TEMPLATE_EXPECTATIONS.items():
+    for card, snippets in STAGE_I_TEMPLATE_EXPECTATIONS.items():
+        name = "reproduction" if card.endswith("reproducibility-auditor.md") else Path(card).stem
+        relative_path = f"qiongli-workflow/references/methods/{name}.md"
+        pointer = read_text(root, card, report)
+        report.check(f"`references/methods/{name}.md`" in pointer,
+                     f"{card} links its Stage-I contract", f"{card} must reference {relative_path}")
         content = read_text(root, relative_path, report)
         if not content:
             continue

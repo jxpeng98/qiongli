@@ -1,41 +1,30 @@
 ---
 id: data-management-plan
 stage: C_design
-description: "Compatibility name for study-designer (C4 data management)."
+description: "Compatibility name for study-designer. Data Management Plan."
 inputs:
   - type: DesignSpec
-    description: "Study design with data types and volumes"
   - type: EthicsPackage
-    description: "Ethics requirements constraining data handling"
     required: false
 outputs:
   - type: DataManagementPlan
     artifact: "data_management_plan.md"
-constraints:
-  - "Use the C4 data management guidance in study-designer"
-failure_modes:
-  - "Missing evidence for data management"
 tools: [filesystem]
 tags: [design, data-management, FAIR, storage, archival]
 domain_aware: false
 ---
 
-# data-management-plan
+# Data Management Plan
 
 ## Purpose
 
-Use the data management section of `skills/C_design/study-designer.md`.
+Use `skills/C_design/study-designer.md` for this request.
 
 ## Related Task IDs
 
-- `C4` (data management)
+- `C4`
 
 ## Process
 
-Follow `references/stage-C-design.md` and the selected section of
-`study-designer`. Keep a narrow request scoped to this component. A formal
-C4 run retains all required outputs and gates.
-
-## Output Contract
-
-- `DataManagementPlan` at `RESEARCH/[topic]/data_management_plan.md`.
+Select only the relevant part of `references/methods/protocol.md`. C4 data management or C5 preregistration · Document governance, prior inspection and changes. For formal tasks keep `references/stage-C-design.md`.
+Preserve the requested scope and formal task outputs.

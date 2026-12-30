@@ -54,7 +54,7 @@ public requirements that can be checked with available authorized tools.
 
 ### Academic Boundary Review Trigger (MVP)
 
-Use `boundary-interviewer` before submission or rebuttal work when unresolved boundaries remain around journal fit, submission readiness, missing statements, data/code availability, authorship declarations, reviewer-sensitive weaknesses, impossible reviewer requests, response commitments, claim strength, or evidence threshold.
+Use `references/methods/research-boundaries.md` before submission or rebuttal work when unresolved boundaries remain around journal fit, submission readiness, missing statements, data/code availability, authorship declarations, reviewer-sensitive weaknesses, impossible reviewer requests, response commitments, claim strength, or evidence threshold.
 
 The boundary pass must ask one academic question at a time. The answer must state which submission or revision artifact changes, what promise can truthfully be made, and whether the decision belongs in `context/decision_log.md` or `context/stage_handoff.md`.
 
@@ -63,7 +63,7 @@ The boundary pass must ask one academic question at a time. The answer must stat
 Use **reporting-checker** for the applicable design and formal Q3 gate:
 - `RESEARCH/[topic]/reporting_checklist.md` (use `templates/reporting-checklist.md`)
 
-If this is a systematic review, run **prisma-checker** instead (or in addition).
+If this is a systematic review, apply the applicable checks in `references/methods/prisma.md`.
 
 ### Step 3: Package Submission Artifacts
 

@@ -37,7 +37,7 @@ when they are outside a language-only edit.
 ## Academic Boundary Review
 
 Before formal checkpoint outputs, inspect the existing boundary and request.
-Use `boundary-interviewer` only for an unresolved consequential decision. A
+Use `references/methods/research-boundaries.md` only for an unresolved consequential decision. A
 missing boundary file alone does not block a direct language edit. Broadening
 locked research claims requires a new boundary decision with a revisit trigger.
 

@@ -51,9 +51,20 @@ A draft never establishes registration or access permission. Literature review
 guidance retains the existing search-quality contract and protocol boundaries;
 record counts alone do not justify broadening a search.
 
-Index active canonical cards only. Keep earlier IDs and paths as thin `alias_of`
-references to one active owner in the same stage, with the same typed output
-and no independent task route. H1 contributions belong to the submission packager.
+Index the 20 active research scenarios only. Formal task routes, pipeline steps
+and role preferences use these owners without repeats within a task. Read the
+matching card, then load a linked `references/methods/` or stage guide only when
+the specific decision calls for it. Keep full task outputs in the task contract.
+A scenario's combined type vocabulary does not expand its default artifacts.
+
+Keep historical IDs and paths as thin `alias_of` references with their typed
+outputs and no independent route. Each subject that ships an alias must include
+its active owner. Focused subject lists retain aliases only for attached subject
+checks. Full packages still include every historical file and typed default.
+Four legacy IDs move across stage boundaries to keep one
+owner per decision. Framing owns boundary interviews, submission owns venue
+analysis, citation management owns metadata enrichment and proofreading owns
+tone. Other aliases stay within their stage. H1 contributions belong to the submission packager.
 Cards can explicitly apply `references/academic-output-rubric.md` for gaps, claim
 strength and evidence integrity. Keep task-specific limits and outputs local.
 
@@ -331,7 +342,7 @@ acceptance records keep their original evidence scope. Main integration does not
 change a published version or establish stable acceptance.
 
 `tooling/scripts/generate_skill_docs.py` owns the current bilingual Skills guide.
-It reuses the frozen registry reader and table renderer as build-time tooling,
+It reuses the frozen registry reader as build-time tooling,
 without changing the 1.x product. Update its prose or canonical registry metadata,
 then regenerate both reference pages. Keep channel package README generation in
 the existing native packaging owner.

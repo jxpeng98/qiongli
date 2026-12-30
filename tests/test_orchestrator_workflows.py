@@ -7,10 +7,12 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-
-from qiongli.source_layout import RepoLayout
 from typing import Any
 from unittest import mock
+
+import yaml
+
+from qiongli.source_layout import RepoLayout
 
 from bridges.base_bridge import BridgeResponse, CollaborationResult
 from bridges.command_runtime import current_python_command
@@ -1013,18 +1015,11 @@ class OrchestratorWorkflowTests(unittest.TestCase):
             for card in agent_plan["required_skill_cards"]
         }
         self.assertIn("manuscript-architect", skill_cards)
-        self.assertEqual(
-            skill_cards["manuscript-architect"]["summary_zh"],
-            "统一负责论文叙事主线、章节起草和深度分析框架。",
-        )
-        self.assertEqual(
-            skill_cards["manuscript-architect"]["display_name_zh"],
-            "论文架构师",
-        )
-        self.assertEqual(
-            skill_cards["manuscript-architect"]["when_to_use_zh"],
-            "当你需要搭建论文整体结构、章节推进和核心论证主线时使用。",
-        )
+        registry = yaml.safe_load((RepoLayout(REPO_ROOT).skills / "registry.yaml").read_text())
+        scenario = next(item for item in registry["skills"] if item["id"] == "manuscript-architect")
+        for key in ("summary_zh", "display_name_zh", "when_to_use_zh"):
+            self.assertTrue(scenario[key])
+            self.assertEqual(skill_cards["manuscript-architect"][key], scenario[key])
 
     def test_multi_agent_research_tasks_route_model_collaborator(self) -> None:
         orchestrator = MockOrchestrator()

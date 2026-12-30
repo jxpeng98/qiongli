@@ -15,14 +15,14 @@ steps:
     outputs: [RQSet]
 
   - id: spec
-    skill: code-specification
+    skill: code-builder
     task_id: I5
     owner_functional_agent: methodology-agent
     depends_on: [frame]
     outputs: [CodeSpec]
 
   - id: plan
-    skill: code-planning
+    skill: code-builder
     task_id: I6
     owner_functional_agent: methodology-agent
     depends_on: [spec]
@@ -36,14 +36,14 @@ steps:
     outputs: [AnalysisCode]
 
   - id: execute
-    skill: code-execution
+    skill: code-builder
     task_id: I7
     owner_functional_agent: analysis-agent
     depends_on: [build]
     outputs: [PerformanceProfile]
 
   - id: review
-    skill: code-review
+    skill: reproducibility-auditor
     task_id: I8
     owner_functional_agent: code-review-agent
     depends_on: [build]
@@ -57,21 +57,21 @@ steps:
     outputs: [ReproducibilityReport]
 
   - id: stats
-    skill: stats-engine
+    skill: code-builder
     task_id: I2
     owner_functional_agent: analysis-agent
     depends_on: [execute]
     outputs: [StatsReport]
 
   - id: interpret
-    skill: analysis-interpreter
+    skill: manuscript-architect
     task_id: F3
     owner_functional_agent: writing-agent
     depends_on: [stats]
     outputs: [ResultInterpretation]
 
   - id: effect-size
-    skill: effect-size-interpreter
+    skill: manuscript-architect
     task_id: F3
     owner_functional_agent: writing-agent
     depends_on: [stats]

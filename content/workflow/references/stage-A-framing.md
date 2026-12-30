@@ -39,7 +39,7 @@ Carry that boundary and the next evidence need into Stage B/C.
 
 ## Academic Idea Funnel / Academic Grill Loop For Idea-Discovery
 
-Before drafting `A1`, `A2`, `A4`, or `A5` from a vague topic, use `boundary-interviewer` to run the Academic Idea Funnel. This is an academic idea-discovery pass, not a generic brainstorming questionnaire.
+Before drafting `A1`, `A2`, `A4`, or `A5` from a vague topic, use `references/methods/research-boundaries.md` to run the Academic Idea Funnel. This is an academic idea-discovery pass, not a generic brainstorming questionnaire.
 
 The loop must:
 
@@ -283,7 +283,7 @@ Gap ≠ “no one has studied this exact combination”. Gap must be *meaningful
 ## A5 — Venue Analysis
 
 For early venue exploration or adaptation to a chosen journal/conference, use
-`skills/A_framing/venue-analyzer.md`. Follow `references/stage-H-submission.md`
+`references/stage-H-submission.md`
 for shared evidence, fit and modification boundaries. For recommendations driven
 by an existing draft without a chosen target, use H5 instead.
 

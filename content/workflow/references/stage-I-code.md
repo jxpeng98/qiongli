@@ -21,6 +21,27 @@ This stage makes the computational parts reproducible: implementation, pipelines
 
 ---
 
+## I1–I2 · Implement or reproduce an analysis
+
+Start with the estimand, method, inputs, reported results and environment.
+Use the project's language and dependencies when feasible. Consult only
+the applicable `skills/domain-profiles/[domain].yaml` entries for libraries,
+diagnostics and visualization guidance.
+
+- For a standard analysis, match the estimator and options to the design,
+  then verify the input schema, missingness and dependence assumptions.
+- For a custom algorithm, map the equations to code and check against a
+  known case or reference implementation before interpreting the output.
+- For reproduction, reconcile sample construction, preprocessing, estimators
+  and uncertainty with the original. Report discrepancies and the tolerance
+  used to compare results. Label synthetic checks separately.
+
+Keep input versions, exclusions, joins and derived columns traceable to
+manuscript tables and figures. Record dependencies, seeds, rerun commands
+and the observed checks. For the selected `method_templates[*].required_artifacts`,
+address `failure_modes` in the reproducibility audit when applicable. Report
+which diagnostics remain untested.
+
 ## Recommended workflow pattern (CCG-style)
 
 For a formal implementation package, reuse this sequence and its required
@@ -86,7 +107,7 @@ evidence without a Stage I specification, plan, execution record, and review.
 
 ## I9 — Reproducible release package
 
-Use `skills/I_code/release-packager.md` for the requested `release/` artifact.
+Use `references/methods/release.md` for the requested `release/` artifact.
 Include authorized files, environment/entrypoint, data-access instructions and
 the verified scope of reruns. Inspect for credentials, restricted data and private
 identifiers before sharing. Local assembly does not authorize publication or

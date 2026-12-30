@@ -41,8 +41,8 @@ class CrossPlatformRoutingGrillContractTests(unittest.TestCase):
                 self.assertIn(phrase, combined)
 
     def test_stage_grill_contract_is_all_stage_and_cross_stage(self) -> None:
-        boundary_text = read(LAYOUT.skills / "Z_cross_cutting" / "boundary-interviewer.md")
-        critique_text = read(LAYOUT.skills / "Z_cross_cutting" / "self-critique.md")
+        boundary_text = read(LAYOUT.workflow / "references/methods/research-boundaries.md")
+        critique_text = read(LAYOUT.workflow / "references/methods/claim-review.md")
         handoff_text = read(LAYOUT.workflow / "references" / "stage-handoff-contract.md")
         combined = boundary_text + "\n" + critique_text + "\n" + handoff_text
 
@@ -200,6 +200,8 @@ class CrossPlatformRoutingGrillContractTests(unittest.TestCase):
             LAYOUT.skills / "I_code" / "code-builder.md",
             LAYOUT.skills / "I_code" / "code-specification.md",
             LAYOUT.skills / "I_code" / "code-planning.md",
+            LAYOUT.workflow / "references/methods/code-specification.md",
+            LAYOUT.workflow / "references/methods/code-planning.md",
         )
         combined = "\n".join(read(path) for path in paths)
 
@@ -227,7 +229,7 @@ class CrossPlatformRoutingGrillContractTests(unittest.TestCase):
         self.assertEqual(skill_text, read(LAYOUT.workflow / "SKILL.md"))
         self.assertIn("references/platform-routing.md", skill_text)
         routing_text = read(plugin_skill / "references" / "platform-routing.md")
-        boundary_text = read(plugin_skill / "skills" / "Z_cross_cutting" / "boundary-interviewer.md")
+        boundary_text = read(plugin_skill / "references/methods/research-boundaries.md")
         paper_write_text = read(plugin_skill / "workflows" / "paper-write.md")
         manuscript_text = read(plugin_skill / "skills" / "F_writing" / "manuscript-architect.md")
         science_writer_text = read(plugin_skill / "roles" / "science-writer.yaml")

@@ -106,9 +106,10 @@ class AcademicContextContinuityTests(unittest.TestCase):
             )
 
     def test_continuity_skill_and_templates_define_academic_state_not_runtime_state(self) -> None:
-        skill = (
-            RepoLayout(REPO_ROOT).skills / "Z_cross_cutting" / "academic-context-maintainer.md"
-        ).read_text(encoding="utf-8")
+        layout = RepoLayout(REPO_ROOT)
+        card = (layout.skills / "Z_cross_cutting/academic-context-maintainer.md").read_text()
+        self.assertIn("references/methods/project-state.md", card)
+        skill = (layout.workflow / "references/methods/project-state.md").read_text()
         template = (RepoLayout(REPO_ROOT).templates / "research-state.md").read_text(encoding="utf-8")
         log_template = (RepoLayout(REPO_ROOT).templates / "decision-log.md").read_text(encoding="utf-8")
 

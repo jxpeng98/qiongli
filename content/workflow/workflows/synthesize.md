@@ -30,7 +30,7 @@ Inspect the relevant extraction, quality assessment and source notes. Missing
 files are missing evidence, not an instruction to create completed upstream work.
 Identify which decision the gap affects and what source/check could resolve it.
 Continue supported inventory, planning or bounded synthesis while that branch is
-unresolved. Use `boundary-interviewer` only for a consequential unresolved or
+unresolved. Use `references/methods/research-boundaries.md` only for a consequential unresolved or
 changed boundary. Reuse the locked boundary in `context/boundary_review.md`.
 
 ## Select and execute the supported synthesis

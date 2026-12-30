@@ -1,42 +1,30 @@
 ---
 id: prereg-writer
 stage: C_design
-description: "Compatibility name for study-designer (C5 preregistration)."
+description: "Compatibility name for study-designer. Pre-registration Writer."
 inputs:
   - type: DesignSpec
-    description: "Complete study design"
   - type: AnalysisPlan
-    description: "Pre-specified analysis plan"
   - type: HypothesisSet
-    description: "Testable hypotheses"
 outputs:
   - type: Preregistration
     artifact: "preregistration.md"
-constraints:
-  - "Use the C5 preregistration guidance in study-designer"
-failure_modes:
-  - "Missing evidence for preregistration"
 tools: [filesystem]
 tags: [design, preregistration, OSF, AsPredicted, transparency]
 domain_aware: true
 ---
 
-# prereg-writer
+# Pre-registration Writer
 
 ## Purpose
 
-Use the preregistration section of `skills/C_design/study-designer.md`.
+Use `skills/C_design/study-designer.md` for this request.
 
 ## Related Task IDs
 
-- `C5` (preregistration)
+- `C5`
 
 ## Process
 
-Follow `references/stage-C-design.md` and the selected section of
-`study-designer`. Keep a narrow request scoped to this component. A formal
-C5 run retains all required outputs and gates.
-
-## Output Contract
-
-- `Preregistration` at `RESEARCH/[topic]/preregistration.md`.
+Select only the relevant part of `references/methods/protocol.md`. C4 data management or C5 preregistration · Document governance, prior inspection and changes. For formal tasks keep `references/stage-C-design.md`.
+Preserve the requested scope and formal task outputs.

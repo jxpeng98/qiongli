@@ -31,113 +31,63 @@ subjects:
         stages: ["A"]
         skill_refs:
           - question-refiner
-          - contribution-crafter
-          - hypothesis-generator
-          - theory-mapper
-          - gap-analyzer
-          - venue-analyzer
       - order: 2
         heading: "Literature Grounding"
         subheading: "Search, screening, extraction, citation, and mapping"
         stages: ["B"]
         skill_refs:
           - academic-searcher
-          - paper-screener
           - paper-extractor
-          - citation-snowballer
-          - fulltext-fetcher
           - citation-formatter
-          - concept-extractor
-          - literature-mapper
-          - reference-manager-bridge
       - order: 3
         heading: "Study Design"
         subheading: "Design, variables, data, preregistration, and robustness"
         stages: ["C"]
         skill_refs:
           - study-designer
-          - rival-hypothesis-designer
-          - robustness-planner
-          - dataset-finder
-          - variable-constructor
-          - data-dictionary-builder
-          - data-management-plan
-          - prereg-writer
-          - variable-operationalizer
       - order: 4
         heading: "Ethics and Disclosure"
         subheading: "IRB, participant protection, and disclosure statements"
         stages: ["D"]
         skill_refs:
           - ethics-irb-helper
-          - statement-generator
-          - deidentification-planner
       - order: 5
         heading: "Evidence Synthesis"
         subheading: "Effect sizes, synthesis, quality, and publication-bias checks"
         stages: ["E"]
         skill_refs:
-          - effect-size-calculator
           - evidence-synthesizer
-          - quality-assessor
-          - publication-bias-checker
-          - qualitative-coding
       - order: 6
         heading: "Manuscript Writing"
         subheading: "Architecture, interpretation, tables, figures, and discussion"
         stages: ["F"]
         skill_refs:
           - manuscript-architect
-          - proposal-writer
-          - analysis-interpreter
-          - effect-size-interpreter
-          - table-generator
-          - figure-specifier
-          - meta-optimizer
-          - discussion-writer
       - order: 7
         heading: "Reporting Compliance"
         subheading: "PRISMA, reporting, and academic tone checks"
         stages: ["G"]
         skill_refs:
-          - prisma-checker
           - reporting-checker
-          - tone-normalizer
       - order: 8
         heading: "Submission and Review"
         subheading: "Packaging, rebuttal, reviewer simulation, and limitations"
         stages: ["H"]
         skill_refs:
           - submission-packager
-          - rebuttal-assistant
           - peer-review-simulation
-          - fatal-flaw-detector
-          - reviewer-empathy-checker
-          - credit-taxonomy-helper
-          - limitation-auditor
       - order: 9
         heading: "Research Code and Statistics"
         subheading: "Code planning, execution, review, reproducibility, and stats"
         stages: ["I"]
         skill_refs:
           - code-builder
-          - data-cleaning-planner
-          - data-merge-planner
-          - code-specification
-          - code-planning
-          - code-execution
-          - code-review
           - reproducibility-auditor
-          - release-packager
-          - stats-engine
       - order: 10
         heading: "Proofreading and Similarity"
-        subheading: "Human voice, similarity, final proofread, and AI trace checks"
+        subheading: "Language revision, source overlap, and final proofreading"
         stages: ["J"]
         skill_refs:
-          - ai-fingerprint-scanner
-          - human-voice-rewriter
-          - similarity-checker
           - final-proofreader
       - order: 11
         heading: "Presentation"
@@ -145,17 +95,19 @@ subjects:
         stages: ["K"]
         skill_refs:
           - presentation-planner
-          - slide-architect
-          - slidev-scholarly-builder
-          - beamer-builder
       - order: 12
+        heading: "Coursework and Dissertations"
+        subheading: "Assignment criteria, thesis planning, and supervisor feedback"
+        stages: ["L", "M"]
+        skill_refs:
+          - coursework-architect
+          - dissertation-planner
+      - order: 13
         heading: "Cross-Cutting Governance"
         subheading: "Context, metadata, collaboration, boundaries, and self-critique"
         stages: ["Z"]
         skill_refs:
-          - metadata-enricher
           - academic-context-maintainer
-          - boundary-interviewer
           - model-collaborator
           - self-critique
 
@@ -221,11 +173,6 @@ subjects:
         task_ids: ["A1", "A2", "A3", "A4", "A5"]
         skill_refs:
           - question-refiner
-          - contribution-crafter
-          - gap-analyzer
-          - theory-mapper
-          - hypothesis-generator
-          - venue-analyzer
       - order: 2
         heading: "Economics Literature Positioning"
         subheading: "Search, mapping, extraction, and citation grounding"
@@ -233,11 +180,8 @@ subjects:
         task_ids: ["B1", "B2", "B3", "B4", "B5", "B6"]
         skill_refs:
           - academic-searcher
-          - citation-snowballer
-          - literature-mapper
           - paper-extractor
-          - paper-screener
-          - reference-manager-bridge
+          - citation-formatter
       - order: 3
         heading: "Identification and Study Design"
         subheading: "Causal design, estimands, variables, and robustness"
@@ -245,12 +189,7 @@ subjects:
         task_ids: ["C1", "C2", "C3", "C4", "C5", "I9"]
         skill_refs:
           - study-designer
-          - rival-hypothesis-designer
           - robustness-planner
-          - dataset-finder
-          - variable-constructor
-          - data-dictionary-builder
-          - prereg-writer
           - stats-engine
           - econ-identification-auditor
       - order: 4
@@ -259,12 +198,8 @@ subjects:
         stages: ["E", "F"]
         task_ids: ["E1", "E2", "E3", "F1", "F2", "F3", "F4"]
         skill_refs:
-          - effect-size-calculator
           - evidence-synthesizer
           - analysis-interpreter
-          - effect-size-interpreter
-          - table-generator
-          - figure-specifier
       - order: 5
         heading: "Manuscript and Reproducibility"
         subheading: "Paper architecture, reproducibility, compliance, and submission readiness"
@@ -272,14 +207,10 @@ subjects:
         task_ids: ["F5", "F6", "G1", "G2", "G3", "H1", "H2", "I1", "I2", "I7", "I8", "J4"]
         skill_refs:
           - manuscript-architect
-          - discussion-writer
-          - meta-optimizer
           - reporting-checker
-          - tone-normalizer
           - submission-packager
-          - fatal-flaw-detector
+          - peer-review-simulation
           - code-builder
-          - code-review
           - reproducibility-auditor
           - econ-replication-package-auditor
           - final-proofreader
@@ -335,11 +266,6 @@ subjects:
         task_ids: ["A1", "A2", "A3", "A4", "A5"]
         skill_refs:
           - question-refiner
-          - contribution-crafter
-          - gap-analyzer
-          - theory-mapper
-          - hypothesis-generator
-          - venue-analyzer
       - order: 2
         heading: "Accounting Literature Positioning"
         subheading: "Search, mapping, extraction, citation grounding, and construct positioning"
@@ -347,11 +273,8 @@ subjects:
         task_ids: ["B1", "B2", "B3", "B4", "B5", "B6"]
         skill_refs:
           - academic-searcher
-          - citation-snowballer
-          - literature-mapper
           - paper-extractor
-          - paper-screener
-          - reference-manager-bridge
+          - citation-formatter
       - order: 3
         heading: "Measurement and Research Design"
         subheading: "Accounting constructs, archival variables, sample construction, and robustness"
@@ -359,12 +282,7 @@ subjects:
         task_ids: ["C1", "C2", "C3", "C4", "C5", "I9"]
         skill_refs:
           - study-designer
-          - rival-hypothesis-designer
-          - robustness-planner
-          - dataset-finder
           - variable-constructor
-          - data-dictionary-builder
-          - prereg-writer
           - stats-engine
           - accounting-measurement-auditor
       - order: 4
@@ -373,12 +291,7 @@ subjects:
         stages: ["E", "F"]
         task_ids: ["E1", "E2", "E3", "F1", "F2", "F3", "F4"]
         skill_refs:
-          - effect-size-calculator
           - evidence-synthesizer
-          - analysis-interpreter
-          - effect-size-interpreter
-          - table-generator
-          - figure-specifier
       - order: 5
         heading: "Manuscript and Submission"
         subheading: "Paper architecture, reporting transparency, compliance, and submission readiness"
@@ -386,14 +299,10 @@ subjects:
         task_ids: ["F5", "F6", "G1", "G2", "G3", "H1", "H2", "I1", "I2", "I7", "I8", "J4"]
         skill_refs:
           - manuscript-architect
-          - discussion-writer
-          - meta-optimizer
           - reporting-checker
-          - tone-normalizer
           - submission-packager
-          - fatal-flaw-detector
+          - peer-review-simulation
           - code-builder
-          - code-review
           - reproducibility-auditor
           - final-proofreader
 
@@ -450,11 +359,6 @@ subjects:
         task_ids: ["A1", "A2", "A3", "A4", "A5"]
         skill_refs:
           - question-refiner
-          - contribution-crafter
-          - gap-analyzer
-          - theory-mapper
-          - hypothesis-generator
-          - venue-analyzer
       - order: 2
         heading: "Business Literature Positioning"
         subheading: "Management theory, construct positioning, review stream, and citation grounding"
@@ -462,11 +366,8 @@ subjects:
         task_ids: ["B1", "B2", "B3", "B4", "B5", "B6"]
         skill_refs:
           - academic-searcher
-          - citation-snowballer
-          - literature-mapper
           - paper-extractor
-          - paper-screener
-          - reference-manager-bridge
+          - citation-formatter
       - order: 3
         heading: "Business Design and Evidence"
         subheading: "Field setting, construct validity, qualitative or quantitative design, and robustness"
@@ -474,12 +375,6 @@ subjects:
         task_ids: ["C1", "C2", "C3", "C4", "C5", "E4", "I9"]
         skill_refs:
           - study-designer
-          - rival-hypothesis-designer
-          - robustness-planner
-          - dataset-finder
-          - variable-constructor
-          - data-dictionary-builder
-          - qualitative-coding
           - stats-engine
           - business-journal-positioning-auditor
       - order: 4
@@ -488,12 +383,7 @@ subjects:
         stages: ["E", "F"]
         task_ids: ["E1", "E2", "E3", "F1", "F2", "F3", "F4", "F5"]
         skill_refs:
-          - effect-size-calculator
           - evidence-synthesizer
-          - analysis-interpreter
-          - effect-size-interpreter
-          - table-generator
-          - figure-specifier
           - manuscript-architect
       - order: 5
         heading: "Business Submission Readiness"
@@ -501,14 +391,10 @@ subjects:
         stages: ["F", "G", "H", "I", "J"]
         task_ids: ["F6", "G1", "G2", "G3", "H1", "H2", "I1", "I2", "I7", "I8", "J4"]
         skill_refs:
-          - discussion-writer
-          - meta-optimizer
           - reporting-checker
-          - tone-normalizer
           - submission-packager
-          - fatal-flaw-detector
+          - peer-review-simulation
           - code-builder
-          - code-review
           - reproducibility-auditor
           - final-proofreader
 
@@ -566,11 +452,6 @@ subjects:
         task_ids: ["A1", "A2", "A3", "A4", "A5"]
         skill_refs:
           - question-refiner
-          - contribution-crafter
-          - gap-analyzer
-          - theory-mapper
-          - hypothesis-generator
-          - venue-analyzer
       - order: 2
         heading: "Finance Literature Positioning"
         subheading: "Asset pricing, corporate finance, market microstructure, and risk literature grounding"
@@ -578,11 +459,8 @@ subjects:
         task_ids: ["B1", "B2", "B3", "B4", "B5", "B6"]
         skill_refs:
           - academic-searcher
-          - citation-snowballer
-          - literature-mapper
           - paper-extractor
-          - paper-screener
-          - reference-manager-bridge
+          - citation-formatter
       - order: 3
         heading: "Finance Design and Risk Diagnostics"
         subheading: "Return construction, identification, risk adjustment, event windows, and robustness"
@@ -590,12 +468,6 @@ subjects:
         task_ids: ["C1", "C2", "C3", "C4", "C5", "I9"]
         skill_refs:
           - study-designer
-          - rival-hypothesis-designer
-          - robustness-planner
-          - dataset-finder
-          - variable-constructor
-          - data-dictionary-builder
-          - prereg-writer
           - stats-engine
           - finance-identification-risk-auditor
       - order: 4
@@ -604,12 +476,7 @@ subjects:
         stages: ["E", "F"]
         task_ids: ["E1", "E2", "E3", "F1", "F2", "F3", "F4"]
         skill_refs:
-          - effect-size-calculator
           - evidence-synthesizer
-          - analysis-interpreter
-          - effect-size-interpreter
-          - table-generator
-          - figure-specifier
       - order: 5
         heading: "Finance Manuscript and Reproducibility"
         subheading: "Paper architecture, data-code transparency, reporting checks, and review readiness"
@@ -617,14 +484,10 @@ subjects:
         task_ids: ["F5", "F6", "G1", "G2", "G3", "H1", "H2", "I1", "I2", "I7", "I8", "J4"]
         skill_refs:
           - manuscript-architect
-          - discussion-writer
-          - meta-optimizer
           - reporting-checker
-          - tone-normalizer
           - submission-packager
-          - fatal-flaw-detector
+          - peer-review-simulation
           - code-builder
-          - code-review
           - reproducibility-auditor
           - final-proofreader
 
@@ -681,11 +544,6 @@ subjects:
         task_ids: ["A1", "A2", "A3", "A4", "A5"]
         skill_refs:
           - question-refiner
-          - contribution-crafter
-          - gap-analyzer
-          - theory-mapper
-          - hypothesis-generator
-          - venue-analyzer
       - order: 2
         heading: "Political Economy Literature"
         subheading: "Mechanism, institution, actor, and outcome positioning"
@@ -693,11 +551,9 @@ subjects:
         task_ids: ["B1", "B2", "B3", "B4", "B5", "B6"]
         skill_refs:
           - academic-searcher
-          - citation-snowballer
           - literature-mapper
           - paper-extractor
-          - paper-screener
-          - reference-manager-bridge
+          - citation-formatter
       - order: 3
         heading: "Mechanism and Study Design"
         subheading: "Actor-institution-outcome design, political mechanism, and robustness"
@@ -705,12 +561,6 @@ subjects:
         task_ids: ["C1", "C2", "C3", "C4", "C5", "I9"]
         skill_refs:
           - study-designer
-          - rival-hypothesis-designer
-          - robustness-planner
-          - dataset-finder
-          - variable-constructor
-          - data-dictionary-builder
-          - prereg-writer
           - stats-engine
           - political-economy-mechanism-auditor
       - order: 4
@@ -719,12 +569,7 @@ subjects:
         stages: ["E", "F"]
         task_ids: ["E1", "E2", "E3", "F1", "F2", "F3", "F4", "F5"]
         skill_refs:
-          - effect-size-calculator
           - evidence-synthesizer
-          - analysis-interpreter
-          - effect-size-interpreter
-          - table-generator
-          - figure-specifier
           - manuscript-architect
       - order: 5
         heading: "Political Economy Review Readiness"
@@ -732,14 +577,10 @@ subjects:
         stages: ["F", "G", "H", "I", "J"]
         task_ids: ["F6", "G1", "G2", "G3", "H1", "H2", "I1", "I2", "I7", "I8", "J4"]
         skill_refs:
-          - discussion-writer
-          - meta-optimizer
           - reporting-checker
-          - tone-normalizer
           - submission-packager
-          - fatal-flaw-detector
+          - peer-review-simulation
           - code-builder
-          - code-review
           - reproducibility-auditor
           - final-proofreader
 
@@ -796,10 +637,6 @@ subjects:
         task_ids: ["A1", "A2", "A3", "A4", "A5"]
         skill_refs:
           - question-refiner
-          - contribution-crafter
-          - gap-analyzer
-          - theory-mapper
-          - hypothesis-generator
           - venue-analyzer
       - order: 2
         heading: "Geoeconomics Literature"
@@ -808,11 +645,9 @@ subjects:
         task_ids: ["B1", "B2", "B3", "B4", "B5", "B6"]
         skill_refs:
           - academic-searcher
-          - citation-snowballer
           - literature-mapper
           - paper-extractor
-          - paper-screener
-          - reference-manager-bridge
+          - citation-formatter
       - order: 3
         heading: "Statecraft Design and Exposure"
         subheading: "Sender-target-instrument-response logic, timing, exposure, and robustness"
@@ -820,13 +655,6 @@ subjects:
         task_ids: ["C1", "C2", "C3", "C4", "C5", "I9"]
         skill_refs:
           - study-designer
-          - rival-hypothesis-designer
-          - robustness-planner
-          - dataset-finder
-          - variable-constructor
-          - data-dictionary-builder
-          - prereg-writer
-          - stats-engine
           - geoeconomic-statecraft-auditor
       - order: 4
         heading: "Geoeconomic Evidence and Manuscript"
@@ -834,12 +662,7 @@ subjects:
         stages: ["E", "F"]
         task_ids: ["E1", "E2", "E3", "F1", "F2", "F3", "F4", "F5"]
         skill_refs:
-          - effect-size-calculator
           - evidence-synthesizer
-          - analysis-interpreter
-          - effect-size-interpreter
-          - table-generator
-          - figure-specifier
           - manuscript-architect
       - order: 5
         heading: "Geoeconomics Review Readiness"
@@ -847,14 +670,10 @@ subjects:
         stages: ["F", "G", "H", "I", "J"]
         task_ids: ["F6", "G1", "G2", "G3", "H1", "H2", "I1", "I2", "I7", "I8", "J4"]
         skill_refs:
-          - discussion-writer
-          - meta-optimizer
           - reporting-checker
-          - tone-normalizer
           - submission-packager
-          - fatal-flaw-detector
+          - peer-review-simulation
           - code-builder
-          - code-review
           - reproducibility-auditor
           - final-proofreader
 
@@ -915,11 +734,6 @@ subjects:
         task_ids: ["A1", "A2", "A3", "A4", "A5"]
         skill_refs:
           - question-refiner
-          - contribution-crafter
-          - gap-analyzer
-          - theory-mapper
-          - hypothesis-generator
-          - venue-analyzer
       - order: 2
         heading: "Economics and Accounting Literature"
         subheading: "Search, mapping, extraction, citation grounding, and construct positioning"
@@ -927,11 +741,8 @@ subjects:
         task_ids: ["B1", "B2", "B3", "B4", "B5", "B6"]
         skill_refs:
           - academic-searcher
-          - citation-snowballer
-          - literature-mapper
           - paper-extractor
-          - paper-screener
-          - reference-manager-bridge
+          - citation-formatter
       - order: 3
         heading: "Identification, Measurement, and Design"
         subheading: "Causal design, disclosure setting, accounting constructs, variables, and robustness"
@@ -939,12 +750,6 @@ subjects:
         task_ids: ["C1", "C2", "C3", "C4", "C5", "I9"]
         skill_refs:
           - study-designer
-          - rival-hypothesis-designer
-          - robustness-planner
-          - dataset-finder
-          - variable-constructor
-          - data-dictionary-builder
-          - prereg-writer
           - stats-engine
           - econ-identification-auditor
           - accounting-measurement-auditor
@@ -954,12 +759,7 @@ subjects:
         stages: ["E", "F"]
         task_ids: ["E1", "E2", "E3", "F1", "F2", "F3", "F4"]
         skill_refs:
-          - effect-size-calculator
           - evidence-synthesizer
-          - analysis-interpreter
-          - effect-size-interpreter
-          - table-generator
-          - figure-specifier
       - order: 5
         heading: "Manuscript and Reproducibility"
         subheading: "Paper architecture, reporting transparency, reproducibility, and submission readiness"
@@ -967,13 +767,9 @@ subjects:
         task_ids: ["F5", "F6", "G1", "G2", "G3", "H1", "H2", "I1", "I2", "I7", "I8", "J4"]
         skill_refs:
           - manuscript-architect
-          - discussion-writer
-          - meta-optimizer
           - reporting-checker
-          - tone-normalizer
           - submission-packager
-          - fatal-flaw-detector
+          - peer-review-simulation
           - code-builder
-          - code-review
           - reproducibility-auditor
           - final-proofreader

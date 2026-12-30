@@ -26,7 +26,7 @@ can proceed while causal attribution remains open.
 
 ## Academic Boundary Review Trigger
 
-For idea-discovery use the `boundary-interviewer` Academic Idea Funnel before
+For idea-discovery use the `references/methods/research-boundaries.md` Academic Idea Funnel before
 Stage A artifacts. Reuse `context/idea_funnel.md` and `context/boundary_review.md`.
 Carry the chosen idea, gap, evidence plan, weakest assumption, rival explanation
 and reviewer risk forward. For A/C/F/H/I decisions with unresolved claim strength,

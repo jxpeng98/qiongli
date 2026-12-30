@@ -61,7 +61,7 @@ Execution rule:
 Builtin baseline expectation:
 - `citation-graph` should first try to derive seed identifiers from `search_results.csv`, `bibliography.bib`, and `notes/` before requiring an explicit `target_paper_id`
 - `metadata-registry` should treat `bibliography.bib` as the canonical export, but it may derive normalized reference state from `references.json`, `references.ris`, `search_results.csv`, and `notes/`
-- `fulltext-retrieval` retains `retrieval_manifest.csv` and `screening/full_text.md`; use visible native `qiongli_literature_read_fulltext` for selected public PDF/TEI/JATS sources as directed in `skills/B_literature/fulltext-fetcher.md`. Older planning adapters remain planning-only; an available authorized Host reader or external resolver must perform actual retrieval.
+- `fulltext-retrieval` retains `retrieval_manifest.csv` and `screening/full_text.md`; use visible native `qiongli_literature_read_fulltext` for selected public PDF/TEI/JATS sources as directed in `references/methods/full-text.md`. Older planning adapters remain planning-only; an available authorized Host reader or external resolver must perform actual retrieval.
 
 ---
 
@@ -265,8 +265,8 @@ Write into: `manuscript/manuscript.md` (related work section).
 
 ## B5 — Citation Management & Reference Exports
 
-For bounded reference delivery, follow `academic-searcher` → `metadata-enricher`
-→ `reference-manager-bridge`: targeted retrieval, exact title/DOI and edition
+For bounded reference delivery, follow `academic-searcher` → `references/methods/bibliography.md`
+→ `references/methods/reference-exchange.md`: targeted retrieval, exact title/DOI and edition
 confirmation, authoritative field checks, then only the requested bibliography
 formats. Preserve supplied citekeys or the export owner's stable generated keys;
 never regenerate them from result order. A provider hit is a candidate until

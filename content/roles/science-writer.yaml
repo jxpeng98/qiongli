@@ -13,16 +13,10 @@ description: "Scholarly manuscript drafting, deep qualitative/quantitative inter
 
 preferred_skills:
   - manuscript-architect
-  - analysis-interpreter
-  - effect-size-interpreter
-  - table-generator
-  - figure-specifier
-  - meta-optimizer
   - self-critique
-  - tone-normalizer
+  - final-proofreader
   - submission-packager
-  - rebuttal-assistant
-  - reviewer-empathy-checker
+  - peer-review-simulation
 
 # Preferred skills are available references, not a mandatory execution sequence.
 quality_thresholds:

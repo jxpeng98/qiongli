@@ -1,5 +1,8 @@
 # Stage H — Submission & Revision (H1–H5)
 
+In a geoeconomics package with an installed subject overlay,
+apply only the subject checks in `skills/A_framing/venue-analyzer.md` when relevant.
+
 ## Shared venue and review contract
 
 A5, H1, H3, H4 and H5 share these boundaries. Let the model choose the relevant
@@ -14,8 +17,8 @@ authorized tools; these instructions do not install or imply a search service.
 
 | User outcome | Owner | Basis and result |
 |---|---|---|
-| Explore venues before a draft, or adapt to a chosen journal/conference | A5 `venue-analyzer` | Research question or draft + verified target requirements → fit and adaptation plan |
-| Find suitable venues for an existing draft | H5 `journal-fit-recommender` | Actual manuscript evidence + candidate requirements → justified options and tradeoffs |
+| Explore venues before a draft, or adapt to a chosen journal/conference | A5 `skills/H_submission/submission-packager.md` | Research question or draft + verified target requirements → fit and adaptation plan |
+| Find suitable venues for an existing draft | H5 `skills/H_submission/submission-packager.md` | Actual manuscript evidence + candidate requirements → justified options and tradeoffs |
 | Assess the manuscript or a specific concern | H3 / H4 | Source-located critique / submission blockers; no automatic rewrite |
 | Assemble the selected venue's submission files | H1 `submission-packager` | Confirmed target + applicable requirements + author facts → checked package |
 

@@ -17,7 +17,7 @@ See `references/stage-K-presentation.md`.
 
 ## Academic Boundary Review
 
-Before drafting this stage's checkpoint outputs, use `boundary-interviewer` when `context/boundary_review.md` is missing, stale, or contradicted by the current task. Continue within the locked boundary when the artifact already answers the stage question. Narrowing is allowed; broadening requires a new boundary review entry with a revisit trigger.
+Before drafting this stage's checkpoint outputs, use `references/methods/research-boundaries.md` when `context/boundary_review.md` is missing, stale, or contradicted by the current task. Continue within the locked boundary when the artifact already answers the stage question. Narrowing is allowed; broadening requires a new boundary review entry with a revisit trigger.
 
 For presentation work, lock audience, slide-evidence, oral-claim, and disclosure boundaries before shortening or dramatizing claims.
 
@@ -37,7 +37,7 @@ For presentation work, lock audience, slide-evidence, oral-claim, and disclosure
 
 ### 2. Slide Content Design（幻灯片内容设计）
 
-使用 `slide-architect` skill：
+按需查阅 `references/stage-K-presentation.md`。
 
 1. 将每页 blueprint 转化为 assertion-evidence 格式
 2. 每页确定一个 takeaway message（assertion title）
@@ -60,7 +60,7 @@ For presentation work, lock audience, slide-evidence, oral-claim, and disclosure
 
 ### 4a. Slidev Scholarly（如果选择 Slidev）
 
-使用 `slidev-scholarly-builder` skill：
+按需查阅 `references/methods/slidev.md`。
 
 1. 初始化项目：`npx sch init my-talk --template academic`
 2. 配置 frontmatter（theme、authors、preset）
@@ -75,7 +75,7 @@ For presentation work, lock audience, slide-evidence, oral-claim, and disclosure
 
 ### 4b. LaTeX Beamer（如果选择 Beamer）
 
-使用 `beamer-builder` skill：
+按需查阅 `references/methods/beamer.md`。
 
 1. 选择 Beamer 主题（metropolis / Madrid / Berlin / ...）
 2. 配置文档骨架（aspectratio、packages、metadata）

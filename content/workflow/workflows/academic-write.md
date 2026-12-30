@@ -22,7 +22,7 @@ the requested result. A missing optional field does not start an interview.
 For coursework or dissertation requests, preserve the rubric, evidence and
 integrity boundaries. Read `/coursework` or `/dissertation` only for unresolved
 requirements or an explicitly requested L/M task. Use `/paper-write` for a full
-manuscript and `proposal-writer` for a research proposal or 开题报告.
+manuscript and `references/methods/proposal.md` for a research proposal or 开题报告.
 
 ## Writing contract
 
@@ -42,7 +42,7 @@ Select evidence checks for the section's purpose:
 | Discussion / limitations | Separate supported interpretation, alternatives and hypotheses; keep inferential limits visible |
 | Proposal / opening report | Describe planned work as planned; identify missing evidence, access or institutional requirements |
 
-Use `boundary-interviewer` for a consequential unresolved claim, purpose or
+Use `references/methods/research-boundaries.md` for a consequential unresolved claim, purpose or
 evidence threshold. Reuse settled decisions; a narrower supported draft can
 proceed while an unsupported extension remains a gap. In project work, propose
 changed central-claim decisions for `context/decision_log.md` or

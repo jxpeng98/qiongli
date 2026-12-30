@@ -101,7 +101,7 @@ class LiteratureContractTests(unittest.TestCase):
         self.assertIn("metadata_only", content)
 
     def test_academic_searcher_uses_provider_layer_language(self) -> None:
-        content = (LAYOUT.skills / "B_literature" / "academic-searcher.md").read_text(
+        content = (LAYOUT.workflow / "references/methods/search-execution.md").read_text(
             encoding="utf-8"
         )
 
@@ -201,7 +201,7 @@ class LiteratureContractTests(unittest.TestCase):
                     self.assertIn(token, content)
 
     def test_academic_searcher_documents_hybrid_search_layer_ownership(self) -> None:
-        content = (LAYOUT.skills / "B_literature" / "academic-searcher.md").read_text(
+        content = (LAYOUT.workflow / "references/methods/search-execution.md").read_text(
             encoding="utf-8"
         )
 
@@ -286,7 +286,7 @@ class LiteratureContractTests(unittest.TestCase):
                 self.assertNotRegex(content, forbidden_strategy_only_binding)
 
     def test_academic_searcher_does_not_own_search_plan_creation(self) -> None:
-        content = (LAYOUT.skills / "B_literature" / "academic-searcher.md").read_text(
+        content = (LAYOUT.workflow / "references/methods/search-execution.md").read_text(
             encoding="utf-8"
         )
 

@@ -54,10 +54,14 @@ Use these decisions at the scale of the request. Skip any already settled.
 Use the requested workflow or the closest row below. Workflow names are Host
 shortcuts, never CLI subcommands. An explicit `$qiongli-<workflow>` selects
 `workflows/<workflow>.md`. For a Task ID, look up its row in
-`references/task-routes.md`. Follow the required cards and outputs for formal
-runs. For a direct answer, read just the relevant workflow or card. Consult
-`skills-summary.md` for an unknown card or `references/coverage-matrix.md` for
-paper-type coverage. Do not preload the library or chain related tasks.
+`references/task-routes.md`. For a formal run keep its required scenarios, outputs and gates.
+For direct work, choose the closest outcome below or in `skills-summary.md`.
+Use one scenario. Read only the method section needed for an unresolved choice.
+A supplied passage or simple answer may need no additional reads. Paths and
+inputs in individual examples or card metadata apply only to that operation.
+They do not add deliverables to the selected task or authorize writes. Old component
+names redirect to these scenarios. Do not load the registry, all references or
+adjacent workflows. Consult `references/coverage-matrix.md` only for paper types.
 
 | Requested outcome | Resource |
 |---|---|
@@ -69,13 +73,13 @@ paper-type coverage. Do not preload the library or chain related tasks.
 | Systematic review or other specified review protocol | `workflows/lit-review.md` (B1) for systematic review, otherwise `references/stage-B-literature.md` |
 | Synthesis or meta-analysis | `workflows/synthesize.md` (E) |
 | Design or assess a study, plan analysis | `workflows/study-design.md` (C) |
-| Choose a measure vs define columns, units and derivations | `skills/C_design/variable-operationalizer.md` or `skills/C_design/variable-constructor.md` respectively |
+| Choose a measure vs define columns, units and derivations | `skills/C_design/study-designer.md` → measurement or variable specification |
 | Ethics or de-identification | `workflows/ethics-check.md` (D1, D3) |
 | Draft or revise an argument, section, proposal or statement | `workflows/academic-write.md` (B4, F2, D2) |
 | Outline, assemble a manuscript or map claims | `workflows/paper-write.md` (F1, F3–F6) |
-| Interpret results or effect sizes | `skills/F_writing/analysis-interpreter.md` or `skills/F_writing/effect-size-interpreter.md` |
+| Interpret results or effect sizes | `skills/F_writing/manuscript-architect.md` → interpretation |
 | Reporting checks or scholarly language edits | `workflows/compliance-check.md` (G) or `workflows/proofread.md` (J) |
-| Adapt to a chosen venue or recommend venues from a draft | `skills/A_framing/venue-analyzer.md` (A5) or `skills/H_submission/journal-fit-recommender.md` (H5) |
+| Adapt to a chosen venue or recommend venues from a draft | `skills/H_submission/submission-packager.md` (A5 or H5) |
 | Submission package or reviewer response | `workflows/submission-prep.md` (H1) or `workflows/rebuttal.md` (H2–H4) |
 | Critique weaknesses or simulate a referee report | `skills/Z_cross_cutting/self-critique.md` or `skills/H_submission/peer-review-simulation.md` respectively |
 | Independent review, delegation or cross-Host proposal | `skills/Z_cross_cutting/model-collaborator.md` |
@@ -86,7 +90,7 @@ paper-type coverage. Do not preload the library or chain related tasks.
 
 ## Evidence and review when applicable
 
-- For unsettled Stage A ideas use `boundary-interviewer` for the Academic Idea
+- For unsettled Stage A ideas use `skills/A_framing/question-refiner.md` for the Academic Idea
   Funnel in `context/idea_funnel.md` and boundaries in `context/boundary_review.md`.
 - If the field changes the decision, use `references/discipline-guidance.md`
   and the applicable `skills/domain-profiles/[domain].yaml`. Keep the stage's

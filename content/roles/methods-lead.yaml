@@ -8,11 +8,7 @@ description: "Align design and analysis with the research question, available ev
 
 preferred_skills:
   - study-designer
-  - robustness-planner
-  - rival-hypothesis-designer
   - code-builder
-  - stats-engine
-  - code-review
   - reproducibility-auditor
 
 quality_thresholds:

@@ -43,8 +43,8 @@ an older installed Host may not expose them. Apply unsupported filters visibly
 at the Host and report that limit instead of claiming the provider executed them.
 
 Confirm title/DOI, authors, year and edition against the authoritative
-publisher/registration-agency or repository record. Use `metadata-enricher`
-for field checks and requested BibTeX, then `reference-manager-bridge` for
+publisher/registration-agency or repository record. Use `references/methods/bibliography.md`
+for field checks and requested BibTeX, then `references/methods/reference-exchange.md` for
 Zotero. Provider availability or a search hit is not a verified citation.
 Preserve conflicts and absent fields. Native-only evidence is valid when its
 source was actually inspected and labelled; do not relabel it MCP output.
@@ -77,7 +77,7 @@ the source. Search snippets and model recollection are not article body evidence
 The MCP plan can suggest `native_fulltext_queries`; only the active Host can
 execute them. Respect denied access across both surfaces.
 
-For source reading, load `skills/B_literature/fulltext-fetcher.md`. It owns the
+For source reading, load `references/methods/full-text.md`. It owns the
 native reader's actual schema, digest-bound continuation, source checks, access
 limits and retrieval manifest. A Skill naming this capability does not add it to
 an older installed Host or the retained Python planning adapter.

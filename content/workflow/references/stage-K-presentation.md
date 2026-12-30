@@ -43,7 +43,7 @@ Quality gate:
 
 ## K2 — Slide Architecture
 
-Use `slide-architect`.
+Translate the approved talk plan into slides with one main point per slide.
 
 Outputs:
 
@@ -62,7 +62,7 @@ Quality gate:
 
 ## K3 — Slidev Build
 
-Use `slidev-scholarly-builder`.
+Use `references/methods/slidev.md`.
 
 Outputs:
 
@@ -81,7 +81,7 @@ Quality gate:
 
 ## K4 — Beamer Build
 
-Use `beamer-builder`.
+Use `references/methods/beamer.md`.
 
 Outputs:
 

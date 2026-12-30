@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 from qiongli.source_layout import RepoLayout
+from scripts.audit_skill_sections import read_skill_guidance
 from scripts.validate_research_standard import (
     ValidationReport,
     validate_skill_registry,
@@ -312,7 +313,7 @@ class SkillStructureLintTests(unittest.TestCase):
         missing_tokens: list[str] = []
         layout = RepoLayout(root)
         for relative_path, tokens in required_tokens.items():
-            text = layout.resolve_source_path(relative_path).read_text(encoding="utf-8")
+            text = read_skill_guidance(root, layout.resolve_source_path(relative_path))
             missing_tokens.extend(
                 f"{relative_path}: {token}" for token in tokens if token not in text
             )
@@ -367,7 +368,7 @@ class SkillStructureLintTests(unittest.TestCase):
         missing_tokens: list[str] = []
         layout = RepoLayout(root)
         for relative_path, tokens in required_tokens.items():
-            text = layout.resolve_source_path(relative_path).read_text(encoding="utf-8")
+            text = read_skill_guidance(root, layout.resolve_source_path(relative_path))
             missing_tokens.extend(
                 f"{relative_path}: {token}" for token in tokens if token not in text
             )
@@ -401,12 +402,12 @@ class SkillStructureLintTests(unittest.TestCase):
         failures: list[str] = []
         layout = RepoLayout(root)
         for relative_path, tokens in forbidden_tokens.items():
-            text = layout.resolve_source_path(relative_path).read_text(encoding="utf-8")
+            text = read_skill_guidance(root, layout.resolve_source_path(relative_path))
             failures.extend(
                 f"{relative_path}: remove {token}" for token in tokens if token in text
             )
         for relative_path, tokens in required_tokens.items():
-            text = layout.resolve_source_path(relative_path).read_text(encoding="utf-8")
+            text = read_skill_guidance(root, layout.resolve_source_path(relative_path))
             failures.extend(
                 f"{relative_path}: add {token}" for token in tokens if token not in text
             )

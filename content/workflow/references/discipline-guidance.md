@@ -31,10 +31,10 @@ material mismatch before proposing an update through the existing owner.
 
 | Intended claim | Decision to settle | Existing owner |
 |---|---|---|
-| Describe a population or pattern | Sampling frame, denominator, weights, uncertainty and coverage | Stage C; `skills/I_code/stats-engine.md` |
+| Describe a population or pattern | Sampling frame, denominator, weights, uncertainty and coverage | Stage C; `references/methods/statistics.md` |
 | Estimate an effect | Target population, intervention/exposure, comparator, time, estimand and identification assumptions | `references/stage-C-design.md` |
 | Predict or classify | Intended use, independent evaluation unit, leakage-safe split, calibration and transportability | Computing or health guide; Stage I |
-| Interpret experience, process or text | Analytic tradition, corpus/case boundary, researcher position and source-to-interpretation trail | `skills/E_synthesis/qualitative-coding.md`; relevant discipline guide |
+| Interpret experience, process or text | Analytic tradition, corpus/case boundary, researcher position and source-to-interpretation trail | `references/methods/qualitative-analysis.md`; relevant discipline guide |
 | Integrate qualitative and quantitative evidence | Why both are needed, sequence/priority, sampling relationship and integration point | Education/psychology guide; Stage C/E/F |
 | Synthesize a literature | Review type, eligible evidence, unit of synthesis, appraisal and whether pooling is defensible | `references/stage-B-literature.md`, `references/stage-E-synthesis.md` |
 | Establish a theorem or conceptual argument | Definitions, assumptions, derivation, counterexamples and scope | `references/stage-A-framing.md`, `references/stage-F-writing.md` |

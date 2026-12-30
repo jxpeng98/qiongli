@@ -55,8 +55,8 @@ def run_gate(base: str, home: Path) -> None:
     audit = audit_skills(ROOT)
     print(f"Complete skills: {audit.complete_skills}/{audit.total_skills}", flush=True)
     print(f"Compatibility names: {audit.alias_count}", flush=True)
-    if (audit.total_skills, audit.alias_count) != (79, 3) or audit.has_gaps:
-        raise SystemExit("Expected 79 complete cards and 3 compatibility names")
+    if (audit.total_skills, audit.alias_count) != (20, 62) or audit.has_gaps:
+        raise SystemExit("Expected 20 complete scenarios and 62 compatibility names")
     for guard in ("generated_payload_edits", "frozen_migration_baseline", "frozen_2x_architecture_baseline"):
         run(py, f"scripts/check_{guard}.py", "--base-ref", base)
     contract = ROOT / "content/standards/research-workflow-contract.yaml"

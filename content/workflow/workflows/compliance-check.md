@@ -22,7 +22,7 @@ $ARGUMENTS
 
 ## Academic Boundary Review
 
-Before drafting this stage's checkpoint outputs, use `boundary-interviewer` when `context/boundary_review.md` is missing, stale, or contradicted by the current task. Continue within the locked boundary when the artifact already answers the stage question. Narrowing is allowed; broadening requires a new boundary review entry with a revisit trigger.
+Before drafting this stage's checkpoint outputs, use `references/methods/research-boundaries.md` when `context/boundary_review.md` is missing, stale, or contradicted by the current task. Continue within the locked boundary when the artifact already answers the stage question. Narrowing is allowed; broadening requires a new boundary review entry with a revisit trigger.
 
 For compliance work, lock reporting checklist fit, claim-evidence mismatches, and disclosure boundaries before sign-off.
 
@@ -39,7 +39,7 @@ Ask the user what kind of compliance checks they want to run (they can pick mult
 2. **G2 PRISMA Compliance (Systematic Reviews Only)**
    - Item-by-item PRISMA 2020 verification.
    - *Requires*: `search_log.md`, `extraction_table.md`, `manuscript/manuscript.md`
-   - *Uses skill*: `prisma-checker`
+   - *Guidance*: `references/methods/prisma.md`
 
 3. **G3 Cross-Section Integrity Check**
    - Verifies that RQs match Methods, and Methods match Results (claim-evidence mapping).
@@ -49,7 +49,7 @@ Ask the user what kind of compliance checks they want to run (they can pick mult
 4. **G4 Tone & Style Normalization**
    - Strips subjective fluff, fixes over-claiming, and applies an objective academic voice.
    - *Requires*: `manuscript/manuscript.md`
-   - *Uses skill*: `tone-normalizer`
+   - *Guidance*: `references/stage-G-compliance.md`
 
 ### Step 2: Execution & Output
 For each selected check, run the associated skill and output into the canonical paths:

@@ -50,6 +50,7 @@ class TaskRoutes(unittest.TestCase):
                 self.assertNotEqual(old, expected, task)
             self.assertEqual(command, expected, task)
             required = self.mapping["task_skill_mapping"][task]["required_skills"]
+            self.assertEqual(len(set(required)), len(required), task)
             self.assertEqual(skills.split(", "), required, task)
             self.assertFalse(set(required) - self.cards.keys(), task)
             self.assertEqual(outputs.split(", "), self.tasks[task]["outputs"], task)
@@ -64,18 +65,54 @@ class TaskRoutes(unittest.TestCase):
         required = {name for task in self.mapping["task_skill_mapping"].values()
                     for name in task["required_skills"]}
         canonical = {row["id"] for row in rows if row["canonical"] and not row.get("deprecated")}
-        self.assertLessEqual(required, canonical)
-        self.assertEqual(canonical - required, {
-            "data-dictionary-builder", "variable-operationalizer", "proposal-writer", "boundary-interviewer",
-        })
+        self.assertEqual(required, canonical)
+        self.assertEqual(len(canonical), 20)
+        for name in canonical:
+            self.assertLessEqual(set(registry[name]["depends_on"]), canonical, name)
+        for path in (CONTENT / "roles").glob("*.yaml"):
+            roles = yaml.safe_load(path.read_text())
+            self.assertLessEqual(set(roles.get("preferred_skills", [])), canonical, path)
+
+        methods = {f"references/methods/{f.name}" for f in (REFS / "methods").glob("*.md")}
+        linked = set()
+        for name in canonical:
+            text = (CONTENT / registry[name]["file"]).read_text()
+            linked.update(re.findall(r"`(references/methods/[a-z0-9-]+\.md)`", text))
+        self.assertEqual(linked, methods)
+
+        # Every historical ID reaches the same detail as the active scenario in one hop.
+        for alias in registry.keys() - canonical:
+            with self.subTest(alias=alias):
+                row = registry[alias]
+                owner = row["alias_of"]
+                self.assertIn(owner, canonical)
+                self.assertLessEqual(set(row["outputs"]), set(registry[owner]["outputs"]))
+                body = (CONTENT / row["file"]).read_text()
+                self.assertIn(f"`{registry[owner]['file']}`", body)
+                target = (CONTENT / registry[owner]["file"]).read_text()
+                guides = re.findall(r"`(references/[^`]+?\.md)`", body)
+                self.assertTrue(guides)
+                for guide in guides:
+                    self.assertIn(f"`{guide}`", target)
+                    self.assertTrue((WORKFLOW / guide).is_file(), guide)
+
+        subjects = yaml.safe_load((CONTENT / "subjects/catalog.yaml").read_text())["subjects"]
+        for subject, profile in subjects.items():
+            ids = {ref for group in profile["skill_groups"] for ref in group["skill_refs"]}
+            overrides = {item["skill"] for item in profile.get("skill_overrides", [])}
+            if subject == "core":
+                self.assertEqual(ids, canonical)
+            for name in ids & registry.keys():
+                self.assertIn(registry[name].get("alias_of", name), ids, subject)
+                if name not in canonical:
+                    self.assertIn(name, overrides, subject)
+
+        # These legacy operations also share the owner's default artifact paths.
         redirects = {
             "data-management-plan": ("C4", "study-designer"),
             "prereg-writer": ("C5", "study-designer"),
             "credit-taxonomy-helper": ("H1", "submission-packager"),
         }
-        self.assertEqual(registry.keys() - canonical, redirects.keys())
-        for name in canonical:
-            self.assertFalse(set(registry[name]["depends_on"]) & redirects.keys(), name)
         for alias, (task, owner) in redirects.items():
             with self.subTest(alias=alias):
                 self.assertEqual(registry[alias]["alias_of"], owner)
@@ -92,6 +129,19 @@ class TaskRoutes(unittest.TestCase):
                     self.assertIn(item, yaml.safe_load(target.split("---", 2)[1])["outputs"])
                     self.assertIn(item["artifact"], self.cards[owner]["default_outputs"])
                     self.assertIn(item["artifact"], self.tasks[task]["outputs"])
+
+    def test_scenarios_route_by_outcome_and_load_specific_methods(self):
+        for task, owner in {
+            "C3": "study-designer", "F3": "manuscript-architect",
+            "H2_5": "peer-review-simulation", "I3": "code-builder",
+            "J2": "final-proofreader", "K3": "presentation-planner",
+            "L6": "coursework-architect", "M4": "dissertation-planner",
+        }.items():
+            self.assertEqual(self.mapping["task_skill_mapping"][task]["required_skills"][0], owner)
+        design = (CONTENT / "skills/C_design/study-designer.md").read_text()
+        self.assertRegex(design, r"(?m)^- C1 · .*references/methods/measurement\.md")
+        self.assertRegex(design, r"(?m)^- C3 · .*references/methods/variable-specification\.md")
+        self.assertNotIn("references/methods/", (CONTENT / "skills-summary.md").read_text())
 
     def test_lookup(self):
         self.assertEqual((len(self.tasks), len(self.flows), len(self.cards)), (76, 21, 82))

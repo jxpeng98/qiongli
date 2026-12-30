@@ -81,7 +81,8 @@ class SkillContractAlignmentTests(unittest.TestCase):
         self.assertIn("开题报告", proposal)
 
         academic_write = ACADEMIC_WRITE_WORKFLOW.read_text(encoding="utf-8")
-        self.assertIn("`proposal-writer`", academic_write)
+        self.assertIn("`references/methods/proposal.md`", academic_write)
+        self.assertIn("`references/methods/proposal.md`", proposal)
         self.assertIn("research proposal", academic_write)
         self.assertIn("Proposal / opening report", academic_write)
         self.assertIn("开题报告", academic_write)
@@ -105,14 +106,14 @@ class SkillContractAlignmentTests(unittest.TestCase):
         self.assertNotIn('      - "tools/limitation_mitigations.md"', content)
 
     def test_qualitative_coding_is_attached_to_integrated_synthesis(self) -> None:
-        content = CAPABILITY_MAP.read_text(encoding="utf-8")
-        e4_match = re.search(r"^  E4:\n(?P<body>(?:    .*\n)+)", content, re.MULTILINE)
-        e5_match = re.search(r"^  E5:\n(?P<body>(?:    .*\n)+)", content, re.MULTILINE)
-
-        self.assertIsNotNone(e4_match)
-        self.assertIsNotNone(e5_match)
-        self.assertNotIn('      - "qualitative-coding"', e4_match.group("body"))
-        self.assertIn('      - "qualitative-coding"', e5_match.group("body"))
+        tasks = yaml.safe_load(CAPABILITY_MAP.read_text())["task_skill_mapping"]
+        for task in ("E4", "E5"):
+            self.assertIn("evidence-synthesizer", tasks[task]["required_skills"])
+        card = (QUALITATIVE_CODING.parent / "evidence-synthesizer.md").read_text()
+        method = "references/methods/qualitative-analysis.md"
+        self.assertIn(method, QUALITATIVE_CODING.read_text())
+        self.assertEqual([line.split(" · ")[0] for line in card.splitlines() if method in line], ["- E5"])
+        self.assertRegex(card, r"(?m)^- E4 .*references/methods/appraisal\.md")
 
     def test_workflow_contract_includes_new_canonical_outputs(self) -> None:
         contract = WORKFLOW_CONTRACT.read_text(encoding="utf-8")

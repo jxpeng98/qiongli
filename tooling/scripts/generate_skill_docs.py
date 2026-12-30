@@ -10,7 +10,7 @@ for import_root in (PYTHON_SOURCE_ROOT, REPO_ROOT):
     if str(import_root) not in sys.path:
         sys.path.insert(0, str(import_root))
 
-# Reuse the frozen registry reader/table renderer as build tooling only.
+# Reuse the frozen registry reader as build tooling only.
 from qiongli import skill_docs
 
 
@@ -29,9 +29,10 @@ In Codex, use `$qiongli` or a shortcut such as `$qiongli-paper-read`.
 The shared guidance helps the model choose the relevant work; it does not require
 every stage to run. Task IDs identify research activities, not native CLI commands.
 
-The tables below list the internal research Skills. They are not all separate
-Host entries. Supplemental cards and subject profiles support these Skills;
-they do not create additional agents or MCP tools.
+Start with one outcome. For example, choose study design for a measurement
+question and read only the measurement guide if needed. A question about coding
+an existing measure uses the same card and the variable specification guide.
+Formal tasks keep their own outputs. A list of possible outputs is not a checklist.
 
 The descriptions and use cases below come from the same registry in both languages.
 """
@@ -45,15 +46,12 @@ Codex 可以使用 `$qiongli` 或 `$qiongli-paper-read` 等快捷入口。
 共享指导帮助模型选择相关工作，不要求执行每个阶段。
 任务 ID 用来标识研究活动，不是原生 CLI 命令。
 
-下表列出内部研究 Skills，并不意味着每项都有独立的 Host 入口。
-补充卡片和学科档案为这些 Skills 提供参考，也不会创建额外代理或 MCP 工具。
-显示名称、使用场景和中文说明来自注册信息，中英文表格共享同一份技能清单。
+先选最接近交付物的研究场景。比如，选量表和定义变量都用“研究设计与预注册”。
+需要量表效度依据时读测量指南，已有量表要定义字段时只读变量说明。
+正式任务保留各自的交付要求，局部问题可以直接回答。
 """
     result = {}
-    for lang, intro, overview, table in (
-        ("en", en, skill_docs._build_stage_overview_en, skill_docs._build_skills_by_stage_en),
-        ("zh", zh, skill_docs._build_stage_overview_zh, skill_docs._build_skills_by_stage_zh),
-    ):
+    for lang, intro in (("en", en), ("zh", zh)):
         if lang == "en":
             footer = """## Subject guidance
 
@@ -101,17 +99,26 @@ For changes to the framework, see [Extend Qiongli](/advanced/extend-qiongli).
 修改框架时，请先读[扩展 Qiongli](/zh/advanced/extend-qiongli)。
 """
             path = "docs/zh/reference/skills.md"
-        sections = [intro.strip(), overview(entries), table(entries)]
+        if lang == "en":
+            rows = [f"## {len(entries)} research scenarios", "", "| Skill | Outcome | When to use |"]
+        else:
+            rows = [f"## {len(entries)} 个研究场景", "", "| 主卡 | 研究场景 | 适用需求 |"]
+        rows.append("|---|---|---|")
+        for entry in entries:
+            label = entry.display_name if lang == "en" else entry.display_name_zh
+            use = entry.when_to_use if lang == "en" else entry.when_to_use_zh
+            rows.append(f"| `{entry.id}` | {label} | {use} |")
+        sections = [intro.strip(), "\n".join(rows)]
         if aliases:
-            heading = ("## Compatibility names", "Previous name", "Use", "Component") if lang == "en" else (
-                "## 兼容旧名称", "旧名称", "当前主卡", "对应内容"
+            heading = ("Compatibility names", "Previous name", "Use", "Component") if lang == "en" else (
+                "兼容旧名称", "旧名称", "当前主卡", "对应内容"
             )
             title, old, owner, component = heading
-            rows = [title, "", f"| {old} | {owner} | {component} |", "|---|---|---|"]
+            rows = [f"::: details {title} ({len(aliases)})", "", f"| {old} | {owner} | {component} |", "|---|---|---|"]
             for entry in aliases:
                 label = entry.display_name if lang == "en" else entry.display_name_zh
                 rows.append(f"| `{entry.id}` | `{entry.alias_of}` | {label} |")
-            sections.append("\n".join(rows))
+            sections.append("\n".join([*rows, "", ":::"]))
         sections.append(footer.format(profiles=profiles).strip())
         result[path] = "\n\n".join(sections) + "\n"
     return result

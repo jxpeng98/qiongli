@@ -10,7 +10,7 @@ This stage turns artifacts into a publishable narrative: outline → draft → c
 - `F4` → `manuscript/claims_evidence_map.md`, `evidence/claim-evidence-ledger.csv`
 - `F5` → `manuscript/figures_tables_plan.md`, `manuscript/tables/`, `manuscript/figures/`
 - `F6` → `manuscript/meta_optimization.md`
-- Proposal / opening report → `proposal/research_proposal.md` (skill: `proposal-writer`; no separate task ID)
+- Proposal / opening report → `proposal/research_proposal.md` (see `references/methods/proposal.md`, no separate task ID)
 
 ## Quality gate focus
 
@@ -111,7 +111,7 @@ no checkpoint transcript. Preserve stable claim IDs and review issue lineage.
 
 ## Proposal / Opening Report — Research Proposal Writing
 
-Use `proposal-writer` when the requested output is a research proposal, prospectus, opening report, 开题报告, or study plan. This is a pre-results approval artifact: it synthesizes the RQ, literature gap, theory, contribution, study design, analysis plan, ethics/data management, feasibility, timeline, and risks into `proposal/research_proposal.md`.
+Use `references/methods/proposal.md` when the requested output is a research proposal, prospectus, opening report, 开题报告, or study plan. This is a pre-results approval artifact: it synthesizes the RQ, literature gap, theory, contribution, study design, analysis plan, ethics/data management, feasibility, timeline, and risks into `proposal/research_proposal.md`.
 
 Definition of done:
 - The proposal states what will be studied, why it matters, how it will be executed, and what would count as success.
@@ -198,8 +198,8 @@ Plan visuals early so the narrative has “anchors”.
 Write into: `manuscript/figures_tables_plan.md`.
 
 Recommended pairing:
-- `table-generator` for `manuscript/tables/`
-- `figure-specifier` for `manuscript/figures/`
+- `references/methods/displays.md` for `manuscript/tables/`
+- `references/methods/displays.md` for `manuscript/figures/`
 
 For qualitative papers, common `F5` outputs include:
 - data structure diagrams

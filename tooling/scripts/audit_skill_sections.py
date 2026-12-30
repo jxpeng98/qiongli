@@ -18,6 +18,14 @@ for import_root in (PYTHON_SOURCE_ROOT, REPO_ROOT):
 from qiongli.source_layout import RepoLayout
 
 
+def read_skill_guidance(root: Path, path: Path) -> str:
+    """Inspect a card and its directly linked methods for offline contract audits."""
+    text = path.read_text(encoding="utf-8")
+    paths = dict.fromkeys(re.findall(r"`(references/methods/[a-z0-9-]+\.md)`", text))
+    workflow = RepoLayout(root).workflow
+    return "\n".join([text, *((workflow / name).read_text(encoding="utf-8") for name in paths)])
+
+
 REQUIRED_SECTIONS = [
     "Purpose",
     "Inputs",

@@ -24,8 +24,8 @@ Codex 和 DeepSeek Harness（DSH）默认让模型从三个研究入口中选择
 | `$qiongli-paper-read` | 阅读论文，对照原文核验主张 | “表 2 能支持我在摘要里写的效应量吗？” |
 
 其余 18 个快捷入口仍可在菜单中手动调用，例如 `$qiongli-lit-review` 和
-`$qiongli-stage-close`。主入口按需调用这些工作流和 [79 张专业卡片](/zh/reference/skills)。
-数据管理、预注册和作者贡献的三个旧名称仍可使用。
+`$qiongli-stage-close`。主入口按需调用这些工作流和 [20 个研究场景](/zh/reference/skills)。
+每张主卡只在需要时指向具体方法。完整包保留全部 82 个名称，学科精简包仅保留带有学科专用检查的旧名称。
 Claude 继续通过主入口使用同一套说明。`no-qiongli` 单独处理“仅回复”请求。
 
 ## 工具与保存

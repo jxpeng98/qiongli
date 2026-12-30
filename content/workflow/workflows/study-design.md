@@ -31,7 +31,7 @@ Do not rename an existing project or create unrelated empty artifacts.
 
 ### Academic Boundary Review Trigger (MVP)
 
-Use `boundary-interviewer` for unresolved choices that change claim strength,
+Use `references/methods/research-boundaries.md` for unresolved choices that change claim strength,
 the evidence threshold, unit/case boundary, sampling adequacy, identification/analytic logic,
 access, ethics or protocol commitments. Reuse resolved decisions. State whether
 the design supports descriptive, interpretive, associative, causal, predictive,

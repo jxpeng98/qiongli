@@ -31,7 +31,7 @@ Ask the user to provide:
 
 ### Step 2: Generate Rebuttal Package
 
-Use **rebuttal-assistant** to produce:
+Use `references/methods/revision.md` to produce:
 - `RESEARCH/[topic]/revision/response_matrix.md` (use `templates/rebuttal-response-matrix.md`)
 - `RESEARCH/[topic]/revision/response_letter.md` (use `templates/rebuttal-letter.md`)
 - Optional `RESEARCH/[topic]/revision/revision_plan.md`

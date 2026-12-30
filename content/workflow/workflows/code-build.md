@@ -17,7 +17,7 @@ Canonical Task IDs:
 - `I6` code planning
 - `I7` execution + performance packaging
 - `I8` code review
-- `I9` archival release packaging with `release-packager` under `release/`
+- `I9` archival release packaging with `references/methods/release.md` under `release/`
 
 ## Usage
 
@@ -82,7 +82,7 @@ Stage-I run. Native 2.x executes in the active Host without a legacy controller.
 
 ## Academic Boundary Review Trigger (MVP)
 
-For `I5` and `I6`, use `boundary-interviewer` before writing the specification or plan when a code decision could change scientific interpretation, reproducibility, claim strength, or claim-evidence traceability.
+For `I5` and `I6`, use `references/methods/research-boundaries.md` before writing the specification or plan when a code decision could change scientific interpretation, reproducibility, claim strength, or claim-evidence traceability.
 
 Use the boundary pass for:
 

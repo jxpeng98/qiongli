@@ -8,14 +8,8 @@ description: "High-throughput screening, extraction, and snowballing with rigoro
 
 preferred_skills:
   - academic-searcher
-  - paper-screener
   - paper-extractor
-  - citation-snowballer
-  - fulltext-fetcher
   - citation-formatter
-  - concept-extractor
-  - literature-mapper
-  - reference-manager-bridge
 
 quality_thresholds:
   search_quality_contract: "references/literature-search-quality-contract.md"

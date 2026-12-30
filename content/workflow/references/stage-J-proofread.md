@@ -34,7 +34,7 @@ later J tasks are not automatically scheduled.
 
 ## J1 — Language-Pattern Audit
 
-Use `skills/J_proofread/ai-fingerprint-scanner.md` to identify repetition,
+Use `references/scholarly-voice.md` to identify repetition,
 empty qualifiers, unclear structure or imprecise wording that harms this text.
 Patterns are contextual prompts for inspection, not evidence of who wrote it.
 Keep valid disciplinary phrasing. Report actual locations, excerpts, impact and
@@ -43,7 +43,7 @@ scope and do not claim a full-manuscript scan from an excerpt.
 
 ## J2 — Scholarly Voice Revision
 
-Use `skills/J_proofread/human-voice-rewriter.md` for requested expression changes.
+Use `references/scholarly-voice.md` for requested expression changes.
 Reuse supplied passages and any available J1 findings. Select the smallest edit
 that resolves a demonstrated issue, verify the changed text against the source,
 and retain correctly expressed passages. A formal J2 artifact integrates changes
@@ -54,8 +54,7 @@ evidence ledger and graph; ambiguous reasoning is flagged, not rewritten as fact
 
 ## J3 — Source-Overlap and Attribution Check
 
-Use `skills/J_proofread/similarity-checker.md` to compare available sources with
-the draft. Record both source and manuscript locators, overlap type and whether
+Compare available sources with the draft. Record both source and manuscript locators, overlap type and whether
 quotation, attribution or a faithful paraphrase is needed. Standard terminology
 and conventional methods wording alone do not establish misconduct. Missing
 source text means the comparison is unavailable, not clean. Report the checked
@@ -64,8 +63,7 @@ Apply `references/citation-risk-policy.md` for the formal citation-risk output.
 
 ## J4 — Final Proofread
 
-Use `skills/J_proofread/final-proofreader.md` for grammar, consistency and the
-requested style. Verify acronyms, figures, tables, equations and citations only
+Check grammar, consistency and the requested style. Verify acronyms, figures, tables, equations and citations only
 against available materials. Retain the original voice and valid style choices;
 record inaccessible targets and venue rules as unverified. A formal checklist
 contains corrections, style decisions, reviewed scope and remaining items.

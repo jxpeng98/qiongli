@@ -17,9 +17,9 @@ class SkillSetScorecardTests(unittest.TestCase):
     def test_scorecard_records_registry_baseline_and_targets(self) -> None:
         scorecard = SCORECARD_PATH.read_text(encoding="utf-8")
         registry = yaml.safe_load(REGISTRY_PATH.read_text(encoding="utf-8"))
-        skill_count = len(registry["skills"])
+        skill_count = sum(item["canonical"] and not item.get("deprecated") for item in registry["skills"])
 
-        self.assertIn(f"Canonical registered skills: {skill_count}", scorecard)
+        self.assertIn(f"Active research scenarios: {skill_count}", scorecard)
         self.assertIn("Executable Q1-Q4 semantic gates", scorecard)
         self.assertIn("Q1-Q4 semantic gate report", scorecard)
         self.assertIn("semantic_checks", scorecard)

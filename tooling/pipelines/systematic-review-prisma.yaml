@@ -18,7 +18,7 @@ steps:
     stop_condition: "User confirms research question"
 
   - id: concept
-    skill: concept-extractor
+    skill: academic-searcher
     task_id: B1_5
     owner_functional_agent: literature-agent
     depends_on: [frame]
@@ -32,21 +32,21 @@ steps:
     outputs: [SearchQueryPlan, SearchResults, SearchLog]
 
   - id: snowball
-    skill: citation-snowballer
+    skill: academic-searcher
     task_id: B3
     owner_functional_agent: literature-agent
     depends_on: [search]
     outputs: [SnowballLog]
 
   - id: screen
-    skill: paper-screener
+    skill: academic-searcher
     task_id: B1
     owner_functional_agent: literature-agent
     depends_on: [search, snowball]
     outputs: [ScreeningDecisionLog, PRISMAFlowData]
 
   - id: fetch
-    skill: fulltext-fetcher
+    skill: paper-extractor
     task_id: B1
     owner_functional_agent: literature-agent
     depends_on: [screen]
@@ -60,7 +60,7 @@ steps:
     outputs: [ExtractionTable, PaperNotes]
 
   - id: assess
-    skill: quality-assessor
+    skill: evidence-synthesizer
     task_id: E1
     owner_functional_agent: analysis-agent
     depends_on: [extract]
@@ -78,7 +78,7 @@ steps:
       else: narrative-synthesis
 
   - id: bias-check
-    skill: publication-bias-checker
+    skill: evidence-synthesizer
     task_id: E3_5
     owner_functional_agent: analysis-agent
     depends_on: [synthesize]
@@ -93,14 +93,14 @@ steps:
     outputs: [ManuscriptOutline, Manuscript, ClaimGraph]
 
   - id: prisma-check
-    skill: prisma-checker
+    skill: reporting-checker
     task_id: G2
     owner_functional_agent: publication-agent
     depends_on: [write]
     outputs: [PRISMAChecklist]
 
   - id: tone
-    skill: tone-normalizer
+    skill: final-proofreader
     task_id: G4
     owner_functional_agent: writing-agent
     depends_on: [write]

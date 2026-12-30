@@ -26,7 +26,7 @@ $ARGUMENTS
 
 ## Academic Boundary Review
 
-Before drafting checkpoint outputs, use `boundary-interviewer` for unresolved or
+Before drafting checkpoint outputs, use `references/methods/research-boundaries.md` for unresolved or
 contradicted decisions that change the review question, protocol or evidence
 threshold. Continue within the locked boundary and record known answers in
 `context/boundary_review.md` through the existing write owner. Do not reopen settled questions just because a
@@ -164,7 +164,7 @@ and a dated amendment, not automatic expansion to reach a record quota.
 
 ### Phase 3.5: Citation Snowballing & Grey Literature
 
-Use the **citation-snowballer** skill to:
+Use `references/methods/citation-tracing.md` to:
 1. Identify seed papers (highly cited, seminal works from Phase 3)
 2. Execute forward citation search (who cites these?)
 3. Execute backward reference search (what do these cite?)
@@ -176,7 +176,7 @@ Grey literature sources:
 - Working paper repositories (SSRN, NBER, RePEc)
 - Institutional repositories
 
-Use the **fulltext-fetcher** skill to:
+Use `references/methods/full-text.md` to:
 1. Route retrieval planning through the `fulltext-retrieval` MCP/provider adapter.
 2. Use configured resolver overlays for OA providers such as Unpaywall, CORE, arXiv, PMC, or Semantic Scholar `openAccessPdf` when available.
 3. Draft or update `retrieval_manifest.csv` and `screening/full_text.md` even when full-text retrieval is delegated to an external resolver.
@@ -189,7 +189,7 @@ Output:
 
 ### Phase 4: Screening
 
-Use the **paper-screener** skill to:
+Use `references/methods/screening.md` to:
 
 **Stage 1: Title/Abstract Screening**
 - Apply inclusion criteria
@@ -223,7 +223,7 @@ Output:
 
 ### Phase 6: Quality Assessment
 
-Use the **quality-assessor** skill to:
+Use `references/methods/appraisal.md` to:
 1. **Select appropriate RoB tool** based on study design:
    - RCTs → RoB 2
    - Non-randomized interventions → ROBINS-I
@@ -263,7 +263,7 @@ Use the **citation-formatter** skill to:
 1. Generate BibTeX entries for all included papers
 2. Create formatted reference list
 
-Use the **reference-manager-bridge** skill to:
+Use `references/methods/reference-exchange.md` to:
 1. Export in multiple formats (BibTeX, RIS, CSL-JSON)
 2. Generate Zotero/Mendeley compatible tags
 
@@ -271,7 +271,7 @@ Output: `RESEARCH/[topic]/bibliography.bib`
 
 ### Phase 9: PRISMA Compliance Verification
 
-Use the **prisma-checker** skill to:
+Use `references/methods/prisma.md` to:
 1. Complete PRISMA 2020 checklist
 2. Verify consistency across all counts and logs
 3. Generate compliance report

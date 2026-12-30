@@ -51,7 +51,7 @@ methods, figures, results or systematic-review-grade coverage.
 
 ## Evidence and interpretation
 
-Use `paper-extractor` for structured extraction and `quality-assessor` when a
+Use `paper-extractor` for structured extraction and `references/methods/appraisal.md` when a
 critical appraisal is requested or required by formal B2. Choose the relevant
 questions about the problem, design, findings, contribution and limitations;
 the paper's type and evidence determine the depth.
@@ -69,7 +69,7 @@ ambiguous. Use the templates for their field structure:
 
 - `templates/paper-note.md` → `RESEARCH/[topic]/notes/[citekey].md`.
 - Verified bibliographic metadata → `RESEARCH/[topic]/bibliography.bib`; use
-  `metadata-enricher` if normalization or citekey reconciliation is needed.
+  `references/methods/bibliography.md` if normalization or citekey reconciliation is needed.
 - `templates/paper-reading-matrix.md` →
   `RESEARCH/[topic]/literature/paper_reading_matrix.md`.
 - `templates/paper-reading-summary.md` →
@@ -77,7 +77,7 @@ ambiguous. Use the templates for their field structure:
 
 Record the evidence limit, retrieval status/version, source anchors and inference
 strength alongside findings, method, theory, limitations and project relevance.
-Use `fulltext-fetcher` for required body retrieval. When exposed, call
+Use `references/methods/full-text.md` for required body retrieval. When exposed, call
 `qiongli_literature_read_fulltext` for a public PDF/TEI/JATS candidate; otherwise
 use an available authorized Host reader. Preserve source digest and page/section
 anchors, inspect relevant passages, and record actual access in
