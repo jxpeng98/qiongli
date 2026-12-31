@@ -11,6 +11,14 @@ Qiongli 2.x uses one Rust-native program for the CLI, research guidance and Lite
 | Daily use | More installation options and prescribed sequences | Guided installation; research guidance follows the current task |
 | Records | Workflow files and literature citation discovery | Adds structured records with revision checks, Research Graph and stage handoffs |
 
+## Updated in 2.7.0
+
+- Codex and DeepSeek Harness can choose among three [research entries](using-agent-skills.md). You can still call all 20 workflow shortcuts by name.
+- The 20 scenarios load method guides and templates as needed. All 62 previous Skill names still work.
+- Draft plans can combine sections or defer optional outputs. The 76 formal tasks keep their evidence and approval requirements.
+
+See the [2.7.0 release notes](https://github.com/jxpeng98/qiongli/releases/tag/v2.7.0) and [upgrade guide](upgrade.md).
+
 ## Added in 2.3.0
 
 - Append reviewed retrieval history while preserving earlier attempts and source bindings.

@@ -1,6 +1,6 @@
 # CLI 命令
 
-面向穷理 **2.5.1**。初次使用见[安装](install.md)或[快速开始](../quickstart.md)。
+面向穷理 **2.7.0**。初次使用见[安装](install.md)或[快速开始](../quickstart.md)。
 
 ## 常用命令
 
@@ -43,13 +43,7 @@ qiongli doctor --text
 
 ### 包管理器 {#package-managers}
 
-任选原安装渠道，前提见[安装页](install.md#package-managers)：
-
-```sh
-npm install --global qiongli@latest
-python -m pip install --upgrade "qiongli==2.5.1"
-cargo install qiongli --version 2.5.1 --locked
-```
+按原安装渠道选择[当前稳定版的安装命令](install.md#package-managers)，先确认该渠道已发布新版本。
 
 ### 检查和迁移已有 CLI {#review-existing-cli-installations}
 
@@ -141,7 +135,7 @@ Full MCP 的对应工具为 `qiongli_project_document_read`。续读时将 `next
 qiongli mcp serve --profile full --transport stdio
 ```
 
-2.5.1 中，Lite 提供 15 个工具，Full 提供 35 个，包括项目、已保存文档的发现与读取、Graph 和交接。模型与执行仍由 Host 管理。
+2.7.0 中，Lite 提供 15 个工具，Full 提供 35 个，包括项目、已保存文档的发现与读取、Graph 和交接。模型与执行仍由 Host 管理。
 
 `app` 命名空间保留底层安装计划，`app apply` 需要计划摘要与明确的文件写入批准。托管产品的安装、更新命令有单独权限要求；包管理器安装的 CLI 通过原渠道升级。`qiongli update` 查看托管更新状态。
 

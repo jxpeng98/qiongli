@@ -155,10 +155,10 @@ CLI 命令失败时会跳过本次请求的语言偏好。修复后的 npm 包�
 单独询问。`--language zh`、`en` 或 `auto` 可以覆盖。损坏的偏好文件会在修改前
 拒绝。模型设置保留。
 
-不安装全局 CLI 也可以接入：在 DeepSeek Desktop 的 **Add plugin → Official npm registry** 中填 `qiongli@2.5.1`，或运行：
+不安装全局 CLI 也可以接入：在 DeepSeek Desktop 的 **Add plugin → Official npm registry** 中填 `qiongli@2.7.0`，或运行：
 
 ```sh
-dsh plugin --profile desktop add qiongli@2.5.1
+dsh plugin --profile desktop add qiongli@2.7.0
 ```
 
 把 `desktop` 换成自己的 profile。包内含 22 个 Skill 入口、Full MCP 和对应平台程序。每个 profile 保留一份穷理，重新加载后检查实际工具。

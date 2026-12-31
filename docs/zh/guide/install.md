@@ -1,6 +1,6 @@
 # 安装穷理
 
-选择一种 CLI 安装方式，再运行 `qiongli install` 接入 Host。当前稳定版为 **2.6.5**。
+选择一种 CLI 安装方式，再运行 `qiongli install` 接入 Host。当前稳定版为 **2.7.0**。
 
 ## 直接下载 {#standalone-binary-download}
 
@@ -8,16 +8,16 @@
 
 | 平台 | 下载 |
 |---|---|
-| macOS Apple Silicon（ARM64，macOS 11+） | [tar.gz](https://github.com/jxpeng98/qiongli/releases/download/v2.6.5/qiongli-2.6.5-aarch64-apple-darwin.tar.gz) |
-| Windows x64 | [zip](https://github.com/jxpeng98/qiongli/releases/download/v2.6.5/qiongli-2.6.5-x86_64-pc-windows-msvc.zip) |
-| Linux x64（glibc 2.35+） | [tar.gz](https://github.com/jxpeng98/qiongli/releases/download/v2.6.5/qiongli-2.6.5-x86_64-unknown-linux-gnu.tar.gz) |
-| Linux ARM64（glibc 2.35+） | [tar.gz](https://github.com/jxpeng98/qiongli/releases/download/v2.6.5/qiongli-2.6.5-aarch64-unknown-linux-gnu.tar.gz) |
+| macOS Apple Silicon（ARM64，macOS 11+） | [tar.gz](https://github.com/jxpeng98/qiongli/releases/download/v2.7.0/qiongli-2.7.0-aarch64-apple-darwin.tar.gz) |
+| Windows x64 | [zip](https://github.com/jxpeng98/qiongli/releases/download/v2.7.0/qiongli-2.7.0-x86_64-pc-windows-msvc.zip) |
+| Linux x64（glibc 2.35+） | [tar.gz](https://github.com/jxpeng98/qiongli/releases/download/v2.7.0/qiongli-2.7.0-x86_64-unknown-linux-gnu.tar.gz) |
+| Linux ARM64（glibc 2.35+） | [tar.gz](https://github.com/jxpeng98/qiongli/releases/download/v2.7.0/qiongli-2.7.0-aarch64-unknown-linux-gnu.tar.gz) |
 
 从 Release 的 **Assets** 选择平台包。**Source code** 是源码。Intel macOS、Windows ARM64、32 位系统和 musl Linux 不在二进制包支持范围内。Windows 已内置 C 运行库。
 
 ### 核对文件并运行
 
-下载同一版本的 [SHA256SUMS](https://github.com/jxpeng98/qiongli/releases/download/v2.6.5/SHA256SUMS)，核对对应文件的 SHA-256。macOS 用 `shasum -a 256 <文件名>`，Linux 用 `sha256sum <文件名>`，PowerShell 用 `Get-FileHash <文件名> -Algorithm SHA256`。
+下载同一版本的 [SHA256SUMS](https://github.com/jxpeng98/qiongli/releases/download/v2.7.0/SHA256SUMS)，核对对应文件的 SHA-256。macOS 用 `shasum -a 256 <文件名>`，Linux 用 `sha256sum <文件名>`，PowerShell 用 `Get-FileHash <文件名> -Algorithm SHA256`。
 
 核对一致后解压到新目录，在该目录运行：
 
@@ -30,17 +30,21 @@ PowerShell 使用 `.\qiongli.exe --version` 和 `.\qiongli.exe install`。需要
 
 ## 包管理器 {#package-managers}
 
-任选一种。npm 和 PyPI 自带原生程序，Cargo 从源码编译。安装后均提供 `qiongli` 和 `ql`。
+npm 和 PyPI 自带原生程序，安装后均提供 `qiongli` 和 `ql`。
+
+> **Cargo 暂未发布。** 安装 2.7.0 请先使用直接下载、npm 或 PyPI。待 [crates.io](https://crates.io/crates/qiongli) 列出 2.7.0 后，再运行下方 Cargo 命令。
 
 | 渠道 | 前提 | 安装命令 |
 |---|---|---|
-| npm | Node.js 18+ | `npm install --global qiongli@2.6.5` |
-| PyPI | Python 3.9+；在虚拟环境中运行 | `python -m pip install --upgrade "qiongli==2.6.5"` |
-| Cargo | Rust 1.97+ 与本机链接器 | `cargo install qiongli --version 2.6.5 --locked` |
+| npm | Node.js 18+ | `npm install --global qiongli@2.7.0` |
+| PyPI | Python 3.9+；在虚拟环境中运行 | `python -m pip install --upgrade "qiongli==2.7.0"` |
+| Cargo（待发布） | Rust 1.97+ 与本机链接器 | `cargo install qiongli --version 2.7.0 --locked` |
 
 这些命令固定到同一稳定版。pip 指定版本还可避免在平台不匹配时意外安装 1.x。预发布 npm 使用 `qiongli@next`，版本和稳定版可能不同。
 
 ## 接入 Host {#first-use}
+
+首次安装时依次运行以下命令。
 
 ```sh
 qiongli --version
@@ -49,6 +53,8 @@ qiongli mcp check
 ```
 
 选择 Plugin 和 Host，审阅文件计划与注册操作，分别确认。Plugin 已包含 Skills、程序和 Full MCP。
+
+如果已经安装过 Plugin，先用 `qiongli --version` 确认当前版本为 `2.7.0`，再运行 `qiongli install plugin` 更新所用 Host 的[研究技能](using-agent-skills.md)。更新后运行 `qiongli mcp check`。
 
 新开 Host 会话，请它列出穷理工具并调用 `qiongli_config_status`。`mcp check` 只检查本地协议。接着按[快速开始](../quickstart.md)提出研究请求。
 

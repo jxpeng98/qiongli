@@ -1,6 +1,6 @@
 # CLI commands
 
-For Qiongli **2.5.1**. Start with [installation](install.md) or the [quickstart](../quickstart.md).
+For Qiongli **2.7.0**. Start with [installation](install.md) or the [quickstart](../quickstart.md).
 
 ## Everyday commands
 
@@ -45,13 +45,7 @@ See [platform downloads, checksums and extraction](install.md#standalone-binary-
 
 ### Package managers {#package-managers}
 
-Choose one channel; see [requirements](install.md#package-managers):
-
-```sh
-npm install --global qiongli@latest
-python -m pip install --upgrade "qiongli==2.5.1"
-cargo install qiongli --version 2.5.1 --locked
-```
+Use the [current installation command](install.md#package-managers) for your original channel. Check that the release is available there before upgrading.
 
 ### Review existing CLI installations {#review-existing-cli-installations}
 
@@ -149,7 +143,7 @@ For a standalone MCP client, launch the absolute executable path with:
 qiongli mcp serve --profile full --transport stdio
 ```
 
-Qiongli 2.5.1 has 15 Lite tools and 35 Full tools, including projects, saved-document discovery and reading, Graph and handoffs. Models and execution remain owned by the Host.
+Qiongli 2.7.0 has 15 Lite tools and 35 Full tools, including projects, saved-document discovery and reading, Graph and handoffs. Models and execution remain owned by the Host.
 
 The `app` namespace retains lower-level installation plans. `app apply` requires the plan digest and explicit filesystem approval. Managed-product installation/update commands require their own package authority; registry-installed CLIs update through their package manager. `qiongli update` reports managed-update state.
 
