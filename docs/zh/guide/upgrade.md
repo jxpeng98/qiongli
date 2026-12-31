@@ -4,17 +4,11 @@
 
 ## 更新 CLI
 
-通过原安装渠道升级，任选对应的一条：
-
-```sh
-npm install --global qiongli@latest
-python -m pip install --upgrade "qiongli==2.5.1"
-cargo install qiongli --version 2.5.1 --locked
-```
+按原安装渠道选择[当前稳定版的安装命令](install.md#package-managers)，先确认该渠道已发布新版本。
 
 直接下载用户：从[安装页](install.md)下载新版本，核对校验值后解压到新目录，再切换 PATH 或程序路径。保留旧程序与备份。
 
-用 `qiongli --version` 确认当前运行的是 2.5.1。`qiongli upgrade cli` 只显示升级方法，不执行包管理器。
+用 `qiongli --version` 确认当前运行的是 2.7.0。`qiongli upgrade cli` 只显示升级方法，不执行包管理器。
 
 ## 刷新 Plugin
 
@@ -36,7 +30,7 @@ DeepSeek 使用自己的插件管理器；向导会安装与 CLI 匹配的 npm �
 ## 从 1.x 迁移
 
 1. 备份项目、配置和旧版本，先用项目副本试用。
-2. 按[安装页](install.md)安装 2.5.1，运行 `qiongli setup` 检查重复 CLI。它只提供手动处理建议，不移动或删除文件。
+2. 按[安装页](install.md)安装 2.7.0，运行 `qiongli setup` 检查重复 CLI。它只提供手动处理建议，不移动或删除文件。
 3. 运行 `qiongli install plugin` 接入 Host，保留自己的模型设置。Codex 可确认迁移已知旧插件；Claude 的冲突插件需手动停用。
 4. 新开会话检查工具，按 [2.x 命令](cli-2x.md)继续工作。`project init`、`provider setup`、`check` 等旧命令见 [1.x 参考](../reference/cli.md)。
 

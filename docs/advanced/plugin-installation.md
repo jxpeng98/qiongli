@@ -179,10 +179,10 @@ A DSH-only install reuses the selected profile's saved language or the system
 locale without asking separately. Use `--language zh`, `en` or `auto` to override.
 Corrupt saved preferences refuse before changes. Model settings stay configured.
 
-To install without a global Qiongli CLI, use DeepSeek Desktop's **Add plugin → Official npm registry**, entering `qiongli@2.5.1`, or run:
+To install without a global Qiongli CLI, use DeepSeek Desktop's **Add plugin → Official npm registry**, entering `qiongli@2.7.0`, or run:
 
 ```sh
-dsh plugin --profile desktop add qiongli@2.5.1
+dsh plugin --profile desktop add qiongli@2.7.0
 ```
 
 Replace `desktop` with your profile. The bundle includes 22 Skill entries, Full MCP and the platform executable. Keep one Qiongli bundle per profile, reload it and check the actual tools.

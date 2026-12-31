@@ -1,6 +1,6 @@
 # Install Qiongli
 
-Choose one CLI installation method, then run `qiongli install` to connect your Host. The current stable version is **2.6.5**.
+Choose one CLI installation method, then run `qiongli install` to connect your Host. The current stable version is **2.7.0**.
 
 ## Direct download {#standalone-binary-download}
 
@@ -8,16 +8,16 @@ The standalone program includes research Skills, templates and Lite/Full MCP. No
 
 | Platform | Download |
 |---|---|
-| macOS Apple Silicon (ARM64, macOS 11+) | [tar.gz](https://github.com/jxpeng98/qiongli/releases/download/v2.6.5/qiongli-2.6.5-aarch64-apple-darwin.tar.gz) |
-| Windows x64 | [zip](https://github.com/jxpeng98/qiongli/releases/download/v2.6.5/qiongli-2.6.5-x86_64-pc-windows-msvc.zip) |
-| Linux x64 (glibc 2.35+) | [tar.gz](https://github.com/jxpeng98/qiongli/releases/download/v2.6.5/qiongli-2.6.5-x86_64-unknown-linux-gnu.tar.gz) |
-| Linux ARM64 (glibc 2.35+) | [tar.gz](https://github.com/jxpeng98/qiongli/releases/download/v2.6.5/qiongli-2.6.5-aarch64-unknown-linux-gnu.tar.gz) |
+| macOS Apple Silicon (ARM64, macOS 11+) | [tar.gz](https://github.com/jxpeng98/qiongli/releases/download/v2.7.0/qiongli-2.7.0-aarch64-apple-darwin.tar.gz) |
+| Windows x64 | [zip](https://github.com/jxpeng98/qiongli/releases/download/v2.7.0/qiongli-2.7.0-x86_64-pc-windows-msvc.zip) |
+| Linux x64 (glibc 2.35+) | [tar.gz](https://github.com/jxpeng98/qiongli/releases/download/v2.7.0/qiongli-2.7.0-x86_64-unknown-linux-gnu.tar.gz) |
+| Linux ARM64 (glibc 2.35+) | [tar.gz](https://github.com/jxpeng98/qiongli/releases/download/v2.7.0/qiongli-2.7.0-aarch64-unknown-linux-gnu.tar.gz) |
 
 Choose the platform archive under the release's **Assets**. **Source code** archives need a build. Binary packages do not cover Intel macOS, Windows ARM64, 32-bit systems or musl Linux. Windows includes the C runtime.
 
 ### Verify and run
 
-Download [SHA256SUMS](https://github.com/jxpeng98/qiongli/releases/download/v2.6.5/SHA256SUMS) from the same release and compare the SHA-256 for your exact filename. Use `shasum -a 256 <filename>` on macOS, `sha256sum <filename>` on Linux, or `Get-FileHash <filename> -Algorithm SHA256` in PowerShell.
+Download [SHA256SUMS](https://github.com/jxpeng98/qiongli/releases/download/v2.7.0/SHA256SUMS) from the same release and compare the SHA-256 for your exact filename. Use `shasum -a 256 <filename>` on macOS, `sha256sum <filename>` on Linux, or `Get-FileHash <filename> -Algorithm SHA256` in PowerShell.
 
 If the hashes match, extract into a new directory and run there:
 
@@ -30,17 +30,21 @@ In PowerShell, use `.\qiongli.exe --version` and `.\qiongli.exe install`. To use
 
 ## Package managers {#package-managers}
 
-Choose one. npm and PyPI include the native executable; Cargo builds from source. Each provides `qiongli` and `ql`.
+npm and PyPI include the native executable and provide both `qiongli` and `ql`.
+
+> **Cargo publication is pending.** Use the direct download, npm or PyPI for 2.7.0. Run the Cargo command only after [crates.io](https://crates.io/crates/qiongli) lists 2.7.0.
 
 | Channel | Requirement | Install command |
 |---|---|---|
-| npm | Node.js 18+ | `npm install --global qiongli@2.6.5` |
-| PyPI | Python 3.9+; use a virtual environment | `python -m pip install --upgrade "qiongli==2.6.5"` |
-| Cargo | Rust 1.97+ and a native linker | `cargo install qiongli --version 2.6.5 --locked` |
+| npm | Node.js 18+ | `npm install --global qiongli@2.7.0` |
+| PyPI | Python 3.9+; use a virtual environment | `python -m pip install --upgrade "qiongli==2.7.0"` |
+| Cargo (pending) | Rust 1.97+ and a native linker | `cargo install qiongli --version 2.7.0 --locked` |
 
 These commands pin the same stable release. The pip pin also prevents an incompatible platform from silently selecting 1.x. npm prereleases use `qiongli@next`, which may differ from stable.
 
 ## Connect your Host {#first-use}
+
+For a first installation, run these commands in order.
 
 ```sh
 qiongli --version
@@ -49,6 +53,8 @@ qiongli mcp check
 ```
 
 Choose Plugin and your Host, review the file plan and registration, and confirm each step. The Plugin includes Skills, the program and Full MCP.
+
+For an upgrade, confirm that `qiongli --version` reports `2.7.0`, then run `qiongli install plugin` to refresh the [research Skills](using-agent-skills.md). Run `qiongli mcp check` after installation.
 
 Open a new Host session. Ask it to list Qiongli tools and call `qiongli_config_status`. `mcp check` checks only the local protocol. Then try a research request from the [quickstart](../quickstart.md).
 

@@ -4,17 +4,11 @@
 
 ## Update the CLI
 
-Use your original installation channel; choose the matching command:
-
-```sh
-npm install --global qiongli@latest
-python -m pip install --upgrade "qiongli==2.5.1"
-cargo install qiongli --version 2.5.1 --locked
-```
+Use the [current installation command](install.md#package-managers) for your original channel. Check that the release is available there before upgrading.
 
 For direct downloads, get the new version from the [installation page](install.md), verify its checksum and extract into a new directory. Then switch PATH or the executable path. Keep the old program and backup.
 
-Check `qiongli --version` for 2.5.1. `qiongli upgrade cli` displays update instructions without running a package manager.
+Check `qiongli --version` for 2.7.0. `qiongli upgrade cli` displays update instructions without running a package manager.
 
 ## Refresh the Plugin
 
@@ -38,7 +32,7 @@ older CLI.
 ## Move from 1.x
 
 1. Back up projects, configuration and the old version. Try a project copy first.
-2. Follow the [installation guide](install.md) for 2.5.1. Run `qiongli setup` to review duplicate CLIs; it gives manual guidance without moving or deleting files.
+2. Follow the [installation guide](install.md) for 2.7.0. Run `qiongli setup` to review duplicate CLIs; it gives manual guidance without moving or deleting files.
 3. Run `qiongli install plugin` to connect your Host, keeping your model settings. Codex can migrate known old Plugins after confirmation; conflicting Claude Plugins need manual disabling.
 4. Open a new session, check the tools and use [2.x commands](cli-2x.md). Old commands such as `project init`, `provider setup` and `check` remain in the [1.x reference](../reference/cli.md).
 

@@ -5655,3 +5655,48 @@ writing-style options and the explicit one-reply scope of `no-qiongli`.
   distribution and registry checks remain separate. Keep public pages on the
   verified stable version until publication. The original Codex session replay
   and installed-Host behavior remain open. No program acceptance changes.
+
+## December 31 — v2.7.0 release
+
+[PR #184](https://github.com/jxpeng98/qiongli/pull/184) integrated the
+v2.6.5 lineage and the streamlined research library. The file tree at
+`3340e5a3` passed [Native CI](https://github.com/jxpeng98/qiongli/actions/runs/52874645433),
+[research contracts](https://github.com/jxpeng98/qiongli/actions/runs/52874645270)
+and [Evaluation Truth](https://github.com/jxpeng98/qiongli/actions/runs/52874645375).
+The merge preserved that tree. Both remote branches pointed to
+`92a14e51f670b890d9d7ae198a7029a79f302a0a` at the cut.
+
+Earlier jobs exposed a reset Linux home, debug symbols in a plugin test
+binary, obsolete method digests and localized names, unsafe Windows fixture
+directories and macOS path aliases. Tests now wait for an actual running
+executable before exercising replacement guards. The fixes preserve the
+production permission, size, revision and approval checks.
+
+The [stable release](https://github.com/jxpeng98/qiongli/releases/tag/v2.7.0)
+published at 01:32:20 UTC on December 31. The [tag build](https://github.com/jxpeng98/qiongli/actions/runs/52877472526)
+passed all nine jobs covering macOS ARM64, Windows x64 and Linux x64/ARM64,
+including combined packages, Plugin checks, installation and upgrades.
+[Release Automation](https://github.com/jxpeng98/qiongli/actions/runs/52877431855)
+published 20 assets. An independent download matched all GitHub SHA-256
+digests and passed the repository verifier. All four receipts identified
+the tagged commit and pack `e6ca9b553d6a5a9cceca8a3fb9633e81da112648ade9e433203e3948a77c2250`
+with 15 Lite and 35 Full MCP tools.
+
+The [npm](https://github.com/jxpeng98/qiongli/actions/runs/52879357332)
+and [PyPI](https://github.com/jxpeng98/qiongli/actions/runs/52879360826)
+publishers completed. Public npm `latest` resolved to 2.7.0. The tarball
+SHA-512 and four PyPI wheel SHA-256 values matched the GitHub downloads.
+Fresh isolated npm and pip installs on macOS ARM64 reported 2.7.0 and passed
+the CLI and MCP checks. The [Cargo workflow](https://github.com/jxpeng98/qiongli/actions/runs/52879363825)
+passed all four archive qualifications. Its first upload, `qiongli-bounded-alloc`,
+received HTTP 403 (authentication failed). The public crate index still listed
+2.6.5 for that dependency and `qiongli`. The installation pages mark Cargo
+as pending. After the release credential is updated, rerun the failed Cargo
+job on the same tag and verify all four public installs before removing that
+notice.
+
+All six current installation pages passed the live latest-release and
+checksum checks. The 25 install and version tests and bilingual VitePress
+build passed. The next step remains a fresh installed-Host research session
+and a replay of the original macOS Codex report. Distribution checks do not
+establish real-session behavior or change program acceptance.
