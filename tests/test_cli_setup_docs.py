@@ -7,6 +7,9 @@ from tooling.scripts.release_version import parse_release_version
 from pathlib import Path
 
 
+from tests._isolation import isolate as setUpModule
+
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -22,7 +25,7 @@ class CLISetupDocsTests(unittest.TestCase):
     def test_site_search_and_chinese_navigation_keep_current_scope(self) -> None:
         script = """
 import assert from 'node:assert/strict';
-import config from './docs/.vitepress/config.mjs';
+const {default: config} = await import(process.argv[2]);
 const render = config.locales.root.themeConfig.search.options._render;
 let calls = 0;
 const md = {render: () => { calls++; return '<p>current guide</p>'; }};
@@ -37,8 +40,8 @@ for (const item of [...zh.nav, ...Object.values(zh.sidebar).flatMap(groups => gr
   assert.ok(item.link.startsWith('/zh/'), item.link);
 }
 """
-        checked = subprocess.run(["node", "--input-type=module", "-"], input=script,
-                                 cwd=REPO_ROOT, text=True, capture_output=True)
+        checked = subprocess.run(["node", "--input-type=module", "-", (REPO_ROOT / "docs/.vitepress/config.mjs").as_uri()], input=script,
+                                 cwd=Path.home(), text=True, capture_output=True)
         self.assertEqual(checked.returncode, 0, checked.stderr)
 
     def test_current_entry_pages_use_the_native_contract(self) -> None:

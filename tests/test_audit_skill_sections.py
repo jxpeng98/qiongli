@@ -6,10 +6,52 @@ import textwrap
 import unittest
 from pathlib import Path
 
-from scripts.audit_skill_sections import REQUIRED_SECTIONS, audit_skills, render_markdown_report
+from scripts.audit_skill_sections import REQUIRED_SECTIONS, audit_skills, extract_skill_sections, render_markdown_report
+
+from tests._isolation import isolate as setUpModule
 
 
 class AuditSkillSectionsTests(unittest.TestCase):
+    def test_section_coverage_accepts_case_and_canonical_failure_modes(self) -> None:
+        content = '---\nfailure_modes:\n  - "Inventing a causal explanation"\n---\n\n## quality bar\n\nCheck evidence.\n'
+        self.assertEqual(extract_skill_sections(content), {"quality bar", "common pitfalls"})
+        self.assertNotIn("purpose", extract_skill_sections("Purpose appears only in prose."))
+
+    def test_empty_malformed_or_body_failure_modes_do_not_supply_pitfalls(self) -> None:
+        for value in ('[]', '[""]', '[null]', '"placeholder"', '[unterminated'):
+            with self.subTest(value=value):
+                self.assertNotIn("common pitfalls", extract_skill_sections(f'---\nfailure_modes: {value}\n---\n'))
+        self.assertNotIn("common pitfalls", extract_skill_sections('failure_modes:\n  - body text\n'))
+    def test_stage_relation_includes_coursework_and_dissertation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            root = Path(tmp_dir)
+            card = self._write_skill(root, "skills/L_coursework/check.md", "L5")
+            for task in ("L5", "M7", "C3_5", "Z9"):
+                card.write_text(f"Check {task} against the supplied evidence.")
+                missing = audit_skills(root).skill_results[0].missing_constraints
+                self.assertEqual("task-stage relation" in missing, task == "Z9", task)
+
+    def test_shared_rubric_requires_an_explicit_instruction_and_actual_rules(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            root = Path(tmp_dir)
+            name = "references/academic-output-rubric.md"
+            card = self._write_skill(root, "skills/A_framing/check.md", f"Apply `{name}`.")
+            rules = {"insufficient-input behavior", "claim strength rules", "no hallucinated citations/data"}
+
+            def missing():
+                return set(audit_skills(root).skill_results[0].missing_constraints)
+
+            self.assertLessEqual(rules, missing())
+            rubric = self._write_skill(root, f"qiongli-workflow/{name}", "Never invent evidence.")
+            self.assertIn("claim strength rules", missing())
+            self.assertIn("insufficient-input behavior", missing())
+            rubric.write_text("Never invent evidence. Mark missing inputs. Separate finding, "
+                              "interpretation and implication. A1 `example.md`.")
+            self.assertFalse(rules & missing())
+            self.assertLessEqual({"evidence handling", "task-stage relation", "canonical artifact path"}, missing())
+            card.write_text(f"See `{name}`.")
+            self.assertLessEqual(rules, missing())
+
     def _write_skill(self, root: Path, rel: str, body: str) -> Path:
         path = root / rel
         path.parent.mkdir(parents=True, exist_ok=True)

@@ -7,14 +7,10 @@ display_name: "Data Agent"
 description: "Dataset strategy, data management, privacy controls, and data-pipeline handoff into analysis."
 
 preferred_skills:
-  - dataset-finder
-  - variable-constructor
   - study-designer
-  - deidentification-planner
-  - data-cleaning-planner
-  - data-merge-planner
+  - ethics-irb-helper
   - code-builder
-  - metadata-enricher
+  - citation-formatter
   - reproducibility-auditor
 
 quality_thresholds:

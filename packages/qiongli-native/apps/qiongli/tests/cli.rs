@@ -356,6 +356,35 @@ fn deepseek_installation_requires_terminal_approval_without_writes() {
 }
 
 #[test]
+fn install_all_aliases_require_terminal_without_client_execution_or_writes() {
+    let fixture = Fixture::new("install-all-no-terminal");
+    for verb in ["install", "upgrade", "update"] {
+        for suffix in [
+            vec!["all"],
+            vec!["all", "--language", "en"],
+            vec!["plugin", "--target", "all"],
+            vec!["plugin", "--target", "6"],
+            vec!["plugin", "--target", "1,2,4,5"],
+        ] {
+            let result = fixture_command(Path::new(env!("CARGO_BIN_EXE_qiongli")), &fixture)
+                .env("PATH", "")
+                .arg(verb)
+                .args(suffix)
+                .output()
+                .unwrap();
+            assert_eq!(result.status.code(), Some(2), "{}", public_output(&result));
+            assert!(result.stdout.is_empty());
+            assert!(public_output(&result).contains("requires a terminal"));
+            assert!(!fixture.config_root.exists());
+            assert_eq!(fs::read_dir(&fixture.home).unwrap().count(), 0);
+        }
+        let help = run_configured(&fixture, &[verb, "--help"]);
+        assert!(help.status.success());
+        assert!(public_output(&help).contains("all"));
+    }
+}
+
+#[test]
 fn guided_installation_requires_a_terminal_and_local_mcp_checks_do_not_claim_host_readiness() {
     let fixture = Fixture::new("guided-install-mcp-check");
     for args in [
@@ -383,10 +412,51 @@ fn guided_installation_requires_a_terminal_and_local_mcp_checks_do_not_claim_hos
         assert_eq!(checked["host_session"], "not-checked");
         assert_eq!(checked["provider_connectivity"], "not-checked");
         assert!(!output_contains_path(&result, &fixture.home));
+        let text = run_configured(&fixture, &["mcp", "check", "--profile", profile, "--text"]);
+        assert!(text.status.success());
+        let text = public_output(&text);
+        assert!(text.contains("Host session: not checked"));
+        assert!(text.contains(if profile == "lite" {
+            "Saving: unavailable in Lite"
+        } else {
+            "saving was not exercised"
+        }));
     }
     assert!(!fixture.config_root.exists());
     assert!(!fixture.home.join("qiongli-next").exists());
     assert!(!fixture.home.join(".qiongli-skills").exists());
+}
+
+#[test]
+fn readiness_text_keeps_offline_queries_read_only_and_json_compatible() {
+    let fixture = Fixture::new("readiness-text-private-canary");
+    for words in [
+        vec!["provider", "status"],
+        vec!["doctor"],
+        vec!["install", "inventory"],
+    ] {
+        let raw = run_configured(&fixture, &words);
+        let mut flags = words.clone();
+        flags.push("--json");
+        let structured = run_configured(&fixture, &flags);
+        assert_eq!(raw.stdout, structured.stdout);
+        flags.pop();
+        flags.push("--text");
+        let text = run_configured(&fixture, &flags);
+        assert_eq!(text.status.code(), raw.status.code());
+        assert!(!output_contains_path(&text, &fixture.root));
+        if words[0] == "provider" {
+            assert_eq!(parse_json(&raw)["online_connection"], "not-tested");
+            assert!(public_output(&text).contains("offline configuration check"));
+            if !cfg!(target_os = "macos") {
+                assert!(public_output(&text).contains("cannot save or access keys"));
+            }
+        } else {
+            assert!(public_output(&text).contains("Saving in the Host: not checked"));
+        }
+    }
+    assert!(!fixture.config_root.exists());
+    assert_eq!(fs::read_dir(&fixture.home).unwrap().count(), 0);
 }
 
 #[test]
@@ -444,6 +514,59 @@ fn installation_review_rejects_redirected_input_without_writes() {
             .any(|entry| entry["running"] == true)
     );
     assert!(!fixture.config_root.exists());
+}
+
+#[test]
+fn saved_document_help_is_discoverable_without_project_or_config_access() {
+    let fixture = Fixture::new("saved-document-help");
+    // A non-directory config root catches accidental service/config loading.
+    fs::write(&fixture.config_root, b"help must not inspect configuration").unwrap();
+    let project = run_configured(&fixture, &["project", "--help"]);
+    assert!(project.status.success());
+    assert!(public_output(&project).contains("document"));
+    for (operation, binding) in [
+        ("list", "--expected-bindings-sha256"),
+        ("read", "--offset-bytes"),
+        ("search", "--context-bytes <4..512>"),
+    ] {
+        let output = run_configured(&fixture, &["project", "document", operation, "--help"]);
+        assert!(output.status.success(), "{}", public_output(&output));
+        assert!(public_output(&output).contains(binding));
+        assert!(public_output(&output).contains("--expected-project-revision"));
+        assert_eq!(
+            output.stdout,
+            run_configured(&fixture, &["help", "project", "document", operation]).stdout
+        );
+        assert_eq!(
+            output.stdout,
+            run_configured(&fixture, &["project", "document", operation, "-h"]).stdout
+        );
+        assert_eq!(
+            run_configured(&fixture, &["project", "document", operation])
+                .status
+                .code(),
+            Some(2)
+        );
+    }
+    for args in [vec!["project", "document", "--help"], vec!["help", "all"]] {
+        let output = run_configured(&fixture, &args);
+        assert!(output.status.success(), "{}", public_output(&output));
+        for operation in ["list", "read", "search"] {
+            assert!(
+                public_output(&output).contains(&format!("qiongli project document {operation}"))
+            );
+        }
+    }
+    assert_eq!(
+        run_configured(&fixture, &["project", "document", "unknown", "--help"])
+            .status
+            .code(),
+        Some(2)
+    );
+    assert_eq!(
+        fs::read(&fixture.config_root).unwrap(),
+        b"help must not inspect configuration"
+    );
 }
 
 #[test]
@@ -556,6 +679,8 @@ fn run_without_home_or_path(args: &[&str]) -> Output {
         .args(args)
         .env("PATH", "")
         .env_remove("QIONGLI_CONFIG_HOME")
+        .env_remove("CODEX_HOME")
+        .env_remove("CLAUDE_CONFIG_DIR")
         .env_remove("HOME")
         .env_remove("USERPROFILE")
         .env_remove("HOMEDRIVE")
@@ -570,7 +695,9 @@ fn fixture_command(executable: &Path, fixture: &Fixture) -> Command {
         .current_dir(&fixture.root)
         .env("QIONGLI_CONFIG_HOME", &fixture.config_root)
         .env("HOME", &fixture.home)
-        .env("USERPROFILE", &fixture.home);
+        .env("USERPROFILE", &fixture.home)
+        .env_remove("CODEX_HOME")
+        .env_remove("CLAUDE_CONFIG_DIR");
     command
 }
 
@@ -3905,6 +4032,59 @@ fn consolidation_journey(
                 true,
             )
         };
+        // Fresh-session context reads must work before any Graph/catalog rebuild.
+        let before_context = (snapshot(&project_root), snapshot(&fixture.config_root));
+        let context_read = |artifact: &str, revision: &str, max_bytes: &str| {
+            read(&[
+                "project",
+                "context",
+                "read",
+                "--project-id",
+                &project_id,
+                "--expected-project-revision",
+                revision,
+                "--artifact",
+                artifact,
+                "--max-bytes",
+                max_bytes,
+            ])
+        };
+        for (artifact, path) in [
+            ("research-state", "context/research_state.md"),
+            ("stage-handoff", "context/stage_handoff.md"),
+        ] {
+            let resumed = context_read(artifact, "2", "262144");
+            assert!(resumed.status.success(), "{}", public_output(&resumed));
+            let view = parse_json(&resumed);
+            assert_eq!(view["artifactPath"], path);
+            assert_eq!(view["projectRevision"], 2);
+            assert_eq!(
+                view["content"],
+                fs::read_to_string(project_root.join(path)).unwrap()
+            );
+            assert_eq!(view["truncatedAfter"], false);
+            assert!(view["projectionId"].is_null());
+            let stale = context_read(artifact, "1", "16384");
+            assert_eq!(stale.stderr, b"error: project-revision-conflict\n");
+        }
+        let bounded = context_read("stage-handoff", "2", "1024");
+        assert!(bounded.status.success(), "{}", public_output(&bounded));
+        assert!(parse_json(&bounded)["contentSizeBytes"].as_u64().unwrap() <= 1024);
+        assert_eq!(
+            before_context,
+            (snapshot(&project_root), snapshot(&fixture.config_root))
+        );
+        let handoff_path = project_root.join("context/stage_handoff.md");
+        let saved = fs::read(&handoff_path).unwrap();
+        fs::write(&handoff_path, b"unregistered change\n").unwrap();
+        let drift_before = (snapshot(&project_root), snapshot(&fixture.config_root));
+        let drift = context_read("stage-handoff", "2", "16384");
+        assert_eq!(drift.stderr, b"error: project-revision-conflict\n");
+        assert_eq!(
+            drift_before,
+            (snapshot(&project_root), snapshot(&fixture.config_root))
+        );
+        fs::write(&handoff_path, saved).unwrap();
         let graph = read(&["project", "graph", "snapshot", "--project-id", &project_id]);
         assert!(graph.status.success(), "{}", public_output(&graph));
         let graph = parse_json(&graph);
@@ -5749,8 +5929,15 @@ fn native_activation_public_entry_refuses_source_authority_without_writes() {
 fn local_plugin_source_cli_lifecycle_requires_approval_and_preserves_drift() {
     let plugin_name = qiongli_platform::native_plugin_name(env!("CARGO_PKG_VERSION")).unwrap();
     let plugin_id = format!("{plugin_name}@qiongli-cli-local");
-    for host in ["codex", "claude"] {
-        let fixture = Fixture::new(&format!("plugin-source {host} space"));
+    for (host, directory) in [
+        ("codex", "qiongli-next"),
+        ("codex", "qiongli-codex"),
+        ("codex", "qiongli-next-codex"),
+        ("claude", "qiongli-next"),
+        ("claude", "qiongli-claude"),
+        ("claude", "qiongli-next-claude"),
+    ] {
+        let fixture = Fixture::new(&format!("plugin-source {host} {directory} space"));
         // Cargo may hard-link its build outputs. Exercise an installed copy,
         // while the source-bundle owner keeps rejecting hard-linked binaries.
         let executable = fixture
@@ -5774,7 +5961,7 @@ fn local_plugin_source_cli_lifecycle_requires_approval_and_preserves_drift() {
                 .output()
                 .unwrap()
         };
-        let destination = destination_parent.join("qiongli-next");
+        let destination = destination_parent.join(directory);
         let path = destination.to_str().unwrap();
         let status = || {
             run(&[
@@ -5940,6 +6127,11 @@ fn local_plugin_source_cli_lifecycle_requires_approval_and_preserves_drift() {
                 check(&parse_json(&doctor))["code"],
                 "local-host-registered-session-unchecked"
             );
+            let text = public_output(&inspect(&["doctor", "--text"]));
+            assert!(text.contains("local-host-registered-session-unchecked"));
+            assert!(text.contains(
+                "Start a new Host session; list Qiongli tools and call qiongli_config_status"
+            ));
             let inventory = parse_json(&inspect(&["install", "inventory"]));
             let observed = &inventory["inventory"]["clients"][if codex { 0 } else { 1 }];
             assert_eq!(observed["readiness"], "current");
@@ -5947,10 +6139,19 @@ fn local_plugin_source_cli_lifecycle_requires_approval_and_preserves_drift() {
                 observed["installed_plugin_version"],
                 env!("CARGO_PKG_VERSION")
             );
+            assert!(
+                public_output(&inspect(&["install", "inventory", "--text"]))
+                    .contains("Full MCP is installed locally")
+            );
             fs::write(cache.join("user-notes.txt"), "retain cache note").unwrap();
             assert_eq!(
                 check(&parse_json(&inspect(&["doctor", "--json"])))["code"],
                 "local-host-observation-unavailable"
+            );
+            assert!(
+                public_output(&inspect(&["install", "inventory", "--text"])).contains(
+                    "Observation unavailable; installed capabilities cannot be confirmed"
+                )
             );
             assert_eq!(
                 fs::read_to_string(cache.join("user-notes.txt")).unwrap(),
@@ -6216,14 +6417,11 @@ fn context_hook_preserves_protocol_without_path_or_project_access() {
                         hook["additionalContext"]
                             .as_str()
                             .unwrap()
-                            .starts_with("Respect the user's active reply-only choice")
+                            .starts_with("When Qiongli research execution is in scope")
                     );
-                    assert!(
-                        hook["additionalContext"]
-                            .as_str()
-                            .unwrap()
-                            .contains("self-review")
-                    );
+                    let context = hook["additionalContext"].as_str().unwrap();
+                    assert!(context.contains("self-review"));
+                    assert!(!context.contains("reply-only") && !context.contains("仅回复"));
                 }
             } else {
                 assert_eq!(output.status.code(), Some(1));

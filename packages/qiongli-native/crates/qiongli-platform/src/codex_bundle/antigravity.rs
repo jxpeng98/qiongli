@@ -4,6 +4,20 @@ use super::*;
 
 pub const RECEIPT_FILE: &str = ".qiongli-antigravity-plugin-bundle.json";
 
+const ENTRY_GUIDANCE: &str = r#"
+
+## Antigravity workflow entry
+
+Use `qiongli` as the single research entry. Choose the relevant internal workflow
+from the route table above and read only the resources needed for this request.
+The separate `qiongli-<workflow>` shortcuts described for Codex are not installed
+in Antigravity. If the user names one of those workflows, treat it as task intent
+and load `workflows/<name>.md` from this package; do not look for another Skill or
+try to run the shortcut as a shell command. All internal workflow guidance remains
+available. The independent `no-qiongli` reply-only entry applies only
+when the user requests it for the current scope.
+"#;
+
 #[derive(Clone, Debug)]
 pub struct AntigravityPluginBundleTarget(CodexPluginBundleTarget);
 
@@ -35,7 +49,7 @@ pub fn approve_antigravity_plugin_bundle_target(
     path: impl AsRef<Path>,
 ) -> Result<AntigravityPluginBundleTarget, CodexPluginBundleError> {
     let mut target = approve_codex_plugin_bundle_target(path)?;
-    target.antigravity = true;
+    target.host = LocalBundleHost::Antigravity;
     Ok(AntigravityPluginBundleTarget(target))
 }
 
@@ -76,8 +90,12 @@ pub fn verify_cached_antigravity_plugin_source(
     target: &AntigravityPluginBundleTarget,
 ) -> Result<VerifiedAntigravityPluginBundle, CodexPluginBundleError> {
     revalidate_target(&target.0)?;
-    verify_bundle_tree_with_receipt(target.path(), BundleReadLayout::AntigravityCache)
-        .map(VerifiedAntigravityPluginBundle)
+    verify_bundle_tree_with_receipt(
+        target.path(),
+        BundleReadLayout::AntigravityCache,
+        target.path(),
+    )
+    .map(VerifiedAntigravityPluginBundle)
 }
 
 pub fn remove_local_antigravity_plugin_source(
@@ -119,21 +137,10 @@ pub(super) fn project(
     )?;
     files.remove(PLUGIN_MANIFEST_PATH);
     files.remove(MCP_MANIFEST_PATH);
-    let skill = files
-        .get_mut(SKILL_MANIFEST_PATH)
-        .ok_or(CodexPluginBundleError::ProjectionInvalid)?;
-    let text =
-        std::str::from_utf8(&skill.bytes).map_err(|_| CodexPluginBundleError::ProjectionInvalid)?;
-    let guidance = CODEX_HOST_ADAPTER_GUIDANCE
-        .replace("Codex", "Antigravity")
-        .replace(
-            "one `codex` host descriptor",
-            "one `other-local` host descriptor",
-        )
-        .replace("`codex`", "`agy`");
-    skill.bytes = text
-        .replace(CODEX_HOST_ADAPTER_GUIDANCE, &guidance)
-        .into_bytes();
+    // AGY discovers every wrapper as a public Skill. Keep the shared resource
+    // library and the self-contained reply-only entry, with one research router.
+    // Receipt readers still accept legacy wrappers for verified update/removal.
+    adapt_local_entry(&mut files, "Antigravity", "`agy`", ENTRY_GUIDANCE)?;
     let executable = executable
         .to_str()
         .filter(|s| !s.chars().any(char::is_control))

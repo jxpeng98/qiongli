@@ -233,6 +233,69 @@
       "title": "Antigravity local Plugin adapter",
       "path": "docs/architecture/decisions/0233-antigravity-local-plugin-adapter.md",
       "status": "Accepted"
+    },
+    {
+      "task_id": "CLI-409",
+      "adr_number": "0234",
+      "title": "Compact Antigravity Skill Entries",
+      "path": "docs/architecture/decisions/0234-antigravity-compact-skill-entries.md",
+      "status": "Accepted"
+    },
+    {
+      "task_id": "CLI-402",
+      "adr_number": "0235",
+      "title": "Install Plugins For Detected Hosts",
+      "path": "docs/architecture/decisions/0235-install-plugins-for-detected-hosts.md",
+      "status": "Accepted"
+    },
+    {
+      "task_id": "CLI-409",
+      "adr_number": "0236",
+      "title": "Pi Local Package Adapter",
+      "path": "docs/architecture/decisions/0236-pi-local-package-adapter.md",
+      "status": "Accepted"
+    },
+    {
+      "task_id": "CLI-402",
+      "adr_number": "0237",
+      "title": "Automatic Plugin Source Selection",
+      "path": "docs/architecture/decisions/0237-automatic-plugin-source-selection.md",
+      "status": "Accepted"
+    },
+    {
+      "task_id": "CLI-402",
+      "adr_number": "0238",
+      "title": "Resilient Plugin Installation",
+      "path": "docs/architecture/decisions/0238-resilient-plugin-installation.md",
+      "status": "Accepted"
+    },
+    {
+      "task_id": "CLI-402",
+      "adr_number": "0239",
+      "title": "Compact Installation Display",
+      "path": "docs/architecture/decisions/0239-compact-installation-display.md",
+      "status": "Accepted"
+    },
+    {
+      "task_id": "CLI-402",
+      "adr_number": "0240",
+      "title": "DeepSeek Latest Release and Terminal Installation",
+      "path": "docs/architecture/decisions/0240-deepseek-latest-terminal-installation.md",
+      "status": "Accepted"
+    },
+    {
+      "task_id": "CLI-402",
+      "adr_number": "0241",
+      "title": "Unified Native Provider Setup",
+      "path": "docs/architecture/decisions/0241-unified-native-provider-setup.md",
+      "status": "Accepted"
+    },
+    {
+      "task_id": "CLI-410",
+      "adr_number": "0242",
+      "title": "Explicit Candidate CI Scheduling",
+      "path": "docs/architecture/decisions/0242-explicit-candidate-ci-scheduling.md",
+      "status": "Accepted"
     }
   ]
 }

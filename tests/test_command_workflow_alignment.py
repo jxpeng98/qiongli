@@ -1,12 +1,11 @@
 from __future__ import annotations
 
-import subprocess
-import sys
-import tempfile
 import unittest
 from pathlib import Path
 
 from qiongli.source_layout import RepoLayout
+
+from tests._isolation import isolate_legacy_build as setUpModule, materialize
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -16,64 +15,46 @@ WORKFLOW_DIR = LAYOUT.workflow / "workflows"
 
 
 class CommandWorkflowAlignmentTests(unittest.TestCase):
-    def materialize_payload_root(self, tmp_dir: str) -> Path:
-        out = Path(tmp_dir) / "dist-source"
-        result = subprocess.run(
-            [
-                sys.executable,
-                "scripts/materialize_distribution_payloads.py",
-                "--target",
-                "plugin",
-                "--out",
-                str(out),
-                "--force",
-            ],
-            cwd=REPO_ROOT,
-            text=True,
-            capture_output=True,
-            check=False,
-        )
+    def materialize_payload_root(self) -> Path:
+        out, result = materialize("plugin")
         self.assertEqual(result.returncode, 0, msg=result.stderr + result.stdout)
         return out
 
     def test_every_workflow_has_thin_plugin_command(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            payload_root = self.materialize_payload_root(tmp_dir)
-            command_dir = payload_root / "plugins" / "qiongli" / "commands"
-            workflow_names = sorted(path.name for path in WORKFLOW_DIR.glob("*.md"))
-            command_names = sorted(path.name for path in command_dir.glob("*.md"))
+        payload_root = self.materialize_payload_root()
+        command_dir = payload_root / "plugins" / "qiongli" / "commands"
+        workflow_names = sorted(path.name for path in WORKFLOW_DIR.glob("*.md"))
+        command_names = sorted(path.name for path in command_dir.glob("*.md"))
 
         self.assertEqual(command_names, workflow_names)
 
     def test_commands_reference_workflow_skill_and_matching_workflow(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            payload_root = self.materialize_payload_root(tmp_dir)
-            command_dir = payload_root / "plugins" / "qiongli" / "commands"
-            for workflow in sorted(WORKFLOW_DIR.glob("*.md")):
-                with self.subTest(command=workflow.name):
-                    command = command_dir / workflow.name
-                    text = command.read_text(encoding="utf-8")
-                    nonempty_lines = [line for line in text.splitlines() if line.strip()]
+        payload_root = self.materialize_payload_root()
+        command_dir = payload_root / "plugins" / "qiongli" / "commands"
+        for workflow in sorted(WORKFLOW_DIR.glob("*.md")):
+            with self.subTest(command=workflow.name):
+                command = command_dir / workflow.name
+                text = command.read_text(encoding="utf-8")
+                nonempty_lines = [line for line in text.splitlines() if line.strip()]
 
-                    self.assertLessEqual(len(nonempty_lines), 15)
-                    self.assertIn("qiongli-workflow", text)
-                    self.assertIn(f"workflows/{workflow.name}", text)
+                self.assertLessEqual(len(nonempty_lines), 15)
+                self.assertIn("qiongli-workflow", text)
+                self.assertIn(f"workflows/{workflow.name}", text)
 
     def test_platform_agent_workflows_match_canonical_workflows(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            payload_root = self.materialize_payload_root(tmp_dir)
-            platform_agent_workflow_dir = payload_root / ".agent" / "workflows"
-            for workflow in sorted(WORKFLOW_DIR.glob("*.md")):
-                platform_workflow = platform_agent_workflow_dir / workflow.name
-                with self.subTest(workflow=workflow.name):
-                    self.assertTrue(
-                        platform_workflow.exists(),
-                        msg=f"missing platform agent workflow copy: {platform_workflow}",
-                    )
-                    self.assertEqual(
-                        workflow.read_text(encoding="utf-8"),
-                        platform_workflow.read_text(encoding="utf-8"),
-                    )
+        payload_root = self.materialize_payload_root()
+        platform_agent_workflow_dir = payload_root / ".agent" / "workflows"
+        for workflow in sorted(WORKFLOW_DIR.glob("*.md")):
+            platform_workflow = platform_agent_workflow_dir / workflow.name
+            with self.subTest(workflow=workflow.name):
+                self.assertTrue(
+                    platform_workflow.exists(),
+                    msg=f"missing platform agent workflow copy: {platform_workflow}",
+                )
+                self.assertEqual(
+                    workflow.read_text(encoding="utf-8"),
+                    platform_workflow.read_text(encoding="utf-8"),
+                )
 
     def test_paper_lifecycle_workflow_is_packaged(self) -> None:
         workflow = WORKFLOW_DIR / "paper-lifecycle.md"
@@ -87,8 +68,17 @@ class CommandWorkflowAlignmentTests(unittest.TestCase):
         skill = CONTENT_ROOT / "skills" / "H_submission" / "journal-fit-recommender.md"
         self.assertTrue(skill.exists(), "missing journal-fit-recommender skill")
         text = skill.read_text(encoding="utf-8")
-        self.assertIn("manuscript-first", text)
-        self.assertIn("do_not_submit", text)
+        owner = "skills/H_submission/submission-packager.md"
+        guide = "references/stage-H-submission.md"
+        self.assertIn(f"`{owner}`", text)
+        self.assertIn(f"`{guide}`", (CONTENT_ROOT / owner).read_text(encoding="utf-8"))
+        section = (LAYOUT.workflow / guide).read_text(encoding="utf-8").split("### H5 —", 1)[1]
+        self.assertIn("manuscript-first", section.lower())
+        self.assertIn("do_not_submit", section)
+        for suffix in ("md", "json"):
+            path = f"submission/journal_fit_recommendation.{suffix}"
+            self.assertIn(path, text)
+            self.assertIn(path, section)
 
 
 if __name__ == "__main__":

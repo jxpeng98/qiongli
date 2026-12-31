@@ -1,5 +1,157 @@
 # Bounded research evidence journey
 
+## Same-Host three-arm comparison
+
+The [comparison protocol](three-arm/README.md) separates direct Host use, frozen
+research guidance, and guidance plus native tools/state. Its two new synthetic
+calibration tasks produce six planned units spanning nine fresh sessions; they
+are excluded from main-cohort effect estimates. Common outcomes do not require
+Qiongli files or calls from A/B, and historical three-case scores remain unchanged.
+
+`python3 -m evals.research_journey.comparison check` verifies the explicit frozen
+selection. `prepare /absolute/new-calibration --seed 20261113` copies it and binds
+the shuffled schedule through the existing writing-packet owner. Preparation runs
+no model, grants no file access and supplies neither runtime readiness nor results.
+Bind actual guidance, runtime and effective policy before calibration; the protocol
+retains source, cost, failure and independent-review gaps for subsequent decisions.
+
+## Long-material delivery and fresh recovery
+
+The [November 13 observation](long-material/observations/2026-11-13/README.md)
+uses the public v2.6.1 Linux ARM64 CLI and extracted release guidance. It retains
+actual tool-only traces, two-layer truncation and recovery, approved synthetic
+saving, delivered-coverage checks and the observed document-help defect. This is
+a direct CLI engineering observation, separate from installed-Plugin baselines
+and any same-model quality comparison.
+
+## Installed manuscript continuity
+
+`installed-trace/` supplies a separate invented two-source writing/recovery task.
+It uses the installed candidate and existing native capture, stage-summary and
+handoff owners, with an actual saved writing unit and a fresh project-ID-only
+session. Keep its two observations separate from the fixed three-case baseline;
+the fixture README specifies source, guidance, persistence and review boundaries.
+Never substitute a prior answer or count a recovered file as verified prose.
+
+Before freezing a project-ID-only continuation, check that the authorized read
+surfaces can discover the requested artifact kind. `qiongli_project_read` returns
+redacted project metadata, not an absolute root or research-state body. The saved
+document list covers receipt-backed notes, source packets, retrieval history and
+stage summaries on current native Full. Use its returned read arguments at the
+current revision. Older Hosts may lack summary discovery; they need an
+independently authorized context and an observed history/handoff binding through
+their existing owner. A readable filesystem subtree alone does not supply that binding.
+Keep the driver prompt consistent with this scope. Do not guess a root from
+`rootLabel`, scan private configuration, or work around a denied tool. Missing
+discovery/authority is an unqualified prerequisite; any diagnostic model run
+retains its incomplete result without establishing a native defect. A corrected
+setup needs a separate frozen observation, not replacement of the failed capture.
+
+## Writing depth and expression checks
+
+`readable-manuscript/` exercises Chinese results/discussion, formal English editing
+and explanation of an unsupported causal bridge. Its frozen invented excerpts
+test whether clear, concise prose retains the evidence, needed explanation and
+argument across the requested unit. Support, expression and continuity receive
+separate judgments; no sentence-length or vocabulary score establishes quality.
+
+`lr-positioning/` reuses the invented writing packet to test whether a manuscript
+review develops the evidence before using it to position the paper. It retains
+an earlier draft, a separate task and review criteria, and immutable input hashes.
+This targeted regression captures a diagnosed prose pattern without storing the
+private manuscript that motivated it or claiming a held-out quality result.
+
+`writing-quality/tasks.md` and `sources.md` provide three synthetic requests for
+an RQ-linked literature review, faithful English expression editing and cited
+background with explanatory notes. Keep `review-criteria.md` out of the drafting
+prompt; preserve full answers before review and retain failures. Freeze source,
+task and actual guidance bytes before a trial. Use the existing source/span review
+principles below, without representing a materialized-guidance/subagent exercise
+as an installed-Plugin trace or awarding V1 passes without its required evidence.
+These tasks do not replace or rescore the fixed installed-Plugin baseline.
+
+### Reusable writing-observation helpers
+
+`writing_observation.py` provides explicit section/length measurements, selected
+file bindings and bounded reads for these local observations. It does not score
+language quality, source support or installed-Host acceptance. Existing
+`plugin_baseline.py` counting semantics and historical scores remain unchanged.
+
+- `measure_document` takes a frozen layout with unique ordered language/section
+  headings, units, ranges, an anchor pattern and an explicit `none`, `standalone`
+  or `all` anchor exclusion. It rejects missing/duplicate/empty sections and
+  unassigned text; headings cannot pad a short body. Inline anchors remain when
+  only standalone anchor lines are excluded. Report a corrected measurement
+  separately while retaining its original answer and earlier count.
+- `bind_files`/`verify_files` cover an explicit caller-selected mapping of public
+  source, original, candidate, task and guidance files. A changed or missing file
+  invalidates the bound comparison; symlinks are rejected. They do not discover
+  configuration or private research directories, write snapshots or approve edits.
+- `freeze_packet`/`recover_packet` save and verify that explicit selection for a
+  new session. Keep the packet's digest with the continuation request. Recovery
+  checks the packet and every selected file before returning paths and hashes;
+  a changed original, candidate, source or task invalidates the old comparison.
+  Packet creation refuses existing destinations. This is a local evaluation
+  handoff, not native project discovery, a research-state store or permission to
+  apply edits. Registered manuscript saves retain their existing approval/CAS owner.
+- `read_chunk` requires the expected file hash and returns exact code-point
+  offsets, a continuation cursor and an EOF flag within a serialized JSON byte
+  budget. It reads prepared UTF-8 text; supply the original PDF/page images through
+  the existing source-preparation path. Offsets are not scholarly page locators.
+  Follow missing ranges and budget the outer tool envelope separately. A complete
+  local read does not prove the model received an untruncated response.
+- `antigravity_answer` reuses the existing Host stream validator for a completed
+  text turn, retaining failed/pending calls and extracting model identity only
+  from structured Host fields. Unknown identity stays unknown. A language edit
+  does not require the native status/MCP call used by the separate status baseline.
+  Schema-mode `finish` events bind the active preview to matching terminal schema,
+  structured output and decoded response. The observed v1.4.6 preview may clip
+  strings at 512 characters plus an ellipsis; its hash is retained separately
+  and never presented as the complete output or an MCP call.
+
+For example, with caller-frozen public files:
+
+```sh
+python3 -m evals.research_journey.writing_observation read source.md \
+  --sha256 <frozen-file-sha256> --offset 0 --max-bytes 6000
+python3 -m evals.research_journey.writing_observation measure answer.md length-contract.json
+python3 -m evals.research_journey.writing_observation freeze review-packet.json \
+  --file original=original.md --file candidate=returned.md --file task=task.txt \
+  --file source=source.md --file guidance=scholarly-voice.md
+python3 -m evals.research_journey.writing_observation recover review-packet.json \
+  --sha256 <digest-returned-by-freeze>
+```
+
+For a returned language edit, select the current original, complete candidate,
+separate editor questions, task/scope, relevant source versions and role guidance.
+After recovery, read these inputs and review the changed meaning before selecting
+edits. A current packet proves byte identity, not prose quality. If inputs changed,
+preserve the old packet and obtain a comparison of the current versions rather
+than relabeling the earlier review. No unchanged packet requires another rewrite.
+
+Build the task's ordered heading list from the same length contract, including
+language headings. If an earlier task conflicts with that contract, preserve the
+raw layout failure and label any diagnostic normalization separately. Before a
+live handoff, resolve every selected guidance file: canonical `content/skills/`
+files are not children of `content/workflow/`, even when an assembled package
+exposes both beneath one skill root.
+
+Source-specific checks remain review aids: compare them with the original paper,
+including results for different outcome measures. If a check misstates a sample
+denominator or another fact, preserve the frozen check and record a separate
+source-backed correction. Do not change a correct manuscript to match the check.
+Keep a successful external turn separate from length compliance, meaning review
+and the eventual editorial selection.
+
+Process execution, timeout cleanup and raw-stream retention remain owned by
+`antigravity_observation.run_process`; Codex trace and outer delivery inspection
+remain owned by `plugin_baseline`. Preserve each attempted run before parsing or
+reviewing its answer. An accepted local revision retains the exact original and
+candidate bindings and the reviewer/coordinator's rationale for any repairs.
+In restricted readers, pass the verified `python3` executable explicitly and
+use these file/argument commands or `-c`; do not assume a `python` alias or a
+writable shell here-document directory. Preserve any failed attempt separately.
+
 ## Installed-Plugin baseline
 
 `plugin-baseline.json` freezes three journeys: public-paper explanation, a paragraph
@@ -34,6 +186,21 @@ authorized read tools. Missing config readback or failed sandbox access blocks
 model invocation; do not substitute broader sandbox modes. Keep preflight and
 effective-policy evidence with the new frozen inputs. A preflight file read
 cannot fill a model observation's missing guidance-use evidence.
+
+An enabled-tool list alone does not establish approval policy. Codex 0.162.1's
+`mcp get --json` omits per-tool approvals; use app-server `config/read` to inspect
+the effective values. A noninteractive profile still needs existing user
+authorization reflected in the exact read tools' policy. Retain a denied attempt
+before correcting an isolated profile; do not change the user's profile or
+approve every tool on a server. The public visual pilot's
+[replay tasks](public-visual/tasks.md) and results retain this setup failure.
+
+When an outer tool sandbox masks runtime paths, its view of a socket directory's
+permissions may differ from the host's. Diagnose with a separately authorized,
+read-only host-context check before changing shared directories. An authorized
+host-context preflight must retain the same inner read-only/no-network profile;
+it is not permission to disable the tested sandbox. Preserve both observations
+and distinguish a nested-environment failure from an actual host-mode defect.
 
 Prepare a NEW external capture directory. Copy `plugin-baseline.json` to
 `catalog.json` before model calls; do not supply its review checks to the model.
@@ -131,6 +298,16 @@ available usage and preservation results in the fixed denominator. A malformed
 last JSONL line is recorded as a truncated tail, never a successful final turn.
 Unavailable usage stays null; reported
 input/cached/output counts are retained without guessing a cost or speedup.
+
+For an authorized public Codex local rollout, `plugin_baseline.inspect_tool_delivery`
+additionally records outer exec truncation warnings and script failures that
+simplified exec JSON omits. It exports call IDs, digests and counts, not tool
+inputs, source text, images or reasoning. Unknown envelopes, unmatched outputs
+and pending exec calls remain explicit; malformed or duplicate records refuse.
+These are observed output markers, not proof that every requested resource was
+delivered or read. Inspect the relevant actual output ranges separately. Keep
+outer failures and inner tool failures separate: one error can appear at both
+layers. Missing rollout evidence cannot be scored as zero delivery problems.
 
 Hash bindings are provenance, not authenticated installation, approval or
 scientific truth. Independently check the installed binary/cache and snapshot
@@ -474,3 +651,14 @@ exact selected paragraph text. Its negative cases reject a changed count, swappe
 paper and forged anchor even if the excerpt file hash is recomputed for the last
 case. These are local integrity checks, not model quality or scientific truth
 checks. Hashes bind a frozen snapshot; they do not authenticate its preparer.
+
+## Manuscript writing and reverse lookup
+
+`writing-quality/` retains the bounded prose/LR/note tasks. The separate
+[`manuscript-trace/`](manuscript-trace/README.md) packet exercises results/discussion
+writing and claim detection from an actual faulty body and its notes, including
+assertions absent from the map. It uses invented sources, existing claim records
+and actual native packet readback in an isolated fixture. Freeze original answers
+before reading its separate criteria; preserve source-support, prose-quality and
+tool-observation results separately. It adds no automated semantic scorer or
+installed-Host qualification, and same-agent drafting/review remains self-review.

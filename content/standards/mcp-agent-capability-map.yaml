@@ -317,21 +317,21 @@ skill_catalog:
   assignment-brief-analyzer:
     file: "skills/L_coursework/assignment-brief-analyzer.md"
     category: "coursework"
-    focus: "Parse assignment briefs into constraints, task type, deliverables, missing information, and academic integrity boundaries."
+    focus: "Compatibility name for coursework-architect (Assignment Brief Analyzer)."
     default_outputs:
       - "assignment/brief.md"
       - "assignment/academic_integrity_notes.md"
   rubric-mapper:
     file: "skills/L_coursework/rubric-mapper.md"
     category: "coursework"
-    focus: "Map marking rubrics and learning outcomes to evidence requirements, section priorities, quality thresholds, and risks."
+    focus: "Compatibility name for coursework-architect (Rubric Mapper)."
     default_outputs:
       - "assignment/rubric_map.md"
       - "assignment/learning_outcomes.md"
   coursework-architect:
     file: "skills/L_coursework/coursework-architect.md"
     category: "coursework"
-    focus: "Design coursework outlines, claim-evidence plans, citation plans, and bounded drafting plans from briefs and rubrics."
+    focus: "Help the learner interpret an assignment, plan a response or check their draft against the actual rubric."
     default_outputs:
       - "coursework/outline.md"
       - "coursework/claim_evidence_plan.md"
@@ -339,89 +339,92 @@ skill_catalog:
   coursework-reviser:
     file: "skills/L_coursework/coursework-reviser.md"
     category: "coursework"
-    focus: "Revise coursework against rubric, learning outcomes, evidence plan, word count, and permitted-assistance constraints."
+    focus: "Compatibility name for coursework-architect (Coursework Reviser)."
     default_outputs:
       - "coursework/revision_plan.md"
       - "assignment/submission_checklist.md"
   dissertation-planner:
     file: "skills/M_dissertation/dissertation-planner.md"
     category: "dissertation"
-    focus: "Plan dissertations, theses, capstones, and major projects by level, method, dependencies, milestones, and risks."
+    focus: "Plan a dissertation or help resolve a chapter, supervisory comment, milestone or defense question."
     default_outputs:
       - "dissertation/dissertation_plan.md"
       - "dissertation/milestone_plan.md"
   chapter-architect:
     file: "skills/M_dissertation/chapter-architect.md"
     category: "dissertation"
-    focus: "Design dissertation chapter maps, dependencies, evidence thresholds, status, and word-count allocations."
+    focus: "Compatibility name for dissertation-planner (Chapter Architect)."
     default_outputs:
       - "dissertation/chapter_map.md"
       - "dissertation/chapter_status.md"
   supervisor-feedback-integrator:
     file: "skills/M_dissertation/supervisor-feedback-integrator.md"
     category: "dissertation"
-    focus: "Map supervisor feedback to chapters, claims, required actions, evidence needs, priorities, and revision status."
+    focus: "Compatibility name for dissertation-planner (Supervisor Feedback Integrator)."
     default_outputs:
       - "dissertation/supervisor_feedback_log.md"
       - "dissertation/revision_plan.md"
   dissertation-readiness-checker:
     file: "skills/M_dissertation/dissertation-readiness-checker.md"
     category: "dissertation"
-    focus: "Check dissertation submission and defense readiness against completeness, evidence, formatting, and integrity constraints."
+    focus: "Compatibility name for dissertation-planner (Dissertation Readiness Checker)."
     default_outputs:
       - "dissertation/final_readiness.md"
       - "dissertation/defense_prep.md"
   academic-context-maintainer:
     file: "skills/Z_cross_cutting/academic-context-maintainer.md"
     category: "research-continuity"
-    focus: "Maintain project-level academic state continuity across major stage transitions."
+    focus: "Restore a project decision, hand off work or consolidate an explicitly completed stage."
     default_outputs:
+      - "context/stage_summaries/[summary_id].md"
       - "context/research_state.md"
       - "context/decision_log.md"
   boundary-interviewer:
     file: "skills/Z_cross_cutting/boundary-interviewer.md"
     category: "research-boundary"
-    focus: "Run academic idea-discovery and clarify scholarly boundaries one question at a time before high-risk Qiongli work proceeds."
+    focus: "Compatibility name for question-refiner (Boundary Interviewer)."
     default_outputs:
+      - "context/idea_funnel.md"
       - "context/boundary_review.md"
   qualitative-coding:
     file: "skills/E_synthesis/qualitative-coding.md"
     category: "synthesis"
-    focus: "Extract phenomena, perform thematic/grounded theory coding, and build a codebook from qualitative transcripts or extracted text."
+    focus: "Compatibility name for evidence-synthesizer (Qualitative Coding)."
     default_outputs:
       - "synthesis/qualitative_data_dictionary.md"
       - "synthesis/thematic_codebook.md"
   discussion-writer:
     file: "skills/F_writing/discussion-writer.md"
     category: "writing"
-    focus: "Drafts the Discussion section using a structured story spine, separating factual findings from theoretical implications."
+    focus: "Compatibility name for manuscript-architect (Discussion Writer)."
     default_outputs:
       - "manuscript/discussion.md"
       - "manuscript/discussion_story_spine.md"
   limitation-auditor:
     file: "skills/H_submission/limitation-auditor.md"
     category: "submission"
-    focus: "Identifies and structures study constraints, ensuring rigorous self-critique without undermining the manuscript's core contribution."
+    focus: "Compatibility name for peer-review-simulation (Limitation Auditor)."
     default_outputs:
       - "revision/limitations_audit.md"
       - "revision/limitation_mitigations.md"
   question-refiner:
     file: "skills/A_framing/question-refiner.md"
     category: "framing"
-    focus: "Refine research questions, scope boundaries, and keyword strategy."
+    focus: "Turn an idea or an apparent gap into a question whose answer would change a decision or explanation."
     default_outputs:
       - "framing/research_question.md"
   contribution-crafter:
     file: "skills/A_framing/contribution-crafter.md"
     category: "framing"
-    focus: "Draft compelling statement highlighting theoretical, methodological, and empirical novelty."
+    focus: "Compatibility name for question-refiner (Contribution Crafter)."
     default_outputs:
       - "framing/contribution_statement.md"
   academic-searcher:
     file: "skills/B_literature/academic-searcher.md"
     category: "literature-discovery"
-    focus: "Own query design, provider-backed retrieval, raw search capture, and deduplicated search bundle outputs."
+    focus: "Find relevant studies or establish a defensible review corpus. Keep a request for a few papers small."
     default_outputs:
+      - "search_diagnostics.md"
       - "search_strategy.md"
       - "search_results.csv"
       - "search_log.md"
@@ -429,7 +432,7 @@ skill_catalog:
   paper-screener:
     file: "skills/B_literature/paper-screener.md"
     category: "study-selection"
-    focus: "Screen records by inclusion/exclusion rules with decision trace."
+    focus: "Compatibility name for academic-searcher (Paper Screener)."
     default_outputs:
       - "screening/title_abstract.md"
       - "screening/full_text.md"
@@ -437,33 +440,33 @@ skill_catalog:
   paper-extractor:
     file: "skills/B_literature/paper-extractor.md"
     category: "data-extraction"
-    focus: "Extract structured theory, method, data, finding, and limitation slots."
+    focus: "Explain one paper or compare the mechanisms, methods and findings of several papers."
     default_outputs:
       - "notes/"
       - "extraction_table.md"
   quality-assessor:
     file: "skills/E_synthesis/quality-assessor.md"
     category: "quality-appraisal"
-    focus: "Assess risk of bias, certainty, and evidence strength."
+    focus: "Compatibility name for evidence-synthesizer (Quality Assessor)."
     default_outputs:
       - "quality_table.md"
       - "grade_sof.md"
   gap-analyzer:
     file: "skills/A_framing/gap-analyzer.md"
     category: "research-positioning"
-    focus: "Identify unresolved theoretical, empirical, or methodological gaps."
+    focus: "Compatibility name for question-refiner (Gap Analyzer)."
     default_outputs:
       - "gap_analysis.md"
   theory-mapper:
     file: "skills/A_framing/theory-mapper.md"
     category: "theoretical-framing"
-    focus: "Map constructs and derive testable propositions or hypotheses."
+    focus: "Compatibility name for question-refiner (Theory Mapper)."
     default_outputs:
       - "theoretical_framework.md"
   citation-snowballer:
     file: "skills/B_literature/citation-snowballer.md"
     category: "citation-expansion"
-    focus: "Expand corpus using forward/backward citation chaining."
+    focus: "Compatibility name for academic-searcher (Citation Snowballer)."
     default_outputs:
       - "snowball_log.md"
       - "search_results.csv"
@@ -471,35 +474,36 @@ skill_catalog:
   fulltext-fetcher:
     file: "skills/B_literature/fulltext-fetcher.md"
     category: "fulltext-acquisition"
-    focus: "Resolve full text access, version provenance, and retrieval status."
+    focus: "Compatibility name for paper-extractor (Full-text Fetcher)."
     default_outputs:
       - "screening/full_text.md"
       - "retrieval_manifest.csv"
   metadata-enricher:
     file: "skills/Z_cross_cutting/metadata-enricher.md"
     category: "metadata-normalization"
-    focus: "Normalize DOI, venue, year, author, and identifier metadata while stabilizing bibliography and dedup decisions."
+    focus: "Compatibility name for citation-formatter (Metadata Enricher)."
     default_outputs:
       - "bibliography.bib"
       - "dedup_log.csv"
   citation-formatter:
     file: "skills/B_literature/citation-formatter.md"
     category: "reference-formatting"
-    focus: "Format references in target style and validate citation integrity."
+    focus: "Identify the correct work, repair a bibliography or exchange selected records with a reference manager."
     default_outputs:
       - "bibliography.bib"
   reference-manager-bridge:
     file: "skills/B_literature/reference-manager-bridge.md"
     category: "reference-sync"
-    focus: "Sync citation library with Zotero/EndNote/Mendeley workflows."
+    focus: "Compatibility name for citation-formatter (Reference Manager Bridge)."
     default_outputs:
+      - "zotero-import-report.md"
       - "bibliography.bib"
       - "references.ris"
       - "references.json"
   study-designer:
     file: "skills/C_design/study-designer.md"
     category: "study-design"
-    focus: "Own study design rationale, measures, analysis summary, and design handoff artifacts."
+    focus: "Choose a design and an analysis that can address the question with the available material."
     default_outputs:
       - "study_design.md"
       - "analysis_plan.md"
@@ -509,32 +513,33 @@ skill_catalog:
   ethics-irb-helper:
     file: "skills/D_ethics/ethics-irb-helper.md"
     category: "ethics-compliance"
-    focus: "Prepare IRB-ready risk, consent, privacy, and governance content."
+    focus: "Determine what proposed collection, reuse, disclosure or sharing is supported by the actual approvals."
     default_outputs:
       - "ethics_irb.md"
   statement-generator:
     file: "skills/D_ethics/statement-generator.md"
     category: "ethics-compliance"
-    focus: "Generate standardized ethics, data availability, and COI statements for manuscript inclusion."
+    focus: "Compatibility name for ethics-irb-helper (Statement Generator)."
     default_outputs:
       - "manuscript/manuscript.md"
   evidence-synthesizer:
     file: "skills/E_synthesis/evidence-synthesizer.md"
     category: "evidence-synthesis"
-    focus: "Synthesize evidence narratively, qualitatively, or quantitatively."
+    focus: "Decide which bodies of evidence can be combined, how and with what certainty."
     default_outputs:
       - "synthesis.md"
       - "synthesis_matrix.md"
   effect-size-calculator:
     file: "skills/E_synthesis/effect-size-calculator.md"
     category: "evidence-synthesis"
-    focus: "Calculate standard effect sizes from raw statistics to enable meta-analysis synthesis."
+    focus: "Compatibility name for evidence-synthesizer (Effect Size Calculator)."
     default_outputs:
+      - "analysis/effect_size_calc.py"
       - "effect_size_table.md"
   manuscript-architect:
     file: "skills/F_writing/manuscript-architect.md"
     category: "manuscript-structure"
-    focus: "Own story spine, section drafting, and visual planning as one manuscript package."
+    focus: "Draft only the requested research output, from a proposal to a section or whole manuscript."
     default_outputs:
       - "manuscript/outline.md"
       - "manuscript/manuscript.md"
@@ -543,49 +548,49 @@ skill_catalog:
   proposal-writer:
     file: "skills/F_writing/proposal-writer.md"
     category: "manuscript-structure"
-    focus: "Draft research proposals, opening reports, prospectuses, and study plans from framing and design artifacts."
+    focus: "Compatibility name for manuscript-architect (Proposal Writer)."
     default_outputs:
       - "proposal/research_proposal.md"
   analysis-interpreter:
     file: "skills/F_writing/analysis-interpreter.md"
     category: "manuscript-structure"
-    focus: "Translate statistical output into bounded result narratives."
+    focus: "Compatibility name for manuscript-architect (Analysis Interpreter)."
     default_outputs:
       - "manuscript/results_interpretation.md"
   effect-size-interpreter:
     file: "skills/F_writing/effect-size-interpreter.md"
     category: "manuscript-structure"
-    focus: "Explain estimate magnitude and practical importance in readable terms."
+    focus: "Compatibility name for manuscript-architect (Effect Size Interpreter)."
     default_outputs:
       - "manuscript/effect_interpretation.md"
   table-generator:
     file: "skills/F_writing/table-generator.md"
     category: "manuscript-structure"
-    focus: "Generate venue-aware publication tables from statistical output."
+    focus: "Compatibility name for manuscript-architect (Table Generator)."
     default_outputs:
       - "manuscript/tables/"
   figure-specifier:
     file: "skills/F_writing/figure-specifier.md"
     category: "manuscript-structure"
-    focus: "Specify reproducible figures with accessibility and caption guidance."
+    focus: "Compatibility name for manuscript-architect (Figure Specifier)."
     default_outputs:
       - "manuscript/figures/"
   prisma-checker:
     file: "skills/G_compliance/prisma-checker.md"
     category: "prisma-compliance"
-    focus: "Verify PRISMA flow, checklist coverage, and reporting transparency."
+    focus: "Compatibility name for reporting-checker (PRISMA Checker)."
     default_outputs:
       - "prisma_checklist.md"
   reporting-checker:
     file: "skills/G_compliance/reporting-checker.md"
     category: "reporting-compliance"
-    focus: "Validate reporting guideline completeness for target study type."
+    focus: "Audit a draft against the applicable reporting standard or trace a claim across sections."
     default_outputs:
       - "reporting_checklist.md"
   submission-packager:
     file: "skills/H_submission/submission-packager.md"
     category: "submission-readiness"
-    focus: "Assemble cover letter, compliance files, and submission bundle."
+    focus: "Assess fit or prepare the requested files for the confirmed venue and submission stage."
     default_outputs:
       - "submission/cover_letter.md"
       - "submission/submission_checklist.md"
@@ -601,266 +606,258 @@ skill_catalog:
   rebuttal-assistant:
     file: "skills/H_submission/rebuttal-assistant.md"
     category: "revision-response"
-    focus: "Generate point-by-point response and tracked revision plan."
+    focus: "Compatibility name for peer-review-simulation (Rebuttal Assistant)."
     default_outputs:
       - "revision/response_matrix.md"
       - "revision/response_letter.md"
   code-builder:
     file: "skills/I_code/code-builder.md"
     category: "research-code"
-    focus: "Translate methods into reproducible implementation and validation."
+    focus: "Plan, implement or reproduce the requested analysis with an explicit link from source data to reported outputs."
     default_outputs:
       - "analysis/"
   data-cleaning-planner:
     file: "skills/I_code/data-cleaning-planner.md"
     category: "research-code"
-    focus: "Define reproducible cleaning rules before execution."
+    focus: "Compatibility name for code-builder (Data Cleaning Planner)."
     default_outputs:
       - "data/cleaning_plan.md"
   data-merge-planner:
     file: "skills/I_code/data-merge-planner.md"
     category: "research-code"
-    focus: "Define join logic, key validation, and multi-source provenance controls."
+    focus: "Compatibility name for code-builder (Data Merge Planner)."
     default_outputs:
       - "data/merge_plan.md"
   model-collaborator:
     file: "skills/Z_cross_cutting/model-collaborator.md"
     category: "research-collaboration"
-    focus: "Coordinate independent multi-agent execution, disagreement logging, and synthesis across research tasks."
+    focus: "Obtain an authorized independent assessment or coordinate a bounded research handoff."
     default_outputs:
       - "logs/model_collab_trace.md"
-
-  academic-context-maintainer:
-    file: "skills/Z_cross_cutting/academic-context-maintainer.md"
-    category: "research-continuity"
-    focus: "Maintain project-level academic state continuity across major stage transitions."
-    default_outputs:
-      - "context/research_state.md"
-      - "context/decision_log.md"
 
   self-critique:
     file: "skills/Z_cross_cutting/self-critique.md"
     category: "quality-assurance"
-    focus: "Iterative red teaming and Socratic critique of outputs."
+    focus: "Test a claim, draft or completed analysis against its sources and applicable review criteria."
     default_outputs:
       - "review/self_critique_log.md"
   hypothesis-generator:
     file: "skills/A_framing/hypothesis-generator.md"
     category: "framing"
-    focus: "Translate abstract research questions into testable formal hypotheses."
+    focus: "Compatibility name for question-refiner (Hypothesis Generator)."
     default_outputs:
       - "framing/hypothesis.md"
   venue-analyzer:
     file: "skills/A_framing/venue-analyzer.md"
     category: "framing"
-    focus: "Analyze fit, format, and scoping constraints for target venue."
+    focus: "Compatibility name for submission-packager (Venue Analyzer)."
     default_outputs:
       - "framing/venue_analysis.md"
   concept-extractor:
     file: "skills/B_literature/concept-extractor.md"
     category: "literature-discovery"
-    focus: "Expand search seeds intelligently to break confirmation bias."
+    focus: "Compatibility name for academic-searcher (Concept Extractor)."
     default_outputs:
       - "literature/concept_extraction.md"
   literature-mapper:
     file: "skills/B_literature/literature-mapper.md"
     category: "study-selection"
-    focus: "Visualize and map State-of-the-art taxonomies prior to deep reading."
+    focus: "Compatibility name for paper-extractor (Literature Mapper)."
     default_outputs:
       - "literature/literature_map.md"
   rival-hypothesis-designer:
     file: "skills/C_design/rival-hypothesis-designer.md"
     category: "study-design"
-    focus: "Proactively construct and address competitive theories."
+    focus: "Compatibility name for study-designer (Rival Hypothesis Designer)."
     default_outputs:
       - "design/rival_hypotheses.md"
   robustness-planner:
     file: "skills/C_design/robustness-planner.md"
     category: "study-design"
-    focus: "Pre-specify robustness checks, sensitivity analysis, and bounds scaling."
+    focus: "Compatibility name for study-designer (Robustness Planner)."
     default_outputs:
       - "design/robustness_plan.md"
   dataset-finder:
     file: "skills/C_design/dataset-finder.md"
     category: "study-design"
-    focus: "Identify feasible datasets, access routes, and coverage risks."
+    focus: "Compatibility name for study-designer (Dataset Finder)."
     default_outputs:
       - "design/dataset_plan.md"
   variable-constructor:
     file: "skills/C_design/variable-constructor.md"
     category: "study-design"
-    focus: "Operationalize constructs into variable definitions and transformation rules."
+    focus: "Compatibility name for study-designer (Variable Constructor)."
     default_outputs:
       - "design/variable_spec.md"
   deidentification-planner:
     file: "skills/D_ethics/deidentification-planner.md"
     category: "ethics-compliance"
-    focus: "Ensure technical privacy via k-anonymity or secure data pipelines."
+    focus: "Compatibility name for ethics-irb-helper (Deidentification Planner)."
     default_outputs:
       - "compliance/deidentification_plan.md"
   publication-bias-checker:
     file: "skills/E_synthesis/publication-bias-checker.md"
     category: "evidence-synthesis"
-    focus: "Evaluate fail-safe N, funnel plot asymmetry, and correction models."
+    focus: "Compatibility name for evidence-synthesizer (Publication Bias Checker)."
     default_outputs:
       - "synthesis/publication_bias.md"
   meta-optimizer:
     file: "skills/F_writing/meta-optimizer.md"
     category: "manuscript-structure"
-    focus: "Optimize Abstract and Title for indexing, SEO, and engagement."
+    focus: "Compatibility name for manuscript-architect (Meta Optimizer)."
     default_outputs:
       - "manuscript/meta_optimization.md"
   tone-normalizer:
     file: "skills/G_compliance/tone-normalizer.md"
     category: "reporting-compliance"
-    focus: "Ruthlessly cut fluff, transition words, and absolute claims."
+    focus: "Compatibility name for final-proofreader (Tone Normalizer). Calibrate academic tone to evidence without empty qualifiers or mechanical hedge and shortening quotas."
     default_outputs:
       - "compliance/tone_normalization.md"
   reviewer-empathy-checker:
     file: "skills/H_submission/reviewer-empathy-checker.md"
     category: "revision-response"
-    focus: "Neutralize defensiveness and ensure exact addressing of concerns."
+    focus: "Compatibility name for peer-review-simulation (Reviewer Empathy Checker)."
     default_outputs:
       - "revision/reviewer_empathy_check.md"
   reproducibility-auditor:
     file: "skills/I_code/reproducibility-auditor.md"
     category: "research-code"
-    focus: "Verify magic numbers, random seeds, and fail-graceful contingencies."
+    focus: "Audit a computational result, inspect research code or prepare a reproducible handoff."
     default_outputs:
       - "code/reproducibility_audit.md"
   stats-engine:
     file: "skills/I_code/stats-engine.md"
     category: "research-code"
-    focus: "Statistical modeling, tests, and analytics execution."
+    focus: "Compatibility name for code-builder (Stats Engine)."
     default_outputs:
       - "analysis/stats_report.md"
   peer-review-simulation:
     file: "skills/H_submission/peer-review-simulation.md"
     category: "revision-response"
-    focus: "Adopt specific reviewer personas to conduct parallel, independent cross-reviews."
+    focus: "Critique a manuscript, decide whether a weakness blocks a claim or answer actual reviewer comments."
     default_outputs:
       - "revision/peer_review_simulation.md"
   fatal-flaw-detector:
     file: "skills/H_submission/fatal-flaw-detector.md"
     category: "revision-response"
-    focus: "Constructive desk-reject analysis identifying critical flaws."
+    focus: "Compatibility name for peer-review-simulation (Fatal Flaw Detector)."
     default_outputs:
       - "revision/fatal_flaw_analysis.md"
   journal-fit-recommender:
     file: "skills/H_submission/journal-fit-recommender.md"
     category: "submission"
-    focus: "Recommend journals from an existing manuscript using fit, evidence, and reviewer-risk checks."
+    focus: "Compatibility name for submission-packager (Journal Fit Recommender)."
     default_outputs:
       - "submission/journal_fit_recommendation.md"
       - "submission/journal_fit_recommendation.json"
   code-specification:
     file: "skills/I_code/code-specification.md"
     category: "research-code"
-    focus: "Requirement research generating strict constraint sets before coding."
+    focus: "Compatibility name for code-builder (Code Specification)."
     default_outputs:
       - "code/code_specification.md"
   code-planning:
     file: "skills/I_code/code-planning.md"
     category: "research-code"
-    focus: "Transforming specs into parallelizable execution plans."
+    focus: "Compatibility name for code-builder (Code Planning)."
     default_outputs:
       - "code/plan.md"
   code-execution:
     file: "skills/I_code/code-execution.md"
     category: "research-code"
-    focus: "Executing the plan and optimizing performance (cProfile/vectorization)."
+    focus: "Compatibility name for code-builder (Code Execution)."
     default_outputs:
       - "code/performance_profile.md"
   code-review:
     file: "skills/I_code/code-review.md"
     category: "research-code"
-    focus: "Secondary model reviews code logic, security, and statistical validity."
+    focus: "Compatibility name for reproducibility-auditor (Code Review)."
     default_outputs:
       - "code/code_review.md"
   release-packager:
     file: "skills/I_code/release-packager.md"
     category: "research-code"
-    focus: "Package code, data, environment, and documentation for reproducible release."
+    focus: "Compatibility name for reproducibility-auditor (Release Packager)."
     default_outputs:
       - "release/"
   presentation-planner:
     file: "skills/K_presentation/presentation-planner.md"
     category: "academic-presentation"
-    focus: "Plan talk-level story arc, audience calibration, and time budget from manuscript material."
+    focus: "Turn a paper into a timed argument, a slide specification or a deck in the requested format."
     default_outputs:
       - "presentation/presentation_plan.md"
   slide-architect:
     file: "skills/K_presentation/slide-architect.md"
     category: "academic-presentation"
-    focus: "Translate talk plan into slide-by-slide assertion-evidence specs and backend-agnostic layout guidance."
+    focus: "Compatibility name for presentation-planner (Slide Architect)."
     default_outputs:
       - "presentation/slide_deck_spec.md"
   slidev-scholarly-builder:
     file: "skills/K_presentation/slidev-scholarly-builder.md"
     category: "academic-presentation"
-    focus: "Build Slidev scholarly decks with citation wiring and visual layout presets."
+    focus: "Compatibility name for presentation-planner (Slidev Scholarly Builder)."
     default_outputs:
       - "presentation/slidev/"
       - "presentation/slides.bib"
   beamer-builder:
     file: "skills/K_presentation/beamer-builder.md"
     category: "academic-presentation"
-    focus: "Build LaTeX Beamer decks with theme selection, math support, and BibLaTeX references."
+    focus: "Compatibility name for presentation-planner (Beamer Builder)."
     default_outputs:
       - "presentation/beamer/"
       - "presentation/slides.bib"
   data-dictionary-builder:
     file: "skills/C_design/data-dictionary-builder.md"
     category: "study-design"
-    focus: "Create structured data dictionaries defining variables, types, ranges, and coding."
+    focus: "Compatibility name for study-designer (Data Dictionary Builder)."
     default_outputs:
       - "design/data_dictionary.md"
   data-management-plan:
     file: "skills/C_design/data-management-plan.md"
     category: "study-design"
-    focus: "Generate FAIR-compliant data management plans with storage and sharing strategy."
+    focus: "Compatibility name for study-designer (Data Management Plan)."
     default_outputs:
       - "data_management_plan.md"
   prereg-writer:
     file: "skills/C_design/prereg-writer.md"
     category: "study-design"
-    focus: "Generate preregistration documents for OSF/AsPredicted platforms."
+    focus: "Compatibility name for study-designer (Pre-registration Writer)."
     default_outputs:
       - "preregistration.md"
   variable-operationalizer:
     file: "skills/C_design/variable-operationalizer.md"
     category: "study-design"
-    focus: "Map constructs to measurable variables with validity/reliability justification."
+    focus: "Compatibility name for study-designer (Variable Operationalizer)."
     default_outputs:
       - "design/operationalization.md"
   credit-taxonomy-helper:
     file: "skills/H_submission/credit-taxonomy-helper.md"
     category: "submission-readiness"
-    focus: "Generate CRediT author contribution statements with ICMJE cross-check."
+    focus: "Compatibility name for submission-packager (CRediT Taxonomy Helper)."
     default_outputs:
-      - "submission/credit_statement.md"
+      - "submission/author_contributions_credit.md"
   ai-fingerprint-scanner:
     file: "skills/J_proofread/ai-fingerprint-scanner.md"
     category: "proofread"
-    focus: "Scan manuscript for AI-generation fingerprints and formulaic patterns."
+    focus: "Compatibility name for final-proofreader (AI Fingerprint Scanner)."
     default_outputs:
       - "proofread/ai_detection_report.md"
   human-voice-rewriter:
     file: "skills/J_proofread/human-voice-rewriter.md"
     category: "proofread"
-    focus: "Rewrite AI-flagged passages to sound authentically human-authored."
+    focus: "Compatibility name for final-proofreader (Human-Voice Rewriter). Improve scholarly expression and compare revisions with originals for meaning drift."
     default_outputs:
       - "proofread/humanized_manuscript.md"
   similarity-checker:
     file: "skills/J_proofread/similarity-checker.md"
     category: "proofread"
-    focus: "Identify text overlap, self-plagiarism, and boilerplate passages."
+    focus: "Compatibility name for final-proofreader (Similarity Checker)."
     default_outputs:
       - "proofread/similarity_report.md"
   final-proofreader:
     file: "skills/J_proofread/final-proofreader.md"
     category: "proofread"
-    focus: "Final language-level polish covering grammar, tense, and cross-references."
+    focus: "Improve scholarly expression, diagnose a problem, check attribution or proofread the final text."
     default_outputs:
       - "proofread/proofread_checklist.md"
 
@@ -1002,57 +999,49 @@ task_skill_mapping:
   A1:
     required_skills:
       - "question-refiner"
-      - "metadata-enricher"
+      - "citation-formatter"
       - "self-critique"
   A1_5:
     required_skills:
-      - "hypothesis-generator"
       - "question-refiner"
       - "self-critique"
   A2:
     required_skills:
-      - "contribution-crafter"
       - "question-refiner"
       - "manuscript-architect"
   A3:
     required_skills:
-      - "theory-mapper"
       - "question-refiner"
   A4:
     required_skills:
-      - "gap-analyzer"
+      - "question-refiner"
       - "academic-searcher"
   A5:
     required_skills:
-      - "venue-analyzer"
+      - "submission-packager"
       - "academic-searcher"
       - "academic-context-maintainer"
 
   B1:
     required_skills:
       - "academic-searcher"
-      - "paper-screener"
       - "model-collaborator"
-      - "fulltext-fetcher"
       - "paper-extractor"
-      - "quality-assessor"
-      - "prisma-checker"
       - "evidence-synthesizer"
+      - "reporting-checker"
       - "self-critique"
   B1_5:
     required_skills:
-      - "concept-extractor"
+      - "academic-searcher"
       - "question-refiner"
   B2:
     required_skills:
       - "paper-extractor"
-      - "fulltext-fetcher"
-      - "metadata-enricher"
       - "citation-formatter"
   B3:
     required_skills:
-      - "citation-snowballer"
-      - "metadata-enricher"
+      - "academic-searcher"
+      - "citation-formatter"
   B4:
     required_skills:
       - "manuscript-architect"
@@ -1060,10 +1049,8 @@ task_skill_mapping:
   B5:
     required_skills:
       - "citation-formatter"
-      - "reference-manager-bridge"
   B6:
     required_skills:
-      - "literature-mapper"
       - "paper-extractor"
       - "academic-context-maintainer"
 
@@ -1074,7 +1061,6 @@ task_skill_mapping:
       - "self-critique"
   C1_5:
     required_skills:
-      - "rival-hypothesis-designer"
       - "study-designer"
   C2:
     required_skills:
@@ -1083,22 +1069,18 @@ task_skill_mapping:
   C3:
     required_skills:
       - "study-designer"
-      - "variable-constructor"
       - "code-builder"
   C3_5:
     required_skills:
-      - "robustness-planner"
       - "study-designer"
   C4:
     required_skills:
       - "study-designer"
-      - "dataset-finder"
-      - "variable-constructor"
       - "ethics-irb-helper"
   C5:
     required_skills:
       - "study-designer"
-      - "metadata-enricher"
+      - "citation-formatter"
       - "academic-context-maintainer"
 
   D1:
@@ -1108,21 +1090,18 @@ task_skill_mapping:
       - "self-critique"
   D2:
     required_skills:
-      - "statement-generator"
+      - "ethics-irb-helper"
       - "manuscript-architect"
   D3:
     required_skills:
-      - "deidentification-planner"
       - "ethics-irb-helper"
       - "academic-context-maintainer"
 
   E1:
     required_skills:
       - "evidence-synthesizer"
-      - "quality-assessor"
   E2:
     required_skills:
-      - "effect-size-calculator"
       - "evidence-synthesizer"
       - "paper-extractor"
   E3:
@@ -1133,23 +1112,21 @@ task_skill_mapping:
       - "self-critique"
   E3_5:
     required_skills:
-      - "publication-bias-checker"
-      - "stats-engine"
+      - "evidence-synthesizer"
+      - "code-builder"
   E4:
     required_skills:
-      - "quality-assessor"
       - "evidence-synthesizer"
   E5:
     required_skills:
       - "evidence-synthesizer"
       - "manuscript-architect"
-      - "qualitative-coding"
       - "academic-context-maintainer"
 
   F1:
     required_skills:
       - "manuscript-architect"
-      - "metadata-enricher"
+      - "citation-formatter"
   F2:
     required_skills:
       - "manuscript-architect"
@@ -1157,44 +1134,37 @@ task_skill_mapping:
   F3:
     required_skills:
       - "manuscript-architect"
-      - "analysis-interpreter"
-      - "effect-size-interpreter"
-      - "discussion-writer"
       - "citation-formatter"
       - "reporting-checker"
       - "self-critique"
   F4:
     required_skills:
       - "manuscript-architect"
-      - "quality-assessor"
+      - "evidence-synthesizer"
   F5:
     required_skills:
       - "manuscript-architect"
-      - "table-generator"
-      - "figure-specifier"
-      - "metadata-enricher"
+      - "citation-formatter"
   F6:
     required_skills:
-      - "meta-optimizer"
       - "manuscript-architect"
       - "academic-context-maintainer"
 
   G1:
     required_skills:
       - "reporting-checker"
-      - "quality-assessor"
+      - "evidence-synthesizer"
       - "self-critique"
   G2:
     required_skills:
-      - "prisma-checker"
       - "reporting-checker"
   G3:
     required_skills:
       - "manuscript-architect"
-      - "quality-assessor"
+      - "evidence-synthesizer"
   G4:
     required_skills:
-      - "tone-normalizer"
+      - "final-proofreader"
       - "manuscript-architect"
       - "self-critique"
 
@@ -1206,31 +1176,29 @@ task_skill_mapping:
       - "self-critique"
   H2:
     required_skills:
-      - "rebuttal-assistant"
+      - "peer-review-simulation"
       - "manuscript-architect"
   H2_5:
     required_skills:
-      - "reviewer-empathy-checker"
+      - "peer-review-simulation"
       - "self-critique"
   H3:
     required_skills:
       - "peer-review-simulation"
       - "model-collaborator"
       - "manuscript-architect"
-      - "quality-assessor"
+      - "evidence-synthesizer"
   H4:
     required_skills:
-      - "fatal-flaw-detector"
-      - "limitation-auditor"
+      - "peer-review-simulation"
       - "self-critique"
       - "academic-context-maintainer"
   H5:
     required_skills:
-      - "journal-fit-recommender"
-      - "venue-analyzer"
+      - "submission-packager"
       - "manuscript-architect"
-      - "quality-assessor"
-      - "fatal-flaw-detector"
+      - "evidence-synthesizer"
+      - "peer-review-simulation"
       - "academic-context-maintainer"
 
   I1:
@@ -1241,16 +1209,13 @@ task_skill_mapping:
   I2:
     required_skills:
       - "code-builder"
-      - "stats-engine"
       - "model-collaborator"
-      - "metadata-enricher"
+      - "citation-formatter"
   I3:
     required_skills:
       - "code-builder"
-      - "data-cleaning-planner"
-      - "data-merge-planner"
       - "model-collaborator"
-      - "metadata-enricher"
+      - "citation-formatter"
   I4:
     required_skills:
       - "reproducibility-auditor"
@@ -1258,41 +1223,37 @@ task_skill_mapping:
       - "self-critique"
   I5:
     required_skills:
-      - "code-specification"
+      - "code-builder"
       - "self-critique"
   I6:
     required_skills:
-      - "code-planning"
+      - "code-builder"
       - "model-collaborator"
   I7:
     required_skills:
-      - "code-execution"
+      - "code-builder"
       - "model-collaborator"
   I8:
     required_skills:
-      - "code-review"
+      - "reproducibility-auditor"
       - "model-collaborator"
   I9:
     required_skills:
-      - "release-packager"
       - "reproducibility-auditor"
 
   J1:
     required_skills:
-      - "ai-fingerprint-scanner"
+      - "final-proofreader"
       - "manuscript-architect"
   J2:
     required_skills:
-      - "human-voice-rewriter"
-      - "ai-fingerprint-scanner"
+      - "final-proofreader"
   J3:
     required_skills:
-      - "similarity-checker"
-      - "human-voice-rewriter"
+      - "final-proofreader"
   J4:
     required_skills:
       - "final-proofreader"
-      - "similarity-checker"
 
   K1:
     required_skills:
@@ -1300,30 +1261,25 @@ task_skill_mapping:
       - "manuscript-architect"
   K2:
     required_skills:
-      - "slide-architect"
       - "presentation-planner"
   K3:
     required_skills:
-      - "slidev-scholarly-builder"
-      - "slide-architect"
+      - "presentation-planner"
       - "citation-formatter"
   K4:
     required_skills:
-      - "beamer-builder"
-      - "slide-architect"
+      - "presentation-planner"
       - "citation-formatter"
   L1:
     required_skills:
-      - "assignment-brief-analyzer"
+      - "coursework-architect"
       - "academic-context-maintainer"
   L2:
     required_skills:
-      - "rubric-mapper"
-      - "assignment-brief-analyzer"
+      - "coursework-architect"
   L3:
     required_skills:
       - "coursework-architect"
-      - "rubric-mapper"
   L4:
     required_skills:
       - "coursework-architect"
@@ -1334,11 +1290,10 @@ task_skill_mapping:
       - "manuscript-architect"
   L6:
     required_skills:
-      - "coursework-reviser"
-      - "rubric-mapper"
+      - "coursework-architect"
   L7:
     required_skills:
-      - "coursework-reviser"
+      - "coursework-architect"
       - "academic-context-maintainer"
   M1:
     required_skills:
@@ -1346,27 +1301,24 @@ task_skill_mapping:
       - "academic-context-maintainer"
   M2:
     required_skills:
-      - "chapter-architect"
       - "dissertation-planner"
   M3:
     required_skills:
-      - "chapter-architect"
+      - "dissertation-planner"
       - "manuscript-architect"
   M4:
     required_skills:
-      - "supervisor-feedback-integrator"
-      - "chapter-architect"
+      - "dissertation-planner"
   M5:
     required_skills:
       - "dissertation-planner"
       - "academic-context-maintainer"
   M6:
     required_skills:
-      - "dissertation-readiness-checker"
-      - "chapter-architect"
+      - "dissertation-planner"
   M7:
     required_skills:
-      - "dissertation-readiness-checker"
+      - "dissertation-planner"
       - "presentation-planner"
 
 task_execution:

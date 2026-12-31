@@ -18,6 +18,26 @@ def read(path: str) -> str:
 
 
 class BranchPolicyTests(unittest.TestCase):
+    def test_unix_native_tests_serialize_only_the_shared_application_process_table(self) -> None:
+        script = read("scripts/native_ci_test.sh")
+        self.assertIn('*/qiongli-[0-9a-f]*) export RUST_TEST_THREADS=1', script)
+        self.assertIn('if [[ $platform == Linux || $platform == Darwin ]]', script)
+        mac = script.split('if [[ $platform == Darwin ]]; then', 1)[1].split('  fi', 1)[0]
+        self.assertIn('--config "$runner_config" test --no-fail-fast "$@"', mac)
+        self.assertNotIn("sudo", mac)
+
+    def test_linux_native_tests_restore_runner_settings_after_dropping_privileges(self) -> None:
+        script = read("scripts/native_ci_test.sh")
+        self.assertNotIn("--preserve-env", script)
+        self.assertIn('runner_env=("HOME=$HOME" "PATH=$PATH")', script)
+        for setting in (
+            "CARGO_HOME", "RUSTUP_HOME", "RUSTUP_TOOLCHAIN",
+            "QIONGLI_CAPACITY_OUTPUT_DIR", "QIONGLI_CAPACITY_SOURCE_COMMIT", "QIONGLI_CAPACITY_RUN_ID",
+        ):
+            self.assertIn(setting, script)
+        self.assertIn('exec setpriv --reuid "$1" --regid "$2" --clear-groups env -i "${@:3}"', script)
+        self.assertIn('native-ci "$(id -u)" "$(id -g)" "${runner_env[@]}"', script)
+
     def test_ci_routes_legacy_and_native_branches_to_separate_workflows(self) -> None:
         legacy_ci = read(".github/workflows/ci.yml")
         native_ci = read(".github/workflows/native-ci.yml")
@@ -50,7 +70,10 @@ class BranchPolicyTests(unittest.TestCase):
         for name in ('native-cli-distribution.yml', 'publish-cargo.yml'):
             workflow = yaml.safe_load(read('.github/workflows/' + name))
             events = workflow.get('on', workflow.get(True))
-            self.assertTrue({'main', '2.x'} <= set(events['push']['branches']))
+            self.assertNotIn('push', events)
+            self.assertNotIn('pull_request', events)
+            self.assertNotIn('schedule', events)
+            self.assertIn('workflow_dispatch', events)
         testpypi = yaml.safe_load(read('.github/workflows/publish-testpypi.yml'))
         guard = testpypi['jobs']['build-and-publish']['if']
         self.assertIn("github.ref_name == 'release/1.x-python'", guard)
@@ -286,12 +309,15 @@ class BranchPolicyTests(unittest.TestCase):
 
         manual_capacity_condition = (
             "if: github.event_name == 'workflow_dispatch' && "
+            "inputs.profile == 'full' && "
             "env.RUN_NATIVE_MATRIX == 'true'"
         )
         self.assertEqual(job.count(manual_capacity_condition), 2)
         self.assertIn(
-            "timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && 120 || 60 }}",
-            job,
+            "${{ github.event_name == 'workflow_dispatch' && inputs.profile == 'full' && 120 || "
+            "github.event_name == 'pull_request' && matrix.platform == 'Linux' && "
+            "needs.native-change-boundary.outputs.desktop-check-required == 'true' && 90 || 60 }}",
+            " ".join(job.split()),
         )
         self.assertIn("name: Measure opt-in platform capacity baseline", job)
         self.assertIn(
@@ -332,6 +358,57 @@ class BranchPolicyTests(unittest.TestCase):
         )
         self.assertIn("github.event_name == 'workflow_dispatch'", lite_job)
         self.assertIn("needs.native-change-boundary.outputs.lite-check-required == 'true'", lite_job)
+
+    def test_native_ci_keeps_required_names_and_routes_no_build_jobs_to_linux(self) -> None:
+        workflow = yaml.safe_load(read('.github/workflows/native-ci.yml'))
+        events = workflow.get('on', workflow.get(True))
+        # A default manual dispatch runs CLI checks, not the retained desktop,
+        # capacity and Community Alpha chain. PRs have no dispatch input.
+        profile = events['workflow_dispatch']['inputs']['profile']
+        self.assertEqual(profile['default'], 'cli')
+        self.assertEqual(profile['options'], ['cli', 'full'])
+        self.assertEqual(profile['type'], 'choice')
+        jobs = workflow['jobs']
+        foundation = jobs['rust-native-foundation']
+        self.assertEqual(foundation['name'], 'Rust native foundation (${{ matrix.platform }})')
+        self.assertEqual(
+            {row['platform'] for row in foundation['strategy']['matrix']['include']},
+            {'Linux', 'macOS', 'Windows'},
+        )
+        # Keep this fallback tied to the actual build gate. A missing/failed
+        # boundary must neither allocate an expensive runner nor start Rust.
+        gate = ' '.join(foundation['env']['RUN_NATIVE_MATRIX'].split())[3:-3].strip()
+        runner = ' '.join(foundation['runs-on'].split())
+        self.assertEqual(runner, '${{ ' + gate + " && matrix.os || 'ubuntu-latest' }}")
+        self.assertIn("needs.native-change-boundary.result == 'success'", gate)
+        desktop = foundation['env']['RUN_DESKTOP_CHECK']
+        self.assertIn("github.event_name == 'workflow_dispatch' && inputs.profile == 'full'", desktop)
+        self.assertIn("github.event_name == 'pull_request' &&", desktop)
+        self.assertIn("matrix.platform == 'Linux'", desktop)
+        for job in ('desktop-package-assembly', 'packaged-product-acceptance',
+                    'lite-alpha-candidate-acceptance', 'dispatch-community-alpha-promotion'):
+            with self.subTest(job=job):
+                self.assertIn("inputs.profile == 'full'", jobs[job]['if'])
+                self.assertIn("github.event_name == 'workflow_dispatch'", jobs[job]['if'])
+                self.assertIn("github.ref == 'refs/heads/2.x'", jobs[job]['if'])
+
+    def test_release_artifacts_expire_without_relaxing_target_checks(self) -> None:
+        for name in ('native-cli-distribution.yml', 'publish-cargo.yml'):
+            workflow = yaml.safe_load(read('.github/workflows/' + name))
+            for job in workflow['jobs'].values():
+                self.assertNotIn('continue-on-error', job)
+                for step in job['steps']:
+                    if step.get('uses') == 'actions/upload-artifact@v4':
+                        with self.subTest(workflow=name, artifact=step['with']['name']):
+                            self.assertEqual(step['with']['retention-days'], 7)
+        distribution = yaml.safe_load(read('.github/workflows/native-cli-distribution.yml'))
+        events = distribution.get('on', distribution.get(True))
+        self.assertEqual(set(events), {'workflow_dispatch'})
+        # Every dispatched packet is still complete; a cheap Linux-only run
+        # must never satisfy publishers' successful-distribution requirement.
+        for name in ('build', 'build-linux', 'assemble', 'install'):
+            self.assertNotIn('if', distribution['jobs'][name])
+        self.assertEqual(distribution['jobs']['install']['needs'], 'assemble')
 
     def test_linux_desktop_setup_bounds_apt_mirror_failures(self) -> None:
         content = read(".github/actions/setup-qiongli-desktop/action.yml")
@@ -450,6 +527,7 @@ class BranchPolicyTests(unittest.TestCase):
                 job = content[start:end]
                 self.assertIn(
                     "    if: github.event_name == 'workflow_dispatch' && "
+                    "inputs.profile == 'full' && "
                     "github.ref == 'refs/heads/2.x'",
                     job,
                 )

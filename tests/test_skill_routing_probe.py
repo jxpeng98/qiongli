@@ -13,6 +13,8 @@ import yaml
 from evals.skill_routing import probe
 from evals.skill_routing import resource_reader
 
+from tests._isolation import isolate as setUpModule
+
 
 def trace(response):
     return '\n'.join(map(json.dumps, [
@@ -338,7 +340,7 @@ class SkillRoutingProbeTests(unittest.TestCase):
 
     def test_corpus_and_traces_fail_closed_without_leaking_labels(self):
         cases = probe.load_cases()
-        self.assertEqual(76, len(cases))
+        self.assertEqual(86, len(cases))
         self.assertEqual({"en", "zh"}, {case["language"] for case in cases.values()})
         case = next(iter(cases.values()))
         response = {key: values[0] for key, values in case["expected"].items()}

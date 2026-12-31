@@ -2027,6 +2027,43 @@ fn health_failure_reason(error: &'static str) -> &'static str {
     "native-update-health-check-failed"
 }
 
+// Use a real standalone executable. Copied system utilities can exit when
+// renamed or be refused by the OS before the guard has a process to inspect.
+#[cfg(all(test, any(target_os = "macos", target_os = "linux")))]
+pub(crate) mod process_fixture {
+    use super::*;
+
+    #[allow(clippy::disallowed_methods, reason = "compile the isolated test child")]
+    pub(crate) fn build(path: &Path) {
+        let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/support/live_process.rs");
+        assert!(
+            Command::new("rustc")
+                .arg(source)
+                .arg("-o")
+                .arg(path)
+                .status()
+                .unwrap()
+                .success()
+        );
+    }
+
+    #[allow(
+        clippy::disallowed_methods,
+        reason = "hold the test child open for process inspection"
+    )]
+    pub(crate) fn start(path: &Path) -> std::process::Child {
+        let mut child = Command::new(path)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let mut ready = [0];
+        child.stdout.take().unwrap().read_exact(&mut ready).unwrap();
+        assert_eq!(ready, *b"R");
+        child
+    }
+}
+
 #[cfg(test)]
 mod tests {
 
@@ -2129,10 +2166,6 @@ mod tests {
 
     #[cfg(target_os = "linux")]
     #[test]
-    #[allow(
-        clippy::disallowed_methods,
-        reason = "this test launches a copied OS sleep executable to verify live and unlinked process detection"
-    )]
     fn linux_process_guard_observes_a_live_and_unlinked_child() {
         let root =
             std::env::temp_dir().join(format!("qiongli-linux-live-proc-{}", std::process::id()));
@@ -2140,14 +2173,8 @@ mod tests {
         // /proc/exe resolves symlinked temp roots used by hosted runners.
         let root = root.canonicalize().unwrap();
         let executable = root.join("sleep-copy");
-        fs::copy("/bin/sleep", &executable).unwrap();
-        let mut child = Command::new(&executable)
-            .arg("30")
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .spawn()
-            .unwrap();
+        process_fixture::build(&executable);
+        let mut child = process_fixture::start(&executable);
         let live = refuse_running_installation_paths(&[&executable]);
         fs::remove_file(&executable).unwrap();
         let unlinked = refuse_running_installation_paths(&[&executable]);
@@ -2463,24 +2490,14 @@ mod tests {
 
     #[cfg(target_os = "macos")]
     #[test]
-    #[allow(
-        clippy::disallowed_methods,
-        reason = "this test launches a copied OS sleep executable to verify live-process detection"
-    )]
     fn process_inspection_detects_a_live_application_and_allows_it_after_exit() {
         let root = test_root("live-process-inspection");
         let application = root.join("Qiongli 测试.app");
         let macos = application.join("Contents/MacOS");
         create_private_tree(&macos);
         let executable = macos.join("test-sleep");
-        fs::copy("/bin/sleep", &executable).unwrap();
-        let mut child = Command::new(&executable)
-            .arg("30")
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .spawn()
-            .unwrap();
+        process_fixture::build(&executable);
+        let mut child = process_fixture::start(&executable);
         let running = crate::desktop::installation_process_output()
             .and_then(|output| refuse_mapped_application_paths(&output, &[&application]));
         let _ = child.kill();

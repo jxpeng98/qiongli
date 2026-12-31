@@ -11,6 +11,9 @@ from pathlib import Path
 from qiongli.source_layout import RepoLayout
 
 
+from tests._isolation import isolate as setUpModule
+
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 LAYOUT = RepoLayout(REPO_ROOT)
 RELEASE_AUTOMATION = LAYOUT.scripts / "release_automation.sh"
@@ -373,8 +376,8 @@ class ReleaseAutomationTests(unittest.TestCase):
         self.assertIn("name: Auto Rerun Failed Actions", content)
         self.assertIn("workflow_run:", content)
         self.assertIn("workflows:", content)
-        self.assertIn("- CI", content)
-        self.assertIn("- Checkout Install Check", content)
+        self.assertIn("- Legacy Compatibility CI", content)
+        self.assertIn("- Legacy Checkout Install Check", content)
         self.assertNotIn("- Release Automation", content)
         self.assertNotIn("- Publish to PyPI", content)
         self.assertIn("actions: write", content)
@@ -701,13 +704,13 @@ class ReleaseAutomationTests(unittest.TestCase):
             generated = subprocess.run(
                 [
                     "bash",
-                    "scripts/generate_release_notes.sh",
+                    str(REPO_ROOT / "scripts/generate_release_notes.sh"),
                     "--tag",
                     native_tag,
                     "--output",
                     str(output),
                 ],
-                cwd=REPO_ROOT,
+                cwd=Path.home(),
                 text=True,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
@@ -728,7 +731,7 @@ class ReleaseAutomationTests(unittest.TestCase):
             rejected = subprocess.run(
                 [
                     "bash",
-                    "scripts/generate_release_notes.sh",
+                    str(REPO_ROOT / "scripts/generate_release_notes.sh"),
                     "--tag",
                     native_tag,
                     "--output",
@@ -736,7 +739,7 @@ class ReleaseAutomationTests(unittest.TestCase):
                     "--from-tag",
                     "v1.19.0-beta.1",
                 ],
-                cwd=REPO_ROOT,
+                cwd=Path.home(),
                 text=True,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
@@ -943,15 +946,15 @@ class ReleaseAutomationTests(unittest.TestCase):
     @unittest.skipIf(os.name == "nt", "requires POSIX Bash release entrypoints")
     def test_native_publish_gate_is_functional_and_does_not_change_head(self) -> None:
         before = subprocess.run(
-            ["git", "rev-parse", "HEAD"],
-            cwd=REPO_ROOT,
+            ["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"],
+            cwd=Path.home(),
             text=True,
             stdout=subprocess.PIPE,
             check=True,
         ).stdout.strip()
         refs_before = subprocess.run(
-            ["git", "for-each-ref", "--format=%(refname):%(objectname)"],
-            cwd=REPO_ROOT,
+            ["git", "-C", str(REPO_ROOT), "for-each-ref", "--format=%(refname):%(objectname)"],
+            cwd=Path.home(),
             text=True,
             stdout=subprocess.PIPE,
             check=True,
@@ -959,12 +962,12 @@ class ReleaseAutomationTests(unittest.TestCase):
         result = subprocess.run(
             [
                 "bash",
-                "scripts/release_automation.sh",
+                str(REPO_ROOT / "scripts/release_automation.sh"),
                 "publish",
                 "--tag",
                 "v2.0.0-alpha.1",
             ],
-            cwd=REPO_ROOT,
+            cwd=Path.home(),
             text=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -973,28 +976,28 @@ class ReleaseAutomationTests(unittest.TestCase):
         postflight = subprocess.run(
             [
                 "bash",
-                "scripts/release_postflight.sh",
+                str(REPO_ROOT / "scripts/release_postflight.sh"),
                 "--tag",
                 "v2.0.0-alpha.1",
                 "--skip-remote",
                 "--skip-ci-status",
             ],
-            cwd=REPO_ROOT,
+            cwd=Path.home(),
             text=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             check=False,
         )
         after = subprocess.run(
-            ["git", "rev-parse", "HEAD"],
-            cwd=REPO_ROOT,
+            ["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"],
+            cwd=Path.home(),
             text=True,
             stdout=subprocess.PIPE,
             check=True,
         ).stdout.strip()
         refs_after = subprocess.run(
-            ["git", "for-each-ref", "--format=%(refname):%(objectname)"],
-            cwd=REPO_ROOT,
+            ["git", "-C", str(REPO_ROOT), "for-each-ref", "--format=%(refname):%(objectname)"],
+            cwd=Path.home(),
             text=True,
             stdout=subprocess.PIPE,
             check=True,
@@ -1020,13 +1023,13 @@ class ReleaseAutomationTests(unittest.TestCase):
         aligned = subprocess.run(
             [
                 "bash",
-                "scripts/verify_release_tag_version.sh",
+                str(REPO_ROOT / "scripts/verify_release_tag_version.sh"),
                 "--root",
                 str(REPO_ROOT),
                 "--tag",
                 f"v{version.group(1)}",
             ],
-            cwd=REPO_ROOT,
+            cwd=Path.home(),
             text=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -1035,13 +1038,13 @@ class ReleaseAutomationTests(unittest.TestCase):
         mismatch = subprocess.run(
             [
                 "bash",
-                "scripts/verify_release_tag_version.sh",
+                str(REPO_ROOT / "scripts/verify_release_tag_version.sh"),
                 "--root",
                 str(REPO_ROOT),
                 "--tag",
                 "v2.0.0-alpha.9999",
             ],
-            cwd=REPO_ROOT,
+            cwd=Path.home(),
             text=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -1055,8 +1058,8 @@ class ReleaseAutomationTests(unittest.TestCase):
 
     def test_active_native_release_paths_have_no_alpha1_literals(self) -> None:
         result = subprocess.run(
-            [sys.executable, "tooling/scripts/check_native_release_literals.py"],
-            cwd=REPO_ROOT,
+            [sys.executable, str(REPO_ROOT / "tooling/scripts/check_native_release_literals.py")],
+            cwd=Path.home(),
             text=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -1074,13 +1077,13 @@ class ReleaseAutomationTests(unittest.TestCase):
         result = subprocess.run(
             [
                 "bash",
-                "scripts/release_preflight.sh",
+                str(REPO_ROOT / "scripts/release_preflight.sh"),
                 "--tag",
                 "v2.0.0-alpha.987654",
                 "--materialize-out",
                 str(forbidden),
             ],
-            cwd=REPO_ROOT,
+            cwd=Path.home(),
             text=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,

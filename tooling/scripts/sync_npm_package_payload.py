@@ -22,7 +22,8 @@ for import_root in (PYTHON_SOURCE_ROOT, REPO_ROOT):
         sys.path.insert(0, str(import_root))
 
 from qiongli.source_layout import RepoLayout
-from qiongli.subject_materializer import MaterializeOptions, materialize_subject_package, validate_subject_catalog
+from qiongli.subject_materializer import validate_subject_catalog
+from tooling.scripts.materialize_subject_package import MaterializeOptions, materialize_subject_package
 from qiongli.bridges.subject_contracts import load_runtime_subject_contracts
 
 

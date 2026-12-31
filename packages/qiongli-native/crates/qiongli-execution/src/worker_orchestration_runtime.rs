@@ -9,9 +9,10 @@ use sha2::{Digest, Sha256};
 
 use crate::{
     AgentBackendErrorCode, AgentBackendFuture, AgentRunError, AgentRunInputV1, AgentRunResultV1,
-    BackendId, BoundedAgentRunner, CancellationToken, ProjectExecutionScope, RunId, WorkerId,
-    WorkerOrchestrationCheckpointV1, WorkerOrchestrationError, WorkerOrchestrationFailureCode,
-    WorkerOrchestrationPlanV1, WorkerOrchestrationRunStatus, WorkerSpecV1, WorkerStatus,
+    BackendId, BoundedAgentRunner, CancellationToken, ProjectExecutionScope, RunDiscovery, RunId,
+    WorkerId, WorkerOrchestrationCheckpointV1, WorkerOrchestrationError,
+    WorkerOrchestrationFailureCode, WorkerOrchestrationPlanV1, WorkerOrchestrationRunStatus,
+    WorkerSpecV1, WorkerStatus,
 };
 
 const WORKER_RUN_DOCUMENT_SCHEMA_VERSION: u32 = 1;
@@ -292,17 +293,22 @@ impl WorkerOrchestrationCheckpointStore {
         &self,
         project_id: &ProjectId,
         expected_project_revision: u64,
-    ) -> Result<Vec<DiscoveredWorkerOrchestrationRunV1>, WorkerOrchestrationRuntimeError> {
-        self.projects
-            .list_worker_orchestration_checkpoints(project_id, expected_project_revision)?
-            .into_iter()
-            .map(|entry| {
+    ) -> Result<RunDiscovery<DiscoveredWorkerOrchestrationRunV1>, WorkerOrchestrationRuntimeError>
+    {
+        let entries = self
+            .projects
+            .list_worker_orchestration_checkpoints(project_id, expected_project_revision)?;
+        Ok(RunDiscovery::decode(
+            entries,
+            WorkerOrchestrationError::BindingMismatch,
+            WorkerOrchestrationError::reason_code,
+            |entry| {
                 let (plan, checkpoint) = decode_run_document(entry.document().bytes())?;
                 if checkpoint.run_id.as_str() != entry.checkpoint_id()
                     || checkpoint.project_id != *project_id
                     || checkpoint.expected_project_revision != expected_project_revision
                 {
-                    return Err(WorkerOrchestrationError::BindingMismatch.into());
+                    return Err(WorkerOrchestrationError::BindingMismatch);
                 }
                 Ok(DiscoveredWorkerOrchestrationRunV1 {
                     plan,
@@ -311,8 +317,8 @@ impl WorkerOrchestrationCheckpointStore {
                         document_sha256: entry.document().sha256().to_owned(),
                     },
                 })
-            })
-            .collect()
+            },
+        ))
     }
 
     pub fn replace(
@@ -1293,9 +1299,10 @@ mod tests {
         let persisted = store.create(&plan, plan.new_checkpoint().unwrap()).unwrap();
         assert_eq!(store.load(&plan).unwrap().unwrap(), persisted);
         let discovered = store.discover(&fixture.project_id, 1).unwrap();
-        assert_eq!(discovered.len(), 1);
-        assert_eq!(discovered[0].plan(), &plan);
-        assert_eq!(discovered[0].persisted(), &persisted);
+        assert!(discovered.unavailable.is_empty());
+        assert_eq!(discovered.runs.len(), 1);
+        assert_eq!(discovered.runs[0].plan(), &plan);
+        assert_eq!(discovered.runs[0].persisted(), &persisted);
 
         let raw = fixture
             .projects

@@ -90,9 +90,18 @@ fn skill_language_localizes_metadata_and_preserves_bodies_and_receipts() {
             .iter()
             .find(|r| r.path() == "workflow/agents/openai.yaml")
             .unwrap();
+        let display_name = std::str::from_utf8(ui.bytes())
+            .unwrap()
+            .lines()
+            .find_map(|line| line.strip_prefix("  display_name: "))
+            .unwrap();
         assert_eq!(
-            std::str::from_utf8(ui.bytes()).unwrap().contains("问理"),
-            language == "zh"
+            display_name,
+            if language == "zh" {
+                r#""Qiongli 穷理""#
+            } else {
+                r#""Qiongli""#
+            }
         );
         let target = approve_materialization_target(tree.root.join("localized")).unwrap();
         let receipt =

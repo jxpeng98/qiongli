@@ -11,6 +11,8 @@ import unittest
 import zipfile
 from pathlib import Path
 
+from tests._isolation import isolate as setUpModule
+
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PACKAGE_ROOT = REPO_ROOT / "packages" / "qiongli-full-mcpb"
@@ -86,14 +88,25 @@ class FullDesktopMcpbArtifactTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             temporary_root = Path(temporary)
             dist = temporary_root / "dist"
+            # Match the builder's lookup to Cargo without writing into the source tree.
+            target = Path(os.environ.get("CARGO_TARGET_DIR", temporary_root / "target")).resolve()
+            if target.is_relative_to(REPO_ROOT):
+                target = temporary_root / "target"
             result = subprocess.run(
                 [
                     sys.executable,
-                    "scripts/build_full_desktop_mcpb.py",
+                    "-c",
+                    "import os, pathlib, sys\n"
+                    "sys.path.insert(0, sys.argv.pop(1))\n"
+                    "import build_full_desktop_mcpb as builder\n"
+                    "builder.NATIVE_TARGET_RELATIVE = pathlib.Path(os.environ['CARGO_TARGET_DIR']) / 'release'\n"
+                    "raise SystemExit(builder.main())",
+                    str(REPO_ROOT / "tooling/scripts"),
                     "--dist-dir",
                     str(dist),
                 ],
-                cwd=REPO_ROOT,
+                cwd=temporary_root,
+                env=dict(os.environ, CARGO_TARGET_DIR=str(target)),
                 text=True,
                 capture_output=True,
                 check=False,

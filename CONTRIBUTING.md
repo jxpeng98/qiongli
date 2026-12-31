@@ -27,6 +27,8 @@ Record tests and remaining gaps once at the integration boundary. Source progres
 can continue while a separate live Host, package or program acceptance claim is
 pending. Acceptance status is not a prerequisite for independent implementation.
 
+For 2.x content and contract checks, run `python3 scripts/check_research_2x.py` (Python 3.12 with PyYAML, Rust and Node.js).
+
 Run only affected tests while editing. Reuse results until their code,
 dependencies or inputs change; commits and local merges do not themselves
 require rerunning them. Security, authorization, schema, path, ownership and
@@ -52,6 +54,25 @@ Keep changes in their canonical boundary:
 - generated plugin/package payloads: regenerate through the supported
   materialization workflow; never edit generated copies directly.
 
+For writing/content-only changes, the fast routing projection is
+`PYTHONPATH=packages/python-qiongli/src python3 -m unittest tests.test_cross_platform_routing_grill_contract`.
+It materializes actual portable resources. Full Plugin assembly remains in
+`tests.test_materialize_distribution_payloads`; its Plugin test builds the Lite
+binary and verifies both stable/next payloads. A cold build can exceed five
+minutes; allow a build-appropriate observation window instead of weakening the
+checks or changing product timeouts. Native embedded-pack tests remain relevant
+when canonical content and its lock change.
+
+Before a cold binary build, run
+`python3 tooling/scripts/check_build_cache_budget.py`. The local default budget
+is 16 GiB for the listed regenerable dependency/incremental caches and at least
+8 GiB free; both limits are explicit options. This read-only check fails when
+over budget or measurement is incomplete. It never deletes anything and is not
+a guarantee of peak build usage. Inspect its named cache paths before a separately
+authorized cleanup, stop active builders first, and preserve released binaries,
+other target trees and research data. Reuse valid build caches; use
+`CARGO_INCREMENTAL=0` for bounded cold test runs when incremental reuse is unneeded.
+
 ## Optional remote verification
 
 A PR is created only when explicitly requested for remote collaboration; use the
@@ -64,8 +85,26 @@ CI remains available with these scopes, but is not a local merge prerequisite:
   desktop consumer tests and Clippy. Dedicated CLI/MCP paths skip the renderer.
 - Lite: changes to Lite, its shared runtime dependencies or unknown/tooling
   inputs add compatibility tests; CLI app-only work skips the separate package.
-- Non-runtime docs/process/evidence use lightweight native contexts. Unknown,
+- Non-runtime docs/process/evidence use lightweight Linux jobs under the same
+  required native context names; their logs explicitly report skipped native
+  work, rather than claiming macOS/Windows test evidence. Unknown,
   workflow, fixture and empty changes conservatively include desktop and Lite.
+
+Manual `native-ci.yml` dispatch defaults to `profile=cli`: headless tests on
+Linux, macOS and Windows, plus Lite compatibility. Select `-f profile=full` only
+for the retained desktop/capacity/Community Alpha qualification. The full profile
+preserves its existing package, lifecycle and exact-source promotion gates;
+it is not needed for a CLI release.
+
+`native-cli-distribution.yml` and Cargo qualification no longer run on branch
+pushes ([ADR 0242](docs/architecture/decisions/0242-explicit-candidate-ci-scheduling.md)).
+Dispatch an explicit candidate when its packages are needed. Release
+Automation dispatches the immutable tag's complete four-target distribution;
+Cargo still qualifies every target before publication and verifies public installs
+afterward. This avoids building the same source on both `main` push and release
+dispatch. Distribution packages and install receipts expire from Actions after
+seven days; rerun an expired candidate rather than treating missing artifacts as
+evidence. Published GitHub Release assets are unaffected.
 
 The remote ruleset and context names remain unchanged; local merges do not
 trigger them. Do not open a PR or change remote protection merely to complete
@@ -80,6 +119,31 @@ target. Cross-compilation proves compilation only; it does not claim target-nati
 runtime, signing, installer, or release acceptance.
 
 ## Releases
+
+Current installation pages follow the **published stable release**, independently
+of the development workspace version. After publication, update the English and
+Chinese README, documentation home and installation guide together. Keep the
+four archive links, `SHA256SUMS`, release-note links and pinned npm/pip/Cargo
+examples on that release. Do not update historical release notes or point these
+pages at unpublished candidates. The legacy download-section updater does not
+maintain the native CLI pages.
+
+Run `npm run docs:check-install` to compare these six pages with GitHub's latest
+published stable release and its checksum list. Evaluation Truth runs the same
+read-only check, fetching the API metadata with its read-only GitHub token;
+unavailable metadata fails rather than reporting success.
+This checks public asset metadata and checksum coverage, not binary execution,
+registry installation or Host readiness. For an offline replay, retain the full
+GitHub release API JSON and original `SHA256SUMS` bytes, then run:
+
+```sh
+python3 tooling/scripts/check_native_install_docs.py \
+  --release-json <saved-release.json> --checksums <saved-SHA256SUMS>
+```
+
+An offline pass covers that supplied release snapshot, not the current latest
+release. Supplying only `--release-json` still downloads its checksum list.
+All modes leave source, user settings and release state unchanged.
 
 `main` carries the integrated native product and is the stable release source.
 `2.x` remains the development and prerelease source. An authorized main cutover
@@ -116,8 +180,9 @@ The existing npm/PyPI workflows publish native assets on a published GitHub
 Release after exact-source CI checks; npm prereleases use `next`, and PyPI uses
 PEP 440 aN/bN versions. Stable tags must equal the frozen remote `main` head;
 the same verified pipeline publishes a non-prerelease GitHub Release, npm
-`latest`, and the matching stable PyPI/Cargo version. A main push only qualifies
-builds; it does not publish. The frozen Python package is never a native PyPI
+`latest`, and the matching stable PyPI/Cargo version. A main push neither builds
+distribution packages nor publishes; the explicit tag dispatch owns qualification.
+The frozen Python package is never a native PyPI
 input. Native CLI-local and Marketplace Plugin identities follow the release channel
 (ADRs 0228/0229): the 2.0.1 transition retains Next identities and the public
 source-status v1 interface. The planned 2.1 cutoff uses qiongli for stable and

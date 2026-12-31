@@ -8,17 +8,17 @@
     },
     "zh": {
       "description": "依据你提供的证据，阅读论文、设计研究、撰写文稿并准备研究成果。",
-      "display_name": "Qiongli 问理",
+      "display_name": "Qiongli 穷理",
       "short_description": "阅读论文、设计研究与撰写学术文稿",
       "default_prompt": "使用 $qiongli，根据我提供的材料协助完成当前研究任务。"
     }
   },
   "no-qiongli": {
     "en": {
-      "description": "Reply in chat without tools, file changes, or research workflow execution when you request reply only."
+      "description": "Use only when the user explicitly selects this entry or requests an answer without tools."
     },
     "zh": {
-      "description": "当你选择“仅回复”时，只在对话中回答，不调用工具、修改文件或执行研究流程。"
+      "description": "No穷理：仅在用户明确选择此入口，或要求只根据对话内容回答、不调用工具时使用。"
     }
   },
   "qiongli-academic-present": {
@@ -103,10 +103,10 @@
   },
   "qiongli-paper": {
     "en": {
-      "description": "Choose a paper type and the stage or section you want to work on."
+      "description": "Define a paper’s research question, contribution, and success criteria for the project or its next milestone."
     },
     "zh": {
-      "description": "选择论文类型，以及当前要处理的阶段或部分。"
+      "description": "明确论文的研究问题、贡献，以及整个项目或下一阶段的完成标准。"
     }
   },
   "qiongli-paper-lifecycle": {
@@ -119,10 +119,10 @@
   },
   "qiongli-paper-read": {
     "en": {
-      "description": "Read a paper or excerpt, explain its findings, and create notes linked to the source."
+      "description": "Read a paper or excerpt, check a claim against the source, or prepare evidence-linked notes."
     },
     "zh": {
-      "description": "阅读单篇论文或所给片段，解释研究发现并整理可追溯至原文的笔记。"
+      "description": "解读论文或片段，对照原文核验主张，或整理带出处的阅读笔记。"
     }
   },
   "qiongli-paper-write": {

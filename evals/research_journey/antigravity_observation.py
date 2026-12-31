@@ -16,6 +16,7 @@ import re
 import signal
 import subprocess
 import sys
+import threading
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -91,6 +92,26 @@ def status_output(value):
         return {"status_data_valid": False, "mcp_envelope_complete": False}
 
 
+def finish_preview_matches(preview, payload):
+    """Bind the observed v1.4.6 finish preview, including 512-character clips.
+
+    ACTIVE parameters are display previews, not complete output. Only the
+    terminal structured_output and decoded response supply the complete value.
+    This exception never applies to ordinary tool/MCP invocation arguments.
+    """
+    if type(preview) is not type(payload):
+        return False
+    if isinstance(preview, dict):
+        return preview.keys() == payload.keys() and all(
+            finish_preview_matches(value, payload[key]) for key, value in preview.items())
+    if isinstance(preview, list):
+        return len(preview) == len(payload) and all(
+            finish_preview_matches(a, b) for a, b in zip(preview, payload))
+    if isinstance(preview, str) and len(preview) == 513 and preview.endswith("…"):
+        return preview == payload or (len(payload) > 512 and payload.startswith(preview[:512]))
+    return preview == payload
+
+
 def inspect_stream(raw: str, server: str, cwd: str):
     """Retain raw event indexes/value hashes, not tool-shaped response prose."""
     expected = {"ServerName": server, "ToolName": TOOL, "Arguments": {"cwd": cwd}}
@@ -118,6 +139,13 @@ def inspect_stream(raw: str, server: str, cwd: str):
                 step_id, state = step.get("step_index"), step.get("state")
                 if type(step_id) is not int or step_id < 0 or state not in ("ACTIVE", "DONE"):
                     raise ValueError("Invalid step identity/state")
+                if step.get("step_type") == "finish":
+                    previous = steps.get(step_id)
+                    if (state != "DONE" or previous is None or previous["state"] != "ACTIVE"
+                            or previous["identity"]["name"] != "finish"):
+                        raise ValueError("Unmatched structured finish")
+                    previous.update(state="DONE", finish_event=index)
+                    continue
                 if step.get("step_type") != "tool":
                     if step.get("step_type") not in ("user_input", "agent_response", "checkpoint"):
                         raise ValueError("Unknown step type")
@@ -158,6 +186,26 @@ def inspect_stream(raw: str, server: str, cwd: str):
                 raise ValueError("Unsupported event")
         except (ValueError, KeyError, TypeError):
             problems.append({"event_index": index, "reason": "invalid-or-truncated-event"})
+    structured_finishes = []
+    for step_id, step in steps.items():
+        if "finish_event" not in step:
+            continue
+        # Schema-mode finish has no DONE tool_info. Bind it to the actual Host
+        # terminal payload instead of inventing a tool result or ignoring it.
+        try:
+            payload = result["structured_output"]
+            if (not isinstance(init.get("json_schema"), dict)
+                    or result.get("json_schema") != init["json_schema"]
+                    or not finish_preview_matches(step["identity"]["parameters"], payload)
+                    or json.loads(result["response"], object_pairs_hook=unique_object) != payload):
+                raise ValueError("Changed structured finish")
+            structured_finishes.append({"step_index": step_id,
+                "started_event": step["started_event"], "completed_event": step["finish_event"],
+                "parameters_sha256": baseline.value_digest(step["identity"]["parameters"]),
+                "parameters_are_complete": step["identity"]["parameters"] == payload,
+                "output_sha256": baseline.value_digest(payload)})
+        except (ValueError, TypeError, KeyError):
+            problems.append({"event_index": step["finish_event"], "reason": "unbound-structured-finish"})
     pending = [key for key, value in steps.items() if value["state"] != "DONE"]
     usage = result.get("usage") if result else None
     if usage is not None and (not isinstance(usage, dict) or any(
@@ -179,6 +227,7 @@ def inspect_stream(raw: str, server: str, cwd: str):
         "full_native_result": len(exact) == 1 and exact[0]["mcp_envelope_complete"] and not exact[0]["tool_error"],
     }
     return {"checks": checks, "calls": calls, "pending_steps": pending, "problems": problems,
+            "structured_finishes": structured_finishes,
             "host_status": result.get("status") if result else None, "denied_action_count": len(denied),
             "usage": usage, "schema_sha256": baseline.probe.digest(STATUS_SCHEMA)}
 
@@ -258,25 +307,51 @@ def stop_process(process, grace_seconds=3):
 
 
 def run_process(command, workspace, output, timeout_seconds, env=None):
-    """Spool complete stdout/stderr to exclusive files, including failed attempts."""
+    """Spool attempts and clean up owned children, including main-thread cancellation."""
     process, reason, failure, cleanup = None, "completed", None, None
+    cancelled, previous_handlers = None, {}
+
+    def cancel(signum, _frame):
+        # Do not raise between Popen creating a child and assigning its handle,
+        # or interrupt cleanup on a second signal. The wait loop observes this.
+        nonlocal cancelled
+        if cancelled is None:
+            cancelled = signum
+
     started = time.monotonic()
     with (output / "events.jsonl").open("xb") as stdout, (output / "stderr.log").open("xb") as stderr:
         try:
+            if threading.current_thread() is threading.main_thread():
+                for signum in (signal.SIGINT, signal.SIGTERM):
+                    previous_handlers[signum] = signal.signal(signum, cancel)
             process = subprocess.Popen(command, cwd=workspace, stdin=subprocess.DEVNULL,
                                        stdout=stdout, stderr=stderr, start_new_session=True, env=env)
-            try:
-                process.wait(timeout=timeout_seconds)
-            except subprocess.TimeoutExpired:
-                reason = "timeout"
+            deadline = time.monotonic() + timeout_seconds
+            while cancelled is None:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    reason = "timeout"
+                    break
+                try:
+                    process.wait(timeout=min(0.1, remaining))
+                    break
+                except subprocess.TimeoutExpired:
+                    continue
         except BaseException as error:
             reason, failure = "driver-error", type(error).__name__
         finally:
-            if process is not None:
-                cleanup = stop_process(process)
+            try:
+                if process is not None:
+                    cleanup = stop_process(process)
+            finally:
+                for signum, handler in previous_handlers.items():
+                    signal.signal(signum, handler)
+    if cancelled is not None:
+        reason = "cancelled"
     if reason == "completed" and cleanup is not None and cleanup["exit_code"] != 0:
         reason = "terminated" if cleanup["exit_code"] < 0 else "nonzero-exit"
     return {"termination_reason": reason, "driver_error": failure, "process_cleanup": cleanup,
+            **({"cancellation_signal": cancelled} if cancelled is not None else {}),
             "elapsed_seconds": time.monotonic() - started, "timeout_seconds": timeout_seconds,
             "events_sha256": baseline.probe.digest(output / "events.jsonl"),
             "stderr_sha256": baseline.probe.digest(output / "stderr.log")}

@@ -14,6 +14,8 @@ from qiongli.setup_wizard import (
     run_setup_wizard,
 )
 
+from tests._isolation import isolate as setUpModule
+
 
 class SetupWizardPageProviderTests(unittest.TestCase):
     def test_collect_setup_answers_uses_provider_page_without_key_prompts(self) -> None:

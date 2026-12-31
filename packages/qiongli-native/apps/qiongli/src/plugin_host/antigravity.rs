@@ -16,6 +16,7 @@ use sha2::{Digest, Sha256};
 
 use crate::cli_content::{confirm, line, show_json};
 use crate::command::{CommandEnvironment, config_root};
+use crate::install_output::InstallWriter;
 
 #[cfg(test)]
 #[path = "antigravity_tests.rs"]
@@ -43,7 +44,7 @@ pub(crate) fn install(
     destination: Option<&Path>,
     language: &str,
     reader: &mut impl BufRead,
-    writer: &mut impl Write,
+    writer: &mut impl InstallWriter,
 ) -> Result<bool, &'static str> {
     let home = environment
         .platform_home()
@@ -58,14 +59,12 @@ pub(crate) fn install(
     if version < semver::Version::new(1, 2, 17) {
         return Err("antigravity-version-unsupported");
     }
-    let source = destination
-        .map(Path::to_path_buf)
-        .unwrap_or_else(|| home.join("qiongli-antigravity"));
+    let source = select_source(environment, destination)?;
     let plan = prepare(environment, content, &executable, &source, language)?;
     preview(writer, "antigravity-plugin-files", &plan)?;
     line(
         writer,
-        "Export 22 Skills and the native Full MCP binary to this source. AGY will use its absolute binary path; retain this directory while installed.\n",
+        "Export the qiongli research entry, the no-qiongli reply-only entry, internal workflows and the native Full MCP binary to this source. AGY will use its absolute binary path; retain this directory while installed.\n",
     )?;
     let reviewed = Instant::now();
     if !confirm(
@@ -142,8 +141,19 @@ pub(crate) fn install(
     {
         return Err("local-host-precondition-changed");
     }
-    for args in &plan.commands {
-        run(environment, &executable, args)?;
+    for (index, args) in plan.commands.iter().enumerate() {
+        line(
+            writer,
+            &format!("  Manager step {}/{}\n", index + 1, plan.commands.len()),
+        )?;
+        super::installation_command::run(
+            environment,
+            &executable,
+            args,
+            Duration::from_secs(30),
+            false,
+            writer,
+        )?;
     }
     let installed = prepare(environment, content, &executable, &source, language)?;
     if installed.cache_receipt_sha256 != installed.source_receipt_sha256
@@ -162,7 +172,7 @@ pub(crate) fn install(
         "cache": installed.cache, "receipt_sha256": installed.cache_receipt_sha256, "session_tools": "not-checked"}).to_string())?;
     line(
         writer,
-        "Antigravity: Plugin installed and enabled; 22 Skills and Full MCP. Start a new AGY session and call qiongli_config_status to verify actual tool use. Keep the source directory; uninstall with agy plugin uninstall before removing it.\n",
+        "Antigravity: Plugin installed and enabled; qiongli and no-qiongli entries, internal workflows and Full MCP. Start a new AGY session and call qiongli_config_status to verify actual tool use. Keep the source directory; uninstall with agy plugin uninstall before removing it.\n",
     )?;
     Ok(true)
 }
@@ -170,6 +180,14 @@ pub(crate) fn install(
 fn preview(writer: &mut impl Write, operation: &str, plan: &Plan) -> Result<(), &'static str> {
     let bytes =
         serde_json_canonicalizer::to_vec(plan).map_err(|_| "installation-preview-invalid")?;
+    line(
+        writer,
+        if operation.ends_with("files") {
+            "\nFile changes to approve\n"
+        } else {
+            "\nHost registration to approve\n"
+        },
+    )?;
     show_json(writer, &serde_json::json!({"operation": operation, "plan": plan,
         "plan_digest_sha256": format!("{:x}", Sha256::digest(bytes)),
         "approvals_required": if operation.ends_with("files") { vec!["filesystem-write"] } else { vec!["client-config-change", "host-trust"] }}).to_string())
@@ -296,6 +314,52 @@ fn prepare(
             vec!["plugin".into(), "enable".into(), name.into()],
         ],
     })
+}
+
+fn select_source(
+    environment: &CommandEnvironment,
+    destination: Option<&Path>,
+) -> Result<PathBuf, &'static str> {
+    if let Some(destination) = destination {
+        return Ok(destination.to_path_buf());
+    }
+    let home = environment
+        .platform_home()
+        .ok_or("host-plugin-home-unavailable")?;
+    let cache = home
+        .join(".gemini/config/plugins")
+        .join(crate::plugin_source::plugin_name());
+    match fs::symlink_metadata(&cache) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+            return Ok(home.join("qiongli-antigravity"));
+        }
+        Err(_) => return Err("antigravity-plugin-conflict"),
+        Ok(_) => {}
+    }
+    // The verified cache binds the absolute source executable. Do not infer
+    // ownership from a directory name or adopt an unverified import record.
+    let target = approve_antigravity_plugin_bundle_target(&cache).map_err(|e| e.reason_code())?;
+    let verified = verify_cached_antigravity_plugin_source(&target)
+        .map_err(|_| "antigravity-plugin-conflict")?;
+    let bytes =
+        read_optional(&cache.join("mcp_config.json"))?.ok_or("antigravity-plugin-conflict")?;
+    if format!("{:x}", Sha256::digest(&bytes)) != verified.receipt().mcp_sha256 {
+        return Err("local-host-precondition-changed");
+    }
+    let mcp: Value = serde_json::from_slice(&bytes).map_err(|_| "antigravity-plugin-conflict")?;
+    let command = mcp["mcpServers"][verified.receipt().plugin_name()]["command"]
+        .as_str()
+        .ok_or("antigravity-plugin-conflict")?;
+    let executable = Path::new(command);
+    let relative = Path::new(&verified.receipt().binary_path);
+    if !executable.is_absolute() || !executable.ends_with(relative) {
+        return Err("antigravity-plugin-conflict");
+    }
+    executable
+        .ancestors()
+        .nth(relative.components().count())
+        .map(Path::to_path_buf)
+        .ok_or("antigravity-plugin-conflict")
 }
 
 fn approve_nearest(path: &Path) -> Result<(), &'static str> {

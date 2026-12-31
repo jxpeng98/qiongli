@@ -42,6 +42,15 @@ decision must be recorded as a new superseding ADR.
 | `CLI-410` | [ADR 0227](0227-native-main-cutover-and-stable-release-routing.md) | Accepted | Native main integration and stable release routing reuse the qualified CLI/registry pipeline; legacy maintenance stays separate |
 | `CLI-410` | [ADR 0232](0232-linux-arm64-registry-distribution.md) | Accepted | Linux ARM64 joins the native pip/npm matrix; new packets require four targets while historical three-target packets remain verifiable |
 | `CLI-409` | [ADR 0233](0233-antigravity-local-plugin-adapter.md) | Accepted | Native Antigravity Plugin projection and separately confirmed official registration; live Skill/MCP qualification remains explicit |
+| `CLI-409` | [ADR 0234](0234-antigravity-compact-skill-entries.md) | Accepted | One AGY research entry with internal workflow routing and a separate reply-only entry; supersedes ADR 0233's public wrapper layout |
+| `CLI-402` | [ADR 0235](0235-install-plugins-for-detected-hosts.md) | Accepted | One install-all entry selects detected Host CLIs and reuses separate Plugin approvals; explicit Host lists remain strict |
+| `CLI-409` | [ADR 0236](0236-pi-local-package-adapter.md) | Accepted | Pi local package with compact Skills and native MCP, integrated into detected Host installation |
+| `CLI-402` | [ADR 0237](0237-automatic-plugin-source-selection.md) | Accepted | Detected-all defaults and verified per-Host source selection without platform/path prompts |
+| `CLI-402` | [ADR 0238](0238-resilient-plugin-installation.md) | Accepted | Per-Host progress, bounded diagnostics, continued batches and targeted recovery summaries |
+| `CLI-402` | [ADR 0239](0239-compact-installation-display.md) | Accepted | Compact default installation output, one-line waiting and explicit plain/verbose fallbacks |
+| `CLI-402` | [ADR 0240](0240-deepseek-latest-terminal-installation.md) | Accepted | Latest stable DSH package, frozen approval, native terminal handoff and compact profile reuse |
+| `CLI-402` | [ADR 0241](0241-unified-native-provider-setup.md) | Accepted | One approved loopback setup page for native CLI/MCP with shared settings CAS and OS credentials |
+| `CLI-410` | [ADR 0242](0242-explicit-candidate-ci-scheduling.md) | Accepted | Explicit candidate/release builds, CLI/full dispatch profiles and retained hosted verification gates |
 
 ## Decision lifecycle
 

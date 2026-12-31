@@ -6,6 +6,8 @@ from unittest import mock
 
 from bridges.providers import crossref_client, openalex_client, pubmed_client
 
+from tests._isolation import isolate as setUpModule
+
 
 class ProviderClientTests(unittest.TestCase):
     def test_openalex_search_uses_query_filters_and_normalizes_results(self) -> None:

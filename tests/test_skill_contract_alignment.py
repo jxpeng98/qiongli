@@ -25,6 +25,23 @@ REGISTRY = RepoLayout(REPO_ROOT).skills / "registry.yaml"
 
 
 class SkillContractAlignmentTests(unittest.TestCase):
+    def test_rebuttal_outputs_match_registry_types_and_template_destinations(self) -> None:
+        entries = yaml.safe_load(REGISTRY.read_text(encoding="utf-8"))["skills"]
+        entry = next(item for item in entries if item["id"] == "rebuttal-assistant")
+        card = (REPO_ROOT / "content" / entry["file"]).read_text(encoding="utf-8")
+        outputs = yaml.safe_load(card.split("---", 2)[1])["outputs"]
+        sections = {"ResponseToReviewers": "Matrix", "ResponseLetter": "Letter"}
+        self.assertCountEqual([item["type"] for item in outputs], entry["outputs"])
+        self.assertCountEqual(entry["outputs"], sections)
+        template = (REPO_ROOT / "content/templates/revision.md").read_text(encoding="utf-8")
+        contract = yaml.safe_load(WORKFLOW_CONTRACT.read_text(encoding="utf-8"))
+        required = contract["task_catalog"]["H2"]["outputs"]
+        for item in outputs:
+            with self.subTest(artifact=item["type"]):
+                section = template.split(f"## {sections[item['type']]}\n", 1)[1].split("\n## ", 1)[0]
+                self.assertIn(f"`{item['artifact']}`", section)
+                self.assertIn(Path(item["artifact"]).parent.as_posix() + "/", required)
+
     def test_interpretation_cards_match_f3_output_paths_and_registry_types(self) -> None:
         contract = yaml.safe_load(WORKFLOW_CONTRACT.read_text(encoding="utf-8"))
         registry = yaml.safe_load(REGISTRY.read_text(encoding="utf-8"))
@@ -81,7 +98,8 @@ class SkillContractAlignmentTests(unittest.TestCase):
         self.assertIn("开题报告", proposal)
 
         academic_write = ACADEMIC_WRITE_WORKFLOW.read_text(encoding="utf-8")
-        self.assertIn("`proposal-writer`", academic_write)
+        self.assertIn("`references/stage-F-writing.md`", academic_write)
+        self.assertIn("`references/stage-F-writing.md`", proposal)
         self.assertIn("research proposal", academic_write)
         self.assertIn("Proposal / opening report", academic_write)
         self.assertIn("开题报告", academic_write)
@@ -105,14 +123,17 @@ class SkillContractAlignmentTests(unittest.TestCase):
         self.assertNotIn('      - "tools/limitation_mitigations.md"', content)
 
     def test_qualitative_coding_is_attached_to_integrated_synthesis(self) -> None:
-        content = CAPABILITY_MAP.read_text(encoding="utf-8")
-        e4_match = re.search(r"^  E4:\n(?P<body>(?:    .*\n)+)", content, re.MULTILINE)
-        e5_match = re.search(r"^  E5:\n(?P<body>(?:    .*\n)+)", content, re.MULTILINE)
-
-        self.assertIsNotNone(e4_match)
-        self.assertIsNotNone(e5_match)
-        self.assertNotIn('      - "qualitative-coding"', e4_match.group("body"))
-        self.assertIn('      - "qualitative-coding"', e5_match.group("body"))
+        tasks = yaml.safe_load(CAPABILITY_MAP.read_text())["task_skill_mapping"]
+        for task in ("E4", "E5"):
+            self.assertIn("evidence-synthesizer", tasks[task]["required_skills"])
+        card = (QUALITATIVE_CODING.parent / "evidence-synthesizer.md").read_text()
+        self.assertIn("references/stage-E-synthesis.md", QUALITATIVE_CODING.read_text())
+        self.assertRegex(card, r"(?m)^- E4 .*references/stage-E-synthesis\.md")
+        self.assertRegex(card, r"(?m)^- E5 · .*codebook.*references/stage-E-synthesis\.md")
+        appraisal, integration = STAGE_E_REFERENCE.read_text().split("## E5 —")
+        self.assertNotIn("### Qualitative coding", appraisal)
+        self.assertIn("### Qualitative coding", integration)
+        self.assertIn("synthesis/thematic_codebook.md", integration)
 
     def test_workflow_contract_includes_new_canonical_outputs(self) -> None:
         contract = WORKFLOW_CONTRACT.read_text(encoding="utf-8")

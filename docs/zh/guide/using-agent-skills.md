@@ -14,7 +14,9 @@
 
 ## 选择入口
 
-Codex 和 DeepSeek 提供 `qiongli`、`no-qiongli` 与 20 个工作流入口，例如 `qiongli-paper-read`、`qiongli-lit-review`、`qiongli-stage-close`。Codex 用 `$` 调用；Claude 使用研究主 Skill，也接受自然语言请求。
+Codex 和 DeepSeek Harness 默认只让模型选择 `qiongli`、`qiongli-paper` 和 `qiongli-paper-read`。20 个工作流快捷入口都可以手动调用。Codex 使用 `$`，例如 `$qiongli-lit-review`。Claude、Pi 和 Antigravity 可从研究主入口按需求选择工作流。
+
+按研究目标选择 20 张主卡中的一张。62 个旧名称仍可用。正式任务保留原编号、必需产物与检查。仅在需要相应方法或交付文件时读取指南与模板。
 
 想只讨论、不处理文件时，用 `$no-qiongli` 或说“仅回复”，详见[仅回复](../advanced/agent-skill-collaboration.md#reply-only)。
 
@@ -22,7 +24,7 @@ Codex 和 DeepSeek 提供 `qiongli`、`no-qiongli` 与 20 个工作流入口，�
 |---|---|
 | 独立 Skills | 指导文件，使用 Host 现有工具 |
 | Marketplace Plugin | Skills 与 Lite MCP，15 个工具 |
-| CLI 安装的 Plugin | Skills 与 Full MCP，33 个工具 |
+| CLI 安装的 Plugin | Skills 与 Full MCP，35 个工具 |
 
 工具缺失时检查连接，不伪造结果或绕过审批。保存前预览、授权并核对当前版本；阶段总结保留原文件，删除由你亲自执行。
 

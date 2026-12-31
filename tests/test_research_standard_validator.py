@@ -1,14 +1,17 @@
 from __future__ import annotations
 
-import tempfile
+import re
 import shutil
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from tooling.scripts import validate_research_standard as validator
 from tooling.scripts.validate_research_standard import (
     ValidationReport,
     validate_boundary_review,
+    validate_claude_guide,
     validate_controller_mode_contracts,
     validate_domain_method_pack_contracts,
     validate_generated_skill_docs,
@@ -17,9 +20,111 @@ from tooling.scripts.validate_research_standard import (
     validate_skill_package_resource_links,
     validate_workflow_entrypoints,
     validate_literature_first_contracts,
+    validate_playbook,
     validate_profile_bundle_template,
     validate_quality_gate_contracts,
+    validate_release_note,
+    validate_shipped_actions,
 )
+
+
+class ReleaseNoteContractTests(unittest.TestCase):
+    NATIVE_NOTE = """# Qiongli v2.5.3 — focused improvements
+
+## Compatibility and verification / 兼容与验证
+
+Local checks and remaining Host limits are recorded in the
+[execution plan](../../docs/plan.md#checks).
+Qualify the immutable tag before publication; dispatch is not completion.
+Keep the previous executable and research backups for rollback.
+Changing executables does not reverse research writes.
+"""
+
+    def fixture(self, root: Path, *, native: bool = True) -> Path:
+        if native:
+            manifest = root / "packages/qiongli-native/Cargo.toml"
+            manifest.parent.mkdir(parents=True)
+            manifest.touch()
+        evidence = root / "docs/plan.md"
+        evidence.parent.mkdir(parents=True)
+        evidence.write_text("# Plan\n\n## Checks\n\nLocal tests pass; live Host checks remain.\n")
+        note = root / "tooling/release/v2.5.3.md"
+        note.parent.mkdir(parents=True)
+        note.write_text(self.NATIVE_NOTE)
+        return note
+
+    def test_native_note_accepts_current_structure_without_legacy_tokens(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            note = self.fixture(root)
+            report = ValidationReport()
+            validate_release_note(root, note, report)
+            self.assertEqual(report.errors, [])
+
+    def test_native_note_requires_version_evidence_and_body_guidance(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            note = self.fixture(root)
+            for old, new, diagnostic in (
+                ("v2.5.3", "v2.5.30", "matching Qiongli release heading"),
+                ("Compatibility and verification", "Compatibility", "missing linked evidence"),
+                ("[execution plan](../../docs/plan.md#checks)", "execution plan", "missing linked evidence"),
+                ("publication", "distribution", "missing publication guidance"),
+                ("rollback", "recovery", "missing rollback guidance"),
+            ):
+                with self.subTest(diagnostic=diagnostic, replacement=new):
+                    note.write_text(self.NATIVE_NOTE.replace(old, new))
+                    report = ValidationReport()
+                    validate_release_note(root, note, report)
+                    self.assertTrue(any(diagnostic in error for error in report.errors), report.errors)
+            note.write_text("# Qiongli v2.5.3\n\n## Verification\n\n## Publication\n\n## Rollback\n")
+            report = ValidationReport()
+            validate_release_note(root, note, report)
+            self.assertEqual(len(report.errors), 3)
+
+    def test_native_note_rejects_missing_directory_and_outside_evidence(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "checkout"
+            note = self.fixture(root)
+            (root.parent / "outside.md").write_text("Unrelated evidence\n")
+            for link in ("../../docs/missing.md", "../../docs", "../../../outside.md",
+                         "https://[invalid", "file:///tmp/evidence.md"):
+                with self.subTest(link=link):
+                    note.write_text(self.NATIVE_NOTE.replace("../../docs/plan.md#checks", link))
+                    report = ValidationReport()
+                    validate_release_note(root, note, report)
+                    self.assertTrue(any("evidence link" in error for error in report.errors), report.errors)
+
+    def test_native_note_allows_external_evidence_without_network(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            note = self.fixture(root)
+            note.write_text(self.NATIVE_NOTE.replace("../../docs/plan.md#checks", "https://example.org/run/123"))
+            report = ValidationReport()
+            validate_release_note(root, note, report)
+            self.assertEqual(report.errors, [])
+
+    def test_legacy_note_retains_all_template_requirements(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            note = self.fixture(root, native=False)
+            tokens = ("Release Notes", "Validation Evidence", "Publish Steps", "rollback.md")
+            legacy_note = "\n\n".join(tokens)
+            note.write_text(legacy_note)
+            report = ValidationReport()
+            validate_release_note(root, note, report)
+            self.assertEqual(report.errors, [])
+            for token in tokens:
+                with self.subTest(token=token):
+                    note.write_text(legacy_note.replace(token, ""))
+                    report = ValidationReport()
+                    validate_release_note(root, note, report)
+                    self.assertEqual(len(report.errors), 1)
+                    self.assertIn(token, report.errors[0])
+            note.write_text(self.NATIVE_NOTE)
+            report = ValidationReport()
+            validate_release_note(root, note, report)
+            self.assertEqual(len(report.errors), 4)
 
 
 class ResearchStandardValidatorTests(unittest.TestCase):
@@ -60,10 +165,10 @@ class ResearchStandardValidatorTests(unittest.TestCase):
             validate_skill_package_resource_links(root, report)
             self.assertEqual(report.errors, [])
             self.assertFalse((root / 'qiongli-workflow').exists())
-            (root / 'content/workflow/references/coverage-matrix.md').unlink()
+            (root / 'content/workflow/references/evidence-verification.md').unlink()
             report = ValidationReport()
             validate_skill_package_resource_links(root, report)
-            self.assertTrue(any('coverage-matrix.md' in error for error in report.errors))
+            self.assertTrue(any('evidence-verification.md' in error for error in report.errors))
 
     def test_native_readmes_and_guides_reject_missing_current_contracts(self) -> None:
         repo = Path(__file__).resolve().parents[1]
@@ -120,7 +225,7 @@ class ResearchStandardValidatorTests(unittest.TestCase):
             relative = 'docs/reference/skills.md'
             page = root / relative
             page.parent.mkdir(parents=True)
-            page.write_text('Auto-generated native guide\n')
+            page.write_text('Auto-generated from content/skills/registry.yaml by scripts/generate_skill_docs.py\n')
             with patch('tooling.scripts.validate_research_standard.generate_native_skill_docs',
                        return_value={relative: page.read_text()}) as native, \
                     patch('tooling.scripts.validate_research_standard.generate_skill_reference_docs') as legacy:
@@ -143,6 +248,107 @@ class ResearchStandardValidatorTests(unittest.TestCase):
                 validate_generated_skill_docs(root, ValidationReport())
                 legacy.assert_called_once_with(root)
                 native.assert_not_called()
+
+    def test_native_rule_groups_reject_drift(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        cases = (
+            (validator.validate_generated_skill_docs, "docs/zh/reference/skills.md", "生成"),
+            (validator.validate_cross_file_consistency, "content/workflow/workflows/paper.md", "references/task-routes.md"),
+            (validator.validate_cross_file_consistency, "content/workflow/references/task-routes.md", "C3_5"),
+            (validator.validate_cross_file_consistency, "content/workflow/references/task-routes.md", "compliance-check"),
+            (validator.validate_docs, "README_CN.md", "qiongli mcp check"),
+            (validator.validate_guides, "docs/advanced/agent-skill-collaboration.md", "Actual reviewer result"),
+            (validator.validate_release_artifacts, str(validator.select_latest_release_note(root).relative_to(root)), "rollback"),
+        )
+        read = Path.read_text
+        for check, filename, marker in cases:
+            with self.subTest(filename=filename):
+                def broken(path, *args, **kwargs):
+                    text = read(path, *args, **kwargs)
+                    if path != root / filename:
+                        return text
+                    if check is validator.validate_release_artifacts:
+                        return re.sub(r"\b(?:rollback|revert(?:ing)?)\b", "recovery", text, flags=re.I)
+                    return text.replace(marker, "missing")
+
+                report = ValidationReport()
+                with patch.object(Path, "read_text", broken):
+                    check(root, report)
+                self.assertTrue(any(filename in e for e in report.errors), report.errors)
+
+    def test_template_in_neighboring_section_does_not_fulfill_stage_i(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        source = root / "content/workflow/references/methods/code-delivery.md"
+        read = Path.read_text
+
+        def misplaced(path, *args, **kwargs):
+            text = read(path, *args, **kwargs)
+            if path == source:
+                field = '"task_id": "I5"'
+                text = text.replace(field, "") + "\n" + field + "\n"
+            return text
+
+        report = ValidationReport()
+        with patch.object(Path, "read_text", misplaced):
+            validator.validate_stage_i_templates(root, report)
+        self.assertEqual(len(report.errors), 1, report.errors)
+        self.assertIn("missing I5 template snippet", report.errors[0])
+
+    def test_canonical_resources_are_required_even_with_generated_package(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "qiongli-workflow").mkdir()
+            source = root / "content/workflow"
+            source.mkdir(parents=True)
+            (source / "SKILL.md").write_text("`references/absent.md`")
+            report = ValidationReport()
+            validator.validate_skill_package_resource_links(root, report)
+            self.assertIn("references/absent.md", report.errors[0])
+
+    def test_claude_paths_and_import(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        report = ValidationReport()
+        validate_claude_guide(root, report)
+        self.assertEqual([], report.errors)
+        with tempfile.TemporaryDirectory() as tmp:
+            guide = Path(tmp) / "CLAUDE.md"
+            (Path(tmp) / "AGENTS.md").touch()
+            guide.write_text("@AGENTS.md\\nSee `missing/entry.md`.")
+            validate_claude_guide(Path(tmp), report)
+            self.assertIn("CLAUDE.md missing path missing/entry.md", report.errors)
+            guide.write_text("No import")
+            validate_claude_guide(Path(tmp), report)
+            self.assertIn("must import", report.errors[-1])
+
+    def test_wrong_stage_does_not_supply_the_playbook(self) -> None:
+        report = ValidationReport()
+        validate_playbook(Path(__file__).resolve().parents[1], ".agent/workflows/lit-review.md",
+                          "B1 `references/stage-C-design.md`", report)
+        self.assertIn("missing bundled playbook", report.errors[0])
+
+    def test_shipped_content_names_only_plugin_actions(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            references = Path(tmp_dir) / "content" / "workflow" / "references"
+            references.mkdir(parents=True)
+            (references / "workflow-contract.md").write_text(
+                "> Auto-generated by `python3 scripts/generate_workflow_contract_doc.py`.\n",
+                encoding="utf-8",
+            )
+            (references / "stage-B-literature.md").write_text(
+                "Run `python3 scripts/audit_literature_search_quality.py` or "
+                "`python -m bridges.orchestrator task-run`.\n",
+                encoding="utf-8",
+            )
+            report = ValidationReport()
+            validate_shipped_actions(Path(tmp_dir), report)
+
+        self.assertEqual(
+            [
+                "content/workflow/references/stage-B-literature.md names repository-only actions: "
+                "bridges.orchestrator, scripts/audit_literature_search_quality.py"
+            ],
+            report.errors,
+        )
 
     def test_strict_controller_mode_contract_reports_missing_files(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
@@ -169,6 +375,22 @@ class ResearchStandardValidatorTests(unittest.TestCase):
 
         self.assertEqual([], report.errors)
 
+    def test_search_gates_cannot_be_satisfied_by_a_different_section(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        source = root / "content/workflow/references/methods/search-execution.md"
+        read = Path.read_text
+
+        def misplaced(path, *args, **kwargs):
+            text = read(path, *args, **kwargs)
+            if path == source:
+                return text.replace("## Screening readiness", "## Other instructions")
+            return text
+
+        report = ValidationReport()
+        with patch.object(Path, "read_text", misplaced):
+            validate_literature_first_contracts(root, report, strict=True)
+        self.assertTrue(any("mode-aware gates" in error for error in report.errors), report.errors)
+
     def test_non_strict_literature_first_contract_does_not_require_files(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
             root = Path(tmp_dir)
@@ -189,7 +411,7 @@ class ResearchStandardValidatorTests(unittest.TestCase):
         self.assertIn("scripts/audit_literature_search_quality.py", joined)
         self.assertIn("scripts/materialize_literature_search_bundle.py", joined)
         self.assertIn("templates/search-diagnostics.md", joined)
-        self.assertIn("qiongli-workflow/references/literature-search-quality-contract.md", joined)
+        self.assertIn("qiongli-workflow/references/methods/search-execution.md", joined)
 
     def test_non_strict_quality_gate_contract_does_not_require_files(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:

@@ -35,8 +35,8 @@ DESKTOP_MCPB_PROVIDER_BULLET = (
 class LiteratureContractTests(unittest.TestCase):
     def routed_workflow_content(self, path: Path) -> str:
         content = path.read_text(encoding="utf-8")
-        # Paper reading delegates provider details to this canonical owner.
-        if path.name == "paper-read.md":
+        # Both entry points must route to the shared provider contract.
+        if path.name in {"paper-read.md", "lit-review.md"}:
             self.assertIn("references/literature-provider-routing.md", content)
             content += (
                 LAYOUT.workflow / "references" / "literature-provider-routing.md"
@@ -81,12 +81,19 @@ class LiteratureContractTests(unittest.TestCase):
         for token in (
             "`dedup_log.csv`",
             "`retrieval_manifest.csv`",
-            "candidate_record_id,canonical_record_id,decision,match_basis,resolver,notes",
-            "record_id,citekey,doi,retrieval_status,version_label,source_provider",
             "MCP/provider adapters",
             "supplemental evidence",
         ):
             self.assertIn(token, content)
+
+        for name, header in (
+            ("dedup-log.csv", "candidate_record_id,canonical_record_id,decision,match_basis,resolver,notes"),
+            ("retrieval-manifest.csv", "record_id,citekey,doi,retrieval_status,version_label,source_provider,"
+                                       "retrieved_at,fulltext_path,access_url,license,notes"),
+        ):
+            self.assertIn(f"`templates/{name}`", content)
+            self.assertEqual((LAYOUT.templates / name).read_text().splitlines(), [header])
+            self.assertNotIn(header, content)
 
     def test_stage_b_distinguishes_discovery_coverage_from_fulltext_access(self) -> None:
         content = (
@@ -101,7 +108,7 @@ class LiteratureContractTests(unittest.TestCase):
         self.assertIn("metadata_only", content)
 
     def test_academic_searcher_uses_provider_layer_language(self) -> None:
-        content = (LAYOUT.skills / "B_literature" / "academic-searcher.md").read_text(
+        content = (LAYOUT.workflow / "references/methods/search-execution.md").read_text(
             encoding="utf-8"
         )
 
@@ -201,7 +208,7 @@ class LiteratureContractTests(unittest.TestCase):
                     self.assertIn(token, content)
 
     def test_academic_searcher_documents_hybrid_search_layer_ownership(self) -> None:
-        content = (LAYOUT.skills / "B_literature" / "academic-searcher.md").read_text(
+        content = (LAYOUT.workflow / "references/methods/search-execution.md").read_text(
             encoding="utf-8"
         )
 
@@ -286,7 +293,7 @@ class LiteratureContractTests(unittest.TestCase):
                 self.assertNotRegex(content, forbidden_strategy_only_binding)
 
     def test_academic_searcher_does_not_own_search_plan_creation(self) -> None:
-        content = (LAYOUT.skills / "B_literature" / "academic-searcher.md").read_text(
+        content = (LAYOUT.workflow / "references/methods/search-execution.md").read_text(
             encoding="utf-8"
         )
 

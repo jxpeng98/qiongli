@@ -192,10 +192,64 @@ def mcp_manifest(platform: str, target: str | None = None, *, version: str | Non
     return {'mcpServers': {'qiongli-next': server}}
 
 
-def skill_path(source: str) -> str:
-    if source == 'workflow/no-qiongli/SKILL.md':
-        return 'skills/no-qiongli/SKILL.md'
+REPLY_ONLY_POLICY = 'workflow/no-qiongli/agents/openai.yaml'
+
+
+def skill_path(source: str, platform: str | None = None) -> str:
+    if source == 'workflow/no-qiongli/SKILL.md' or (platform == 'codex' and source == REPLY_ONLY_POLICY):
+        return 'skills/' + source.removeprefix('workflow/')
     return SKILL_ROOT + source.removeprefix('workflow/')
+
+
+DESCRIPTION = 'distribution/native-plugin-description.txt'
+ROOT_SKILL = 'workflow/SKILL.md'
+IMPLICIT_WORKFLOWS = 'workflow/references/implicit-workflows.json'
+
+
+def implicit_workflows(content: dict[str, bytes]) -> list[str] | None:
+    """Older packs predate discovery filtering. Keep their projections byte-identical."""
+    if IMPLICIT_WORKFLOWS not in content:
+        return None
+    slugs = json.loads(content[IMPLICIT_WORKFLOWS].decode('utf-8'))
+    if (not isinstance(slugs, list) or len(slugs) != 2 or slugs[0] == slugs[1]
+            or 'workflow/references/codex-workflow-wrapper.md' not in content
+            or any(not isinstance(s, str) or s == 'qiongli'
+                   or not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', s)
+                   or f'workflow/workflows/{s}.md' not in content for s in slugs)):
+        raise ValueError('invalid implicit workflows')
+    return slugs
+
+
+def project_skills(content: dict[str, bytes], platform: str, files: dict[str, bytes]) -> None:
+    for name, data in content.items():
+        if name in ('.codex-plugin/plugin.json', '.claude-plugin/plugin.json'):
+            continue
+        destination = skill_path(name, platform)
+        if destination in files:
+            raise ValueError('canonical resource projection collision')
+        if name == ROOT_SKILL and DESCRIPTION in content:
+            adapter = 'codex' if platform == 'deepseek' else platform
+            for path in (f'distribution/host-{adapter}.md', 'distribution/host-tool-availability.md'):
+                if not content.get(path):
+                    raise ValueError(f'missing plugin guidance: {path}')
+                data += content[path]
+        files[destination] = data
+
+
+def source_content(receipt: dict, files: dict[str, bytes]) -> dict[str, bytes]:
+    # SKILL.md has a native Host suffix. Validate the exact canonical prefix
+    # against the pack, then reproduce and compare the complete projection.
+    content = {name: receipt['source_manifest_bytes'][name].encode() for name in
+               ('.codex-plugin/plugin.json', '.claude-plugin/plugin.json')}
+    for entry in receipt['source']['entries']:
+        name = entry['path']
+        if name not in content:
+            if skill_path(name, receipt['platform']) not in files:
+                raise ValueError('marketplace source resource missing from projection')
+            data = files[skill_path(name, receipt['platform'])]
+            content[name] = data[:entry['size_bytes']] if name == ROOT_SKILL else data
+        check_bytes(content[name], entry)
+    return content
 
 
 def project(content: dict[str, bytes], platform: str, version: str,
@@ -211,25 +265,31 @@ def project(content: dict[str, bytes], platform: str, version: str,
         raise ValueError('canonical plugin manifest identity mismatch')
     manifest.update(name=plugin_name(target, version, legacy_identity=legacy_identity) if target else 'qiongli-next',
                     version=version, skills='./skills/', mcpServers='./.mcp.json')
-    manifest['description'] = f'Native academic research workflows for {platform.title()} via the pinned npm CLI.'
+    if DESCRIPTION in content:
+        manifest['description'] = content[DESCRIPTION].decode().strip()
+    elif target:
+        # Historical packs must still reconstruct their exact archive bytes.
+        manifest['description'] = f'Academic research workflows with bundled native Lite MCP for {TARGET_NAMES[target]}.'
+    else:
+        manifest['description'] = f'Native academic research workflows for {platform.title()} via the pinned npm CLI.'
     if isinstance(manifest.get('interface'), dict):
         manifest['interface']['displayName'] = 'Qiongli Next' if parse_release_version(version).is_prerelease else 'Qiongli'
     if target:
         validate_binary(binary, target)
-        manifest['description'] = f'Academic research workflows with bundled native Lite MCP for {TARGET_NAMES[target]}.'
         if isinstance(manifest.get('interface'), dict):
             manifest['interface']['displayName'] += ' (' + TARGET_NAMES[target] + ')'
     files = {manifest_path: json_bytes(manifest), '.mcp.json': json_bytes(mcp_manifest(platform, target, version=version, legacy_identity=legacy_identity))}
     files.update({binary_path(target): binary} if target else {BRIDGE: bridge(version)})
-    for name, data in content.items():
-        if name in ('.codex-plugin/plugin.json', '.claude-plugin/plugin.json'):
-            continue
-        target = skill_path(name)
-        if target in files:
-            raise ValueError('canonical resource projection collision')
-        files[target] = data
+    project_skills(content, platform, files)
     if platform == 'codex':
-        files.update(workflow_wrapper_skills(content))
+        wrappers = workflow_wrapper_skills(content)
+        files.update(wrappers)
+        implicit = implicit_workflows(content)
+        if implicit is not None:
+            automatic = {f'skills/qiongli-{slug}/SKILL.md' for slug in implicit}
+            for entry in wrappers.keys() - automatic:
+                files[entry.removesuffix('SKILL.md') + 'agents/openai.yaml'] = (
+                    b'policy:\n  allow_implicit_invocation: false\n')
     return files
 
 
@@ -239,13 +299,7 @@ def project_deepseek(content: dict[str, bytes], version: str, target: str,
     validate_binary(binary, target)
     name = 'dsh-' + plugin_name(target, version)
     files = {}
-    for path, data in content.items():
-        if path in ('.codex-plugin/plugin.json', '.claude-plugin/plugin.json'):
-            continue
-        destination = skill_path(path)
-        if destination in files:
-            raise ValueError('canonical resource projection collision')
-        files[destination] = data
+    project_skills(content, 'deepseek', files)
     wrappers = workflow_wrapper_skills(content) if workflow_entries else {}
     files.update(wrappers)
     catalog = []
@@ -265,7 +319,8 @@ def project_deepseek(content: dict[str, bytes], version: str, target: str,
     files[binary_path(target)] = binary
     files['package.json'] = json_bytes({
         'name': name, 'version': version, 'type': 'module', 'main': 'index.mjs',
-        'description': 'Qiongli research Skills and bundled native Full MCP for DeepSeek Harness.',
+        'description': (content[DESCRIPTION].decode().strip() if DESCRIPTION in content else
+                        'Qiongli research Skills and bundled native Full MCP for DeepSeek Harness.'),
         'files': ['index.mjs', 'cordis.patch.yml', 'skills.json', 'skills', 'bin', RECEIPT],
         'dsh': {'bundle': {'patch': './cordis.patch.yml'}},
     })
@@ -282,11 +337,11 @@ def project_deepseek(content: dict[str, bytes], version: str, target: str,
         '        command: !!js ctx.qiongliBundle.command\n'
         '        args: [mcp, serve, --profile, full, --transport, stdio]\n'
     ).encode()
-    files['index.mjs'] = deepseek_entry_module(json.dumps('./' + binary_path(target)), localized='workflow/references/skill-descriptions.json' in content)
+    files['index.mjs'] = deepseek_entry_module(json.dumps('./' + binary_path(target)), content)
     return files
 
 
-def deepseek_entry_module(command_url: str, *, localized: bool = False) -> bytes:
+def deepseek_entry_module(command_url: str, content: dict[str, bytes]) -> bytes:
     source = ('''import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
@@ -312,7 +367,14 @@ export async function apply(ctx) {
         command_url + ''', import.meta.url)) });
 }
 ''')
-    if localized:
+    implicit = implicit_workflows(content)
+    if implicit is not None:
+        automatic = ['qiongli', *('qiongli-' + slug for slug in implicit)]
+        source = source.replace('modelInvocable: true',
+                                f'modelInvocable: {json.dumps(automatic)}.includes(name)')
+    elif REPLY_ONLY_POLICY in content:
+        source = source.replace('modelInvocable: true', "modelInvocable: name !== 'no-qiongli'")
+    if 'workflow/references/skill-descriptions.json' in content:
         source = source.replace("import { readFile }", "import { lstat, readFile }")
         source = source.replace("import { fileURLToPath }", "import { join } from 'node:path';\nimport { fileURLToPath, pathToFileURL }")
         source = source.replace("export const inject = ['skills'];", "export const inject = ['skills', 'profileContext'];")
@@ -356,7 +418,7 @@ def deepseek_npm_files(metadata: dict, content: dict[str, bytes], version: str,
         paths[os_name + ':' + arch] = '../native/' + target + '/' + executable
     command_url = ('(() => { const path = ' + json.dumps(paths, sort_keys=True) +
                    "[process.platform + ':' + process.arch]; if (!path) throw new Error('Unsupported Qiongli platform'); return path; })()")
-    files['index.mjs'] = deepseek_entry_module(command_url, localized='workflow/references/skill-descriptions.json' in content)
+    files['index.mjs'] = deepseek_entry_module(command_url, content)
     files[RECEIPT] = json_bytes({
         'schema_version': 1, 'platform': 'deepseek-npm', 'source': metadata,
         'source_manifest_bytes': {name: content[name].decode() for name in
@@ -371,13 +433,8 @@ def verify_deepseek_npm(files: dict[str, bytes], version: str, commit: str,
     if receipt.get('schema_version') != 1 or receipt.get('platform') != 'deepseek-npm':
         raise ValueError('DeepSeek npm receipt identity mismatch')
     metadata = receipt['source']
-    expected = validate_export(metadata, version, commit)
-    content = {name: receipt['source_manifest_bytes'][name].encode() for name in
-               ('.codex-plugin/plugin.json', '.claude-plugin/plugin.json')}
-    for name, entry in expected.items():
-        if name not in content:
-            content[name] = files[skill_path(name)]
-        check_bytes(content[name], entry)
+    validate_export(metadata, version, commit)
+    content = source_content(receipt, files)
     verify_pack(metadata, content)
     if files != deepseek_npm_files(metadata, content, version, binaries):
         raise ValueError('DeepSeek npm bundle differs from the native projection')
@@ -391,11 +448,7 @@ def read_plugin_content(path: Path, version: str, commit: str) -> tuple[dict, di
                  for m in archive}
     receipt = json.loads(files[RECEIPT])
     metadata = receipt['source']
-    content = {name: receipt['source_manifest_bytes'][name].encode() for name in
-               ('.codex-plugin/plugin.json', '.claude-plugin/plugin.json')}
-    for entry in metadata['entries']:
-        if entry['path'] not in content:
-            content[entry['path']] = files[skill_path(entry['path'])]
+    content = source_content(receipt, files)
     return metadata, content
 
 
@@ -475,21 +528,14 @@ def verify_archive(path: Path, version: str, commit: str) -> dict:
     if path.name != archive_name(platform, version, target, legacy_identity=legacy_identity):
         raise ValueError('marketplace archive channel identity mismatch')
     metadata = receipt['source']
-    expected = validate_export(metadata, version, commit)
+    validate_export(metadata, version, commit)
     if files.keys() != receipt['files'].keys():
         raise ValueError('marketplace archive file set mismatch')
     for name, data in files.items():
         check_bytes(data, receipt['files'][name])
     # Carry exact source templates so the transformed platform manifest can be
     # reproduced without trusting its self-reported output hash.
-    content = {name: receipt['source_manifest_bytes'][name].encode() for name in
-               ('.codex-plugin/plugin.json', '.claude-plugin/plugin.json')}
-    for name in expected:
-        if name not in content:
-            if skill_path(name) not in files:
-                raise ValueError('marketplace source resource missing from projection')
-            content[name] = files[skill_path(name)]
-        check_bytes(content[name], expected[name])
+    content = source_content(receipt, files)
     verify_pack(metadata, content)
     binary = files.get(binary_path(target)) if target else None
     projected = (project_deepseek(content, version, target, binary, workflow_entries=receipt['schema_version'] >= 4)

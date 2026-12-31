@@ -10,6 +10,8 @@ from pathlib import Path
 
 from qiongli.source_layout import RepoLayout
 
+from tests._isolation import isolate as setUpModule
+
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 MODULE_PATH = REPO_ROOT / "scripts" / "audit_quality_gates.py"

@@ -16,6 +16,8 @@ from tooling.scripts.run_subject_runtime_smoke import (
     run_smoke_suite,
 )
 
+from tests._isolation import isolate as setUpModule
+
 
 class SubjectRuntimeSmokeTests(unittest.TestCase):
     def test_load_smoke_cases_reads_all_fixtures(self) -> None:

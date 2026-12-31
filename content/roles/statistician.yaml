@@ -7,15 +7,9 @@ display_name: "Statistician"
 description: "Statistical engine, code tasks, domain diagnostics, and analysis validation."
 
 preferred_skills:
-  - stats-engine
   - code-builder
-  - data-cleaning-planner
-  - data-merge-planner
-  - code-execution
-  - code-review
+  - reproducibility-auditor
   - evidence-synthesizer
-  - publication-bias-checker
-  - quality-assessor
 
 quality_thresholds:
   require_design_contract: "Design judgment contract — references/stage-C-design.md"

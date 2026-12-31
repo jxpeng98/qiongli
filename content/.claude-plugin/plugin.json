@@ -1,7 +1,6 @@
 {
   "name": "qiongli",
-  "version": "2.4.0",
-  "description": "Dependency-free native academic research workflows for Claude Code.",
+  "version": "2.7.0",
   "author": {
     "name": "Jiaxin Peng",
     "url": "https://github.com/jxpeng98"

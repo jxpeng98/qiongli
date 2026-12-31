@@ -52,7 +52,480 @@ Typed Kernel、Evidence/Reproducibility 和机构级科研治理扩张。
   checklist marks in this file are presentation only；
 - 旧路线图和计划保留为历史设计与验收记录，不再通过追加“当前状态”来控制未来队列。
 
-## Current execution horizon — October 6, 2026
+## Current execution horizon — December 3, 2026
+
+The [v2.6.5 release record](../plans/2026-10-05-v2-4-plugin-quality-release-plan.md#december-3--v265-release)
+tracks the Codex 0.172.0 installer fix and an upgrade from public v2.6.4
+under slow-catalog conditions. Next verify installation on the reporting Mac
+and replay a normal code task after a one-turn reply-only request in a fresh
+session with the updated Plugin.
+The [Skills audit](../plans/2026-10-05-v2-4-plugin-quality-release-plan.md#november-26--gpt-62-skills-audit)
+records the Astra and Sol observations, including the failed resource lookup
+and its replay. Verify an installed Plugin on fresh research material.
+Resume the longer calibration when its Host, policy and cost bindings are available.
+
+The preceding November 18 increment authorized v2.6.2 qualification, a stable-main
+push and release dispatch, with no follow-up tracking. The [existing plan](../plans/2026-10-05-v2-4-plugin-quality-release-plan.md#november-18--v262-release-qualification)
+combines the Codex inventory and migration timeout repairs, scoped Claude Code
+conflict guidance and script-free DeepSeek npm installation. Use the reviewed
+local `2.x` tree and existing all-target release workflow. The maintainer will
+verify actual macOS upgrades. Keep the release and program evidence distinct.
+
+The preceding [plan](../plans/2026-10-05-v2-4-plugin-quality-release-plan.md#november-13--three-arm-protocol-and-calibration-preparation)
+freezes the direct-Host / guidance / full-tooling comparison protocol and two
+new synthetic calibration tasks. Shared outcomes preserve A/B's normal read/write
+and recovery abilities; historical three-case baseline scoring stays unchanged.
+The offline preparation binds six units and nine planned fresh sessions, without
+launching models or claiming runtime readiness. Calibration is excluded from
+effect estimates; the six-task main cohort remains unselected.
+
+Next bind actual configured Host/model, identical B/C research guidance, installed
+tool identity, effective access policy and timing/cost records, then run calibration
+in the frozen order. Check producer isolation from review criteria, later inputs
+and other arms. Preserve all failures and coordinator interventions; choose main
+cost/benefit thresholds before main outputs. Independent review and actual billing
+remain evidence gaps, not inferred successes.
+
+The preceding installed Codex Full Plugin observation uses released v2.6.1 MCP
+reads plus installed CLI context fallback to recover complete synthetic source,
+original and handoff bytes without mutation. The observed local Host-directory
+mismatch is repaired in existing Codex/Claude composers. These bounded engineering
+results do not establish MCP-only recovery, academic quality or other-platform
+acceptance. Keep used fixtures as regression material; broader expansion remains
+behind demonstrated need.
+Integrate locally into `2.x`; this round grants no push or publication authority
+and does not promote any program task to accepted.
+
+The preceding release-repair increment follows the maintainer's failed-CI report.
+The [existing plan](../plans/2026-10-05-v2-4-plugin-quality-release-plan.md#november-13--repair-retired-macos-release-runners)
+binds the failed v2.6.0 distribution to GitHub's retired macOS 14 runner.
+Move all four release/Cargo macOS stages to the supported macOS 15 ARM64 image,
+retain complete target and publication gates, and qualify a fresh 2.6.1 patch
+without rewriting the immutable v2.6.0 tag. Continue the authorized release and
+check the repaired failure path; registry progress remains with the existing
+workflow. No program acceptance follows from local checks or dispatch.
+
+The preceding bounded increment reduces CI usage before the 2.6.0 release attempt.
+The [existing plan](../plans/2026-10-05-v2-4-plugin-quality-release-plan.md#november-13--ci-scheduling-and-260-release-preparation)
+records observed duplicate distribution/Cargo runs, explicit candidate scheduling,
+Linux reporting for non-runtime PRs and CLI/full manual profiles. Preserve runtime
+PR and release target coverage, required contexts and publication authority. Repair
+the release-test fixture issue found by focused checks and integrate locally into
+`2.x`. The maintainer subsequently authorizes stable-main push, immutable `v2.6.0`
+and release-task dispatch, then no progress tracking. ADR 0242 supersedes only the
+old main-push scheduling. Complete local qualification and hand off exact-tag
+four-target verification/publication to the existing workflow; stop on accepted
+dispatch. Local checks or dispatch do not establish completed publication.
+
+The preceding bounded increment records ordinary-reader feedback on the complete
+bilingual example and prepares 2.6.0 locally. The [existing plan](../plans/2026-10-05-v2-4-plugin-quality-release-plan.md#ordinary-reader-feedback-and-verified-unsealing)
+binds the saved-style recovery repair, two configured-model continuations and the
+Host-labelled Antigravity return. The reader slightly prefers N (the original),
+confirms both languages and describes M's English as slightly more formal. The
+verified packet and source-text review are unsealed; actual reading/editing time
+remains unknown. Preserve both originals and save local refinements separately,
+including M's corrected Chinese length overrun. No model or global style default
+changes. Candidate `1a1b6164` passes local Linux ARM64 package qualification and
+identified old caches have been cleaned. Next qualify the exact release source
+across the advertised targets under authorized release scope. These observations
+and local merges do not promote program acceptance or authorize push/publication.
+
+The preceding bounded increment retains X alongside the selected Y and adds optional
+concise/explanatory styles and scoped custom samples to shared F/G4/J2 guidance.
+The [existing plan](../plans/2026-10-05-v2-4-plugin-quality-release-plan.md#november-6--selectable-writing-styles)
+owns the retained originals, three localized X refinements and one configured-model
+bilingual/preference/meaning-review regression on the reused public source. Both
+styles preserve necessary facts and qualifications; no global default or quality
+ranking follows from earlier feedback. Requested persistence reuses the existing
+context/handoff owner. Supplied-context preference handling is observed, while
+actual saved-preference recovery remains untested in this increment. Integrate
+locally into `2.x`; no installed-profile update, push, publication or acceptance
+promotion. Next check saved-preference recovery when an actual project save is
+requested, and use new material for any further held-out quality claim.
+
+The preceding bounded increment uses a locally first-use environmental-acoustics
+paper to validate two Chinese sections with eight continuous paragraphs per
+version. The [existing plan](../plans/2026-10-05-v2-4-plugin-quality-release-plan.md#november-6--chinese-writing-across-acoustics-sections)
+binds the complete consecutive Methods–Conclusions source range, two completed
+writer runs and source checks. Following the initial local integration, the human
+prefers Y for conciseness and fluency. The identity key and fresh model judgments
+were withheld through that response; coordinator source-check summaries were
+visible. The disclosed model review passes eight dimensions, seven transitions
+and five cross-section claims per version, ties all comparisons and identifies
+no required repair. Preserve the exact Y body and citation anchors without adding
+optional X detail. Y uses earlier baseline guidance; this scoped preference is
+not evidence of a candidate win or a general causal effect. The original anonymous
+comparison, pending snapshot and later feedback remain separate. Preserve correct
+prose and canonical rules; integrate the follow-up locally into `2.x` without
+push, publication or acceptance promotion. Retained Y becomes regression material;
+broader language, whole-manuscript and disciplinary judgments remain open.
+
+The preceding bounded increment validates connected Chinese prose against ten
+consecutive Discussion paragraphs from a locally first-use public paper. The
+[execution plan](../plans/2026-10-05-v2-4-plugin-quality-release-plan.md#november-6--connected-chinese-prose-and-blinded-feedback)
+records two four-paragraph outputs and a fresh identity-blinded model review.
+Both outputs pass six content dimensions and all paragraph transitions; model
+preferences tie. The human prefers B's overall language and A's detail handling,
+with the key and automatic judgments withheld through the response. Preserve the
+raw comparison and exact feedback. A source-checked B-based selection adds two
+useful explanations from A, without treating optional detail as a missing premise.
+The combined wording is not newly human reviewed. No canonical-rule, content-pack,
+native or helper-code repair is warranted by this sample. Integrate locally into
+`2.x` without push, publication or acceptance promotion. Later evaluation needs
+new material; English, whole-manuscript and disciplinary judgments remain open.
+One generation per arm does not establish a general or causal guidance effect.
+
+The preceding Traag2016 increment compares two independent Chinese paragraphs.
+Its raw partial score, separate scope adjudication and human preference remain
+preserved. Review criteria now distinguish missing premises from optional context
+and withhold keys/automatic judgments during human review. That earlier trial's
+visible-output exposure remains recorded; this increment does not retroactively
+repair its blinding.
+
+The preceding human-feedback increment adds a bilingual example to shared G4/J2
+guidance after the user prefers B for one Chinese Discussion paragraph. Its
+source, proposed wording and development content-pack binding remain recorded
+in the same execution plan; its one-paragraph preference stays separate from
+earlier whole-document model judgments.
+
+The preceding three-paper increment completes a real external edit and fresh
+review-packet recovery, including stale-original refusal. It preserves inherited
+outcome/measurement errors, return-introduced drift and length overflow, separate
+evaluation errata, and an original-based selection with localized source repairs.
+That frozen selection and the original review remain unchanged. Antigravity model
+identity is unknown.
+
+The preceding eight-section public-paper increment completes a real Codex →
+Antigravity → Codex handoff, with seven passing dimensions per original/return and
+a slight language preference for the original. Its existing plan entry preserves
+parser/runtime failures and the selection of two expression improvements.
+
+The preceding bounded request validates unchanged writing rules on a first-use
+theoretical framework paper with its complete 17-page original. The existing
+[execution plan](../plans/2026-10-05-v2-4-plugin-quality-release-plan.md#october-23--first-use-theoretical-writing)
+records seven passing long-form dimensions and six supported G4/J2 decisions.
+The narrow repair corrects an evaluation counter's citation-anchor exclusions;
+original counts/output/review remain and the passing verdict is unchanged.
+Preserve correct prose, canonical content, configured models and research-write
+owners. Integrate locally into `2.x` without push, publication or acceptance
+promotion. Author/expert judgment and proof-based theory remain next; one reading
+truncation and one missing optional PDF utility remain explicit execution limits.
+
+The preceding bounded request tests sustained bilingual argument in additional
+disciplines with longer public-paper sections. The existing
+[execution plan](../plans/2026-10-05-v2-4-plugin-quality-release-plan.md#october-23--cross-discipline-long-form-writing)
+owns the ecology/social-policy observations and narrow guidance changes. Social
+policy flow/explanation slightly favor candidate; ecology is tied or mixed, and
+most qualifications remain necessary. Preserve the unresolved source-level
+ambiguity and original outputs, configured models and research-write owners.
+Integrate locally into `2.x` without push, publication or acceptance promotion.
+Unseen questions/sources and author/expert review remain next.
+
+The preceding bounded request prioritizes evidence-led synthesis, supported results
+and bilingual meaning over startup speed. The existing
+[execution plan](../plans/2026-10-05-v2-4-plugin-quality-release-plan.md#october-23--evidence-led-writing-quality)
+owns the paired public/synthetic writing tasks, fresh anonymous model review and
+canonical Stage F/scholarly-voice changes. The observed preference is modest:
+more specific explanation and a clearer closing answer, with flow/fidelity often
+tied. Preserve configured models and research-write owners; integrate locally
+into `2.x` without push, publication or acceptance promotion. Broader questions,
+author/expert review and scoped initial tool discovery remain next.
+
+The preceding bounded request measures guidance delivery on the saved public
+education papers and exercises recovery with an unavailable attention image.
+The existing [execution plan](../plans/2026-10-05-v2-4-plugin-quality-release-plan.md#october-22--guidance-delivery-and-unavailable-image-recovery)
+owns four fresh observations, outer-output failure accounting, bounded guidance
+loading and explicit search-context help. Later guidance-bundle truncation is
+avoided in the final candidate, but initial tool discovery still truncates and
+extra calls/input tokens prevent an overall efficiency claim. Missing-image
+recovery preserves historical versus current evidence. Integrate locally into
+`2.x`; no push, publication or acceptance promotion. Scoped initial tool discovery,
+section/round-trip tradeoffs and author/expert review remain next.
+
+The preceding bounded request adds computer-science attention diagrams, conflicting
+paper versions and a frozen source-read comparison. The existing
+[execution plan](../plans/2026-10-05-v2-4-plugin-quality-release-plan.md#october-22--attention-diagrams-and-bounded-reads)
+owns extraction, three fresh recovery/synthesis observations, bounded-read guidance
+and explicit tool page-size help. Source fidelity is retained; neither candidate
+demonstrates a speedup over baseline. Local integration into `2.x` preserves task
+states and accepted evidence; no push or publication. Multi-paper reading/context
+measurements, unavailable-image recovery and author/expert review remain next.
+
+The preceding bounded request validates public-paper evidence extraction with actual
+figures/tables, bilingual literature synthesis and project-ID-only recovery.
+The existing [execution plan](../plans/2026-10-05-v2-4-plugin-quality-release-plan.md#october-22--public-visual-evidence-journey)
+owns the five retained attempts, source/visual provenance, capture cancellation
+repair, effective read-tool policy and local integration. Two public education
+papers exercise the complete bounded journey; original failures and unverified
+image-reinspection claims remain distinct from follow-up evidence. Integrate
+locally into `2.x`; no push, publication or acceptance promotion. Additional
+disciplines/visuals, author/expert review and more efficient source reads remain
+next, preserving the user's configured model and existing research-write owners.
+
+The preceding bounded request strengthens connected-section and version-aware
+writing review, records bilingual anonymous comparisons and an actual configured
+Codex/Antigravity handoff, and separates fast content checks from full Plugin
+builds. The existing [execution plan](../plans/2026-10-05-v2-4-plugin-quality-release-plan.md#october-20--connected-writing-and-validation-efficiency)
+owns frozen observations, cache budgeting, warning cleanup and regenerated native
+content. Integrate locally into `2.x`; no push, publication or acceptance
+promotion. Real-manuscript author review with explicit Antigravity model identity
+remains the next research-quality increment.
+
+The preceding bounded request completes the interrupted writing-validation checks,
+cleans regenerable build caches and repairs the six existing validator failures.
+The existing [execution plan](../plans/2026-10-05-v2-4-plugin-quality-release-plan.md#october-20--writing-validation-completion)
+owns native/legacy note validation, metadata-card structure, regenerated content
+and actual Plugin/CLI checks. Integrate locally into `2.x`; no push, publication
+or program acceptance promotion. Real manuscript and configured cross-Host
+language comparisons remain the next research-quality increment.
+
+The preceding bounded request separates G4/J2 language editing and meaning review,
+removes mechanical hedge/shortening quotas and adds bilingual examples. The
+existing [execution plan](../plans/2026-10-05-v2-4-plugin-quality-release-plan.md#october-19--g4j2-language-editing-and-meaning-review)
+owns canonical rules, synthetic behavior checks and local resource-pack
+integration. Preserve task/output contracts, user-selected models and project
+preview/approval/CAS. Integrate locally into `2.x`; no push or publication.
+Actual Antigravity/model comparisons and private manuscripts remain separate
+from this bounded verification; program acceptance is unchanged.
+
+The preceding bounded request fills the native CLI/Plugin provider configuration
+entry under ADR 0241. The existing
+[execution plan](../plans/2026-10-05-v2-4-plugin-quality-release-plan.md#october-9--unified-provider-configuration-entry)
+owns one approved loopback setup page, selected-provider settings/credential
+transactions, offline status and bounded explicitly approved online checks.
+Use gpt-6.1-sol / low and isolated fixtures. Integrate locally into 2.x; platform
+credential backends, live Keychain/Host/online acceptance and a new publication
+remain separately scoped. The preceding release stays unmonitored.
+
+The preceding bounded request prepares and dispatches v2.5.3 from integrated
+`02b37c2c`. The maintainer authorizes source/tag push and the existing release
+automation, then immediate stop without subsequent monitoring. The existing
+[execution plan](../plans/2026-10-05-v2-4-plugin-quality-release-plan.md#october-9--253-release-handoff)
+owns version/resource synchronization, fresh candidate packaging and handoff.
+Retain all final-tag target and registry gates; accepted dispatch does not mean
+publication has finished or establish live Mac/Host/session acceptance.
+
+The preceding bounded request installs DeepSeek's latest stable npm Plugin through
+normal `dsh plugin --profile <profile> add qiongli@<resolved-version>` arguments,
+with less scrolling and fewer repeated inputs. The existing
+[execution plan](../plans/2026-10-05-v2-4-plugin-quality-release-plan.md#october-9--deepseek-latest-terminal-installation)
+owns bounded lookup, frozen approval, DSH terminal handoff, source-content checks
+independent of the launching CLI and compact output under ADR 0240. Validation uses
+gpt-6.1-sol / low and isolated fixtures; the user's latest Mac failure remains
+unreproduced. This is local development/integration, with no new publication or
+monitoring of the preceding release task and no program acceptance promotion.
+
+The preceding bounded request prepares and dispatches v2.5.2 from the integrated
+compact installation display. The maintainer authorizes source/tag publication
+and the existing release CI task, then asks to stop without monitoring. The
+[execution plan](../plans/2026-10-05-v2-4-plugin-quality-release-plan.md#october-8--252-display-release-handoff)
+owns version/content synchronization, candidate checks and handoff. Target-native
+qualification and publication gates remain active; dispatch is not publication
+success and does not promote program acceptance or experimental Hosts.
+
+The preceding bounded request improves installation readability after the maintainer
+reports smooth released 2.5.1 installation but excessive scrolling. The existing
+[execution plan](../plans/2026-10-05-v2-4-plugin-quality-release-plan.md#october-8--compact-installation-display)
+owns compact default output, one-line waiting, plain/verbose controls and focused
+PTY checks under ADR 0239. Preserve complete approval previews and automatic
+failure diagnostics. This is local development; the preceding release task stays
+unmonitored, and program acceptance/Host support limits remain unchanged.
+
+The preceding bounded request prepares and dispatches v2.5.1 after the maintainer
+reports a successful Mac DSH installation. The existing [execution plan](../plans/2026-10-05-v2-4-plugin-quality-release-plan.md#october-8--251-installation-release-handoff)
+owns version/content synchronization, reviewed release notes, fresh candidate
+checks and source/tag handoff. The user authorizes publication through the
+existing four-target task, then no follow-up monitoring. The supplied trace
+confirms diagnostic-CLI installation/registration, not new-session tool calls or
+new 2.5.1 package qualification; the original failure cause remains unconfirmed.
+Program acceptance and experimental Host limits remain unchanged.
+
+The preceding bounded request delivers an Apple Silicon Mac binary directly from
+local `66252b29`, under the existing [execution plan](../plans/2026-10-05-v2-4-plugin-quality-release-plan.md#october-8--apple-silicon-diagnostic-binary).
+Cross-compile the CLI on Linux and verify the actual Mach-O and packaged bytes.
+The resulting local diagnostic requires macOS 13+, despite the requested 11.0
+build setting; corrected descriptions follow the file's load commands. This does
+not change the published release baseline. Static checks do not establish Mac
+execution, Gatekeeper/Keychain behavior or real DSH installation. No publication
+or real Host profile change is included; the next evidence is a Mac-native run.
+
+The preceding bounded request packages the CLI at `ce2c8d1e` and checks installation
+from actual local artifacts under the existing [execution plan](../plans/2026-10-05-v2-4-plugin-quality-release-plan.md#october-8--local-diagnostic-cli-packaging).
+Qualify the host-local Linux ARM64 portable/npm packages and retain a staged
+source bundle for a separate Apple Silicon Mac build. Bind the runtime source,
+packaging recipe and artifact hashes; distinguish installed CLI/MCP checks from
+synthetic DSH flow checks. This local binary requires glibc 2.39, not the release
+baseline of 2.35. macOS compilation/runtime and the user's original DSH failure
+remain separate; no publication or real Host profile change is included.
+
+The preceding bounded request completes DeepSeek installation step reporting after
+local `fa7a87fb`, under the existing [execution plan](../plans/2026-10-05-v2-4-plugin-quality-release-plan.md#october-8--deepseek-installation-step-reporting)
+and ADR 0238. Number and time each preflight, command and postcondition; identify
+the failed stage while preserving the original reason and retry flow. Show
+bounded command observations and actual launch context without raw output or
+credential values. Existing approvals, source/receipt owners and batch behavior
+remain authoritative.
+
+The user's later log confirms the macOS Desktop-owned executable and an already
+quit Desktop. The same command succeeds directly in the terminal. Thus the
+npm-entry and open-Desktop hypotheses do not explain the supplied case; the
+original failure remains unproven. Environment/PATH/stdio differences are source
+observations, not a confirmed cause. That increment improves diagnosis without
+changing the environment, launcher, profile or package arguments. No publication,
+real user installation or release monitoring is part of this increment.
+
+The preceding bounded request removes repeated Host/path choices from installation
+and updates. Reuse the existing [execution plan](../plans/2026-10-05-v2-4-plugin-quality-release-plan.md#october-8--automatic-host-and-source-selection): detected-all defaults, verified
+source reuse and separate fresh directories through the existing approval owners.
+This is local development after `60399ef5`, without renewed publication or
+monitoring of the preceding release. ADR 0237 records the narrow compatibility
+change; task acceptance and experimental Host limits remain unchanged.
+
+The preceding bounded request aligns writing Skills, evidence attribution and
+quality criteria, verifies the resulting content and dispatches version 2.5.0.
+The existing [execution plan](../plans/2026-10-05-v2-4-plugin-quality-release-plan.md#october-8--writing-contract-alignment-and-250-release)
+owns this increment and its exact evidence. The maintainer authorizes the required
+source synchronization, main cutover, tag and release-task dispatch, then no
+follow-up monitoring. Pi/all-install/compact-AGY changes join this delivery;
+experimental Host limits and existing program acceptance remain unchanged.
+
+The preceding bounded increment adds the requested Pi coding-agent adapter from
+local `26cc94c4`. ADR 0236 extends detected install/update/upgrade all with Pi,
+using a compact two-Skill package and Pi's built-in Full MCP registration. Its
+receipt-bound source and official manager keep the existing confirmation and
+write boundaries. The current 2.4 plan records scoped native and isolated Pi
+observations; model-driven research journeys and other platforms remain separate.
+The preceding all-install entry (`26cc94c4`, ADR 0235) and compact AGY entry fix
+(`8566055f`, ADR 0234) are locally integrated. These increments do not publish an
+update or change program acceptance. The prior 2.4.0 release task was dispatched
+at `fa5d1537`; no follow-up monitoring is added.
+
+The preceding maintainer request selected completion of atomic claim mapping and
+saved-writing recovery, then 2.4.0 publication-task dispatch and no subsequent
+monitoring. The maintainer explicitly approves experimental Antigravity support:
+retain the failed strict Host checks for later promotion; Codex, package and
+upgrade gates remained required. Publication and reviewed main cutover were
+authorized for that release. Source `c9748636` adds receipt-backed stage-summary
+discovery to the existing document list and strict summary-path read/search
+support. The current plan records focused checks and the separately frozen
+installed continuation.
+On `3fa02b17`, baseline review is 3/3, original writing is 0/1 and an explicit
+reviewed correction is 1/1; original prose is preserved while compound rows split
+with ID lineage. Native approved saving and project-ID-only fresh recovery pass,
+including exact summary, revised IDs and source readback. The new boundary cohort
+is initially 2/3, with its missing unit conversion resolved in a separately
+reviewed correction. Original failures and their denominators remain unchanged.
+Same-source local ARM64 packages, 2.3.0 upgrades and Cargo archive installs pass;
+final-tag four-target checks remain in the publication workflow. These results
+qualify the bounded reviewed workflow, not universally correct first drafts or
+program acceptance. The authorized endpoint is release-task dispatch without
+subsequent monitoring.
+
+The latest maintainer instruction makes traceable literature work and substantive
+writing the main 2.4.0 outcome. The existing 2.4 plan now orders five increments:
+exact source-passage readback, bounded passage discovery, claim-to-source
+traversal/review, synthesis with change tracking, then the installed journey and
+final-source qualification. Implementation starts from `3d83bbf7`; `6970da52`
+adds an optional observed JSON pointer to the existing saved-document reader,
+preserving raw compatibility, whole-file identity and current-revision checks.
+This first readback capability does not yet implement automatic claim traversal,
+cross-document search or PDF viewing. CLI-405/410 and existing evidence/write
+owners retain responsibility; no task acceptance or pending AGY decision changes.
+
+The subsequent local increment `8da74df2` implements B: literal passage search
+within one explicitly bound saved file through CLI and the existing Full document
+reader. It returns bounded context and exact readback arguments, preserving
+distinct locations and query/source-bound pagination. Packet string values include
+metadata; no hit does not establish absence from unread material. The current
+plan records native/CLI/MCP checks and content pack `b4e70b64`. C/D extend that
+reader through the Host-guided increments below. This local capability
+does not establish installed-Host or final-source release qualification.
+
+The maintainer clarifies that C must begin with manuscript drafting itself,
+including body text, explanations, logical links and notes. Canonical increment
+`8e25df35` connects that coverage to the existing writing/evidence-review owners
+and reconciles claim-map type examples with the ledger. The Host identifies
+claims from actual prose, follows all relevant records and inspects saved sources;
+native tools do not become semantic extractors. The plan records synthetic body
+writing, complete-claim review and actual two-location native recovery, keeping
+source support separate from language/depth judgments. Original answers and
+fixture failures remain preserved. No original failing user manuscript was
+provided for reproduction and no accepted task record changes.
+
+D follows on baseline `3e154f9d`: `f469c8e6` carries claim/source identities through
+reading summaries, cross-paper synthesis and actual manuscript revisions, with
+Host-directed comparison of corrections, new access, byte changes, duplicate
+reports and retrieval failures. The synthesis template no longer implies certainty
+from paper counts. `56ee4916` repairs a demonstrated excerpt-label ambiguity:
+claim-level body support retains explicit partial scope and does not establish
+whole-paper retrieval. A frozen synthetic continuation exercises actual revised
+LR/body/abstract/notes and retained conclusions. Original claim atomization/binding
+omissions and separate prompted repairs remain recorded; these are same-agent
+observations, not blind acceptance or automatic semantic invalidation. The current
+plan owns exact checks and pack bindings. E's bounded observations follow below;
+real-manuscript quality and strict AGY gates remain open, with all task states
+and accepted evidence unchanged.
+
+E starts from `ff6ce4db` with unchanged canonical content `56ee4916`. An isolated
+official Codex installation passes the three fixed cases in both structure and
+whole-answer review (3/3). A separate frozen two-source exercise produces actual
+source-supported prose, a useful note and exact source pointers, but its original
+claim map combines a reported finding and an inference in one row. The complete
+writing check therefore fails. Native summary/handoff saving preserves that
+original answer and its partial/unaccepted review, with approval, revision and
+source-drift refusals. Fresh-session source search and exact readback pass;
+saved-body/claim-ID recovery does not. Its summary-discovery route was not
+established by the driver's authorized capabilities: redacted project metadata
+and the saved-document list do not expose that summary. The denied tool is not
+retried, and this observation does not establish a native defect. The evaluation
+README now requires this capability/authority check before freezing a recovery
+run. The plan binds all captures and keeps both original failures visible.
+
+The same product source passes local Linux ARM64 release construction and
+isolated package checks, the explicit public 2.3.0 pip/npm upgrade and installation
+from ten actual Cargo archives. These artifacts retain their source identity
+separately from the test-profile Host binary. Next resolve atomic claim mapping
+and a supported summary-discovery route before a separately frozen continuation;
+do not infer recovery from a successful source read. Final-source four-target
+qualification and strict AGY
+gates remain open. No accepted task, release-scope or publication decision changes.
+
+The maintainer subsequently supplies a real earlier-version review section.
+Private text diagnosis now has a representative example, while the original
+cited sources and surrounding manuscript remain unavailable. Canonical
+`71765313` addresses a demonstrated pattern: contribution ranking, feasibility
+and reporting rules must not displace explanation of the literature's evidence
+and unresolved question. Citation guidance covers broad practice and dataset
+capability assertions; the existing map separates independently checkable findings
+and inferences even at one source location. A synthetic targeted regression and
+focused checks pass under the requested low-effort verifier; this does not prove
+the real manuscript repaired or establish installed qualification. The current
+plan binds the exact source, private review and changed pack. Next remains a
+supported saved-writing discovery route and separately frozen installed
+continuation. Earlier artifacts do not qualify the new content; accepted records,
+strict AGY gates and publication authority remain unchanged.
+
+The latest clarification makes readable, concise language and explicit reasoning
+requirements for every manuscript section. Canonical `c6313177` strengthens the
+shared scholarly-voice and Stage F owners: retain necessary technical meaning,
+premises and qualifications, explain paragraph connections, and check continuity
+of the question, quantities and scope across the requested unit. Three original
+synthetic responses and focused content checks pass under `gpt-6.1-sol / low`;
+these short targeted observations do not establish whole-manuscript or installed
+Host quality. The current plan binds the outputs and regenerated pack. The next
+installed discovery/continuation and final-source gates remain unchanged.
+
+The preceding maintainer feedback selects a bounded writing-quality increment:
+natural prose, substantive literature comparisons tied to the paper, supported
+background and useful explanatory notes. On local baseline `16a9d7c4`, canonical
+content `b2d52413` connects these requirements to the existing Stage F, B4,
+scholarly-voice and citation owners. One `gpt-6.1-sol / low` verifier checks
+materialized guidance and three supplied-source synthetic answers; the current
+2.4 plan records exact evidence and its limits. No original user manuscript was
+provided, so this does not reproduce or establish resolution of its defects.
+Earlier `8fd774a0` package and installed-Host observations retain their named
+sources; this changed content requires its own qualification before release.
+The pending AGY scope decision and publication authority are unchanged.
 
 The maintainer requests development through release readiness under the
 [2.4.0 Plugin-quality plan](../plans/2026-10-05-v2-4-plugin-quality-release-plan.md).
@@ -101,8 +574,14 @@ CLI-405/409/410 and the existing evaluation, installation and write owners retai
 responsibility. Task states/dependencies and accepted evidence remain unchanged.
 The October 6 maintainer grant authorizes remote synchronization, the existing
 protected PR route, Native CI and four-target CLI/Cargo qualification. PR 183
-is open; changed-source checks must bind the new head. Publication, tags, main
-cutover, announcement and remote-rule changes remain outside this grant.
+merges after all required checks pass. Frozen merged source `8fd774a0` passes
+four-target CLI distribution, combined installs, historical/2.3.0 upgrades and
+four-target Cargo archive qualification. Manual Native CI passes all three
+foundation jobs but fails overall on seven retained Alpha/Desktop product jobs
+on the stable version; the existing CLI
+release boundary does not require App/Community Alpha promotion. The plan keeps
+those failures and the still-failed strict AGY gates visible. Publication, tags,
+main cutover, announcement and remote-rule changes remain outside this grant.
 
 ### Preceding local increment — Plugin baseline and AGY
 

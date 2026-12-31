@@ -3,7 +3,9 @@ use std::error::Error;
 use std::fmt::{self, Debug, Display, Formatter};
 use std::sync::Arc;
 
-use qiongli_project::{ProjectError, ProjectId, ProjectStateService};
+use qiongli_project::{
+    ProjectError, ProjectId, ProjectRuntimeCheckpointEntry, ProjectStateService,
+};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
@@ -196,6 +198,60 @@ impl From<ProjectError> for OrchestrationRuntimeError {
     }
 }
 
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UnavailableRun {
+    pub run_id: String,
+    pub status: &'static str,
+    pub reason_code: &'static str,
+}
+
+#[derive(Debug)]
+pub struct RunDiscovery<T> {
+    pub runs: Vec<T>,
+    pub unavailable: Vec<UnavailableRun>,
+}
+
+impl<T> RunDiscovery<T> {
+    pub(crate) fn decode<E: PartialEq>(
+        entries: Vec<ProjectRuntimeCheckpointEntry>,
+        mismatch: E,
+        reason: fn(E) -> &'static str,
+        decode: impl Fn(&ProjectRuntimeCheckpointEntry) -> Result<T, E>,
+    ) -> Self {
+        let mut result = Self {
+            runs: Vec::new(),
+            unavailable: Vec::new(),
+        };
+        for entry in entries {
+            match decode(&entry) {
+                Ok(run) => result.runs.push(run),
+                Err(error) => result.unavailable.push(UnavailableRun {
+                    run_id: entry.checkpoint_id().to_owned(),
+                    status: if error == mismatch {
+                        "stale"
+                    } else {
+                        "invalid"
+                    },
+                    reason_code: reason(error),
+                }),
+            }
+        }
+        result
+    }
+
+    pub fn available_for(self, run_id: &RunId) -> Result<Vec<T>, &'static str> {
+        if let Some(run) = self
+            .unavailable
+            .iter()
+            .find(|run| run.run_id == run_id.as_str())
+        {
+            return Err(run.reason_code);
+        }
+        Ok(self.runs)
+    }
+}
+
 #[derive(Clone)]
 pub struct OrchestrationCheckpointStore {
     projects: ProjectStateService,
@@ -264,11 +320,15 @@ impl OrchestrationCheckpointStore {
         graph: &OrchestrationTaskGraphV1,
         project_id: &ProjectId,
         expected_project_revision: u64,
-    ) -> Result<Vec<DiscoveredOrchestrationRunV1>, OrchestrationRuntimeError> {
-        self.projects
-            .list_orchestration_checkpoints(project_id, expected_project_revision)?
-            .into_iter()
-            .map(|entry| {
+    ) -> Result<RunDiscovery<DiscoveredOrchestrationRunV1>, OrchestrationRuntimeError> {
+        let entries = self
+            .projects
+            .list_orchestration_checkpoints(project_id, expected_project_revision)?;
+        Ok(RunDiscovery::decode(
+            entries,
+            OrchestrationError::BindingMismatch,
+            OrchestrationError::reason_code,
+            |entry| {
                 let document =
                     serde_json::from_slice::<OrchestrationRunDocumentV1>(entry.document().bytes())
                         .map_err(|_| OrchestrationError::InvalidJson)?;
@@ -280,7 +340,7 @@ impl OrchestrationCheckpointStore {
                     expected_project_revision,
                 )?;
                 if checkpoint.run_id.as_str() != entry.checkpoint_id() {
-                    return Err(OrchestrationError::BindingMismatch.into());
+                    return Err(OrchestrationError::BindingMismatch);
                 }
                 Ok(DiscoveredOrchestrationRunV1 {
                     plan,
@@ -289,8 +349,8 @@ impl OrchestrationCheckpointStore {
                         document_sha256: entry.document().sha256().to_owned(),
                     },
                 })
-            })
-            .collect()
+            },
+        ))
     }
 
     pub fn replace(
@@ -1088,9 +1148,10 @@ mod tests {
         let discovered = store
             .discover(plan.graph(), &fixture.project_id, 1)
             .unwrap();
-        assert_eq!(discovered.len(), 1);
-        assert_eq!(discovered[0].plan(), &plan);
-        assert_eq!(discovered[0].persisted(), &result.persisted);
+        assert!(discovered.unavailable.is_empty());
+        assert_eq!(discovered.runs.len(), 1);
+        assert_eq!(discovered.runs[0].plan(), &plan);
+        assert_eq!(discovered.runs[0].persisted(), &result.persisted);
     }
 
     #[test]

@@ -3,6 +3,7 @@ use std::io::{self, BufRead, IsTerminal, Read, Write};
 
 use qiongli_content::EmbeddedContent;
 
+use crate::install_output::{DisplayOptions, InstallOutput, InstallWriter};
 use crate::managed_operation::ManagedOperationCliCommand;
 use crate::{CliOutput, CommandEnvironment};
 
@@ -139,10 +140,12 @@ pub struct BundledContentReview {
 #[derive(Default, Debug, Eq, PartialEq)]
 pub struct InstallationGuide {
     pub(crate) plugin: bool,
+    pub(crate) all_detected: bool,
     pub(crate) targets: Vec<PluginInstallHost>,
     pub(crate) destination: Option<std::path::PathBuf>,
     pub(crate) context_hooks: Option<bool>,
     pub(crate) language: Option<String>,
+    pub(crate) display: DisplayOptions,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -150,6 +153,7 @@ pub(crate) enum PluginInstallHost {
     Managed(crate::managed_operation::ManagedIntegrationTargetV1),
     DeepSeek,
     Antigravity,
+    Pi,
 }
 
 use crate::managed_operation::ManagedIntegrationTargetV1 as ManagedHost;
@@ -180,11 +184,16 @@ const PLUGIN_HOSTS: &[(&str, &str, &str, PluginInstallHost)] = &[
         "Antigravity",
         PluginInstallHost::Antigravity,
     ),
+    ("7", "pi", "Pi", PluginInstallHost::Pi),
 ];
+
+pub(crate) fn all_plugin_hosts_selection(selection: &str) -> bool {
+    matches!(selection.trim(), "all" | "6")
+}
 
 pub(crate) fn plugin_hosts(selection: &str) -> Result<Vec<PluginInstallHost>, &'static str> {
     let selection = selection.trim();
-    if selection == "all" {
+    if all_plugin_hosts_selection(selection) {
         return Ok(PLUGIN_HOSTS.iter().map(|entry| entry.3).collect());
     }
     let mut hosts = Vec::new();
@@ -218,6 +227,43 @@ pub(crate) fn plugin_hosts(selection: &str) -> Result<Vec<PluginInstallHost>, &'
     Ok(hosts)
 }
 
+fn installed_plugin_hosts(
+    mut detected: impl FnMut(&str) -> bool,
+    writer: &mut impl Write,
+) -> Result<Vec<PluginInstallHost>, &'static str> {
+    let mut hosts = Vec::new();
+    let mut names = Vec::new();
+    for (_, _, name, host) in PLUGIN_HOSTS {
+        let executable = match host {
+            PluginInstallHost::Managed(ManagedHost::Codex) => "codex",
+            PluginInstallHost::Managed(ManagedHost::ClaudeCode) => "claude",
+            PluginInstallHost::DeepSeek => "dsh",
+            PluginInstallHost::Antigravity => "agy",
+            PluginInstallHost::Pi => "pi",
+        };
+        if detected(executable) {
+            hosts.push(*host);
+            names.push(*name);
+        } else {
+            line(
+                writer,
+                &format!("Skipping {name}: {executable} CLI not found.\n"),
+            )?;
+        }
+    }
+    if hosts.is_empty() {
+        return Err("installation-no-hosts-detected");
+    }
+    line(
+        writer,
+        &format!(
+            "Install all detected Hosts: {}. Each Plugin includes Skills and Full MCP.\n",
+            names.join(", ")
+        ),
+    )?;
+    Ok(hosts)
+}
+
 pub(crate) fn validate_host_options(
     targets: &[PluginInstallHost],
     destination: Option<&std::path::Path>,
@@ -226,7 +272,10 @@ pub(crate) fn validate_host_options(
     if (targets.len() > 1 && destination.is_some())
         || (targets.contains(&PluginInstallHost::DeepSeek)
             && (destination.is_some() || context_hooks.is_some()))
-        || (targets.contains(&PluginInstallHost::Antigravity) && context_hooks.is_some())
+        || (targets
+            .iter()
+            .any(|host| matches!(host, PluginInstallHost::Antigravity | PluginInstallHost::Pi))
+            && context_hooks.is_some())
     {
         return Err("installation-host-options-invalid");
     }
@@ -248,18 +297,9 @@ impl InstallationGuide {
             );
         }
         let reader = &mut io::stdin().lock();
-        let writer = &mut io::stdout().lock();
+        let writer = &mut InstallOutput::terminal(io::stdout().lock(), self.display);
         let result = if self.plugin {
-            install_plugins(
-                environment,
-                content,
-                self.targets,
-                self.destination,
-                self.context_hooks,
-                self.language,
-                reader,
-                writer,
-            )
+            install_plugins(environment, content, self, reader, writer)
         } else {
             guide(environment, content, reader, writer)
         };
@@ -274,19 +314,19 @@ fn guide(
     environment: &CommandEnvironment,
     content: &EmbeddedContent,
     reader: &mut impl BufRead,
-    writer: &mut impl Write,
+    writer: &mut impl InstallWriter,
 ) -> Result<(), &'static str> {
     use crate::managed_operation::ManagedSkillsPresetV1;
     let inventory = crate::cli_inventory::discover(environment);
     line(
         writer,
         &format!(
-            "Qiongli {} — connect your research tools\nVisible CLI installations: {}. The running CLI supplies this installation.\n\n1. Plugin (recommended): Skills + native program + Full MCP (33 tools).\n2. Skills files only: export guidance; no MCP or automatic Host registration.\n3. MCP connection only: show configuration for your existing Host.\n4. Review CLI versions and manual cleanup guidance.\n0. Cancel.\n",
+            "Qiongli {} — connect your research tools\nVisible CLI installations: {}. The running CLI supplies this installation.\n\n1. Plugin: choose specific Hosts; Skills + native program + Full MCP.\n2. Skills files only: export guidance; no MCP or automatic Host registration.\n3. MCP connection only: show configuration for your existing Host.\n4. Review CLI versions and manual cleanup guidance.\n5. Install all detected Hosts (recommended): each Plugin includes Skills + Full MCP.\n0. Cancel.\n",
             env!("CARGO_PKG_VERSION"),
             inventory.installations.len()
         ),
     )?;
-    let select = crate::cli_inventory::choice(reader, writer, "Choose [1]: ")
+    let select = crate::cli_inventory::choice(reader, writer, "Choose [5 — all detected Hosts]: ")
         .map_err(|_| "installation-input-failed")?;
     let command = match select.as_str() {
         "0" => return line(writer, "Cancelled; no changes made.\n"),
@@ -314,14 +354,15 @@ fn guide(
             preset: ManagedSkillsPresetV1::QiongliManaged,
             profile: qiongli_content::ProfileId::Full,
         },
-        "" | "1" => {
+        "" | "1" | "5" | "all" => {
             return install_plugins(
                 environment,
                 content,
-                Vec::new(),
-                None,
-                None,
-                None,
+                InstallationGuide {
+                    plugin: true,
+                    all_detected: matches!(select.as_str(), "" | "5" | "all"),
+                    ..Default::default()
+                },
                 reader,
                 writer,
             );
@@ -341,18 +382,22 @@ fn guide(
     .map(|_| ())
 }
 
-#[allow(clippy::too_many_arguments)] // Shared terminal installer options, including the selected metadata language.
 fn install_plugins(
     environment: &CommandEnvironment,
     content: &EmbeddedContent,
-    mut targets: Vec<PluginInstallHost>,
-    destination: Option<std::path::PathBuf>,
-    context_hooks: Option<bool>,
-    language: Option<String>,
+    options: InstallationGuide,
     reader: &mut impl BufRead,
-    writer: &mut impl Write,
+    writer: &mut impl InstallWriter,
 ) -> Result<(), &'static str> {
-    if targets.is_empty() {
+    let InstallationGuide {
+        mut targets,
+        mut all_detected,
+        destination,
+        context_hooks,
+        language,
+        ..
+    } = options;
+    if targets.is_empty() && !all_detected {
         let default = if environment.client_executable("codex").is_none()
             && environment.client_executable("claude").is_some()
         {
@@ -369,7 +414,7 @@ fn install_plugins(
             reader,
             writer,
             &format!(
-                "Hosts (comma/space separated): {entries}, 3 Codex+Claude, all, 0 cancel [{default}]: "
+                "Hosts (comma/space separated): {entries}, 3 Codex+Claude, 6 All detected Hosts (all), 0 cancel [{default}]: "
             ),
         )
         .map_err(|_| "installation-input-failed")?;
@@ -381,148 +426,319 @@ fn install_plugins(
         } else {
             &selection
         })?;
+        all_detected = all_plugin_hosts_selection(&selection);
+    }
+    if all_detected {
+        // Validate the all-Host preset before discovery: finding only one Host
+        // does not make shared destinations or Host-specific flags meaningful.
+        validate_host_options(&plugin_hosts("all")?, destination.as_deref(), context_hooks)?;
+        targets =
+            installed_plugin_hosts(|name| environment.client_executable(name).is_some(), writer)?;
     }
     validate_host_options(&targets, destination.as_deref(), context_hooks)?;
-    line(
-        writer,
-        "Each selected Host has its own preview and confirmation. Cancellation or failure stops here; completed Host steps remain installed.\n",
-    )?;
-    let Some(language) = choose_skill_language(environment, language.as_deref(), reader, writer)?
-    else {
-        return line(writer, "Cancelled; no changes made.\n");
-    };
-    let multiple = targets.len() > 1;
-    for selected in targets {
-        let host = PLUGIN_HOSTS
-            .iter()
-            .find(|entry| entry.3 == selected)
-            .ok_or("installation-selection-invalid")?
-            .2;
-        line(writer, &format!("\n{host} Plugin — install or update\n"))?;
-        let target = match selected {
-            PluginInstallHost::Antigravity => {
-                if !crate::plugin_host::antigravity::install(
-                    environment,
-                    content,
-                    destination.as_deref(),
-                    &language,
-                    reader,
-                    writer,
-                )? {
-                    break;
-                }
-                continue;
-            }
-            PluginInstallHost::DeepSeek => {
-                if !crate::plugin_host::deepseek::install(
-                    environment,
-                    content,
-                    &language,
-                    reader,
-                    writer,
-                )? {
-                    break;
-                }
-                continue;
-            }
-            PluginInstallHost::Managed(target) => target,
-        };
-        let registered = crate::plugin_host::installation_source(
-            environment,
-            target,
-            destination.as_deref(),
+    if writer.verbose() {
+        line(
             writer,
+            "\nQiongli Plugin installation\nEach Host asks for approval. Failed/skipped Hosts are reported at the end; later Hosts continue.\n\n",
         )?;
-        let path = if let Some(path) = &destination {
-            path.clone()
-        } else if let Some(path) = registered {
-            line(
-                writer,
-                "Using the source directory registered with this Host.\n",
-            )?;
-            path
-        } else {
-            let default = environment
-                .platform_home()
-                .ok_or("plugin-source-home-unavailable")?
-                .join(crate::plugin_source::plugin_name());
-            line(
-                writer,
-                "Plugin source files stay here. The Host loads its registered cache, including Skills and MCP; no copy to ~/.agents/skills is needed.\n",
-            )?;
-            let usable_default =
-                crate::plugin_source::status(environment, content, target, &default).is_ok();
-            if !usable_default {
-                line(
-                    writer,
-                    "The default directory belongs to another Host or has unverified files. Enter a different path ending in qiongli or qiongli-next with an existing parent; Enter cancels.\n",
-                )?;
-            }
-            let selected = crate::cli_inventory::choice(
+    }
+    // A DSH-only install can reuse the selected profile's saved preference.
+    // Explicit --language still overrides it; other Hosts keep their guide.
+    let language = if targets == [PluginInstallHost::DeepSeek] && language.is_none() {
+        None
+    } else {
+        let Some(language) =
+            choose_skill_language(environment, language.as_deref(), reader, writer)?
+        else {
+            return line(writer, "Cancelled; no changes made.\n");
+        };
+        Some(language)
+    };
+    let options = InstallationGuide {
+        plugin: true,
+        all_detected,
+        destination,
+        context_hooks,
+        language,
+        ..Default::default()
+    };
+    install_batch(&targets, &options, writer, |host, writer| {
+        install_one_plugin(environment, content, host, &options, reader, writer)
+    })
+}
+
+fn install_one_plugin(
+    environment: &CommandEnvironment,
+    content: &EmbeddedContent,
+    selected: PluginInstallHost,
+    options: &InstallationGuide,
+    reader: &mut impl BufRead,
+    writer: &mut impl InstallWriter,
+) -> Result<bool, &'static str> {
+    let destination = &options.destination;
+    let target = match selected {
+        PluginInstallHost::Pi => {
+            return crate::plugin_host::pi::install(
+                environment,
+                content,
+                destination.as_deref(),
+                options
+                    .language
+                    .as_deref()
+                    .ok_or("skill-language-invalid")?,
                 reader,
                 writer,
-                &format!(
-                    "Source directory (absolute, existing parent; 0 cancels) [{}]: ",
-                    serde_json::to_string(&default).map_err(|_| "installation-preview-invalid")?
-                ),
-            )
-            .map_err(|_| "installation-input-failed")?;
-            if selected == "0" || (selected.is_empty() && !usable_default) {
-                return line(
-                    writer,
-                    "Cancelled this installation. Previously completed Host steps remain installed.\n",
-                );
-            }
-            if selected.is_empty() {
-                default
-            } else {
-                selected.into()
-            }
+            );
+        }
+        PluginInstallHost::Antigravity => {
+            return crate::plugin_host::antigravity::install(
+                environment,
+                content,
+                destination.as_deref(),
+                options
+                    .language
+                    .as_deref()
+                    .ok_or("skill-language-invalid")?,
+                reader,
+                writer,
+            );
+        }
+        PluginInstallHost::DeepSeek => {
+            return crate::plugin_host::deepseek::install(
+                environment,
+                content,
+                options.language.as_deref(),
+                reader,
+                writer,
+            );
+        }
+        PluginInstallHost::Managed(target) => target,
+    };
+    let language = options.language.as_ref().ok_or("skill-language-invalid")?;
+    let registered = crate::plugin_host::installation_source(
+        environment,
+        target,
+        destination.as_deref(),
+        writer,
+    )?;
+    let path = if let Some(path) = &destination {
+        path.clone()
+    } else if let Some(path) = registered {
+        line(
+            writer,
+            "Using the source directory registered with this Host.\n",
+        )?;
+        path
+    } else {
+        let default = automatic_source_directory(environment, content, target)?;
+        line(
+            writer,
+            "Plugin source files stay here. The Host loads its registered cache, including Skills and MCP; no copy to ~/.agents/skills is needed.\n",
+        )?;
+        show_json(
+            writer,
+            &serde_json::json!({"selected_source": default}).to_string(),
+        )?;
+        default
+    };
+    if !path.is_absolute() {
+        return Err("plugin-source-destination-invalid");
+    }
+    let mut command = ManagedOperationCliCommand::PlanPluginSource {
+        action: crate::plugin_source::PluginSourceAction::Install,
+        target,
+        destination: path,
+        context_hooks: options.context_hooks,
+        language: Some(language.clone()),
+    };
+    let mut plan_json = prepare_plan(&command, environment, content)?;
+    if options.context_hooks.is_none() && !options.all_detected {
+        let value: serde_json::Value =
+            serde_json::from_str(&plan_json).map_err(|_| "managed-operation-plan-invalid")?;
+        let current = value["operation"]["source"]["context_hooks"]
+            .as_bool()
+            .unwrap_or(false);
+        let Some(selected) = choose_context_hooks(current, reader, writer)? else {
+            return line(writer, "Skipped this Host; no source changes made.\n").map(|_| false);
         };
-        if !path.is_absolute() {
-            return Err("plugin-source-destination-invalid");
-        }
-        let mut command = ManagedOperationCliCommand::PlanPluginSource {
-            action: crate::plugin_source::PluginSourceAction::Install,
-            target,
-            destination: path,
-            context_hooks,
-            language: Some(language.clone()),
-        };
-        let mut plan_json = prepare_plan(&command, environment, content)?;
-        if context_hooks.is_none() {
-            let value: serde_json::Value =
-                serde_json::from_str(&plan_json).map_err(|_| "managed-operation-plan-invalid")?;
-            let current = value["operation"]["source"]["context_hooks"]
-                .as_bool()
-                .unwrap_or(false);
-            let Some(selected) = choose_context_hooks(current, reader, writer)? else {
-                return line(
-                    writer,
-                    "Cancelled this installation; no files changed for this Host.\n",
-                );
-            };
-            if selected != current {
-                if let ManagedOperationCliCommand::PlanPluginSource { context_hooks, .. } =
-                    &mut command
-                {
-                    *context_hooks = Some(selected);
-                }
-                plan_json = prepare_plan(&command, environment, content)?;
+        if selected != current {
+            if let ManagedOperationCliCommand::PlanPluginSource { context_hooks, .. } = &mut command
+            {
+                *context_hooks = Some(selected);
             }
+            plan_json = prepare_plan(&command, environment, content)?;
         }
-        let review = BundledContentReview { plan_json };
-        if !review.review(environment, content, reader, writer)? {
-            break;
-        }
-        if multiple {
+    }
+    BundledContentReview { plan_json }.review(environment, content, reader, writer)
+}
+
+fn install_batch<W: InstallWriter>(
+    targets: &[PluginInstallHost],
+    options: &InstallationGuide,
+    writer: &mut W,
+    mut install: impl FnMut(PluginInstallHost, &mut W) -> Result<bool, &'static str>,
+) -> Result<(), &'static str> {
+    let mut results = Vec::new();
+    for (index, host) in targets.iter().enumerate() {
+        let name = plugin_host_label(*host);
+        line(
+            writer,
+            &format!(
+                "\n[{}/{}] {name} — install or update\n",
+                index + 1,
+                targets.len()
+            ),
+        )?;
+        writer.flush().map_err(|_| "installation-output-failed")?;
+        let result = install(*host, writer);
+        let state = match result {
+            Ok(true) => "installed",
+            Ok(false) => "skipped",
+            Err(_) => "failed",
+        };
+        if writer.verbose() {
             line(
                 writer,
-                &format!("{host} step finished. Each Host uses its own source and confirmation.\n"),
+                &format!("[{}/{}] {name}: {state}\n", index + 1, targets.len()),
+            )?;
+        }
+        let interrupted = matches!(
+            result,
+            Err("installation-input-failed" | "installation-output-failed")
+        );
+        results.push((*host, result));
+        if interrupted {
+            break;
+        }
+    }
+    line(
+        writer,
+        "\nInstallation summary (registration only; session tools not checked):\n",
+    )?;
+    for (host, result) in &results {
+        let name = plugin_host_label(*host);
+        match result {
+            Ok(true) => line(writer, &format!("  OK      {name}\n"))?,
+            Ok(false) => line(
+                writer,
+                &format!(
+                    "  SKIPPED {name}: not approved/completed; any exported files are retained.\n"
+                ),
+            )?,
+            Err(code) => line(
+                writer,
+                &format!(
+                    "  FAILED  {name}: {code}\n    {}\n",
+                    installation_hint(code)
+                ),
+            )?,
+        }
+        if !matches!(
+            result,
+            Ok(true) | Err("deepseek-package-present-manager-failed")
+        ) {
+            line(
+                writer,
+                &format!("    Retry: {}\n", plugin_retry_command(*host, options)),
             )?;
         }
     }
-    Ok(())
+    for host in &targets[results.len()..] {
+        line(
+            writer,
+            &format!(
+                "  NOT RUN {}: input/output interrupted.\n    Retry: {}\n",
+                plugin_host_label(*host),
+                plugin_retry_command(*host, options)
+            ),
+        )?;
+    }
+    let installed = results
+        .iter()
+        .filter(|(_, r)| matches!(r, Ok(true)))
+        .count();
+    let failed = results.iter().filter(|(_, r)| r.is_err()).count();
+    let skipped = results.len() - installed - failed;
+    line(
+        writer,
+        &format!(
+            "Processed {}/{} Hosts: {installed} installed, {failed} failed, {skipped} skipped, {} not run.\n",
+            results.len(),
+            targets.len(),
+            targets.len() - results.len()
+        ),
+    )?;
+    if failed > 0 {
+        if targets.len() == 1 {
+            return results[0].1.map(|_| ());
+        }
+        Err("installation-batch-incomplete")
+    } else {
+        Ok(())
+    }
+}
+
+fn plugin_host_label(host: PluginInstallHost) -> &'static str {
+    PLUGIN_HOSTS
+        .iter()
+        .find(|entry| entry.3 == host)
+        .expect("known Plugin Host")
+        .2
+}
+
+fn plugin_retry_command(host: PluginInstallHost, options: &InstallationGuide) -> String {
+    let target = PLUGIN_HOSTS
+        .iter()
+        .find(|entry| entry.3 == host)
+        .expect("known Plugin Host")
+        .1;
+    let mut args = vec![
+        "install".to_owned(),
+        "plugin".to_owned(),
+        "--target".to_owned(),
+        target.to_owned(),
+    ];
+    if let Some(path) = &options.destination {
+        args.extend([
+            "--destination".to_owned(),
+            path.to_string_lossy().into_owned(),
+        ]);
+    }
+    if let Some(language) = &options.language {
+        args.extend(["--language".to_owned(), language.clone()]);
+    }
+    if let Some(hooks) = options.context_hooks {
+        args.extend([
+            "--hooks".to_owned(),
+            if hooks { "context" } else { "off" }.to_owned(),
+        ]);
+    }
+    crate::plugin_host::installation_command::display_command("qiongli", &args)
+}
+
+fn automatic_source_directory(
+    environment: &CommandEnvironment,
+    content: &EmbeddedContent,
+    target: ManagedHost,
+) -> Result<std::path::PathBuf, &'static str> {
+    let home = environment
+        .platform_home()
+        .ok_or("plugin-source-home-unavailable")?;
+    // Reuse a verified legacy export for this Host, including an export whose
+    // registration was cancelled. Unrelated home/qiongli files are never adopted.
+    let legacy = home.join(crate::plugin_source::plugin_name());
+    if let Ok(status) = crate::plugin_source::status(environment, content, target, &legacy) {
+        let status: serde_json::Value =
+            serde_json::from_str(&status).map_err(|_| "installation-preview-invalid")?;
+        if status["source"].is_object() {
+            return Ok(legacy);
+        }
+    }
+    let path = home.join(crate::plugin_source::default_directory_name(target));
+    // Unknown, changed, linked or unsafe default destinations refuse rather
+    // than silently choosing yet another directory and multiplying installs.
+    crate::plugin_source::status(environment, content, target, &path)?;
+    Ok(path)
 }
 
 fn choose_context_hooks(
@@ -538,7 +754,7 @@ fn choose_context_hooks(
     let selected = crate::cli_inventory::choice(
         reader,
         writer,
-        &format!("Hooks: 1 context reminders, 2 off, 0 cancel [{default}]: "),
+        &format!("Hooks: 1 context reminders, 2 off, 0 skip this Host [{default}]: "),
     )
     .map_err(|_| "installation-input-failed")?;
     match if selected.is_empty() {
@@ -564,7 +780,7 @@ impl BundledContentReview {
             environment,
             content,
             &mut io::stdin().lock(),
-            &mut io::stdout().lock(),
+            &mut InstallOutput::terminal(io::stdout().lock(), DisplayOptions::default()),
         ) {
             Ok(_) => CliOutput::success_text(""),
             Err(code) => installation_failure(code),
@@ -576,7 +792,7 @@ impl BundledContentReview {
         environment: &CommandEnvironment,
         content: &EmbeddedContent,
         reader: &mut impl BufRead,
-        writer: &mut impl Write,
+        writer: &mut impl InstallWriter,
     ) -> Result<bool, &'static str> {
         let value: serde_json::Value =
             serde_json::from_str(&self.plan_json).map_err(|_| "managed-operation-plan-invalid")?;
@@ -615,7 +831,7 @@ impl BundledContentReview {
                 "previous_export_version":previous["source"]["version"],"export_state":previous["state"],
                 "skill_language": source.skill_language,
                 "context_hooks": if source.context_hooks {"include context reminders; Host trust and execution not verified"} else {"off in this Plugin"},
-                "mcp":"Full, 33 tools; started by the Host from the bundled native program"}).to_string())?;
+                "mcp":"Full, 35 tools; started by the Host from the bundled native program"}).to_string())?;
             line(
                 writer,
                 "This also installs the research Skills. A separate Skills installation or MCP package is unnecessary.\nFile changes and Host registration are confirmed separately below.\n",
@@ -667,6 +883,7 @@ impl BundledContentReview {
                 &serde_json::json!({"destination": destination}).to_string(),
             )?;
         }
+        line(writer, "\nFile changes to approve\n")?;
         show_json(writer, &self.plan_json)?;
         if !confirm(
             reader,
@@ -676,9 +893,16 @@ impl BundledContentReview {
             line(writer, "Cancelled; no changes made.\n")?;
             return Ok(false);
         }
+        line(
+            writer,
+            "Exporting source files and verifying their receipt…\n",
+        )?;
+        writer.flush().map_err(|_| "installation-output-failed")?;
         let result =
             crate::managed_operation::apply_reviewed_plan(environment, content, &self.plan_json)?;
-        show_json(writer, &result)?;
+        if writer.verbose() {
+            show_json(writer, &result)?;
+        }
         line(writer, "Files: exported and receipt verified.\n")?;
         if value["operation"]["kind"] == "plugin-source" {
             let source: crate::plugin_source::PluginSourcePlan =
@@ -705,10 +929,25 @@ impl BundledContentReview {
     }
 }
 
-fn installation_failure(code: &'static str) -> CliOutput {
-    let hint = match code {
+fn installation_hint(code: &str) -> &'static str {
+    match code {
+        "installation-batch-incomplete" => {
+            "Some Hosts did not finish. Review the per-Host results and run only their retry commands."
+        }
+        "installation-input-failed" => {
+            "Input closed or incomplete. Start a terminal and retry the unfinished Host."
+        }
+        "host-command-nonzero-exit" => {
+            "The official manager failed. Review its exit code, recognized error and command above; partial files may remain."
+        }
+        "host-command-timeout" => {
+            "The official manager exceeded its time limit. Review retained files and manager state before retrying."
+        }
+        "installation-no-hosts-detected" => {
+            "No supported Host CLI was found. Install codex, claude, dsh, agy or pi, or make its CLI available on PATH, then rerun qiongli install all. No Plugins were installed."
+        }
         "plugin-source-destination-invalid" => {
-            "Choose an absolute directory ending in qiongli or qiongli-next with an existing parent, or omit --destination to reuse the registered source."
+            "Use an absolute directory with an existing parent and a supported Qiongli name, or omit --destination for automatic source selection."
         }
         "plugin-source-destination-reserved" => {
             "Keep Plugin source files outside ~/.agents, Host configuration/cache directories and Qiongli's private state. The Host discovers Skills through Plugin registration."
@@ -727,7 +966,22 @@ fn installation_failure(code: &'static str) -> CliOutput {
             "Context hooks need Claude Code 2.1.139 or newer. Update Claude Code, or rerun install plugin --hooks off."
         }
         "host-plugin-executable-unavailable" | "local-host-version-unsupported" => {
-            "Install or update the selected Host CLI (codex, claude, dsh or agy), then retry this command."
+            "Install or update the selected Host CLI (codex, claude, dsh, agy or pi), then retry this command."
+        }
+        "pi-version-unsupported" => {
+            "Update Pi coding agent to 0.99.0 or newer with built-in MCP enabled, then retry."
+        }
+        "pi-package-conflict" => {
+            "Another Qiongli package/source is configured in Pi. Review pi list and pi remove <source> before retrying; no conflicting package was replaced."
+        }
+        "pi-package-filtered" => {
+            "Pi has filtered or disabled this package's resources or built-in MCP. Review pi config and enable its Skills, extension and built-in MCP, then retry."
+        }
+        "pi-mcp-conflict" => {
+            "Pi already has a standalone Qiongli MCP entry which overrides the package. Review it before retrying; no existing server was changed."
+        }
+        "pi-profile-invalid" | "pi-profile-unsafe" => {
+            "Review Pi's settings.json, mcp.json and PI_CODING_AGENT_DIR. Use a safe absolute user configuration path and bounded JSON objects; existing linked or group/world-writable profiles must be reviewed before retrying."
         }
         "antigravity-version-unsupported" => {
             "Update Antigravity CLI to 1.2.17 or newer, then retry."
@@ -739,6 +993,15 @@ fn installation_failure(code: &'static str) -> CliOutput {
             "An existing standalone Qiongli MCP entry would duplicate the Plugin. Review it in AGY before retrying."
         }
         "deepseek-version-unsupported" => "Update DeepSeek Harness to 0.2 or newer, then retry.",
+        "deepseek-latest-version-unavailable" => {
+            "Could not resolve a stable Qiongli release from registry.npmjs.org. Check network access and retry; no cached version was installed."
+        }
+        "deepseek-install-not-verified" => {
+            "DSH returned, but the installed registration/version/content did not verify. Review the failed step and selected profile before retrying; existing files were retained."
+        }
+        "deepseek-package-present-manager-failed" => {
+            "The selected profile lists the verified package. Check Skills and qiongli_config_status in a new DSH session and review the manager error before retrying."
+        }
         "deepseek-desktop-profile-unavailable" => {
             "Open DeepSeek Desktop once to initialize its profile, or choose a CLI profile."
         }
@@ -754,7 +1017,11 @@ fn installation_failure(code: &'static str) -> CliOutput {
         _ => {
             "Review the reported step and retained files before retrying. Use --help for the installation workflow."
         }
-    };
+    }
+}
+
+fn installation_failure(code: &'static str) -> CliOutput {
+    let hint = installation_hint(code);
     CliOutput::operation_failure(code).with_stderr(format!("error: {code}\n{hint}\n"))
 }
 
@@ -783,12 +1050,75 @@ pub(crate) fn confirm(
         .take(128)
         .read_line(&mut response)
         .map_err(|_| "installation-input-failed")?;
-    Ok(response.ends_with('\n') && matches!(response.trim(), "y" | "Y" | "yes" | "YES"))
+    if !response.ends_with('\n') {
+        return Err("installation-input-failed");
+    }
+    Ok(matches!(response.trim(), "y" | "Y" | "yes" | "YES"))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn batch_continues_after_failure_and_decline_and_reports_targeted_retries() {
+        let hosts = plugin_hosts("deepseek,agy,pi").unwrap();
+        let mut visited = Vec::new();
+        let mut output = Vec::new();
+        let result = install_batch(
+            &hosts,
+            &InstallationGuide::default(),
+            &mut output,
+            |host, _| {
+                visited.push(host);
+                match host {
+                    PluginInstallHost::DeepSeek => Err("host-command-nonzero-exit"),
+                    PluginInstallHost::Antigravity => Ok(false),
+                    _ => Ok(true),
+                }
+            },
+        );
+        assert_eq!(result.unwrap_err(), "installation-batch-incomplete");
+        assert_eq!(visited, hosts);
+        let output = String::from_utf8(output).unwrap();
+        assert!(output.contains("  OK      Pi\n"));
+        assert!(!output.contains("[3/3] Pi: installed"));
+        assert!(output.contains("FAILED  DeepSeek Harness"));
+        assert!(output.contains("SKIPPED Antigravity"));
+        assert!(output.contains("qiongli install plugin --target deepseek"));
+        assert!(output.contains("qiongli install plugin --target antigravity"));
+        assert!(!output.contains("qiongli install plugin --target pi"));
+        assert!(output.contains("1 installed, 1 failed, 1 skipped, 0 not run"));
+    }
+
+    #[test]
+    fn batch_input_failure_stops_later_hosts_and_never_claims_success() {
+        let hosts = plugin_hosts("deepseek,pi").unwrap();
+        let mut calls = 0;
+        let mut output = Vec::new();
+        assert!(
+            install_batch(
+                &hosts,
+                &InstallationGuide::default(),
+                &mut output,
+                |_, _| {
+                    calls += 1;
+                    Err("installation-input-failed")
+                }
+            )
+            .is_err()
+        );
+        assert_eq!(calls, 1);
+        let output = String::from_utf8(output).unwrap();
+        assert!(output.contains("NOT RUN Pi"));
+        assert!(output.contains("0 installed, 1 failed, 0 skipped, 1 not run"));
+        for input in ["", "yes", "y"] {
+            assert_eq!(
+                confirm(&mut input.as_bytes(), &mut Vec::new(), "Approve? ").unwrap_err(),
+                "installation-input-failed"
+            );
+        }
+    }
 
     #[test]
     fn skill_language_selection_supports_auto_explicit_and_cancel() {
@@ -834,23 +1164,182 @@ mod tests {
     fn plugin_selection_supports_multiple_hosts_without_duplicate_steps() {
         let all = PLUGIN_HOSTS.iter().map(|entry| entry.3).collect::<Vec<_>>();
         for selection in [
-            "1,2,4,5",
-            "1 2 4 5",
-            "codex,claude,deepseek,antigravity",
-            "3,4,5",
-            "both 4 agy",
+            "1,2,4,5,7",
+            "1 2 4 5 7",
+            "codex,claude,deepseek,antigravity,pi",
+            "3,4,5,7",
+            "both 4 agy pi",
             "all",
-            "1,1,2,4,4,5",
+            "6",
+            "1,1,2,4,4,5,7,pi",
         ] {
             assert_eq!(plugin_hosts(selection).unwrap(), all);
         }
+        assert_eq!(plugin_hosts("pi 7").unwrap(), vec![PluginInstallHost::Pi]);
+        assert_eq!(plugin_hosts("3").unwrap(), all[..2]);
+        assert!(validate_host_options(&[PluginInstallHost::Pi], None, Some(false)).is_err());
         assert_eq!(plugin_hosts("4 1").unwrap(), vec![all[2], all[0]]);
-        for selection in ["", "0", "1,unknown", "1 all", "6"] {
+        for selection in ["", "0", "1,unknown", "1 all", "8"] {
             assert!(plugin_hosts(selection).is_err());
         }
         assert!(validate_host_options(&all, None, None).is_ok());
         assert!(validate_host_options(&all, None, Some(false)).is_err());
         assert!(validate_host_options(&all, Some(std::path::Path::new("/source")), None).is_err());
+    }
+
+    #[test]
+    fn all_detected_selection_preserves_explicit_list_strictness() {
+        for selection in ["all", "6", " all ", " 6 "] {
+            assert!(all_plugin_hosts_selection(selection));
+            assert_eq!(plugin_hosts(selection).unwrap().len(), 5);
+        }
+        for selection in [
+            "1,2,4,5",
+            "codex,claude,deepseek,antigravity",
+            "both",
+            "5",
+            "agy",
+            "ALL",
+            "all,1",
+            "6 1",
+            "",
+        ] {
+            assert!(!all_plugin_hosts_selection(selection));
+        }
+    }
+
+    #[test]
+    fn all_detected_hosts_filter_in_order_without_executing_clients() {
+        for present in [
+            vec!["codex", "agy"],
+            vec!["claude", "dsh"],
+            vec!["codex", "claude", "dsh", "agy", "pi"],
+            vec!["pi"],
+            vec![],
+        ] {
+            let mut checked = Vec::new();
+            let mut output = Vec::new();
+            let actual = installed_plugin_hosts(
+                |name| {
+                    checked.push(name.to_owned());
+                    present.contains(&name)
+                },
+                &mut output,
+            );
+            assert_eq!(checked, ["codex", "claude", "dsh", "agy", "pi"]);
+            let expected = PLUGIN_HOSTS
+                .iter()
+                .zip(&checked)
+                .filter(|(_, executable)| present.contains(&executable.as_str()))
+                .map(|(entry, _)| entry.3)
+                .collect::<Vec<_>>();
+            let text = String::from_utf8(output).unwrap();
+            for (entry, executable) in PLUGIN_HOSTS.iter().zip(&checked) {
+                assert_eq!(
+                    text.contains(&format!(
+                        "Skipping {}: {executable} CLI not found.",
+                        entry.2
+                    )),
+                    !present.contains(&executable.as_str())
+                );
+            }
+            if expected.is_empty() {
+                assert_eq!(actual.unwrap_err(), "installation-no-hosts-detected");
+                assert!(!text.contains("Install all detected Hosts:"));
+            } else {
+                assert_eq!(actual.unwrap(), expected);
+                let labels = PLUGIN_HOSTS
+                    .iter()
+                    .zip(&checked)
+                    .filter(|(_, executable)| present.contains(&executable.as_str()))
+                    .map(|(entry, _)| entry.2)
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                assert!(text.contains(&format!("Install all detected Hosts: {labels}.")));
+                assert!(text.contains("Each Plugin includes Skills and Full MCP."));
+            }
+        }
+    }
+
+    #[test]
+    fn automatic_sources_separate_hosts_reuse_verified_legacy_and_refuse_conflicts() {
+        let base = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../target/automatic-source-tests");
+        std::fs::create_dir_all(&base).unwrap();
+        let root = base
+            .canonicalize()
+            .unwrap()
+            .join(std::process::id().to_string());
+        #[cfg(windows)]
+        qiongli_windows_security::create_owner_only_directory(&root).unwrap();
+        #[cfg(not(windows))]
+        std::fs::create_dir(&root).unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&root, std::fs::Permissions::from_mode(0o700)).unwrap();
+        }
+        let environment = CommandEnvironment::with_paths(
+            Some(root.join("config").into_os_string()),
+            Some(root.clone()),
+            None,
+        );
+        let content = crate::embedded_content().unwrap();
+        let codex = automatic_source_directory(&environment, &content, ManagedHost::Codex).unwrap();
+        let claude =
+            automatic_source_directory(&environment, &content, ManagedHost::ClaudeCode).unwrap();
+        assert_ne!(codex, claude);
+        assert!(!codex.exists() && !claude.exists());
+        let legacy = root.join(crate::plugin_source::plugin_name());
+        let plan = crate::plugin_source::plan(
+            &environment,
+            &content,
+            crate::plugin_source::PluginSourceAction::Install,
+            ManagedHost::Codex,
+            &legacy,
+            Some(true),
+            Some("zh"),
+        )
+        .unwrap();
+        crate::plugin_source::apply(&environment, &content, &plan).unwrap();
+        assert_eq!(
+            automatic_source_directory(&environment, &content, ManagedHost::Codex).unwrap(),
+            legacy
+        );
+        assert_eq!(
+            automatic_source_directory(&environment, &content, ManagedHost::ClaudeCode).unwrap(),
+            claude
+        );
+        let plan = crate::plugin_source::plan(
+            &environment,
+            &content,
+            crate::plugin_source::PluginSourceAction::Install,
+            ManagedHost::ClaudeCode,
+            &claude,
+            None,
+            Some("en"),
+        )
+        .unwrap();
+        plan.validate().unwrap();
+        std::fs::create_dir(&claude).unwrap();
+        std::fs::write(claude.join("canary"), b"keep").unwrap();
+        assert!(
+            automatic_source_directory(&environment, &content, ManagedHost::ClaudeCode).is_err()
+        );
+        assert_eq!(std::fs::read(claude.join("canary")).unwrap(), b"keep");
+        assert!(
+            crate::plugin_source::plan(
+                &environment,
+                &content,
+                crate::plugin_source::PluginSourceAction::Install,
+                ManagedHost::Codex,
+                &claude,
+                None,
+                None,
+            )
+            .is_err()
+        );
+        std::fs::remove_dir_all(&root).unwrap();
     }
 
     #[test]
@@ -890,7 +1379,7 @@ mod tests {
         std::fs::create_dir(&root).unwrap();
         let environment = CommandEnvironment::with_paths(None, Some(root.clone()), None);
         let content = crate::embedded_content().unwrap();
-        for response in ["0\n", "2\n\nn\n", "3\n", "\n0\n"] {
+        for response in ["0\n", "2\n\nn\n", "3\n", "1\n0\n"] {
             let mut output = Vec::new();
             guide(
                 &environment,
@@ -923,9 +1412,12 @@ mod tests {
         };
         let mut output = Vec::new();
         for answer in ["\n", "n\n", "yes", "", "not-approval\n"] {
-            review
-                .review(&environment, &content, &mut answer.as_bytes(), &mut output)
-                .unwrap();
+            let result = review.review(&environment, &content, &mut answer.as_bytes(), &mut output);
+            if answer.ends_with('\n') {
+                assert!(!result.unwrap());
+            } else {
+                assert_eq!(result.unwrap_err(), "installation-input-failed");
+            }
             assert!(!root.join(".qiongli-skills").exists());
         }
         review

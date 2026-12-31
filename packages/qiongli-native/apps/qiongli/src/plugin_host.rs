@@ -15,14 +15,22 @@ use sha2::{Digest, Sha256};
 
 use crate::cli_content::{confirm, line, show_json};
 use crate::command::CommandEnvironment;
+use crate::install_output::InstallWriter;
 use crate::managed_operation::ManagedIntegrationTargetV1;
 use crate::plugin_source::{PluginSourcePlan, plugin_id, plugin_name};
 
 const MARKETPLACE: &str = "qiongli-cli-local";
+const INSTALL_INVENTORY_TIMEOUT: Duration = Duration::from_secs(30);
+// Allow for Codex's account installation lookup and Host startup.
+const CODEX_INSTALLED_TIMEOUT: Duration = Duration::from_secs(75);
 
 pub(crate) mod antigravity;
 mod codex_config;
+mod codex_inventory;
 pub(crate) mod deepseek;
+mod deepseek_package;
+pub(crate) mod installation_command;
+pub(crate) mod pi;
 
 #[derive(Eq, PartialEq, Serialize)]
 struct HostPlan {
@@ -43,13 +51,13 @@ pub(crate) fn register(
     content: &EmbeddedContent,
     source: &PluginSourcePlan,
     reader: &mut impl BufRead,
-    writer: &mut impl Write,
+    writer: &mut impl InstallWriter,
 ) -> Result<bool, &'static str> {
     line(
         writer,
         "\nPlugin files are ready. Checking official Host registration…\n",
     )?;
-    let plan = prepare(environment, content, source)?;
+    let plan = prepare(environment, content, source, writer)?;
     if !plan.commands.is_empty() || plan.migration.is_some() {
         let bytes =
             serde_json_canonicalizer::to_vec(&plan).map_err(|_| "local-host-plan-invalid")?;
@@ -67,6 +75,7 @@ pub(crate) fn register(
             "plan_digest_sha256": format!("{:x}", Sha256::digest(&bytes)),
             "approvals_required": ["client-config-change", "host-trust"],
         });
+        line(writer, "\nHost registration to approve\n")?;
         show_json(writer, &preview.to_string())?;
         line(
             writer,
@@ -95,27 +104,42 @@ pub(crate) fn register(
         // Reuse the cross-process content guard while the Host consumes this source.
         let root = crate::command::config_root(environment).map_err(|e| e.reason_code())?;
         let _guard = crate::update_reconcile::acquire_managed_write_guard(&plan.home, root)?;
-        if prepare(environment, content, source)? != plan {
+        if prepare(environment, content, source, writer)? != plan {
             return Err("local-host-precondition-changed");
         }
         if let Some(migration) = &plan.migration {
-            migration.apply(environment, &plan.executable)?;
+            migration.apply(environment, &plan.executable, writer)?;
             line(
                 writer,
                 "Previous Qiongli Plugins: disabled; cached versions retained. If the following registration fails, retry install plugin. To switch back, export the previous CLI Plugin and re-enable its ID in Codex.\n",
             )?;
             let (_, plugins) =
-                read_inventory(environment, &plan.executable, Duration::from_secs(30))?;
+                read_install_inventory(environment, &plan.executable, source.target, writer)?;
             if !enabled_conflicts(source.target, &plugins)?.is_empty() {
                 return Err("local-host-migration-not-verified");
             }
         }
         line(writer, "Registering Plugin…\n")?;
-        for arguments in &plan.commands {
-            run(environment, &plan.executable, arguments)?;
+        for (index, arguments) in plan.commands.iter().enumerate() {
+            line(
+                writer,
+                &format!(
+                    "  Registration step {}/{}\n",
+                    index + 1,
+                    plan.commands.len()
+                ),
+            )?;
+            installation_command::run(
+                environment,
+                &plan.executable,
+                arguments,
+                Duration::from_secs(30),
+                false,
+                writer,
+            )?;
         }
     }
-    let verified = prepare(environment, content, source)?;
+    let verified = prepare(environment, content, source, writer)?;
     if !verified.commands.is_empty() || verified.migration.is_some() {
         return Err("local-host-registration-not-verified");
     }
@@ -133,20 +157,6 @@ pub(crate) fn register(
         ),
     )
     .map(|_| true)
-}
-
-fn run(
-    environment: &CommandEnvironment,
-    executable: &Path,
-    args: &[String],
-) -> Result<String, &'static str> {
-    crate::desktop::bounded_host_os_command_with_timeout(
-        environment,
-        executable,
-        &args.iter().map(OsString::from).collect::<Vec<_>>(),
-        Duration::from_secs(30),
-    )
-    .map_err(|e| e.reason_code())
 }
 
 /// Observe the same local source/cache contract used during registration. Never apply its commands.
@@ -252,7 +262,9 @@ fn inspect_registration(
         }
     }
     let (executable, root) = host_context(environment, target)?;
-    let (marketplaces, plugins) = read_inventory(environment, &executable, Duration::from_secs(5))?;
+    let timeout = Duration::from_secs(5);
+    let (marketplaces, plugins) =
+        read_inventory(environment, &executable, false, timeout, timeout, None)?;
     let codex = target == ManagedIntegrationTargetV1::Codex;
     let entries = if codex {
         &plugins["installed"]
@@ -297,25 +309,92 @@ fn inspect_registration(
     )))
 }
 
+fn read_install_inventory(
+    environment: &CommandEnvironment,
+    executable: &Path,
+    target: ManagedIntegrationTargetV1,
+    writer: &mut impl Write,
+) -> Result<(Value, Value), &'static str> {
+    let plugin_timeout = if target == ManagedIntegrationTargetV1::Codex {
+        CODEX_INSTALLED_TIMEOUT
+    } else {
+        INSTALL_INVENTORY_TIMEOUT
+    };
+    let use_installed_api = target == ManagedIntegrationTargetV1::Codex
+        && codex_inventory::supports_installed_api(environment, executable);
+    read_inventory(
+        environment,
+        executable,
+        use_installed_api,
+        INSTALL_INVENTORY_TIMEOUT,
+        plugin_timeout,
+        Some(writer),
+    )
+}
+
 fn read_inventory(
     environment: &CommandEnvironment,
     executable: &Path,
-    timeout: Duration,
+    use_installed_api: bool,
+    marketplace_timeout: Duration,
+    plugin_timeout: Duration,
+    mut diagnostics: Option<&mut dyn Write>,
 ) -> Result<(Value, Value), &'static str> {
-    let read = |args: &[&str]| {
-        let output = crate::desktop::bounded_host_os_command_with_timeout(
+    let mut read = |args: &[&str], timeout: Duration| {
+        let result = crate::desktop::bounded_host_os_command_with_timeout(
             environment,
             executable,
             &args.iter().map(OsString::from).collect::<Vec<_>>(),
             timeout,
         )
-        .map_err(|e| e.reason_code())?;
-        serde_json::from_str(&output).map_err(|_| "local-host-inventory-invalid")
+        .map_err(|e| e.reason_code())
+        .and_then(|output| {
+            serde_json::from_str(&output).map_err(|_| "local-host-inventory-invalid")
+        });
+        if let (Err(code), Some(writer)) = (&result, diagnostics.as_deref_mut()) {
+            let command =
+                installation_command::display_command(&executable.to_string_lossy(), &words(args));
+            writeln!(
+                writer,
+                "Host inventory check failed ({code}, limit {}s).\n  Command: {command}",
+                timeout.as_secs()
+            )
+            .map_err(|_| "installation-output-failed")?;
+        }
+        result
     };
-    Ok((
-        read(&["plugin", "marketplace", "list", "--json"])?,
-        read(&["plugin", "list", "--json"])?,
-    ))
+    let marketplaces = read(
+        &["plugin", "marketplace", "list", "--json"],
+        marketplace_timeout,
+    )?;
+    let plugins = if use_installed_api {
+        // The installed API sees other markets but doesn't report the cached
+        // version of a local Plugin. Only the scoped CLI list supplies that.
+        let scoped = if registered_destination(ManagedIntegrationTargetV1::Codex, &marketplaces)?
+            .is_some()
+        {
+            read(
+                &["plugin", "list", "--marketplace", MARKETPLACE, "--json"],
+                marketplace_timeout,
+            )?
+        } else {
+            serde_json::json!({"installed":[]})
+        };
+        let mut silent = std::io::sink();
+        let mut writer = diagnostics.unwrap_or(&mut silent);
+        let overview = codex_config::rpc(
+            environment,
+            executable,
+            "plugin/installed",
+            serde_json::json!({}),
+            plugin_timeout,
+            &mut writer,
+        )?;
+        codex_inventory::combine(&overview, &scoped)?
+    } else {
+        read(&["plugin", "list", "--json"], plugin_timeout)?
+    };
+    Ok((marketplaces, plugins))
 }
 
 fn host_context(
@@ -371,6 +450,7 @@ fn prepare(
     environment: &CommandEnvironment,
     content: &EmbeddedContent,
     source: &PluginSourcePlan,
+    writer: &mut impl Write,
 ) -> Result<HostPlan, &'static str> {
     check_context_hook_support(environment, source)?;
     let home = environment
@@ -387,13 +467,20 @@ fn prepare(
         return Err("local-host-source-not-current");
     }
     let (marketplaces, plugins) =
-        read_inventory(environment, &executable, Duration::from_secs(30))?;
+        read_install_inventory(environment, &executable, source.target, writer)?;
     let conflicts = enabled_conflicts(source.target, &plugins)?;
     let migration = if source.target == ManagedIntegrationTargetV1::Codex {
-        codex_config::PluginMigration::read(environment, &executable, &config_root, conflicts)?
+        codex_config::PluginMigration::read(
+            environment,
+            &executable,
+            &config_root,
+            conflicts,
+            writer,
+        )?
     } else if conflicts.is_empty() {
         None
     } else {
+        report_claude_conflicts(&plugins, &conflicts, writer)?;
         return Err("local-host-other-qiongli-enabled");
     };
     let mut after_migration = plugins.clone();
@@ -436,8 +523,11 @@ pub(crate) fn installation_source(
     writer: &mut impl Write,
 ) -> Result<Option<PathBuf>, &'static str> {
     let (executable, root) = host_context(environment, target)?;
-    let (marketplaces, plugins) =
-        read_inventory(environment, &executable, Duration::from_secs(30))?;
+    if target == ManagedIntegrationTargetV1::Codex {
+        line(writer, "Checking the Codex Plugin inventory…\n")?;
+        writer.flush().map_err(|_| "installation-output-failed")?;
+    }
+    let (marketplaces, plugins) = read_install_inventory(environment, &executable, target, writer)?;
     let destination = registered_destination(target, &marketplaces)?;
     if let (Some(requested), Some(registered)) = (requested, &destination)
         && requested != registered
@@ -451,29 +541,72 @@ pub(crate) fn installation_source(
     }
     let conflicts = enabled_conflicts(target, &plugins)?;
     if !conflicts.is_empty() {
-        show_json(
-            writer,
-            &serde_json::json!({"enabled_qiongli_plugins":conflicts}).to_string(),
-        )?;
         if target == ManagedIntegrationTargetV1::Codex {
-            codex_config::PluginMigration::read(environment, &executable, &root, conflicts)?;
+            show_json(
+                writer,
+                &serde_json::json!({"enabled_qiongli_plugins":conflicts}).to_string(),
+            )?;
+            codex_config::PluginMigration::read(
+                environment,
+                &executable,
+                &root,
+                conflicts,
+                writer,
+            )?;
             line(
                 writer,
                 "An earlier Qiongli Plugin identity or source is enabled. Continue to preview migration to the CLI-bundled Plugin. Only the previewed source files will change; previous caches will be kept. Disabling the old identity requires the separate Host confirmation below.\n",
             )?;
             return Ok(destination);
         }
-        line(
-            writer,
-            "Installation is not complete. Another Qiongli Plugin is enabled. No source files have been changed by this attempt.\n",
-        )?;
-        line(
-            writer,
-            "Disable the listed Plugin through Claude Code's Plugin manager, then rerun qiongli install plugin --target claude. Keep its files if you want to switch back.\n",
-        )?;
+        report_claude_conflicts(&plugins, &conflicts, writer)?;
         return Err("local-host-other-qiongli-enabled");
     }
     Ok(destination)
+}
+
+fn report_claude_conflicts(
+    plugins: &Value,
+    conflicts: &[String],
+    writer: &mut impl Write,
+) -> Result<(), &'static str> {
+    line(
+        writer,
+        "Claude Code already has these Qiongli Plugins enabled:\n",
+    )?;
+    for plugin in plugins.as_array().ok_or("local-host-inventory-invalid")? {
+        let Some(id) = plugin["id"]
+            .as_str()
+            .filter(|id| conflicts.iter().any(|other| other == id))
+        else {
+            continue;
+        };
+        if plugin["enabled"] != true {
+            continue;
+        }
+        let scope = plugin["scope"]
+            .as_str()
+            .filter(|scope| matches!(*scope, "user" | "project" | "local" | "managed"))
+            .unwrap_or("unknown");
+        line(writer, &format!("  {id:?} (scope: {scope})\n"))?;
+        if scope == "user"
+            && id
+                .split_once('@')
+                .is_some_and(|(_, market)| !market.is_empty() && !market.contains('@'))
+            && id
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || b"@._-".contains(&byte))
+        {
+            line(
+                writer,
+                &format!("  Disable this user entry: claude plugin disable {id} --scope user\n"),
+            )?;
+        }
+    }
+    line(
+        writer,
+        "Review the listed entries in Claude Code's /plugin menu at their reported scope. Disable only the conflicting Qiongli entries, then retry installation.\n",
+    )
 }
 
 fn registered_destination(
@@ -967,5 +1100,119 @@ mod tests {
                 "local-host-plugin-scope-conflict"
             );
         }
+    }
+
+    #[test]
+    fn claude_conflicts_name_scope_and_target_only_enabled_user_entries() {
+        let plugins = json!([
+            {"id":"qiongli-next@qiongli-local", "enabled":true, "scope":"user"},
+            {"id":"qiongli@project-market", "enabled":true, "scope":"project"},
+            {"id":"qiongli@unknown-scope", "enabled":true, "scope":"unrecognized scope text"},
+            {"id":"qiongli@disabled", "enabled":false, "scope":"user"},
+            {"id":"unrelated@personal", "enabled":true, "scope":"user"}
+        ]);
+        let ids = enabled_conflicts(ManagedIntegrationTargetV1::ClaudeCode, &plugins).unwrap();
+        let mut buffer = Vec::new();
+        report_claude_conflicts(&plugins, &ids, &mut buffer).unwrap();
+        let output = String::from_utf8(buffer).unwrap();
+        assert!(output.contains("claude plugin disable qiongli-next@qiongli-local --scope user"));
+        assert!(output.contains("\"qiongli@project-market\" (scope: project)"));
+        assert!(output.contains("\"qiongli@unknown-scope\" (scope: unknown)"));
+        assert!(!output.contains("unrecognized scope text"));
+        assert_eq!(output.matches("claude plugin disable ").count(), 1);
+        assert!(!output.contains("qiongli@disabled") && !output.contains("unrelated@personal"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn standalone_codex_uses_installed_rpc_and_stops_on_an_error() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let root =
+            std::env::temp_dir().join(format!("qiongli-installed-api-{}", std::process::id()));
+        std::fs::create_dir(&root).unwrap();
+        let executable = root.join("codex");
+        std::fs::write(
+            &executable,
+            r#"#!/bin/sh
+case "$*" in
+    --version) echo 'codex-cli 0.172.0' ;;
+    'plugin marketplace list --json') echo '{"marketplaces":[]}' ;;
+    'plugin list --json') echo '{"installed":[]}' ;;
+    'app-server --listen stdio://')
+        read -r init
+        echo '{"id":1,"result":{}}'
+        read -r initialized
+        read -r request
+        echo '{"id":2,"error":{"message":"private fixture text"}}' ;;
+esac
+"#,
+        )
+        .unwrap();
+        std::fs::set_permissions(&executable, std::fs::Permissions::from_mode(0o700)).unwrap();
+        let environment = CommandEnvironment::with_paths(None, Some(root.clone()), None);
+        let mut output = Vec::new();
+        let result = read_install_inventory(
+            &environment,
+            &executable,
+            ManagedIntegrationTargetV1::Codex,
+            &mut output,
+        );
+        std::fs::remove_dir_all(root).unwrap();
+        assert_eq!(result, Err("local-host-inventory-invalid"));
+        let message = String::from_utf8(output).unwrap();
+        assert!(
+            message.contains("plugin/installed")
+                && message.contains("app-server --listen stdio://")
+        );
+        assert!(!message.contains("private fixture text"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn slow_codex_inventory_keeps_conflicts_and_safe_timeout_diagnostics() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let root = std::env::temp_dir().join(format!("qiongli-inventory-{}", std::process::id()));
+        std::fs::create_dir(&root).unwrap();
+        let executable = root.join("fake codex");
+        std::fs::write(
+            &executable,
+            r#"#!/bin/sh
+if [ "$2" = marketplace ]; then echo '{"marketplaces":[]}'; exit 0; fi
+echo private-data >&2
+sleep 2
+echo '{"installed":[{"pluginId":"qiongli@openai-curated-remote","enabled":true}]}'
+"#,
+        )
+        .unwrap();
+        std::fs::set_permissions(&executable, std::fs::Permissions::from_mode(0o700)).unwrap();
+        let environment = CommandEnvironment::with_paths(None, Some(root.clone()), None);
+        let mut buffer = Vec::new();
+        let short = Duration::from_secs(1);
+        let result = read_inventory(
+            &environment,
+            &executable,
+            false,
+            short,
+            short,
+            Some(&mut buffer),
+        );
+        assert_eq!(result, Err("host-command-timeout"));
+        let output = String::from_utf8(buffer).unwrap();
+        assert!(output.contains("plugin list --json"));
+        assert!(!output.contains("marketplace list") && !output.contains("private-data"));
+        let (_, plugins) = read_install_inventory(
+            &environment,
+            &executable,
+            ManagedIntegrationTargetV1::Codex,
+            &mut Vec::new(),
+        )
+        .unwrap();
+        std::fs::remove_dir_all(root).unwrap();
+        assert_eq!(
+            enabled_conflicts(ManagedIntegrationTargetV1::Codex, &plugins).unwrap(),
+            vec!["qiongli@openai-curated-remote"],
+        );
     }
 }

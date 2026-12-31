@@ -13,6 +13,8 @@ from unittest import mock
 from bridges.provider_config import set_provider_value
 from bridges.providers import s2_client
 
+from tests._isolation import isolate as setUpModule
+
 
 class _FakeResponse:
     def __init__(self, payload: dict[str, object]) -> None:

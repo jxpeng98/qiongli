@@ -1,35 +1,9 @@
-# Figures & Tables Plan Template
+# F5 · Figures and tables
 
-<!--
-Usage: Plan figures/tables before (or while) writing Results.
-Save to: RESEARCH/[topic]/manuscript/figures_tables_plan.md
--->
+`manuscript/figures_tables_plan.md` — [manuscript version, date, audience]
 
-# Figures & Tables Plan
+| Figure or table ID | Reader question and claim ID | Data version, source and script | Display and message | Standalone caption | Text locator | Status |
+|---|---|---|---|---|---|---|
 
-## Manuscript: [Title]
-## Date: [Date]
-
----
-
-## Figures
-
-| Fig # | Purpose | Data source | Plot type | Key takeaway | Caption (draft) | Status |
-|------:|---------|------------|-----------|--------------|-----------------|--------|
-| 1 | | | | | | TODO |
-| 2 | | | | | | |
-
-## Tables
-
-| Tbl # | Purpose | Data source | Contents | Key takeaway | Caption (draft) | Status |
-|------:|---------|------------|----------|--------------|-----------------|--------|
-| 1 | | | | | | TODO |
-| 2 | | | | | | |
-
----
-
-## Cross-check
-- [ ] Each figure/table is referenced in Results
-- [ ] Captions are standalone (reader can understand without main text)
-- [ ] Units, uncertainty, and sample sizes are explicit
-
+[Units, denominator, uncertainty, accessibility and outstanding checks]
+[Link actual files under `manuscript/figures/` or `manuscript/tables/`. Mark planned displays separately.]

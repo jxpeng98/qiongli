@@ -810,7 +810,11 @@ python3 scripts/validate_research_standard.py --strict
 python3 -m unittest tests.test_orchestrator_workflows -v
 ```
 
-Project Artifact Validator (run inside your actual project output directory):
+Run the repository validator from the repository root with `--cwd` pointing to
+the research project. To check multiple tasks, replace `--task-id H1` with
+`--task-id K3 --task-id K4`. The script checks that the shared bibliography
+exists and is nonempty once, retaining both deck directories and each task's
+prerequisites.
 
 ```bash
 python3 scripts/validate_project_artifacts.py \
@@ -819,3 +823,20 @@ python3 scripts/validate_project_artifacts.py \
   --task-id H1 \
   --strict
 ```
+
+### Preview draft outputs {#draft-output-plan}
+
+This repository script reads bundled rules only. It never opens a project or writes files.
+
+```bash
+python3 scripts/validate_project_artifacts.py --plan --task-id F3
+python3 scripts/validate_project_artifacts.py --plan --task-id F3 --include-output manuscript/discussion.md
+python3 scripts/validate_project_artifacts.py --plan --task-id H1 --only-output submission/funding_statement.md --json
+```
+
+Use `--include-output` to separate a section or add a conditional file.
+Use `--only-output` for named paths alone. Repeat either flag without mixing
+them. Paths are relative to `RESEARCH/[topic]/`. Apply the displayed conditions
+to the actual request and evidence. A plan grants no write permission or
+completion verdict. Use the validation command above with `--cwd`, `--topic`
+and optional `--strict` without draft options for formal checks.

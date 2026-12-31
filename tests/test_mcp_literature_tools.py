@@ -10,6 +10,8 @@ from unittest import mock
 from bridges.mcp_tool_handlers import call_qiongli_tool
 from bridges.provider_config import set_provider_value
 
+from tests._isolation import isolate as setUpModule
+
 
 class MCPLiteratureToolTests(unittest.TestCase):
     def test_literature_status_reports_capabilities_without_secrets(self) -> None:

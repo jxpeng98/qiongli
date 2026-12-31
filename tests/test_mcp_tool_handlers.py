@@ -12,6 +12,8 @@ from bridges import project_manifest, subject_lifecycle
 from bridges.mcp_tool_handlers import MCP_TOOL_DEFINITIONS, call_qiongli_tool
 from bridges.provider_config import set_provider_value
 
+from tests._isolation import isolate as setUpModule
+
 
 class _PreviewStubResult:
     mode = "task-plan"

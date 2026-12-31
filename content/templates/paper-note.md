@@ -24,9 +24,13 @@ Save to: RESEARCH/[topic]/notes/[citekey].md
 
 ## Evidence Boundary
 
-Do not invent citations, page numbers, sample sizes, methods, results, effect sizes, datasets, author claims, or implications. If the paper is not available as full text, mark `evidence_limit: abstract_only` or `evidence_limit: metadata_only` and leave unavailable fields as gaps.
+Do not invent citations, page numbers, sample sizes, methods, results, effect sizes, datasets, author claims, or implications. If only an abstract or metadata is available, mark `evidence_limit: abstract_only` or `evidence_limit: metadata_only` and leave unavailable fields as gaps.
 
-Metadata search coverage and full-text access are separate. A paper found through OpenAlex, Semantic Scholar, Crossref, PubMed, or arXiv remains `abstract_only` or `metadata_only` until the retrieval manifest records a readable full-text version.
+Metadata discovery does not establish body access. Use the claim-level evidence
+scope in `workflows/paper-read.md`: inspected body excerpts can support the claims
+they contain, but require an explicit partial-body scope and missing sections in
+Notes/source anchors. Preserve the actual retrieval status separately; never
+report a complete paper merely because a passage was supplied or read.
 
 ### Source Anchors
 
@@ -34,6 +38,13 @@ Metadata search coverage and full-text access are separate. A paper found throug
 |---|---|---|---|---|
 | C1 | author_claim / extracted_fact / interpretation / project_relevance | section/table/page/abstract/metadata | direct_evidence / reasonable_inference / unsupported_gap | |
 | C2 | author_claim / extracted_fact / interpretation / project_relevance | section/table/page/abstract/metadata | direct_evidence / reasonable_inference / unsupported_gap | |
+
+When the source is a saved packet, retain its exact path/hash and observed JSON
+pointer in the relevant anchor, with any decoded UTF-8 byte range actually used.
+Keep the original document version/digest and page/section/table locator distinct;
+a JSON pointer or text offset is not a paper page. Use the saved passage procedure
+in `workflows/paper-read.md` when available. Missing locators remain gaps, and
+successful readback still requires source-to-claim review.
 
 ## Extraction Slot Summary
 

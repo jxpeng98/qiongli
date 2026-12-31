@@ -38,6 +38,8 @@ serde.workspace = true
 serde_json.workspace = true
 serde_json_canonicalizer.workspace = true
 sha2.workspace = true
+url.workspace = true
+zeroize.workspace = true
 # Keep mock IPC support behind desktop too; an unconditional dev dependency
 # would bring the GUI into CLI-only tests.
 tauri = { workspace = true, optional = true, features = ["test"] }
@@ -55,7 +57,7 @@ reqwest = { workspace = true, features = ["native-tls"] }
 qiongli-windows-security = { path = "../../crates/qiongli-windows-security" }
 
 [target.'cfg(unix)'.dependencies]
-rustix.workspace = true
+rustix = { workspace = true, features = ["termios"] }
 
 [build-dependencies]
 qiongli-content = { path = "../../crates/qiongli-content" }
@@ -65,7 +67,6 @@ tauri-build = { workspace = true, optional = true }
 [dev-dependencies]
 ed25519-dalek.workspace = true
 serde_json_canonicalizer.workspace = true
-zeroize.workspace = true
 
 [lints]
 workspace = true

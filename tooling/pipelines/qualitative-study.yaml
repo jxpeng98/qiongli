@@ -16,7 +16,7 @@ steps:
     stop_condition: "User confirms qualitative research question, setting, and unit of analysis"
 
   - id: propositions
-    skill: hypothesis-generator
+    skill: question-refiner
     task_id: A1_5
     owner_functional_agent: theory-agent
     depends_on: [frame]
@@ -31,14 +31,14 @@ steps:
     outputs: [PaperNotes]
 
   - id: lit-map
-    skill: literature-mapper
+    skill: paper-extractor
     task_id: B6
     owner_functional_agent: literature-agent
     depends_on: [lit-read]
     outputs: [LiteratureMap]
 
   - id: theory
-    skill: theory-mapper
+    skill: question-refiner
     task_id: A3
     owner_functional_agent: theory-agent
     depends_on: [frame, lit-map]
@@ -46,14 +46,14 @@ steps:
     optional: true
 
   - id: gap
-    skill: gap-analyzer
+    skill: question-refiner
     task_id: A4
     owner_functional_agent: theory-agent
     depends_on: [lit-map]
     outputs: [GapAnalysis]
 
   - id: venue
-    skill: venue-analyzer
+    skill: submission-packager
     task_id: A5
     owner_functional_agent: publication-agent
     depends_on: [frame]
@@ -82,7 +82,7 @@ steps:
     outputs: [AnalysisPlan]
 
   - id: rivals
-    skill: rival-hypothesis-designer
+    skill: study-designer
     task_id: C1_5
     owner_functional_agent: methodology-agent
     depends_on: [design, analysis-plan]
@@ -104,14 +104,14 @@ steps:
     optional: true
 
   - id: interpret
-    skill: analysis-interpreter
+    skill: manuscript-architect
     task_id: F3
     owner_functional_agent: writing-agent
     depends_on: [analysis-plan]
     outputs: [ResultInterpretation]
 
   - id: tables
-    skill: table-generator
+    skill: manuscript-architect
     task_id: F5
     owner_functional_agent: writing-agent
     depends_on: [analysis-plan]
@@ -119,7 +119,7 @@ steps:
     optional: true
 
   - id: figures
-    skill: figure-specifier
+    skill: manuscript-architect
     task_id: F5
     owner_functional_agent: writing-agent
     depends_on: [analysis-plan]
@@ -141,14 +141,14 @@ steps:
     outputs: [ReportingChecklist]
 
   - id: tone
-    skill: tone-normalizer
+    skill: final-proofreader
     task_id: G4
     owner_functional_agent: writing-agent
     depends_on: [write]
     outputs: [ToneNormalization]
 
   - id: flaw-check
-    skill: fatal-flaw-detector
+    skill: peer-review-simulation
     task_id: H4
     owner_functional_agent: publication-agent
     depends_on: [write]

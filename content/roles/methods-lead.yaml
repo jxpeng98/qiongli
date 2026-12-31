@@ -8,11 +8,7 @@ description: "Align design and analysis with the research question, available ev
 
 preferred_skills:
   - study-designer
-  - robustness-planner
-  - rival-hypothesis-designer
   - code-builder
-  - stats-engine
-  - code-review
   - reproducibility-auditor
 
 quality_thresholds:
@@ -24,7 +20,7 @@ escalation_rules:
   - condition: "fatal_flaw_risk > high"
     action: "identify the affected claim and evidence gap; block its sign-off while other authorized work continues"
   - condition: "required_preregistration_missing"
-    action: "use prereg-writer for C5; retain the protocol requirement and distinguish draft from actual registration"
+    action: "use study-designer for C5, retaining protocol requirements and distinguishing draft from actual registration"
   - condition: "weak_identification"
     action: "assess credible rivals and identification assumptions; propose a design change or narrower claim without changing the approved analysis"
 

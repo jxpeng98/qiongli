@@ -22,6 +22,8 @@ if str(PYTHON_QIONGLI) not in sys.path:
 
 from bridges.provider_config import resolve_provider_config
 
+from tests._isolation import isolate_legacy_build as setUpModule
+
 
 class LiteMCPBehaviorContractTests(unittest.TestCase):
     @classmethod

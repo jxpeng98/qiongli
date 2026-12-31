@@ -1,13 +1,35 @@
 # Native Runtime
 
+Native CLI `provider setup [provider] [--no-open]` and CLI-hosted Lite/Full MCP
+`qiongli_configure_provider`/`qiongli_open_config_wizard` share a one-save, ten-minute
+tokenized IPv4 loopback page (ADR 0241). GET is read-only; POST requires displayed
+settings revision and explicit page approval. Host/Origin/fetch-site, duplicate
+fields/headers, provider binding, body/header limits and a total request deadline
+refuse before writes. Raw-value Save redirects to this page without writing.
+Password values never enter command argv, results, logs or ordinary settings.
+
+The page reuses the existing provider transaction owner and updates only its
+selected provider. Blank fields keep values; key removal disables that provider.
+Fresh key references and read-back verification precede settings CAS; failed
+commits compensate only the new entry. Old-entry cleanup follows commit and can
+report cleanup-required. macOS Keychain is the current secret adapter; other
+platforms refuse secret writes and can configure public settings. No model keys,
+plaintext fallback or new secret-store backend is included. Offline status/doctor
+shows configuration, not credential access or connectivity. Explicitly approved
+`provider test` uses one bounded provider query and returns no papers. Native MCP
+refreshes metadata and credential-loader caches on settings revision changes;
+status/discovery still avoids secret resolution. Full/Lite stay 35/15 tools.
+The separate standalone Lite package keeps its existing unavailable setup
+response; shared Skill guidance checks actual runtime support before promising it.
+
 The optional `qiongli hooks context` native entry reads at most 64 KiB of event
 JSON and emits bounded context only for SessionStart resume/compact and
 SubagentStart. It runs before Host discovery/content/config loading, never reads
 transcripts or research files, invokes models, approves, writes or blocks a
 completed turn. Other events are inert; invalid input exits 1 without echo.
-The reminder respects an active conversational reply-only choice and does not
-authorize resource reads or resume execution. It neither detects nor stores that
-choice and cannot stop the Host from launching an already configured Hook.
+The reminder is conditional on authorized research execution. It never injects
+a reply-only directive, reads mode state or controls tool permissions.
+
 Local Plugin installation may include the fixed context Hook configuration after
 preview and confirmation. Host trust and live event delivery remain Host-owned. Both
 native adapters require actual independent results when independent review is
@@ -16,6 +38,24 @@ packets do not transfer Host-bound checkpoints or authenticated evidence authori
 
 The Qiongli 2 executable, CLI, Desktop service, Full MCP, project state, and
 embedded resources live under `packages/qiongli-native/`.
+
+`project context read` exposes the existing
+`AcademicGraphService::read_registered_artifact` owner for `research-state` and
+`stage-handoff` only. It requires a registered project ID and positive expected
+revision; `max-bytes` defaults to 16 KiB and permits 1–256 KiB. Unknown, duplicate,
+missing and non-decimal options refuse. The existing reader checks manifest and
+semantic freshness before and after reading, retains safe-path and ownership
+checks, and returns the existing bounded artifact view including truncation flags.
+No Graph projection, catalog lock, derived-state rebuild or project/config write
+is required. This CLI-only route adds no MCP tool or persistence schema; saved
+summaries and source packets keep their separate receipt/hash-bound readers.
+
+The project help page exposes `document`. `project document --help` and scoped
+`list`/`read`/`search` help (including `help ...` and `-h`) reuse the saved-document
+owner's syntax, revision/digest requirements and continuation limits. `help all`
+includes the same reference. Help returns before configuration or project access;
+unknown topics and incomplete read requests still refuse. No reader, tool inventory
+or approval semantics change.
 
 `project document list` and Full-only `qiongli_project_document_list` share
 `ProjectStateService::list_saved_documents`. The strict request requires registered
@@ -28,7 +68,8 @@ base revision and stage; foreign/future, orphaned, corrupt, unsafe and duplicate
 revision histories refuse. The latest receipt by destination revision owns each
 allowed path; timestamps and current file hashes never choose saved authority.
 
-The stable path-sorted list contains only note, source-packet and retrieval-history
+The stable path-sorted list contains only note, source-packet, retrieval-history
+and stage-summary
 bindings. Each includes saved SHA-256, capture ID, receipt SHA-256 and saved
 revision. Only safely readable current UTF-8 bytes produce `readArguments` for the
 existing reader, using the current project revision and saved digest. Missing,
@@ -49,8 +90,15 @@ tools, Lite, Graph and write approval/CAS behavior remain unchanged.
 `ProjectStateService::read_saved_document`. Strict snake-case requests require
 `project_id`, `expected_project_revision`, `relative_path` and `expected_sha256`;
 optional `offset_bytes` defaults to 0 and `max_bytes` to 16 KiB (4–65,536 bytes).
-Only canonical `notes/<citekey>.md`, `sources/<citekey>/<sha256>.json` and
-`retrieval_manifest.csv` paths are allowed. Existing citekey/path validators and
+Only canonical `notes/<citekey>.md`, `sources/<citekey>/<sha256>.json`,
+`retrieval_manifest.csv` and `context/stage_summaries/STG-*.md` paths are allowed.
+Summary paths reuse the existing strict summary-ID validator; no other context
+file or absolute project root is exposed. The list discovers summaries only from
+validated consolidation receipts. Distinct summary paths remain separate entries;
+the latest receipt still owns each path.
+Read/search reuse explicit revision/hash bindings; an unreceipted file requires
+a separately obtained authorized binding and is never discovered by scanning.
+Saved status, source basis and prose remain unchanged. Existing citekey/path validators and
 the 4 MiB regular-file source reader retain ownership, link, ancestor and recovery
 checks. Packet filenames must agree with the actual complete-file hash. No
 arbitrary project file, PDF, receipt or private runtime directory is exposed.
@@ -66,6 +114,52 @@ Continuation requires the same revision/hash. Callers obtain bindings from
 authorized prior preview/receipt/file evidence or current receipt-backed list
 entries; the body reader adds no discovery or
 automatic trust in a newly observed hash. Academic coverage remains a review duty.
+
+An optional `json_pointer` (CLI `--json-pointer`) selects one observed string
+field in a saved source packet. It uses slash-prefixed JSON Pointer syntax with
+`~0`/`~1` escapes, at most 4,096 UTF-8 bytes and no control characters. Note and
+retrieval-history paths cannot use it. Unique-key JSON parsing rejects malformed
+or duplicate-key packets; absent pointers and non-string targets refuse without
+fallback. No schema for third-party packet contents, new file discovery or
+semantic support judgment is implied.
+
+Selected reads return `jsonPointer` and `selectedTextSizeBytes`. Content, byte
+offsets, continuation and truncation refer to that decoded UTF-8 string;
+`sourceSizeBytes` and `sha256` still bind the complete raw JSON file. Continue
+with the same pointer, revision and whole-file digest. Source metadata such as
+page/section and remote PDF digest remains in the packet, distinct from local
+JSON identity and text offsets. The same safety/recheck owner handles both modes.
+Without a selector the request, returned fields and raw byte semantics remain
+unchanged. Full retains 35 tools; Lite gains none.
+
+`project document search` shares the same checked file owner through
+`ProjectStateService::search_saved_document`. Full reuses
+`qiongli_project_document_read`: the presence of `search_text` selects search
+mode, whose strict request rejects read-only `offset_bytes`/`max_bytes`. Without
+`search_text`, search-only fields refuse. The inventory stays Full 35 / Lite 15.
+
+Search binds one allowed saved file, revision and whole-file hash. A packet
+without a pointer scans decoded JSON string values, including metadata, in sorted
+object-key/array-index order; keys and other scalar values are not searched.
+An optional pointer selects one saved string. Notes and retrieval history use raw
+UTF-8. Duplicate/malformed JSON and unsupported locator paths refuse. Matching is
+literal, case-sensitive and non-overlapping within each string; there is no
+normalization, translation or match across fields. Queries are 1–512 UTF-8 bytes,
+not whitespace-only and contain no NUL. `max_matches` defaults to 8 (1–16),
+`context_bytes` to 128 (4–512 per side, rounded inward at UTF-8 boundaries).
+
+Schema-1 `qiongli-saved-document-search` returns `searchScope`, `totalMatches`,
+`scannedTextFields`, `searchSha256`, `nextMatchOffset` and bounded matches. Each
+match has byte offsets into its decoded string (or raw text), context/truncation
+and `readArguments` that reproduce that context through the existing reader.
+Duplicate text at distinct locations remains distinct. `match_offset` defaults
+to 0; positive cursors require `expected_search_sha256`. That digest binds source,
+revision, query, pointer, context and page size, excluding the cursor. An offset
+equal to the match count returns an empty last page; larger offsets refuse.
+Every page retains both source/identity/manifest checks. Only page excerpts are
+allocated, although all text in the bounded saved file is scanned for counts.
+No file discovery, write, remote fetch, full-paper coverage or semantic support
+judgment is implied. Debug/errors omit query and research text.
 
 Schema-1 `qiongli-saved-document-view` is identical through CLI and MCP and exposes
 no absolute filesystem path. Debug/error output omits research content. The new
@@ -179,8 +273,9 @@ existing APIs, plan digest serialization and output/receipt fields stay unchange
 History uses the existing six columns and review time in Unix UTC seconds;
 ambiguous tables or a predecessor different from the last row refuse. Supplied
 Markdown is retained with generated save-basis metadata; scholarly coverage,
-humanization, claim continuity and status remain review obligations. No summary
-read/save MCP endpoint or automatic stage/Graph transition is added.
+humanization, claim continuity and status remain review obligations. No separate
+summary save MCP endpoint or automatic stage/Graph transition is added. Saved
+summaries use the existing saved-document list/read tools described above.
 
 The same consolidation owner accepts `--paper-note-file <absolute-draft.json>`.
 `PaperNoteDraftV1` strictly binds schema version 1, citekey, optional
@@ -339,7 +434,18 @@ matching sources/candidate; the originating Host retains checkpoint authority.
   native Full MCP. `install plugin --target deepseek` and terminal choice 4 use the
   terminal-only `plugin_host/deepseek.rs` adapter. After profile selection, exact command preview,
   trust confirmation and executable/profile digest revalidation, the official DSH
-  manager installs the pinned npm version from the official registry. New CLI
+  manager installs a stable npm version resolved from public latest metadata and
+  frozen before approval (ADR 0240), independently of the running CLI version.
+  Its literal `plugin --profile <profile> add qiongli@<version>` has no appended
+  registry/scripts flags. Default profile is desktop with explicit alternatives;
+  an uninitialized desktop never silently becomes web. Package commands inherit
+  the terminal/environment/cwd and have no Qiongli capture/deadline; the
+  version probe and profile initialization retain bounded capture. DSH owns prompts, rendering and cache.
+  Compact output hides successful stages; verbose expands the plan and stages.
+  Single-Host DSH reuses valid profile language or locale; explicit language wins.
+  Source-pack postchecks reconstruct the approved version rather than compare
+  to the CLI's embedded pack. They attest source consistency, not registry origin
+  or generated executable equivalence; DSH/pnpm owns download integrity. New CLI
   profiles use the official web template; existing profiles are retained. Bundle
   registration, package version and content receipt are checked afterward. DSH_HOME
   is captured and propagated only to the child process. Public managed App target
@@ -382,10 +488,57 @@ matching sources/candidate; the originating Host retains checkpoint authority.
   Plugin install/upgrade/update share one upsert path, discover the registered
   source through the official Host inventory and validate its receipt before
   updating. A shared Host table/parser accepts comma/space selections, deduplicates
-  in order, keeps 3/both as Codex+Claude and expands all to Codex/Claude/DeepSeek/Antigravity. Each Host
-  retains its existing installer and separate approval. This selection flow
-  stops on cancellation/failure. Foreign enabled Plugins refuse before export
-  with their exact names and manual disable guidance. See ADR 0225.
+  in order and keeps 3/both as Codex+Claude. `install all` (also upgrade/update),
+  main guide choice 5 and Host choice 6/all select the supported Host CLIs
+  currently discoverable through the existing read-only executable lookup.
+  Report selected/skipped clients before any install; an empty set is an error
+  with no writes. `--target all` shares this behavior, while explicit selections
+  retain missing-client failures. Validate the full all-Host preset before
+  filtering so a single detected client does not allow shared destination or
+  Host-specific Hook flags. All remains terminal-only; no batch App plan is added.
+  Each Host retains its existing installer and separate approval. ADR 0238
+  continues after a Host failure or explicit decline, recording it in the final
+  summary with a targeted retry command; input/output interruption stops later
+  Hosts. Partial failures return nonzero and successful earlier installs remain.
+  Host/command counters and elapsed-time messages show actual progress. The
+  bounded process owner retains exit codes and captured bytes for allowlisted
+  installation diagnostics without printing raw manager output. Pipe EOF shares
+  its deadline; timeout stops the direct child, not necessarily its descendants.
+  Existing read-only callers retain their error and UTF-8 contracts.
+  ADR 0239 presents each Host, approval preview, progress and summary separately.
+  ADR 0240 supersedes DeepSeek's default numbered success output: twelve checks
+  remain, with detailed success/skips only in verbose mode and failures always
+  visible. Its exact version, command, profile, language and executable form the
+  compact approval summary. DSH package commands own terminal output without
+  Qiongli capture, heartbeat or deadline; the progress line is cleared first.
+  Stage errors retain their existing reason codes. For bounded captured commands,
+  the diagnostic trace shows the
+  actual working directory, reconstructed PATH, passed environment key names,
+  stdio/timeout policy, output byte counts and allowlisted pnpm observations after
+  capture. It never prints environment credential values or raw manager text;
+  reported pnpm completion is not registration/receipt/session verification.
+  This full trace and START lines are opt-in through `--verbose`; command failures
+  automatically expose the same safe diagnostic context. `--plain` keeps compact
+  append-only progress. The shared installation writer refreshes only one short
+  ASCII line on recognized Unix TTYs with a known width of at least 32 columns,
+  clearing it before ordinary writes/prompts without changing cursor/input modes.
+  CI, NO_COLOR, absent/unsupported TERM, narrow or unsupported consoles fall back
+  to append-only output; compact waits log at most every 30 seconds, verbose at
+  the existing five-second callback. No download percentage is inferred.
+  Mutation approvals remain terminal-only. Other Host previews, command
+  argv/environment, timeout/capture limits and Pi umask retain their owners. Completed export
+  receipts are printed in verbose mode; their verification and final result remain.
+  Foreign enabled Plugins refuse before export
+  with their exact names and manual disable guidance. See ADRs 0225 and 0235.
+  ADR 0237 defaults the main guide to detected-all on Enter and makes unqualified
+  Plugin commands auto-detect unless a destination/Hook override needs a Host
+  choice. Registered paths precede verified legacy exports and separate fresh
+  home/qiongli-codex or home/qiongli-claude defaults (qiongli-next-* for prereleases).
+  Source validation accepts only historical or matching Host-scoped basenames;
+  unknown/changed defaults refuse, with no directory creation during selection.
+  All-detected mode preserves Hook choices without a separate choice prompt.
+  AGY derives its source from the verified cache MCP command and rechecks its
+  receipt-bound manifest digest; normal source/cache checks and approvals remain.
   `mcp check` exercises the existing stdio handlers in-process (initialize, tools
   and config status); its result explicitly excludes Host sessions and online
   provider connectivity. It adds no daemon, registration or persisted readiness.
@@ -513,6 +666,16 @@ execution. Explicit output flags are rejected for interactive/streaming commands
 MCP stdout never includes human presentation. Error exit status and path redaction
 are preserved. Text escapes terminal controls, retains complete mutation preview
 fields and digest values, and summarizes only designated read-only overviews.
+Readiness summaries describe the scope of existing observations: local Plugin
+registration does not verify the active Host session, provider metadata does not
+verify credential access or connectivity, and a local MCP check does not exercise
+project saving. Ready checks retain actionable session remediation. Inventory
+distinguishes refresh, conflict and unavailable observations before suggesting
+next steps; an unknown profile never implies Full MCP. Lite explicitly lacks
+project saving. Provider status keeps disabled, missing key, missing public
+setting and unavailable secure storage distinct; public settings remain usable
+without key storage. These are presentation projections, with no new probe,
+stored health state, JSON field, automatic repair or approval path.
 Embedded resource, release authority and Companion checks always run in the
 build script. CLI-only compilation is not standalone package qualification.
 
@@ -838,6 +1001,24 @@ power-loss durability or deletion interrupted inside every application tree.
 
 ## User-approved Plugin source lifecycle
 
+Pi's terminal adapter (`plugin_host/pi.rs`, choice 7, target `pi`; ADR 0236)
+participates in detected install/update/upgrade all. Pi 0.99.0+ owns local package
+registration and built-in MCP. The shared bundle owner projects a distinct
+schema-4 local Pi receipt, explicit package manifest, two Skills and one
+JavaScript extension registering the absolute bundled Full MCP executable.
+The source is retained in place. `PI_CODING_AGENT_DIR` scopes official commands;
+relative settings declarations resolve against that directory. Confirm source
+changes and any needed official `pi install` registration separately; recheck
+hashes and preserve unrelated settings/model choices. The existing bounded process
+owner uses a fixed Unix shell exec with umask 077 for Pi, keeping argv separate
+and new profile files private; existing user permissions are not changed.
+Source drift, duplicate
+packages, target resource filters, disabled built-in MCP and standalone Qiongli
+MCP overrides refuse. Registration is verified independently from live sessions;
+`/mcp` loads extension servers whereas shell `pi mcp list` does not. No signed
+Host target, App plan, context Hook or child execution protocol is added.
+
+
 Antigravity's terminal adapter (`plugin_host/antigravity.rs`, choice 5, targets
 `antigravity`/`agy`) reuses the existing bundle transaction with the separate
 `user-local-antigravity-full-mcp` kind and receipt filename. It projects the same
@@ -845,6 +1026,16 @@ canonical Skills/variant/language, a native binary, root `plugin.json` and
 `mcp_config.json`. The root guidance uses `other-local` for Full Host descriptors;
 it never invents an Antigravity enum in the shared schema. Signed kinds and
 Codex/Claude public App target schemas remain unchanged.
+
+ADR 0234 limits new AGY projections to the `qiongli` research Skill and the
+self-contained `no-qiongli` reply-only Skill. The adapter omits only generated
+top-level workflow wrappers; the shared internal workflow library, variants and
+language projection remain intact. Its main entry uses the existing route table
+and resolves legacy workflow names as intent, not separate installed Skills.
+Codex projections keep their wrappers. Existing 22-entry AGY receipts
+remain valid for strict verification, confirmed update and removal; the normal
+source transaction and official manager replace that layout without manual
+cache edits or a receipt-schema change.
 
 Two terminal confirmations bind source, executable and prior receipt hashes,
 variant, language, AGY cache receipt and profile-file digests. Both expire after
@@ -866,8 +1057,11 @@ Host-owned. The existing Codex receipt wire bytes retain their previous form.
 `plugin_source.rs` owns the bounded local source export, routed through
 `app plan plugin-source-install|plugin-source-update|plugin-source-remove` and the
 existing `app apply` owner. `app plugin-source-status` is read-only. Both require
-`--target codex|claude --destination <absolute-path>` ending in `qiongli` or
-`qiongli-next`, under an existing secure parent. Host roots and `.qiongli` paths are reserved for their existing
+`--target codex|claude --destination <absolute-path>` under an existing secure
+parent. Local exports accept `qiongli` / `qiongli-next` and their matching Host
+suffixes (`-codex` or `-claude`), including the guided installer's default directory.
+Both channel names remain reusable on update; the receipt selects Plugin identity.
+Signed bundle naming is unchanged. Host roots and `.qiongli` paths are reserved for their existing
 owners. Plans bind source binary, content, workflow variant, path, receipt and
 the optional `context_hooks` choice (omitted false preserves legacy digest bytes);
 apply retains expiry, exact digest, filesystem approval, Home/config exclusion

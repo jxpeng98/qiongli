@@ -2,62 +2,33 @@
 description: "Draft or revise a research paragraph, section, or proposal while preserving its evidence and claim limits."
 ---
 
-# Academic Writing
-
-Draft or revise the requested section using the supplied evidence and constraints.
-Canonical Task ID: `F2` single-section writing. A direct paragraph edit can stay
-in chat; it does not require a project or claim completion of a formal F2 run.
-
-## Request
+# Draft or revise a section
 
 $ARGUMENTS
 
-## Scope and inputs
+Return the requested passage, preserving voice, citations and the strength
+of the evidence. Keep missing sources visible. Distinguish planned work
+from completed procedures and reported results from interpretation.
 
-Reuse the requested section, audience, word limit, citation style and available
-material. Ask only when missing information changes a central claim or prevents
-the requested result. A missing optional field does not start an interview.
+Use F2 in `references/stage-F-writing.md` for a formal section. For a
+research proposal or 开题报告 use its Proposal / opening report section.
+Related work follows B4 in `references/stage-B-literature.md` and ethics
+statements follow D2 in `references/stage-D-ethics.md`.
 
-For coursework or dissertation requests, preserve the rubric, evidence and
-integrity boundaries. Read `/coursework` or `/dissertation` only for unresolved
-requirements or an explicitly requested L/M task. Use `/paper-write` for a full
-manuscript and `proposal-writer` for a research proposal or 开题报告.
+Use `references/methods/research-boundaries.md` only if the purpose,
+claim strength or evidence threshold remains consequentially uncertain.
+A supported narrower draft can proceed. Stop at the requested text.
 
-## Writing contract
+For a request to resume a saved writing unit from a project ID, use the native
+saved-document recovery procedure in `references/methods/reading-notes.md`: obtain the current
+revision, discover the receipt-backed stage summary, and read its complete bytes
+before continuing. Preserve original claim IDs and unresolved reviews; inspect
+the current source bindings separately. Check that the installed reader supports
+summaries. If it does not, disclose the recovery gap and use only an available,
+authorized Host read with an observed file binding, never a guessed project root.
 
-Read the shared Writing Harness Contract in `references/stage-F-writing.md`.
-It owns scope, Story Spine, drafting granularity, review and completion. Use
-`manuscript-architect` when the task needs manuscript structure or a formal
-claim-evidence map; its full-paper outputs do not become paragraph prerequisites.
-
-Select evidence checks for the section's purpose:
-
-| Section | Evidence boundary |
-|---|---|
-| Title / abstract | Represent the supplied work and findings; follow the requested venue or word limit |
-| Introduction / related work | Ground the gap and positioning in available sources; no invented citations or novelty claims |
-| Methods | Describe reported procedures; leave missing sampling, measurement and ethics details unknown |
-| Results | Preserve supplied numbers and uncertainty; do not infer significance, causality or an unreported analysis |
-| Discussion / limitations | Separate supported interpretation, alternatives and hypotheses; keep inferential limits visible |
-| Proposal / opening report | Describe planned work as planned; identify missing evidence, access or institutional requirements |
-
-Use `boundary-interviewer` for a consequential unresolved claim, purpose or
-evidence threshold. Reuse settled decisions; a narrower supported draft can
-proceed while an unsupported extension remains a gap. In project work, propose
-changed central-claim decisions for `context/decision_log.md` or
-`academic-context-maintainer` through the existing write owner.
-
-## Completion
-
-Return the requested text in the requested format. Add only necessary evidence
-gaps or consequential editorial notes; do not attach a generic outline, citation
-table, improvement checklist or extra title candidates to every response.
-Apply the shared Writing Harness's length check to the final prose; source-anchor
-citations do not make an undersized paragraph satisfy its requested length.
-Use citation placeholders only when a needed source is absent, clearly marking
-them as unresolved. Preserve the author's meaning, claim strength and voice.
-
-For formal F2 persistence, update the selected section of
-`manuscript/manuscript.md` using the canonical contract and preview/approval/CAS.
-Retain surrounding user text and stable claim IDs. A proposed draft is not a
-verified write or a submission-ready manuscript.
+Use `references/evidence-verification.md` for manuscript-first trace, including
+background, captions and notes. Reconcile new claims with original evidence
+and final wording. Separately check length, depth and readability. For a review,
+connect comparisons to this paper's question. For a requested style use
+`references/writing-styles.md`.

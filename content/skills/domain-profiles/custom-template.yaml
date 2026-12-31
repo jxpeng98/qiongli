@@ -6,7 +6,6 @@
 #
 # Usage:
 #   /code-build "Method Name" --domain your-domain
-#   python -m bridges.orchestrator task-run --task-id I1 --domain your-domain ...
 
 domain: your-domain-id             # lowercase kebab-case identifier
 display_name: "Your Domain Name"   # human-readable name

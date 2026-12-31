@@ -12,6 +12,8 @@ from pathlib import Path
 
 from scripts.validate_capability_contract import EXPECTED_FROZEN_MCPB_PUBLIC_NAMES
 
+from tests._isolation import isolate_legacy_build as setUpModule, scratch_dir
+
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PACKAGE_ROOT = REPO_ROOT / "packages" / "qiongli-literature-mcpb"
@@ -121,28 +123,35 @@ class LiteratureMCPBArtifactTests(unittest.TestCase):
         self.assertIn("qiongli_task_run", readme)
         self.assertIn("does not launch orchestrator agents", readme)
 
-    def test_build_literature_mcpb_contains_required_files(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            dist = Path(tmp_dir) / "dist"
+    @classmethod
+    def build_native_mcpb(cls) -> tuple[Path, subprocess.CompletedProcess[str]]:
+        if not hasattr(cls, "_native_mcpb"):
+            dist = scratch_dir() / "dist"
             result = subprocess.run(
-                [sys.executable, "scripts/build_literature_mcpb.py", "--dist-dir", str(dist)],
-                cwd=REPO_ROOT,
+                [sys.executable, str(REPO_ROOT / "scripts/build_literature_mcpb.py"), "--dist-dir", str(dist)],
+                cwd=dist.parent,
                 text=True,
                 capture_output=True,
                 check=False,
             )
 
-            self.assertEqual(result.returncode, 0, msg=result.stderr)
-            artifact = next(dist.glob("qiongli-literature-provider-*.mcpb"))
-            self.assertIn(str(artifact), result.stdout)
+            cls._native_mcpb = dist, result
+            cls.addClassCleanup(delattr, cls, "_native_mcpb")
+        return cls._native_mcpb
 
-            with zipfile.ZipFile(artifact) as zf:
-                names = set(zf.namelist())
-                manifest = json.loads(zf.read("manifest.json").decode("utf-8"))
-                identity = json.loads(
-                    zf.read("bin/qiongli-literature-provider.target.json").decode("utf-8")
-                )
-                binary_bytes = zf.read(f"bin/{identity['binary']}")
+    def test_build_literature_mcpb_contains_required_files(self) -> None:
+        dist, result = self.build_native_mcpb()
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        artifact = next(dist.glob("qiongli-literature-provider-*.mcpb"))
+        self.assertIn(str(artifact), result.stdout)
+
+        with zipfile.ZipFile(artifact) as zf:
+            names = set(zf.namelist())
+            manifest = json.loads(zf.read("manifest.json").decode("utf-8"))
+            identity = json.loads(
+                zf.read("bin/qiongli-literature-provider.target.json").decode("utf-8")
+            )
+            binary_bytes = zf.read(f"bin/{identity['binary']}")
 
         self.assertIn("manifest.json", names)
         self.assertIn("README.md", names)
@@ -224,12 +233,12 @@ class LiteratureMCPBArtifactTests(unittest.TestCase):
             result = subprocess.run(
                 [
                     sys.executable,
-                    "scripts/build_literature_mcpb.py",
+                    str(REPO_ROOT / "scripts/build_literature_mcpb.py"),
                     "--dist-dir",
                     str(dist),
                     "--legacy-node",
                 ],
-                cwd=REPO_ROOT,
+                cwd=tmp_dir,
                 text=True,
                 capture_output=True,
                 check=False,
@@ -262,21 +271,12 @@ class LiteratureMCPBArtifactTests(unittest.TestCase):
         self.assertTrue(any(name.startswith("server/") for name in names))
 
     def test_build_literature_mcpb_excludes_tests(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            dist = Path(tmp_dir) / "dist"
-            result = subprocess.run(
-                [sys.executable, "scripts/build_literature_mcpb.py", "--dist-dir", str(dist)],
-                cwd=REPO_ROOT,
-                text=True,
-                capture_output=True,
-                check=False,
-            )
+        dist, result = self.build_native_mcpb()
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        artifact = next(dist.glob("qiongli-literature-provider-*.mcpb"))
 
-            self.assertEqual(result.returncode, 0, msg=result.stderr)
-            artifact = next(dist.glob("qiongli-literature-provider-*.mcpb"))
-
-            with zipfile.ZipFile(artifact) as zf:
-                names = set(zf.namelist())
+        with zipfile.ZipFile(artifact) as zf:
+            names = set(zf.namelist())
 
         self.assertFalse(any(name.startswith("test/") or name.startswith("tests/") for name in names))
 

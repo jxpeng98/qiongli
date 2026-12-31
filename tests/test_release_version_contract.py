@@ -13,6 +13,9 @@ from pathlib import Path
 from scripts.release_version import main, parse_release_version
 
 
+from tests._isolation import isolate as setUpModule
+
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -245,7 +248,7 @@ class ReleaseVersionContractTests(unittest.TestCase):
             ]
             aligned = subprocess.run(
                 command,
-                cwd=REPO_ROOT,
+                cwd=Path.home(),
                 text=True,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
@@ -259,7 +262,7 @@ class ReleaseVersionContractTests(unittest.TestCase):
             plugin_path.write_text(json.dumps(plugin, indent=2) + "\n", encoding="utf-8")
             drifted = subprocess.run(
                 command,
-                cwd=REPO_ROOT,
+                cwd=Path.home(),
                 text=True,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,

@@ -1,6 +1,10 @@
 #![allow(clippy::disallowed_methods)]
 use super::*;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
+
+static NEXT_FIXTURE_ID: AtomicU64 = AtomicU64::new(0);
+
 struct Fixture {
     root: PathBuf,
     home: PathBuf,
@@ -16,12 +20,13 @@ impl Fixture {
             .join("target/antigravity-installer-tests");
         fs::create_dir_all(&base).unwrap();
         let root = base.join(format!(
-            "{}-{}",
+            "{}-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(UNIX_EPOCH)
                 .unwrap()
-                .as_nanos()
+                .as_nanos(),
+            NEXT_FIXTURE_ID.fetch_add(1, Ordering::Relaxed)
         ));
         #[cfg(windows)]
         qiongli_windows_security::create_owner_only_directory(&root).unwrap();
@@ -84,6 +89,56 @@ fn antigravity_plan_is_read_only_and_records_official_commands() {
     let mut out = Vec::new();
     preview(&mut out, "antigravity-plugin-files", &plan).unwrap();
     assert!(String::from_utf8(out).unwrap().contains("filesystem-write"));
+    assert!(!source.exists());
+}
+
+#[test]
+fn antigravity_automatic_source_reuses_verified_cache_and_refuses_drift() {
+    let f = Fixture::new();
+    assert_eq!(
+        select_source(&f.environment, None).unwrap(),
+        f.home.join("qiongli-antigravity")
+    );
+    let parent = f.home.join("custom");
+    #[cfg(windows)]
+    qiongli_windows_security::create_owner_only_directory(&parent).unwrap();
+    #[cfg(not(windows))]
+    fs::create_dir(&parent).unwrap();
+    let source = parent.join("qiongli");
+    let target = approve_antigravity_plugin_bundle_target(&source).unwrap();
+    let binary = std::env::current_exe().unwrap();
+    compose_local_antigravity_plugin_source(
+        crate::embedded_content().unwrap().pack(),
+        &binary,
+        &crate::cli_install::regular_file_sha256(&binary).unwrap(),
+        &target,
+        None,
+        None,
+        Some("en"),
+    )
+    .unwrap();
+    let cache = f
+        .home
+        .join(".gemini/config/plugins")
+        .join(crate::plugin_source::plugin_name());
+    let plugins = cache.parent().unwrap();
+    fs::create_dir_all(plugins.parent().unwrap()).unwrap();
+    #[cfg(windows)]
+    qiongli_windows_security::create_owner_only_directory(plugins).unwrap();
+    #[cfg(not(windows))]
+    fs::create_dir(plugins).unwrap();
+    fs::rename(&source, &cache).unwrap();
+    assert_eq!(select_source(&f.environment, None).unwrap(), source);
+    assert!(!source.exists());
+    assert_eq!(
+        select_source(&f.environment, Some(&source)).unwrap(),
+        source
+    );
+    fs::write(cache.join("mcp_config.json"), b"{}").unwrap();
+    assert_eq!(
+        select_source(&f.environment, None).unwrap_err(),
+        "antigravity-plugin-conflict"
+    );
     assert!(!source.exists());
 }
 

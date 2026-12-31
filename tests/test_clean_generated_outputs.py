@@ -10,6 +10,9 @@ from pathlib import Path
 from qiongli.source_layout import RepoLayout
 
 
+from tests._isolation import isolate as setUpModule
+
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 LAYOUT = RepoLayout(REPO_ROOT)
 CLEANER_PATH = LAYOUT.scripts / "clean_generated_outputs.py"
@@ -69,8 +72,8 @@ class CleanGeneratedOutputsTests(unittest.TestCase):
             candidate = f"{rel}/.generated-output" if rel in paths.GENERATED_OUTPUT_DIRECTORIES else rel
             with self.subTest(path=rel):
                 result = subprocess.run(
-                    ["git", "check-ignore", "--no-index", "--", candidate],
-                    cwd=REPO_ROOT,
+                    ["git", "-C", str(REPO_ROOT), "check-ignore", "--no-index", "--", candidate],
+                    cwd=Path.home(),
                     stdout=subprocess.PIPE,
                     stderr=subprocess.PIPE,
                     text=True,
@@ -91,7 +94,7 @@ class CleanGeneratedOutputsTests(unittest.TestCase):
 
             result = subprocess.run(
                 [sys.executable, str(CLEANER_PATH), "--root", str(repo)],
-                cwd=REPO_ROOT,
+                cwd=Path.home(),
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
@@ -120,7 +123,7 @@ class CleanGeneratedOutputsTests(unittest.TestCase):
 
             result = subprocess.run(
                 [sys.executable, str(CLEANER_PATH), "--root", str(repo), "--apply"],
-                cwd=REPO_ROOT,
+                cwd=Path.home(),
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
@@ -144,7 +147,7 @@ class CleanGeneratedOutputsTests(unittest.TestCase):
 
             result = subprocess.run(
                 [sys.executable, str(CLEANER_PATH), "--root", str(repo), "--apply"],
-                cwd=REPO_ROOT,
+                cwd=Path.home(),
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,

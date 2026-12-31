@@ -13,7 +13,7 @@ skills:
     inputs: [DesignSpec, LiteratureMap, Manuscript]
     outputs: [GeoeconomicStatecraftAudit]
     tags: [geoeconomics, statecraft, sanctions, supply-chain, strategic-competition]
-    depends_on: [study-designer, venue-analyzer, contribution-crafter, manuscript-architect]
+    depends_on: [study-designer, submission-packager, question-refiner, manuscript-architect]
     compatible_models: [codex, claude, gpt]
     tooling_requirements: [filesystem]
     domain_aware: true

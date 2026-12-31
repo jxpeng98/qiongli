@@ -418,6 +418,9 @@ fn copied_binary_serves_initialize_list_and_bounded_calls_without_path_runtime()
         .map(|tool| tool["name"].as_str().unwrap())
         .collect::<Vec<_>>();
     assert_eq!(names, LITE_PUBLIC_TOOL_NAMES);
+    for id in [3, 4, 6, 7, 8, 9, 10] {
+        assert_compact_result(by_id(id));
+    }
     assert_eq!(
         by_id(3)["result"]["structuredContent"]["config_path"],
         "<managed-native-config>"
@@ -445,7 +448,7 @@ fn copied_binary_serves_initialize_list_and_bounded_calls_without_path_runtime()
     );
     assert_eq!(
         by_id(11)["result"]["structuredContent"]["reason_code"],
-        "capability-unavailable"
+        "provider-setup-required"
     );
     assert_eq!(by_id(12)["error"]["code"], -32602);
 }
@@ -1201,6 +1204,27 @@ fn full_profile_reuses_redacted_project_state_and_accepts_connected_capture() {
         .unwrap();
     let project_id = create.preview().project_id.clone();
     let project_id_string = project_id.as_str().to_string();
+    for name in [
+        "qiongli_orchestration_runs",
+        "qiongli_worker_orchestration_runs",
+    ] {
+        let (_, response) = full_tool_response(
+            &fixture,
+            1,
+            name,
+            json!({
+                "projectId": project_id_string, "expectedProjectRevision": 1
+            }),
+        );
+        assert_compact_result(&response);
+        assert_eq!(
+            response["result"]["structuredContent"],
+            json!({
+                "schemaVersion": 1, "projectId": project_id_string, "expectedProjectRevision": 1, "runs": []
+            }),
+            "{name}"
+        );
+    }
     let content = qiongli::embedded_content().unwrap();
     let graph = OrchestrationTaskGraphV1::from_embedded_content(&content).unwrap();
     let backend_id = BackendId::parse("openai-responses").unwrap();
@@ -1549,6 +1573,9 @@ fn full_profile_reuses_redacted_project_state_and_accepts_connected_capture() {
         .chain(FULL_HOST_ORCHESTRATION_CONTROL_TOOL_NAMES)
         .collect::<Vec<_>>();
     assert_eq!(names, expected);
+    for id in [3, 7, 10, 21, 27] {
+        assert_compact_result(by_id(id));
+    }
     assert_eq!(
         by_id(3)["result"]["structuredContent"]["projects"][0]["displayName"],
         "Full MCP Article"
@@ -1860,4 +1887,554 @@ fn invalid_or_escalating_mcp_cli_modes_fail_before_stdio_serving() {
         assert!(output.stdout.is_empty());
         assert!(String::from_utf8_lossy(&output.stderr).contains("--help` for usage."));
     }
+}
+
+fn argument_type(schema: &Value, field: &Value) -> Value {
+    let field = field["$ref"].as_str().map_or(field, |reference| {
+        schema
+            .pointer(reference.strip_prefix('#').unwrap())
+            .unwrap()
+    });
+    if let Some(alternatives) = field["oneOf"].as_array() {
+        return Value::Array(
+            alternatives
+                .iter()
+                .map(|item| item["type"].clone())
+                .collect(),
+        );
+    }
+    if field["const"].is_boolean() {
+        return json!("boolean");
+    }
+    if field["enum"]
+        .as_array()
+        .is_some_and(|items| items.iter().all(Value::is_string))
+    {
+        return json!("string");
+    }
+    assert!(
+        field["type"].is_string(),
+        "unspecified argument type: {field}"
+    );
+    field["type"].clone()
+}
+
+fn check_native_record(tool: &Value, record: &Value) {
+    let schema = &tool["inputSchema"];
+    assert_eq!(tool["name"], record["name"]);
+    assert_eq!(schema["type"], "object");
+    assert_eq!(schema["additionalProperties"], false);
+    let properties: serde_json::Map<_, _> = schema["properties"]
+        .as_object()
+        .unwrap()
+        .iter()
+        .map(|(name, field)| (name.clone(), argument_type(schema, field)))
+        .collect();
+    assert_eq!(
+        Value::Object(properties),
+        record["properties"],
+        "{}",
+        tool["name"]
+    );
+    assert_eq!(
+        schema.get("required").cloned().unwrap_or_else(|| json!([])),
+        record["required"]
+    );
+    // Cover nested constraints and references as well as the human-readable signature.
+    let bytes = serde_json_canonicalizer::to_vec(schema).unwrap();
+    assert_eq!(
+        format!("{:x}", Sha256::digest(bytes)),
+        record["inputSchemaSha256"],
+        "{}",
+        tool["name"]
+    );
+}
+
+fn native_records() -> Vec<Value> {
+    serde_json::from_str(include_str!(
+        "../../../../../content/mcp-contracts/native-tools.json"
+    ))
+    .unwrap()
+}
+
+#[test]
+#[should_panic(expected = "qiongli_config_status")]
+fn native_record_rejects_seeded_type_drift() {
+    let mut record = native_records().remove(0);
+    record["properties"]["cwd"] = json!("integer");
+    let lite: Value = serde_json::from_str(include_str!(
+        "../../../../../content/mcp-contracts/lite-tools.json"
+    ))
+    .unwrap();
+    check_native_record(&lite["tools"][0], &record);
+}
+
+#[test]
+fn native_records_match_all_stdio_profiles_and_argument_names() {
+    let fixture = Fixture::new();
+    let records = native_records();
+    assert_eq!(records.len(), 35);
+    for (profile, count) in [("lite", 15), ("marketplace-lite", 15), ("full", 35)] {
+        let mut child =
+            spawn_with_executable_busy_retry(&mut fixture.command_with_profile(profile)).unwrap();
+        let mut stdin = child.stdin.take().unwrap();
+        let mut stdout = BufReader::new(child.stdout.take().unwrap());
+        let mut send = |msg| exchange_rpc(&mut stdout, &mut stdin, &msg);
+        send(rpc(1, "initialize", json!({})));
+        let listed = send(rpc(2, "tools/list", json!({})));
+        let tools = listed["result"]["tools"].as_array().unwrap();
+        let expected: Vec<_> = records
+            .iter()
+            .filter(|r| r["profiles"].as_array().unwrap().contains(&json!(profile)))
+            .collect();
+        let bytes = serde_json::to_vec(tools).unwrap().len();
+        // Retain the compact catalog ceiling plus two document readers and their handoff schema.
+        let budget = if profile == "full" {
+            30_933 + 5_120
+        } else {
+            13_671
+        };
+        assert!(bytes <= budget, "{profile}: {bytes} exceeds {budget}");
+        assert_eq!(tools.len(), count);
+        assert_eq!(expected.len(), count);
+        for (tool, record) in tools.iter().zip(expected) {
+            check_native_record(tool, record);
+            assert_eq!(
+                tool["annotations"], record["annotations"],
+                "{}",
+                tool["name"]
+            );
+            assert_eq!(tool["annotations"].as_object().unwrap().len(), 4);
+            let name = tool["name"].as_str().unwrap();
+            let unknown = send(tool_call(3, name, json!({"unregistered":null})));
+            assert_eq!(unknown["error"]["code"], -32602, "{name}");
+            assert_eq!(
+                unknown["error"]["message"], "Unsupported argument",
+                "{name}"
+            );
+            // Null never authorizes an operation. Type/domain errors may follow the name check.
+            for key in record["properties"].as_object().unwrap().keys() {
+                let known = send(tool_call(4, name, json!({(key):null})));
+                assert_ne!(
+                    known["error"]["message"], "Unsupported argument",
+                    "{name}.{key}"
+                );
+                assert_ne!(known["error"]["code"], -32601, "unbound {name}");
+            }
+        }
+        drop(stdin);
+        assert!(child.wait().unwrap().success());
+    }
+}
+
+#[test]
+fn compact_results_match_pre_compaction_calls() {
+    let fixture = Fixture::new();
+    // SHA-256 of canonical Full results from OPT-07 with an empty home.
+    for (name, args, expected) in [
+        (
+            "qiongli_config_status",
+            json!({}),
+            "987b8bbe580c2d61114edf71712362d4e65ff9cae92f7ad154dd5c152030cf14",
+        ),
+        (
+            "qiongli_literature_status",
+            json!({}),
+            "f5e9f300e1170519a1b116c40d4492b44c23c96de5771c0356d425bfd52a7b4b",
+        ),
+        (
+            "qiongli_orchestrator_route",
+            json!({"request":"read a paper"}),
+            "3aaee1850cf0e1987564b3c334571fa035324812c44e371c0c1e1b7da166f442",
+        ),
+        (
+            "qiongli_project_list",
+            json!({}),
+            "219b4b221a1158e205d486c9d1f989bf7f61ec7eb87360b8f020aa8738e80569",
+        ),
+        (
+            "qiongli_task_plan",
+            json!({"task_id":"B1","paper_type":"review","topic":"AI"}),
+            "399813f621691700e4578349d8c2705d2abfbd6e8b68b1239656909e1d7b66f5",
+        ),
+        (
+            "qiongli_zotero_status",
+            json!({}),
+            "2dc853e6eccc0144c7c791fe18e37157f1c9ed1a0120f86367030e850625fc43",
+        ),
+    ] {
+        let (_, response) = full_tool_response(&fixture, 1, name, args);
+        assert_compact_result(&response);
+        let value: Value =
+            serde_json::from_str(response["result"]["content"][0]["text"].as_str().unwrap())
+                .unwrap();
+        let bytes = serde_json_canonicalizer::to_vec(&value).unwrap();
+        assert_eq!(format!("{:x}", Sha256::digest(bytes)), expected, "{name}");
+    }
+}
+
+fn assert_compact_result(response: &Value) {
+    let result = &response["result"];
+    let text = result["content"][0]["text"].as_str().unwrap();
+    assert_eq!(
+        text,
+        serde_json::to_string(&result["structuredContent"]).unwrap()
+    );
+}
+
+#[test]
+fn hidden_compatibility_arguments_match_canonical_results() {
+    let registry = qiongli_runtime::LiteToolRegistry::from_json(include_bytes!(
+        "../../../../../content/mcp-contracts/lite-tools.json"
+    ))
+    .unwrap();
+    let server = qiongli_runtime::mcp::LiteMcpServer::production(
+        "test",
+        "1",
+        registry,
+        qiongli_runtime::providers::ProviderAccess::default(),
+    );
+    let examples = json!({
+        "native_search_available":true, "native_search_tools":["search"], "query_variants":["other"],
+        "include_working_papers":true, "from_year":2020, "to_year":2024, "search_mode":"review",
+        "venue_filter":"Nature", "document_types":["article"], "search_plan":{"mode":"topic"},
+        "results":[{"title":"Measurement"}],"diagnostics":{"status":"ok"}
+    });
+    let mut checked = 0;
+    for record in native_records() {
+        let Some(aliases) = record["aliases"].as_object() else {
+            continue;
+        };
+        let name = record["name"].as_str().unwrap();
+        for (alias, canonical) in aliases {
+            let canonical = canonical.as_str().unwrap();
+            let value = &examples[canonical];
+            assert!(!value.is_null());
+            let call = |key: &str| {
+                server
+                    .handle(tool_call(
+                        1,
+                        name,
+                        json!({"query":"Measurement",(key):value}),
+                    ))
+                    .unwrap()
+            };
+            let expected = call(canonical);
+            assert!(expected["result"]["structuredContent"].is_object());
+            assert_ne!(expected["result"]["isError"], true);
+            assert_eq!(call(alias), expected, "{name}.{alias}");
+            checked += 1;
+        }
+    }
+    assert_eq!(checked, 13);
+}
+
+fn host_project(fixture: &Fixture) -> (ProjectStateService, qiongli_project::ProjectId) {
+    let config = resolve_config_root(Some(fixture.config_root.as_os_str()), &fixture.home).unwrap();
+    let projects = ProjectStateService::new(config);
+    let create = projects
+        .preview_create(
+            fixture.root.join("review-project"),
+            ProjectRegistrationOptions::new("Review", ProjectKind::Article),
+            1,
+        )
+        .unwrap();
+    projects
+        .apply(
+            &create,
+            &ApprovedProjectMutation::new(create.preview().plan_digest.clone(), true),
+            1,
+        )
+        .unwrap();
+    (projects, create.preview().project_id.clone())
+}
+
+fn host_reference(step: &Value, revision: u64) -> Value {
+    json!({
+        "projectId": step["handoff"]["projectId"],
+        "expectedProjectRevision": revision,
+        "runId": step["run"]["runId"],
+        "expectedGeneration": step["run"]["generation"],
+        "expectedDocumentSha256": step["run"]["documentSha256"],
+        "host": ready_codex_host(),
+    })
+}
+
+#[test]
+fn host_review_reissues_primary_then_reports_block_in_next_and_read() {
+    use qiongli_execution::HostReviewResultV1::{Blocked, ChangesRequested, NotApplicable};
+    let fixture = Fixture::new();
+    let (projects, project_id) = host_project(&fixture);
+    let mut child =
+        spawn_with_executable_busy_retry(&mut fixture.command_with_profile("full")).unwrap();
+    let mut stdin = child.stdin.take().unwrap();
+    let mut stdout = BufReader::new(child.stdout.take().unwrap());
+    exchange_rpc(&mut stdout, &mut stdin, &rpc(1, "initialize", json!({})));
+    let mut sequence = 1;
+    let mut call = |name: &str, args: Value| {
+        sequence += 1;
+        let message = tool_call(sequence, &format!("qiongli_orchestration_{name}"), args);
+        let reply = exchange_rpc(&mut stdout, &mut stdin, &message);
+        assert!(
+            reply.get("error").is_none() && reply["result"]["isError"] != true,
+            "{reply}"
+        );
+        reply["result"]["structuredContent"].clone()
+    };
+    let mut step = call(
+        "start",
+        json!({
+            "projectId": project_id, "expectedProjectRevision": 1, "executionMode": "duo",
+            "host": ready_codex_host()
+        }),
+    );
+    let mut last_digest = Value::Null;
+    for (task, verdict) in [
+        ("A1", NotApplicable),
+        ("A1", ChangesRequested),
+        ("A1", NotApplicable),
+        ("A1", Blocked),
+        ("L1", NotApplicable),
+        ("L1", Blocked),
+        ("M1", NotApplicable),
+        ("M1", Blocked),
+    ] {
+        step = call("next", host_reference(&step, 1));
+        assert_eq!(step["handoff"]["taskId"], task);
+        last_digest = step["handoffSha256"].clone();
+        let handoff: OrchestrationHandoffV1 =
+            serde_json::from_value(step["handoff"].clone()).unwrap();
+        let mut read = host_reference(&step, 1);
+        read["handoffSha256"] = step["handoffSha256"].clone();
+        read["toolName"] = json!("qiongli_project_read");
+        read["toolArguments"] = json!({"project_id": project_id});
+        let result = call("read", read);
+        if task == "L1" {
+            let review = &result["qiongliOrchestration"]["reviews"][0];
+            assert_eq!(review["state"], "blocked");
+            assert_eq!(review["feedback"], "Blocked detail canary");
+        }
+        let evidence: HostEvidenceReferenceV1 =
+            serde_json::from_value(result["qiongliOrchestration"]["evidence"].clone()).unwrap();
+        let facts = vec![evidence.result_sha256.clone()];
+        let candidate = HostCandidateEnvelopeV1::try_new(
+            &handoff,
+            if verdict == Blocked {
+                "Blocked detail canary"
+            } else {
+                "Review detail canary"
+            },
+            vec![evidence],
+            facts,
+            verdict,
+            vec![],
+            vec![],
+        )
+        .unwrap();
+        let mut submit = host_reference(&step, 1);
+        submit["candidate"] = json!(candidate);
+        step = call("submit", submit);
+        assert_eq!(step["run"]["completedTaskCount"], 0);
+        if verdict == ChangesRequested {
+            let revision = call("next", host_reference(&step, 1));
+            assert_eq!(revision["handoff"]["taskId"], "A1");
+            assert_eq!(revision["handoff"]["role"], "primary");
+            assert_eq!(revision["handoff"]["attempt"], 2);
+            assert_eq!(revision["reviews"][0]["feedback"], "Review detail canary");
+        }
+    }
+    assert_eq!(step["outcome"], "blocked");
+    let mut reference = host_reference(&step, 1);
+    reference["projectId"] = json!(project_id);
+    let next = call("next", reference.clone());
+    assert!(next["handoff"].is_null());
+    assert_eq!(
+        next["reviews"][0]["reasonCode"],
+        "orchestration-review-blocked"
+    );
+    reference["handoffSha256"] = last_digest;
+    reference["toolName"] = json!("qiongli_project_read");
+    reference["toolArguments"] = json!({"project_id": project_id});
+    let read = tool_call(91, "qiongli_orchestration_read", reference.clone());
+    let rejected = exchange_rpc(&mut stdout, &mut stdin, &read);
+    let error = &rejected["result"]["structuredContent"];
+    assert_eq!(error["reason_code"], "orchestration-review-blocked");
+    assert_eq!(error["maxAttempts"], 2);
+    assert_eq!(rejected["result"]["isError"], true);
+    assert!(error.get("qiongliOrchestration").is_none());
+    assert!(!rejected.to_string().contains("canary"));
+    drop(stdin);
+    assert!(child.wait().unwrap().success());
+    let document = projects
+        .read_orchestration_checkpoint(&project_id, 1, step["run"]["runId"].as_str().unwrap())
+        .unwrap()
+        .unwrap();
+    assert!(!String::from_utf8_lossy(document.bytes()).contains("canary"));
+    let (_, restarted) = full_tool_response(
+        &fixture,
+        92,
+        "qiongli_orchestration_read",
+        reference.clone(),
+    );
+    assert_eq!(restarted["result"]["structuredContent"], *error);
+    reference["expectedGeneration"] = json!(1);
+    let (_, stale) = full_tool_response(&fixture, 93, "qiongli_orchestration_read", reference);
+    assert_eq!(
+        stale["result"]["structuredContent"]["reason_code"],
+        "orchestration-run-reference-stale"
+    );
+}
+
+fn refresh_host_project(
+    fixture: &Fixture,
+    projects: &ProjectStateService,
+    project_id: &qiongli_project::ProjectId,
+) {
+    fs::write(
+        fixture
+            .root
+            .join("review-project/context/research_state.md"),
+        "Updated question\n",
+    )
+    .unwrap();
+    let refresh = projects.preview_refresh(project_id, 2).unwrap();
+    projects
+        .apply(
+            &refresh,
+            &ApprovedProjectMutation::new(refresh.preview().plan_digest.clone(), true),
+            2,
+        )
+        .unwrap();
+}
+
+#[test]
+fn stale_and_invalid_runs_do_not_hide_active_runs_or_accept_mutations() {
+    let fixture = Fixture::new();
+    let (projects, project_id) = host_project(&fixture);
+    let call = |name: &str, args: Value| {
+        let (_, reply) =
+            full_tool_response(&fixture, 1, &format!("qiongli_orchestration_{name}"), args);
+        assert!(reply.get("error").is_none(), "{reply}");
+        reply["result"]["structuredContent"].clone()
+    };
+    let start = |revision: u64| {
+        call(
+            "start",
+            json!({
+                "projectId": project_id, "expectedProjectRevision": revision,
+                "executionMode": "duo", "host": ready_codex_host(),
+            }),
+        )
+    };
+    let first = start(1);
+    let id = first["run"]["runId"].as_str().unwrap();
+    let original = projects
+        .read_orchestration_checkpoint(&project_id, 1, id)
+        .unwrap()
+        .unwrap();
+    let mut read = host_reference(&first, 1);
+    read["handoffSha256"] = first["handoffSha256"].clone();
+    read["toolName"] = json!("qiongli_project_read");
+    read["toolArguments"] = json!({"project_id": project_id});
+    let response = call("read", read);
+    let evidence: HostEvidenceReferenceV1 =
+        serde_json::from_value(response["qiongliOrchestration"]["evidence"].clone()).unwrap();
+    let facts = vec![evidence.result_sha256.clone()];
+    let handoff = serde_json::from_value(first["handoff"].clone()).unwrap();
+    let candidate = HostCandidateEnvelopeV1::try_new(
+        &handoff,
+        "Stale candidate",
+        vec![evidence],
+        facts,
+        qiongli_execution::HostReviewResultV1::NotApplicable,
+        vec![],
+        vec![],
+    )
+    .unwrap();
+    refresh_host_project(&fixture, &projects, &project_id);
+    let invalid_id = format!("run_{}", "b".repeat(32));
+    projects
+        .replace_orchestration_checkpoint(&project_id, 2, &invalid_id, None, b"{")
+        .unwrap();
+    projects
+        .replace_worker_orchestration_checkpoint(&project_id, 2, &invalid_id, None, b"{")
+        .unwrap();
+    let second = start(2);
+    assert_eq!(second["outcome"], "handoff-issued");
+    let query = json!({"projectId": project_id, "expectedProjectRevision": 2});
+    let listing = call("runs", query.clone());
+    assert_eq!(listing["runs"].as_array().unwrap().len(), 1);
+    assert_eq!(listing["runs"][0]["runId"], second["run"]["runId"]);
+    assert_eq!(listing["runs"][0]["status"], "running");
+    let unavailable = listing["unavailableRuns"].as_array().unwrap();
+    assert!(unavailable.contains(&json!({
+        "runId": id, "status": "stale", "reasonCode": "orchestration-checkpoint-binding-mismatch"
+    })));
+    assert!(unavailable.contains(&json!({
+        "runId": invalid_id, "status": "invalid", "reasonCode": "orchestration-json-invalid"
+    })));
+    let (_, worker) = full_tool_response(&fixture, 1, "qiongli_worker_orchestration_runs", query);
+    assert_eq!(
+        worker["result"]["structuredContent"]["unavailableRuns"][0]["status"],
+        "invalid"
+    );
+    for tool in ["next", "submit", "action"] {
+        let mut request = host_reference(&first, 2);
+        if tool == "action" {
+            request.as_object_mut().unwrap().remove("host");
+            request["action"] = json!("cancel");
+        }
+        if tool == "submit" {
+            request["candidate"] = json!(candidate);
+        }
+        assert_eq!(
+            call(tool, request)["reason_code"],
+            "orchestration-checkpoint-binding-mismatch",
+            "{tool}"
+        );
+        let unchanged = projects
+            .read_orchestration_checkpoint(&project_id, 2, id)
+            .unwrap()
+            .unwrap();
+        assert_eq!(unchanged.bytes(), original.bytes());
+    }
+}
+
+#[test]
+fn stale_and_invalid_checkpoints_still_count_towards_limit() {
+    let fixture = Fixture::new();
+    let (projects, project_id) = host_project(&fixture);
+    let start = |revision: u64| {
+        let (_, reply) = full_tool_response(
+            &fixture,
+            1,
+            "qiongli_orchestration_start",
+            json!({
+                "projectId": project_id, "expectedProjectRevision": revision,
+                "executionMode": "duo", "host": ready_codex_host()
+            }),
+        );
+        reply["result"]["structuredContent"].clone()
+    };
+    assert_eq!(start(1)["outcome"], "handoff-issued");
+    refresh_host_project(&fixture, &projects, &project_id);
+    for index in 0..127 {
+        projects
+            .replace_orchestration_checkpoint(
+                &project_id,
+                2,
+                &format!("run_{index:032x}"),
+                None,
+                b"{",
+            )
+            .unwrap();
+    }
+    assert_eq!(start(2)["reason_code"], "project-document-too-large");
+    assert_eq!(
+        projects
+            .list_orchestration_checkpoints(&project_id, 2)
+            .unwrap()
+            .len(),
+        128
+    );
 }

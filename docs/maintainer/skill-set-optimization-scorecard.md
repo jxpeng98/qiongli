@@ -2,7 +2,10 @@
 
 ## Baseline
 
-- Canonical registered skills: 82, sourced from `content/skills/` and `content/skills/registry.yaml`.
+- Active research scenarios: 20. Discover them through `content/skills-summary.md`.
+- The full registry preserves 82 IDs, including 62 compatibility names. Formal
+  tasks select only active scenarios. Load a linked method when it changes
+  the decision, and keep task-specific outputs and gates.
 - Current gate model: Q1-Q4 labels exist in workflow contracts and task routing.
 - Current domain model: domain profiles are injected at runtime.
 - Current eval model: offline academic quality fixtures score broad quality dimensions.

@@ -118,15 +118,6 @@ def stage_cargo(out: Path, version: str) -> Path:
     return workspace
 
 
-NPM_INSTALL_REVIEW = """import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
-if (process.stdin.isTTY && process.stdout.isTTY) {
-  const result = spawnSync(process.execPath, [fileURLToPath(new URL('./qiongli.mjs', import.meta.url)), 'install', 'migrate', '--interactive'], { stdio: 'inherit' });
-  if (result.error || result.status !== 0) console.error('Installation review was skipped or cancelled. Run the installed Qiongli with install migrate --interactive to review later.');
-}
-"""
-
-
 NPM_LAUNCHER = '''#!/usr/bin/env node
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -221,9 +212,9 @@ npm install --global qiongli@{identity.npm_version}
 ```
 
 To follow the {identity.npm_dist_tag} channel, use `npm install --global qiongli@{identity.npm_dist_tag}`.
-The optional installation review needs a terminal. Allow it for one invocation
-with `--allow-scripts=qiongli --foreground-scripts`, or use `--ignore-scripts`
-and run `qiongli setup` afterward. Skipping this review does not disable the CLI.
+Run `qiongli setup` after installation to review other CLI copies visible on this
+computer. For the optional interactive migration review, run
+`qiongli install migrate --interactive` in a terminal.
 Use `npm uninstall --global qiongli` to remove this package.
 """,
         'pypi': f"""Requires Python 3.9+. The wheel includes the native executable and a small
@@ -256,7 +247,7 @@ to remove this package. Run `qiongli setup` after installation to review other C
 In Desktop's Add plugin dialog, select Official npm registry and enter
 `qiongli@{identity.npm_version}`. The same package includes 22 Skill entries and
 Full MCP; a separate global CLI installation or install script is not required.
-The official local CLI can install it into the Desktop profile:
+The launcher installed by DeepSeek Desktop can install it into that profile:
 
 ```sh
 dsh plugin --profile desktop add qiongli@{identity.npm_version}
@@ -264,6 +255,9 @@ dsh plugin --profile desktop add qiongli@{identity.npm_version}
 
 Replace `desktop` with your own profile name when needed. For a local install,
 replace the package specification with the absolute path to this `.tgz` archive.
+The ordinary npm-installed `dsh` cannot manage the reserved `desktop` profile,
+even if its version matches the Desktop-installed launcher. Use Desktop's Plugin
+manager or its launcher for that profile; installing into `web` is separate.
 DSH 0.2 upgrades require removing the installed `qiongli` Plugin, then installing
 the new version. Start a fresh session and check the Skill catalog and MCP tools.
 """
@@ -313,8 +307,24 @@ def requires_deepseek_npm(version: str) -> bool:
     return tuple(map(int, version.split('-')[0].split('.'))) >= (2, 1, 0)
 
 
+def npm_manifest(version: str, targets) -> dict:
+    identity = parse_release_version(version)
+    # DSH installs prebuilt packages without lifecycle scripts.
+    return {
+        'name': 'qiongli', 'version': identity.npm_version, 'description': cli_description(),
+        'type': 'module', 'license': 'MIT',
+        'repository': {'type': 'git', 'url': 'git+https://github.com/jxpeng98/qiongli.git'},
+        'bin': {'qiongli': 'bin/qiongli.mjs', 'ql': 'bin/qiongli.mjs'},
+        'os': sorted({TARGETS[t][0] for t in targets}), 'cpu': sorted({TARGETS[t][1] for t in targets}),
+        'engines': {'node': '>=18'}, 'files': ['bin/', 'native/', 'README.md', 'LICENSE'],
+        'publishConfig': {'access': 'public', 'tag': identity.npm_dist_tag},
+    }
+
+
 def npm_package(out: Path, binaries: dict[str, Path], version: str,
-                *, plugin_content: tuple[dict, dict[str, bytes]] | None = None) -> Path:
+                *, plugin_content: tuple[dict, dict[str, bytes]] | None = None,
+                readme: str | None = None) -> Path:
+    """Package verified binaries; local builds may supply their own platform notes."""
     identity = parse_release_version(version)
     if requires_deepseek_npm(version) and plugin_content is None:
         raise ValueError('2.1+ npm packages require source-bound Plugin content')
@@ -322,7 +332,6 @@ def npm_package(out: Path, binaries: dict[str, Path], version: str,
     (npm / 'bin').mkdir(parents=True)
     (npm / 'bin/qiongli.mjs').write_text(NPM_LAUNCHER)
     (npm / 'bin/qiongli.mjs').chmod(0o755)
-    (npm / 'bin/install.mjs').write_text(NPM_INSTALL_REVIEW)
     for target, binary in binaries.items():
         data = regular_bytes(binary)
         validate_binary(data, target)
@@ -330,19 +339,9 @@ def npm_package(out: Path, binaries: dict[str, Path], version: str,
         dest.parent.mkdir(parents=True)
         dest.write_bytes(data)
         dest.chmod(0o755)
-    (npm / 'README.md').write_text(package_readme(version, 'npm'))
+    (npm / 'README.md').write_text(package_readme(version, 'npm') if readme is None else readme)
     shutil.copyfile(ROOT / 'LICENSE', npm / 'LICENSE')
-    # Bundle target binaries in one package; no postinstall executable downloads.
-    manifest = {
-        'name': 'qiongli', 'version': identity.npm_version, 'description': cli_description(),
-        'type': 'module', 'license': 'MIT',
-        'repository': {'type': 'git', 'url': 'git+https://github.com/jxpeng98/qiongli.git'},
-        'bin': {'qiongli': 'bin/qiongli.mjs', 'ql': 'bin/qiongli.mjs'},
-        'os': sorted({TARGETS[t][0] for t in binaries}), 'cpu': sorted({TARGETS[t][1] for t in binaries}),
-        'scripts': {'postinstall': 'node bin/install.mjs'},
-        'engines': {'node': '>=18'}, 'files': ['bin/', 'native/', 'README.md', 'LICENSE'],
-        'publishConfig': {'access': 'public', 'tag': identity.npm_dist_tag},
-    }
+    manifest = npm_manifest(version, binaries)
     if requires_deepseek_npm(version):
         try:
             from .native_marketplace_plugins import deepseek_npm_files, verify_deepseek_npm

@@ -8,6 +8,8 @@ from pathlib import Path
 
 from tooling.scripts.validate_capability_contract import validate_instance
 
+from tests._isolation import isolate as setUpModule
+
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PLAN_PATH = REPO_ROOT / "tooling/migration/qiongli-1x-baseline-plan.json"

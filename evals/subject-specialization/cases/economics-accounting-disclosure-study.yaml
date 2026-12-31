@@ -5,6 +5,7 @@ prompt: "Plan a causal archival study of mandatory disclosure rules and capital-
 expected_skill_refs:
   - econ-identification-auditor
   - accounting-measurement-auditor
+  - economics-accounting-bridge-auditor
 expected_terms:
   - disclosure
   - identification

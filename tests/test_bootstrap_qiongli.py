@@ -9,6 +9,8 @@ from pathlib import Path
 
 from qiongli.source_layout import RepoLayout
 
+from tests._isolation import installer_source, isolate as setUpModule
+
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 LAYOUT = RepoLayout(REPO_ROOT)
@@ -36,7 +38,7 @@ class BootstrapQiongliTests(unittest.TestCase):
                     tmp_dir,
                     "--dry-run",
                 ],
-                cwd=str(REPO_ROOT),
+                cwd=tmp_dir,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
@@ -64,7 +66,7 @@ class BootstrapQiongliTests(unittest.TestCase):
                     tmp_dir,
                     "--dry-run",
                 ],
-                cwd=str(REPO_ROOT),
+                cwd=tmp_dir,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
@@ -95,7 +97,7 @@ class BootstrapQiongliTests(unittest.TestCase):
                     "project,cli",
                     "--dry-run",
                 ],
-                cwd=str(REPO_ROOT),
+                cwd=tmp_dir,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
@@ -127,14 +129,14 @@ class BootstrapQiongliTests(unittest.TestCase):
                     "--profile",
                     "partial",
                     "--source-repo",
-                    str(REPO_ROOT),
+                    str(installer_source()),
                     "--project-dir",
                     str(project_dir),
                     "--cli-dir",
                     str(cli_dir),
                     "--overwrite",
                 ],
-                cwd=str(REPO_ROOT),
+                cwd=temp_root,
                 env=env,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
@@ -162,7 +164,7 @@ class BootstrapQiongliTests(unittest.TestCase):
                     "--project-dir",
                     tmp_dir,
                 ],
-                cwd=str(REPO_ROOT),
+                cwd=tmp_dir,
                 env=env,
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.PIPE,

@@ -1,0 +1,284 @@
+[
+  {
+    "name": "qiongli_config_status",
+    "profiles": ["lite", "marketplace-lite", "full"],
+    "properties": {"cwd": "string"},
+    "required": [],
+    "inputSchemaSha256": "d8f3ff34651d1558576a2592fdd9524f3895d76c845199b21c184143a7841eb1",
+    "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
+  },
+  {
+    "name": "qiongli_save_provider_config",
+    "profiles": ["lite", "marketplace-lite", "full"],
+    "properties": {"provider": "string", "field": "string", "value": "string"},
+    "required": ["provider", "field", "value"],
+    "inputSchemaSha256": "1ca9b96014780650a9f2351bf4912e136b95b8455d58c0effe5fe94e698b2de2",
+    "annotations": {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": false}
+  },
+  {
+    "name": "qiongli_configure_provider",
+    "profiles": ["lite", "marketplace-lite", "full"],
+    "properties": {"provider": "string", "host": "string", "port": "integer"},
+    "required": [],
+    "inputSchemaSha256": "4af7daca0781af27166fd419a8c7cf12bc480601b1922e631ffea65a1d5f84f0",
+    "annotations": {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false}
+  },
+  {
+    "name": "qiongli_open_config_wizard",
+    "profiles": ["lite", "marketplace-lite", "full"],
+    "properties": {"provider": "string", "host": "string", "port": "integer"},
+    "required": [],
+    "inputSchemaSha256": "4af7daca0781af27166fd419a8c7cf12bc480601b1922e631ffea65a1d5f84f0",
+    "annotations": {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false}
+  },
+  {
+    "name": "qiongli_literature_status",
+    "profiles": ["lite", "marketplace-lite", "full"],
+    "properties": {"cwd": "string"},
+    "required": [],
+    "inputSchemaSha256": "4c4262e2ae0b180d457b7b6c32d7870cc475f7d49836c7e394f222046aec5ffb",
+    "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
+  },
+  {
+    "name": "qiongli_search_plan",
+    "profiles": ["lite", "marketplace-lite", "full"],
+    "properties": {"cwd": "string", "query": "string", "platform": "string", "native_search_available": "boolean", "native_search_tools": "array", "query_variants": "array", "include_working_papers": "boolean", "from_year": ["integer", "string"], "to_year": ["integer", "string"], "search_mode": "string", "venue_filter": "string", "document_types": "array"},
+    "required": ["query"],
+    "inputSchemaSha256": "817f2f3164a5423441c2583772094ca630d1ea5b1415d3970b53bdafdb7487b4",
+    "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false},
+    "aliases": {"native_search_usable": "native_search_available", "nativeSearchAvailable": "native_search_available", "nativeSearchTools": "native_search_tools", "queryVariants": "query_variants", "includeWorkingPapers": "include_working_papers", "fromYear": "from_year", "toYear": "to_year", "searchMode": "search_mode", "venueFilter": "venue_filter", "documentTypes": "document_types"}
+  },
+  {
+    "name": "qiongli_literature_search",
+    "profiles": ["lite", "marketplace-lite", "full"],
+    "properties": {"query": "string", "search_mode": "string", "providers": "array", "limit": "integer", "per_provider_limit": "integer", "total_limit": "integer", "from_year": "integer", "to_year": "integer", "venue_filter": "string"},
+    "required": ["query"],
+    "inputSchemaSha256": "58bbc1572ee3daa94f039e994a048f850921201b471ce0e3b4a1d0a70018dc1b",
+    "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true}
+  },
+  {
+    "name": "qiongli_literature_export_evidence",
+    "profiles": ["lite", "marketplace-lite", "full"],
+    "properties": {"cwd": "string", "query": "string", "provider_status": "object", "search_plan": "object", "results": "array", "diagnostics": "object"},
+    "required": [],
+    "inputSchemaSha256": "d2dced06aa169740924c4013fa294d113732ceb98c827e0b8905b3a2bdda4417",
+    "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false},
+    "aliases": {"query_plan": "search_plan", "search_results": "results", "search_diagnostics": "diagnostics"}
+  },
+  {
+    "name": "qiongli_zotero_status",
+    "profiles": ["lite", "marketplace-lite", "full"],
+    "properties": {},
+    "required": [],
+    "inputSchemaSha256": "99334726611ccf58a148b0814696bfa6fe08c1b2d027e946beccf5a74331c9aa",
+    "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true}
+  },
+  {
+    "name": "qiongli_zotero_search",
+    "profiles": ["lite", "marketplace-lite", "full"],
+    "properties": {"doi": "string", "title": "string", "year": ["integer", "string"], "citekey": "string", "creator": "string", "tag": "string", "collection_path": "string", "limit": "integer"},
+    "required": [],
+    "inputSchemaSha256": "96db665a204ac5a856015aada5066487d4677bd68b4bbe30ee13ab6343ed7008",
+    "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true}
+  },
+  {
+    "name": "qiongli_zotero_upsert_references",
+    "profiles": ["lite", "marketplace-lite", "full"],
+    "properties": {"items": "array", "collection_path": "string", "update_policy": "string", "dry_run": "boolean", "write_intent": "string", "dry_run_receipt": "string"},
+    "required": ["items"],
+    "inputSchemaSha256": "ac5566c26c21d26982a24b15d869a85b413d8762613a3e7b21fea85717114cda",
+    "annotations": {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true}
+  },
+  {
+    "name": "qiongli_zotero_export_import_files",
+    "profiles": ["lite", "marketplace-lite", "full"],
+    "properties": {"records": "array", "formats": "array"},
+    "required": [],
+    "inputSchemaSha256": "f8315634de4863d01154c05cd322f8c5d246ce5d169203925883475b2f62883d",
+    "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
+  },
+  {
+    "name": "qiongli_orchestrator_route",
+    "profiles": ["lite", "marketplace-lite", "full"],
+    "properties": {"request": "string", "platform": "string"},
+    "required": ["request"],
+    "inputSchemaSha256": "6bc2a924845f0563b935100369f97f7fbd5b421c3fceeb6a94618ed97eb684b2",
+    "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
+  },
+  {
+    "name": "qiongli_task_plan",
+    "profiles": ["lite", "marketplace-lite", "full"],
+    "properties": {"task_id": "string", "paper_type": "string", "topic": "string"},
+    "required": ["task_id", "paper_type", "topic"],
+    "inputSchemaSha256": "6add5394063369eb477f4b2f3da3cf44a358a9054f90732c722d9232e5160f51",
+    "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
+  },
+  {
+    "name": "qiongli_literature_read_fulltext",
+    "profiles": ["lite", "marketplace-lite", "full"],
+    "properties": {"url": "string", "offset": "integer", "limit": "integer", "refresh": "boolean", "expected_sha256": "string", "expected_doi": "string"},
+    "required": ["url"],
+    "inputSchemaSha256": "b253c17de757187614716a177b1ea5bbfb4c6192b41f25e697eaecc8a0e66638",
+    "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true}
+  },
+  {
+    "name": "qiongli_project_list",
+    "profiles": ["full"],
+    "properties": {},
+    "required": [],
+    "inputSchemaSha256": "99334726611ccf58a148b0814696bfa6fe08c1b2d027e946beccf5a74331c9aa",
+    "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
+  },
+  {
+    "name": "qiongli_project_read",
+    "profiles": ["full"],
+    "properties": {"project_id": "string"},
+    "required": ["project_id"],
+    "inputSchemaSha256": "0ab0196e4dd111d005dbfc44cd6747fa1f10e80f1ad11fceee910edd68fe61f4",
+    "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
+  },
+  {
+    "name": "qiongli_project_graph_snapshot",
+    "profiles": ["full"],
+    "properties": {"project_id": "string"},
+    "required": ["project_id"],
+    "inputSchemaSha256": "0ab0196e4dd111d005dbfc44cd6747fa1f10e80f1ad11fceee910edd68fe61f4",
+    "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
+  },
+  {
+    "name": "qiongli_project_graph_portfolio",
+    "profiles": ["full"],
+    "properties": {},
+    "required": [],
+    "inputSchemaSha256": "99334726611ccf58a148b0814696bfa6fe08c1b2d027e946beccf5a74331c9aa",
+    "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
+  },
+  {
+    "name": "qiongli_project_graph_query",
+    "profiles": ["full"],
+    "properties": {"project_id": "string", "expected_projection_id": "string", "focus_node_id": "string", "direction": "string", "max_depth": "integer", "node_types": "array", "relations": "array", "layers": "array", "canonical_id": "string", "text": "string", "max_nodes": "integer", "max_edges": "integer"},
+    "required": ["project_id", "expected_projection_id"],
+    "inputSchemaSha256": "d8382fbd4d025b877b4d3bd972abf8b6021e5120fb1079ef37db35649f978ced",
+    "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
+  },
+  {
+    "name": "qiongli_project_artifact_changes",
+    "profiles": ["full"],
+    "properties": {"project_id": "string"},
+    "required": ["project_id"],
+    "inputSchemaSha256": "0ab0196e4dd111d005dbfc44cd6747fa1f10e80f1ad11fceee910edd68fe61f4",
+    "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
+  },
+  {
+    "name": "qiongli_project_capture_coverage",
+    "profiles": ["full"],
+    "properties": {"project_id": "string"},
+    "required": ["project_id"],
+    "inputSchemaSha256": "0ab0196e4dd111d005dbfc44cd6747fa1f10e80f1ad11fceee910edd68fe61f4",
+    "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
+  },
+  {
+    "name": "qiongli_project_capture_preview",
+    "profiles": ["full"],
+    "properties": {"capture": "object"},
+    "required": ["capture"],
+    "inputSchemaSha256": "37614a90a63e941dfa230c2960c0452a470a65b9cf057d545e67a2056e7e8665",
+    "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
+  },
+  {
+    "name": "qiongli_project_capture_apply",
+    "profiles": ["full"],
+    "properties": {"capture": "object", "plan_digest": "string", "approve_filesystem_write": "boolean"},
+    "required": ["capture", "plan_digest", "approve_filesystem_write"],
+    "inputSchemaSha256": "c5a000aae72fe94c7655efc0b28808e399dd705a28882e67bb80cb94fb642b6f",
+    "annotations": {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false}
+  },
+  {
+    "name": "qiongli_project_document_read",
+    "profiles": ["full"],
+    "properties": {"project_id": "string", "expected_project_revision": "integer", "relative_path": "string", "expected_sha256": "string", "json_pointer": "string", "offset_bytes": "integer", "max_bytes": "integer", "search_text": "string", "match_offset": "integer", "max_matches": "integer", "context_bytes": "integer", "expected_search_sha256": "string"},
+    "required": ["project_id", "expected_project_revision", "relative_path", "expected_sha256"],
+    "inputSchemaSha256": "dc5e49d31ba1ecdba6364591a11a3d44f853eb6403473d7cec5e4393d466f66a",
+    "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
+  },
+  {
+    "name": "qiongli_project_document_list",
+    "profiles": ["full"],
+    "properties": {"project_id": "string", "expected_project_revision": "integer", "offset": "integer", "limit": "integer", "expected_bindings_sha256": "string"},
+    "required": ["project_id", "expected_project_revision"],
+    "inputSchemaSha256": "6454aecda0cd9efd370dbd039de7796febce47505983319759756f94a8464a45",
+    "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
+  },
+  {
+    "name": "qiongli_orchestration_doctor",
+    "profiles": ["full"],
+    "properties": {"projectId": "string", "expectedProjectRevision": "integer", "host": "object"},
+    "required": ["projectId", "expectedProjectRevision", "host"],
+    "inputSchemaSha256": "de9d926359beb7936e02a5df426f0eb7fcc591c888f8798dbf5912282054b29b",
+    "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
+  },
+  {
+    "name": "qiongli_orchestration_start",
+    "profiles": ["full"],
+    "properties": {"projectId": "string", "expectedProjectRevision": "integer", "executionMode": "string", "host": "object"},
+    "required": ["projectId", "expectedProjectRevision", "executionMode", "host"],
+    "inputSchemaSha256": "81b3ca4a5e6dba02836e9f52a3e5ee3a267d9d93bae79c888864e51dec9274d6",
+    "annotations": {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false}
+  },
+  {
+    "name": "qiongli_orchestration_next",
+    "profiles": ["full"],
+    "properties": {"projectId": "string", "expectedProjectRevision": "integer", "runId": "string", "expectedGeneration": "integer", "expectedDocumentSha256": "string", "host": "object"},
+    "required": ["projectId", "expectedProjectRevision", "runId", "expectedGeneration", "expectedDocumentSha256", "host"],
+    "inputSchemaSha256": "5b3958a9e635c1a5f2ed06b0f724fdf8b350522d3bd155c4b255b937571b7ed4",
+    "annotations": {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
+  },
+  {
+    "name": "qiongli_orchestration_read",
+    "profiles": ["full"],
+    "properties": {"projectId": "string", "expectedProjectRevision": "integer", "runId": "string", "expectedGeneration": "integer", "expectedDocumentSha256": "string", "host": "object", "handoffSha256": "string", "toolName": "string", "toolArguments": "object"},
+    "required": ["projectId", "expectedProjectRevision", "runId", "expectedGeneration", "expectedDocumentSha256", "host", "handoffSha256", "toolName", "toolArguments"],
+    "inputSchemaSha256": "54b699de1229455dc2fa34920c15a1117607406f32e7cc16a7b6d8904246f351",
+    "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false}
+  },
+  {
+    "name": "qiongli_orchestration_submit",
+    "profiles": ["full"],
+    "properties": {"projectId": "string", "expectedProjectRevision": "integer", "runId": "string", "expectedGeneration": "integer", "expectedDocumentSha256": "string", "host": "object", "candidate": "object"},
+    "required": ["projectId", "expectedProjectRevision", "runId", "expectedGeneration", "expectedDocumentSha256", "host", "candidate"],
+    "inputSchemaSha256": "406ccece7a90624bc82d387f878861e670661a6f06fa2877a7c47560a134a54b",
+    "annotations": {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false}
+  },
+  {
+    "name": "qiongli_orchestration_runs",
+    "profiles": ["full"],
+    "properties": {"projectId": "string", "expectedProjectRevision": "integer"},
+    "required": ["projectId", "expectedProjectRevision"],
+    "inputSchemaSha256": "c07f7017cab1ebe2f92a23d74ebc541203bc71d4a551713e16db372c847f64ef",
+    "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
+  },
+  {
+    "name": "qiongli_orchestration_action",
+    "profiles": ["full"],
+    "properties": {"projectId": "string", "expectedProjectRevision": "integer", "runId": "string", "expectedGeneration": "integer", "expectedDocumentSha256": "string", "action": "string"},
+    "required": ["projectId", "expectedProjectRevision", "runId", "expectedGeneration", "expectedDocumentSha256", "action"],
+    "inputSchemaSha256": "788bd00d3380e69aa32b7a2ba3eede8578686fd7cf52bbf2240a82d260a4e436",
+    "annotations": {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": false}
+  },
+  {
+    "name": "qiongli_worker_orchestration_runs",
+    "profiles": ["full"],
+    "properties": {"projectId": "string", "expectedProjectRevision": "integer"},
+    "required": ["projectId", "expectedProjectRevision"],
+    "inputSchemaSha256": "c07f7017cab1ebe2f92a23d74ebc541203bc71d4a551713e16db372c847f64ef",
+    "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
+  },
+  {
+    "name": "qiongli_worker_orchestration_action",
+    "profiles": ["full"],
+    "properties": {"projectId": "string", "expectedProjectRevision": "integer", "runId": "string", "expectedGeneration": "integer", "expectedDocumentSha256": "string", "action": "string"},
+    "required": ["projectId", "expectedProjectRevision", "runId", "expectedGeneration", "expectedDocumentSha256", "action"],
+    "inputSchemaSha256": "1e2f59fcf7acd6eaa5fe48c54ad33c6c44e5adf58fdb612f0200b58bb1bce272",
+    "annotations": {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": false}
+  }
+]

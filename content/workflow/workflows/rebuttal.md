@@ -2,44 +2,15 @@
 description: "Turn reviewer comments into a revision plan, response matrix, and response letter."
 ---
 
-# Rebuttal / Revision Response
-
-Turn reviews into a structured revision and response package.
-
-Canonical Task ID (from the globally installed `qiongli-workflow` skill):
-- `H2` rebuttal package
-
-## Project
+# Respond to reviews or assess a draft
 
 $ARGUMENTS
 
-## Workflow
+Use the editor's letter, reviewer text and current manuscript when available.
+Follow H2 in `references/stage-H-submission.md`. Match each comment to
+a decision, evidence and changed location. Distinguish a proposed change
+from one already made. Explain infeasible requests and offer a defensible
+alternative. Select the matrix, letter or plan actually requested.
 
-### Step 0: Select Project Folder
-
-Ask the user:
-> "Which `RESEARCH/[topic]/` folder should store revision artifacts?"
-
-Ensure structure exists:
-```
-RESEARCH/[topic]/revision/
-├── response_matrix.md
-├── response_letter.md
-└── revision_plan.md          # optional
-```
-
-### Step 1: Collect Reviews
-
-Ask the user to provide:
-- Editor letter (if any)
-- Reviewer comments (R1/R2/…)
-- Any constraints (no new data? timeline? must keep word count?)
-
-### Step 2: Generate Rebuttal Package
-
-Use **rebuttal-assistant** to produce:
-- `RESEARCH/[topic]/revision/response_matrix.md` (use `templates/rebuttal-response-matrix.md`)
-- `RESEARCH/[topic]/revision/response_letter.md` (use `templates/rebuttal-letter.md`)
-- Optional `RESEARCH/[topic]/revision/revision_plan.md`
-
-Begin rebuttal drafting now.
+For H2_5 empathy checks, H3 simulated review or H4 fatal flaws use only
+the corresponding Stage H section. A simulation is not a received review.

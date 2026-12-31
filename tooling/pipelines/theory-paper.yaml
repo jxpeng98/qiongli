@@ -29,21 +29,21 @@ steps:
     outputs: [ExtractionTable, PaperNotes]
 
   - id: gap
-    skill: gap-analyzer
+    skill: question-refiner
     task_id: A4
     owner_functional_agent: theory-agent
     depends_on: [extract]
     outputs: [GapAnalysis]
 
   - id: theory
-    skill: theory-mapper
+    skill: question-refiner
     task_id: A3
     owner_functional_agent: theory-agent
     depends_on: [extract, gap]
     outputs: [TheoreticalFramework]
 
   - id: hypothesize
-    skill: hypothesis-generator
+    skill: question-refiner
     task_id: A1_5
     owner_functional_agent: theory-agent
     depends_on: [theory]
@@ -57,7 +57,7 @@ steps:
     outputs: [ManuscriptOutline, Manuscript, ClaimGraph]
 
   - id: tone
-    skill: tone-normalizer
+    skill: final-proofreader
     task_id: G4
     owner_functional_agent: writing-agent
     depends_on: [write]

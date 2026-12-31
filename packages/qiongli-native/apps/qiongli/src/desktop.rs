@@ -9,9 +9,9 @@
 use qiongli_config::{
     ConfigError, ConfigState, EmailAddress, GlobalSettings, LegacyProviderId,
     LegacyProviderResolution, LegacyProviderResolutionStrategy, LegacyProviderSecret,
-    ProviderReadiness, RedactedProviderStatus, SecretRef, SecretStore, SecretStoreStatus,
-    SecretValue, UpdateStateStore, UpdateStreamPreference, UpdateTransactionPhase,
-    WorkflowVariantStore,
+    ProviderReadiness, RedactedProviderStatus, SecretRef, SecretStore, SecretStoreError,
+    SecretStoreStatus, SecretValue, UpdateStateStore, UpdateStreamPreference,
+    UpdateTransactionPhase, WorkflowVariantStore,
 };
 use qiongli_content::{
     EmbeddedContent, MaterializationReceiptV1, MaterializationTarget, ProfileId, WorkflowOverrides,
@@ -4029,6 +4029,8 @@ enum PendingDesktopOperation {
         secret_ref: SecretRef,
         replacement_value: Option<SecretValue>,
         previous_value: Option<SecretValue>,
+        retired_ref: Option<SecretRef>,
+        verify_write: bool,
     },
     AgentBackendSettings {
         token: OperationToken,
@@ -4171,6 +4173,205 @@ impl PendingDesktopOperation {
             | Self::UpdateInstall { token, .. }
             | Self::LegacyMigration { token, .. } => *token,
         }
+    }
+}
+
+// The loopback page is an approval adapter over the existing provider transaction
+// owner. Fresh references keep concurrent rotation from overwriting another key.
+pub(crate) fn apply_provider_setup(
+    environment: &CommandEnvironment,
+    content: &EmbeddedContent,
+    secret_store: Arc<dyn SecretStore>,
+    change: crate::provider_setup::ProviderSetupChange,
+) -> Result<&'static str, &'static str> {
+    use crate::provider_setup::ProviderSetupChange;
+    let owned_content =
+        crate::embedded_content().map_err(|_| "provider-setup-content-unavailable")?;
+    if owned_content.pack().pack_sha256() != content.pack().pack_sha256() {
+        return Err("provider-setup-content-identity-mismatch");
+    }
+    let content = owned_content;
+    let ProviderSetupChange {
+        provider,
+        expected_revision,
+        enabled,
+        key,
+        remove_key,
+        email,
+    } = change;
+    let loaded = config_store(environment)
+        .and_then(|store| store.load())
+        .map_err(|error| error.reason_code())?;
+    if loaded.revision != expected_revision {
+        return Err("global-settings-revision-conflict");
+    }
+    let mut replacement = loaded.settings.clone();
+    let (kind, position) = match provider {
+        ProviderId::OpenAlex => (ProviderKind::OpenAlex, 0),
+        ProviderId::SemanticScholar => (ProviderKind::SemanticScholar, 1),
+        ProviderId::Crossref => (ProviderKind::Crossref, 2),
+        ProviderId::PubMed => (ProviderKind::PubMed, 3),
+        ProviderId::Arxiv => (ProviderKind::Arxiv, 4),
+    };
+    let key_change = key.is_some() || remove_key;
+    if key_change && !matches!(position, 0 | 1 | 3) {
+        return Err("unsupported-provider-field");
+    }
+    if key.is_some() && remove_key {
+        return Err("provider-key-change-conflict");
+    }
+    if email.is_some() && !matches!(position, 0 | 2) {
+        return Err("unsupported-provider-field");
+    }
+    let email_change = || match &email {
+        None => PublicSettingChange::Keep,
+        Some(value) if value.is_empty() => PublicSettingChange::Clear,
+        Some(value) => PublicSettingChange::Replace(qiongli_ui::PrivateText::new(value.clone())),
+    };
+    if position == 0 {
+        apply_public_email_change(&mut replacement.providers.openalex.email, email_change())?;
+    } else if position == 2 {
+        apply_public_email_change(&mut replacement.providers.crossref.email, email_change())?;
+    }
+    let current_ref = match position {
+        0 => {
+            replacement.providers.openalex.enabled = enabled;
+            &mut replacement.providers.openalex.api_key_ref
+        }
+        1 => {
+            replacement.providers.semantic_scholar.enabled = enabled;
+            &mut replacement.providers.semantic_scholar.api_key_ref
+        }
+        3 => {
+            replacement.providers.pubmed.enabled = enabled;
+            &mut replacement.providers.pubmed.api_key_ref
+        }
+        _ => {
+            if position == 2 {
+                replacement.providers.crossref.enabled = enabled;
+            } else {
+                replacement.providers.arxiv.enabled = enabled;
+            }
+            // A public-only configuration never touches the secret store.
+            let mut service = NativeDesktopService::new(environment.clone(), content, Vec::new());
+            let flags = [
+                replacement.providers.openalex.enabled,
+                replacement.providers.semantic_scholar.enabled,
+                replacement.providers.crossref.enabled,
+                replacement.providers.pubmed.enabled,
+                replacement.providers.arxiv.enabled,
+            ];
+            if position == 2 && enabled && replacement.providers.crossref.email.is_none() {
+                return Err("literature-provider-email-required");
+            }
+            let event = service.preview_provider_settings(ProviderSettingsPatch {
+                expected_revision,
+                providers_enabled: flags,
+                openalex_email: PublicSettingChange::Keep,
+                crossref_email: if position == 2 {
+                    email_change()
+                } else {
+                    PublicSettingChange::Keep
+                },
+            });
+            return confirm_provider_setup(&mut service, event);
+        }
+    };
+    if !key_change {
+        if enabled && current_ref.is_none() {
+            return Err("literature-provider-key-required");
+        }
+        let flags = [
+            replacement.providers.openalex.enabled,
+            replacement.providers.semantic_scholar.enabled,
+            replacement.providers.crossref.enabled,
+            replacement.providers.pubmed.enabled,
+            replacement.providers.arxiv.enabled,
+        ];
+        let mut service = NativeDesktopService::new(environment.clone(), content, Vec::new());
+        let event = service.preview_provider_settings(ProviderSettingsPatch {
+            expected_revision,
+            providers_enabled: flags,
+            openalex_email: if position == 0 {
+                email_change()
+            } else {
+                PublicSettingChange::Keep
+            },
+            crossref_email: PublicSettingChange::Keep,
+        });
+        return confirm_provider_setup(&mut service, event);
+    }
+    if secret_store.status() != SecretStoreStatus::Available {
+        return Err("provider-secret-store-unavailable");
+    }
+    let retired_ref = current_ref.clone();
+    let secret_ref = new_secret_ref()?;
+    let replacement_value = key
+        .map(|value| SecretValue::new(value.as_bytes().to_vec()))
+        .transpose()
+        .map_err(|_| "provider-secret-invalid")?;
+    *current_ref = replacement_value.as_ref().map(|_| secret_ref.clone());
+    if remove_key {
+        match position {
+            0 => replacement.providers.openalex.enabled = false,
+            1 => replacement.providers.semantic_scholar.enabled = false,
+            3 => replacement.providers.pubmed.enabled = false,
+            _ => unreachable!(),
+        }
+    }
+    let token = NativeDesktopService::next_operation_token()?;
+    let digest = global_settings_patch_digest(expected_revision, &replacement);
+    let mut service = NativeDesktopService::new(environment.clone(), content, Vec::new());
+    service.secret_store = secret_store;
+    service.active_operation = Some(PendingDesktopOperation::ProviderSecret {
+        token,
+        expected_revision,
+        provider: kind,
+        replacement,
+        secret_ref,
+        replacement_value,
+        previous_value: None,
+        retired_ref,
+        verify_write: true,
+    });
+    confirm_provider_setup(
+        &mut service,
+        DesktopEvent::PreviewReady(OperationPreview {
+            token,
+            kind: OperationKind::ProviderSecret,
+            title: "Provider configuration preview",
+            summary: "Update only the selected provider and store credentials in the OS credential store.",
+            display_target: None,
+            plan_digest_sha256: Some(digest),
+            approvals_required: vec![
+                OperationApproval::SecretStoreWrite,
+                OperationApproval::ClientConfigChange,
+            ],
+            can_confirm: true,
+            blocked_reason: None,
+        }),
+    )
+}
+
+fn confirm_provider_setup(
+    service: &mut NativeDesktopService,
+    event: DesktopEvent,
+) -> Result<&'static str, &'static str> {
+    let event = match event {
+        DesktopEvent::PreviewReady(preview) if preview.can_confirm => {
+            service.execute(DesktopIntent::ConfirmOperation {
+                token: preview.token,
+            })
+        }
+        DesktopEvent::ValidationFailed {
+            code: "provider-settings-unchanged",
+        } => return Ok("provider-settings-unchanged"),
+        other => other,
+    };
+    match event {
+        DesktopEvent::Completed { code } => Ok(code),
+        DesktopEvent::Failed { code } | DesktopEvent::ValidationFailed { code } => Err(code),
+        _ => Err("provider-setup-confirmation-failed"),
     }
 }
 
@@ -5040,6 +5241,8 @@ impl NativeDesktopService {
             secret_ref,
             replacement_value,
             previous_value,
+            retired_ref: None,
+            verify_write: false,
         });
         DesktopEvent::PreviewReady(OperationPreview {
             token,
@@ -8179,6 +8382,8 @@ impl DesktopService for NativeDesktopService {
                         secret_ref,
                         replacement_value,
                         previous_value,
+                        retired_ref,
+                        verify_write,
                         ..
                     } => {
                         let store = match config_store(&self.environment) {
@@ -8197,44 +8402,91 @@ impl DesktopService for NativeDesktopService {
                             Ok(())
                         };
                         if let Err(error) = credential_write {
+                            if verify_write
+                                && self
+                                    .secret_store
+                                    .remove(&secret_ref)
+                                    .is_err_and(|error| error != SecretStoreError::NotFound)
+                            {
+                                return DesktopEvent::Failed {
+                                    code: "provider-secret-recovery-required",
+                                };
+                            }
                             return DesktopEvent::Failed {
                                 code: error.remediation_code(),
                             };
                         }
-                        match store.replace(expected_revision, replacement) {
-                            Ok(outcome) => DesktopEvent::Completed {
-                                code: match (
-                                    provider,
-                                    replacement_value.is_some(),
-                                    outcome.cleanup_required,
-                                ) {
-                                    (_, _, true) => "provider-secret-updated-cleanup-required",
-                                    (ProviderKind::OpenAlex, true, false) => {
-                                        "openalex-api-key-saved"
-                                    }
-                                    (ProviderKind::SemanticScholar, true, false) => {
-                                        "semantic-scholar-api-key-saved"
-                                    }
-                                    (ProviderKind::OpenAlex, false, false) => {
-                                        "openalex-api-key-removed"
-                                    }
-                                    (ProviderKind::SemanticScholar, false, false) => {
-                                        "semantic-scholar-api-key-removed"
-                                    }
-                                    (ProviderKind::PubMed, true, false) => "pubmed-api-key-saved",
-                                    (ProviderKind::PubMed, false, false) => {
-                                        "pubmed-api-key-removed"
-                                    }
-                                    (ProviderKind::Crossref | ProviderKind::Arxiv, _, false) => {
-                                        "provider-secret-updated"
-                                    }
+                        if verify_write
+                            && replacement_value.as_ref().is_some_and(|expected| {
+                                self.secret_store
+                                    .resolve(&secret_ref)
+                                    .map_or(true, |actual| actual.as_bytes() != expected.as_bytes())
+                            })
+                        {
+                            return DesktopEvent::Failed {
+                                code: if self
+                                    .secret_store
+                                    .remove(&secret_ref)
+                                    .is_err_and(|error| error != SecretStoreError::NotFound)
+                                {
+                                    "provider-secret-recovery-required"
+                                } else {
+                                    "secure-store-read-back-failed"
                                 },
-                            },
+                            };
+                        }
+                        match store.replace(expected_revision, replacement) {
+                            Ok(outcome) => {
+                                if retired_ref.as_ref().is_some_and(|reference| {
+                                    self.secret_store
+                                        .remove(reference)
+                                        .is_err_and(|error| error != SecretStoreError::NotFound)
+                                }) {
+                                    return DesktopEvent::Completed {
+                                        code: "provider-secret-updated-cleanup-required",
+                                    };
+                                }
+                                DesktopEvent::Completed {
+                                    code: match (
+                                        provider,
+                                        replacement_value.is_some(),
+                                        outcome.cleanup_required,
+                                    ) {
+                                        (_, _, true) => "provider-secret-updated-cleanup-required",
+                                        (ProviderKind::OpenAlex, true, false) => {
+                                            "openalex-api-key-saved"
+                                        }
+                                        (ProviderKind::SemanticScholar, true, false) => {
+                                            "semantic-scholar-api-key-saved"
+                                        }
+                                        (ProviderKind::OpenAlex, false, false) => {
+                                            "openalex-api-key-removed"
+                                        }
+                                        (ProviderKind::SemanticScholar, false, false) => {
+                                            "semantic-scholar-api-key-removed"
+                                        }
+                                        (ProviderKind::PubMed, true, false) => {
+                                            "pubmed-api-key-saved"
+                                        }
+                                        (ProviderKind::PubMed, false, false) => {
+                                            "pubmed-api-key-removed"
+                                        }
+                                        (
+                                            ProviderKind::Crossref | ProviderKind::Arxiv,
+                                            _,
+                                            false,
+                                        ) => "provider-secret-updated",
+                                    },
+                                }
+                            }
                             Err(error) => {
                                 let compensated = if let Some(previous) = previous_value.as_ref() {
                                     self.secret_store.store(&secret_ref, previous).is_ok()
                                 } else if replacement_value.is_some() {
-                                    self.secret_store.remove(&secret_ref).is_ok()
+                                    let removed = self.secret_store.remove(&secret_ref);
+                                    removed.is_ok()
+                                        || (verify_write
+                                            && matches!(removed, Err(SecretStoreError::NotFound)))
                                 } else {
                                     true
                                 };
@@ -10907,6 +11159,100 @@ pub(crate) fn bounded_host_os_command_with_timeout(
     )
 }
 
+/// Pi's manager inherits umask when creating its profile. Keep new files private
+/// without changing the parent process or permissions on existing user files.
+pub(crate) fn bounded_private_host_os_command_with_timeout(
+    environment: &CommandEnvironment,
+    executable: &Path,
+    arguments: &[OsString],
+    timeout: Duration,
+) -> Result<String, HostCommandFailure> {
+    run_bounded_command(
+        private_host_command(environment, executable, arguments)?,
+        timeout,
+    )
+}
+
+fn private_host_command(
+    environment: &CommandEnvironment,
+    executable: &Path,
+    arguments: &[OsString],
+) -> Result<Command, HostCommandFailure> {
+    #[cfg(unix)]
+    let command = {
+        // The script is fixed; every executable/path remains an argv element.
+        // exec replaces the shell, retaining the existing timeout/kill owner.
+        let mut args = vec![
+            OsString::from("-c"),
+            OsString::from("umask 077; exec \"$@\""),
+            OsString::from("qiongli-private-host"),
+            executable.as_os_str().to_owned(),
+        ];
+        args.extend_from_slice(arguments);
+        let mut command = official_host_command(environment, Path::new("/bin/sh"), &args)?;
+        command.env("PATH", host_command_search_path(environment, executable)?);
+        command
+    };
+    #[cfg(not(unix))]
+    let command = official_host_command(environment, executable, arguments)?;
+    Ok(command)
+}
+
+pub(crate) struct HostCommandOutput {
+    pub(crate) status: std::process::ExitStatus,
+    pub(crate) stdout: Vec<u8>,
+    pub(crate) stderr: Vec<u8>,
+}
+
+/// Approved DSH package commands hand the terminal to the official manager.
+/// Keep normal shell environment and working directory; never capture or persist
+/// its output. Explicit environment roots preserve the reviewed profile identity.
+#[allow(
+    clippy::disallowed_methods,
+    reason = "ADR 0240: approved digest-locked DSH executable with literal argv"
+)]
+pub(crate) fn deepseek_terminal_command(
+    environment: &CommandEnvironment,
+    executable: &Path,
+    arguments: &[String],
+) -> Result<std::process::ExitStatus, HostCommandFailure> {
+    let mut command = Command::new(executable);
+    command
+        .args(arguments)
+        .stdin(Stdio::inherit())
+        .stdout(Stdio::inherit())
+        .stderr(Stdio::inherit());
+    if let Some(home) = environment.platform_home() {
+        command.env("HOME", home);
+        #[cfg(windows)]
+        command.env("USERPROFILE", home);
+    }
+    if let Some(root) = environment.dsh_config_root() {
+        command.env("DSH_HOME", root);
+    }
+    // As with a directly invoked dsh, the user can answer its prompts and Ctrl-C;
+    // there is no hidden capture limit or timeout while waiting for that input.
+    command.status().map_err(|_| HostCommandFailure::Spawn)
+}
+
+/// Terminal installation diagnostics use the same environment, limits and
+/// process owner as read-only Host commands. Raw output is never printed here.
+pub(crate) fn host_installation_command_with_progress(
+    environment: &CommandEnvironment,
+    executable: &Path,
+    arguments: &[OsString],
+    timeout: Duration,
+    private_profile: bool,
+    progress: impl FnMut(Duration) -> bool,
+) -> Result<HostCommandOutput, HostCommandFailure> {
+    let command = if private_profile {
+        private_host_command(environment, executable, arguments)?
+    } else {
+        official_host_command(environment, executable, arguments)?
+    };
+    run_bounded_command_capture(command, timeout, 512 * 1024, progress)
+}
+
 #[allow(
     clippy::disallowed_methods,
     reason = "resolved official Host executable and the existing isolated Host environment"
@@ -10939,6 +11285,9 @@ pub(crate) fn official_host_command(
     }
     if let Some(root) = environment.dsh_config_root() {
         command.env("DSH_HOME", root);
+    }
+    if let Some(root) = environment.pi_config_root() {
+        command.env("PI_CODING_AGENT_DIR", root);
     }
     Ok(command)
 }
@@ -11003,46 +11352,87 @@ fn run_bounded_command(command: Command, timeout: Duration) -> Result<String, Ho
 }
 
 fn run_bounded_command_output(
-    mut command: Command,
+    command: Command,
     timeout: Duration,
     maximum_output_bytes: usize,
 ) -> Result<(String, String), HostCommandFailure> {
+    let output = run_bounded_command_capture(command, timeout, maximum_output_bytes, |_| true)?;
+    if !output.status.success() {
+        return Err(HostCommandFailure::NonZeroExit);
+    }
+    let stdout = String::from_utf8(output.stdout).map_err(|_| HostCommandFailure::InvalidUtf8)?;
+    let stderr = String::from_utf8(output.stderr).map_err(|_| HostCommandFailure::InvalidUtf8)?;
+    Ok((stdout, stderr))
+}
+
+fn stop_host_child(child: &mut std::process::Child) {
+    // Retain the original process-group membership so terminal Ctrl-C reaches
+    // the manager too. A timeout stops the direct child; descendants may remain.
+    let _ = child.kill();
+    let _ = child.wait();
+}
+
+fn run_bounded_command_capture(
+    mut command: Command,
+    timeout: Duration,
+    maximum_output_bytes: usize,
+    mut progress: impl FnMut(Duration) -> bool,
+) -> Result<HostCommandOutput, HostCommandFailure> {
     let mut child = command.spawn().map_err(|_| HostCommandFailure::Spawn)?;
     let stdout = child.stdout.take().ok_or(HostCommandFailure::OutputRead)?;
     let stderr = child.stderr.take().ok_or(HostCommandFailure::OutputRead)?;
-    let stdout_reader =
-        thread::spawn(move || read_bounded_host_output(stdout, maximum_output_bytes));
-    let stderr_reader =
-        thread::spawn(move || read_bounded_host_output(stderr, maximum_output_bytes));
-    let deadline = Instant::now() + timeout;
+    let (stdout_tx, stdout_rx) = std::sync::mpsc::channel();
+    let (stderr_tx, stderr_rx) = std::sync::mpsc::channel();
+    thread::spawn(move || {
+        let _ = stdout_tx.send(read_bounded_host_output(stdout, maximum_output_bytes));
+    });
+    thread::spawn(move || {
+        let _ = stderr_tx.send(read_bounded_host_output(stderr, maximum_output_bytes));
+    });
+    let start = Instant::now();
+    let deadline = start + timeout;
+    let mut next_progress = start + Duration::from_secs(5);
     let status = loop {
+        if Instant::now() >= next_progress {
+            if !progress(start.elapsed()) {
+                stop_host_child(&mut child);
+                return Err(HostCommandFailure::OutputRead);
+            }
+            next_progress = Instant::now() + Duration::from_secs(5);
+        }
         match child.try_wait() {
-            Ok(Some(status)) => break Ok(status),
+            Ok(Some(status)) => break status,
             Ok(None) if Instant::now() < deadline => thread::sleep(Duration::from_millis(20)),
             Ok(None) => {
-                let _ = child.kill();
-                let _ = child.wait();
-                break Err(HostCommandFailure::Timeout);
+                stop_host_child(&mut child);
+                return Err(HostCommandFailure::Timeout);
             }
             Err(_) => {
-                let _ = child.kill();
-                let _ = child.wait();
-                break Err(HostCommandFailure::Wait);
+                stop_host_child(&mut child);
+                return Err(HostCommandFailure::Wait);
             }
         }
     };
-    let stdout = stdout_reader
-        .join()
-        .map_err(|_| HostCommandFailure::OutputRead)??;
-    let stderr = stderr_reader
-        .join()
-        .map_err(|_| HostCommandFailure::OutputRead)??;
-    if !status?.success() {
-        return Err(HostCommandFailure::NonZeroExit);
+    // Descendants can keep pipes open after the parent exits. Their EOF must
+    // share the same deadline; joining reader threads must never wait forever.
+    let receive = |rx: std::sync::mpsc::Receiver<Result<Vec<u8>, HostCommandFailure>>| {
+        rx.recv_timeout(deadline.saturating_duration_since(Instant::now()))
+            .map_err(|error| match error {
+                std::sync::mpsc::RecvTimeoutError::Timeout => HostCommandFailure::Timeout,
+                std::sync::mpsc::RecvTimeoutError::Disconnected => HostCommandFailure::OutputRead,
+            })?
+    };
+    let output = receive(stdout_rx).and_then(|stdout| {
+        receive(stderr_rx).map(|stderr| HostCommandOutput {
+            status,
+            stdout,
+            stderr,
+        })
+    });
+    if output.is_err() {
+        stop_host_child(&mut child);
     }
-    let stdout = String::from_utf8(stdout).map_err(|_| HostCommandFailure::InvalidUtf8)?;
-    let stderr = String::from_utf8(stderr).map_err(|_| HostCommandFailure::InvalidUtf8)?;
-    Ok((stdout, stderr))
+    output
 }
 
 fn read_bounded_host_output(
@@ -12226,6 +12616,44 @@ mod tests {
         );
 
         let _ = fs::remove_dir_all(root);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn installation_capture_preserves_exit_diagnostics_and_bounds_descendant_pipes() {
+        let root = isolated_root("installation-command-capture");
+        fs::create_dir_all(&root).unwrap();
+        let environment = CommandEnvironment::with_paths(None, Some(root.clone()), None);
+        let output = host_installation_command_with_progress(
+            &environment,
+            Path::new("/bin/sh"),
+            &[
+                "-c",
+                "printf progress; printf 'ETARGET synthetic detail' >&2; exit 17",
+            ]
+            .map(OsString::from),
+            Duration::from_secs(2),
+            false,
+            |_| true,
+        )
+        .unwrap();
+        assert_eq!(output.status.code(), Some(17));
+        assert_eq!(output.stdout, b"progress");
+        assert_eq!(output.stderr, b"ETARGET synthetic detail");
+        let start = Instant::now();
+        assert!(matches!(
+            host_installation_command_with_progress(
+                &environment,
+                Path::new("/bin/sh"),
+                &["-c", "sleep 4 & exit 0"].map(OsString::from),
+                Duration::from_millis(100),
+                false,
+                |_| true,
+            ),
+            Err(HostCommandFailure::Timeout)
+        ));
+        assert!(start.elapsed() < Duration::from_secs(2));
+        fs::remove_dir_all(root).unwrap();
     }
 
     #[test]

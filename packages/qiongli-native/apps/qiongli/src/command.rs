@@ -40,11 +40,11 @@ const MAX_CLIENT_METADATA_BYTES: u64 = 256 * 1_024;
 
 const USAGE: &str = crate::cli_help::HOME;
 
-pub(crate) const APP_USAGE: &str = "Qiongli App control contract\n\nUsage:\n  qiongli app snapshot\n  qiongli app plugin-source-status --target <codex|claude> --destination <absolute-path>\n  qiongli app plan plugin-source-install --target <codex|claude> --destination <absolute-path>\n  qiongli app plan plugin-source-update --target <codex|claude> --destination <absolute-path>\n  qiongli app plan plugin-source-remove --target <codex|claude> --destination <absolute-path>\n  qiongli app read-project-artifact --project-id <prj_id> --expected-project-revision <revision> --expected-projection-id <grp_id> <--node-id <nod_id>|--edge-id <edg_id>>\n  qiongli app verify-integrations --target <codex|claude|all>\n  qiongli app verify-skills --preset <qiongli-managed|current-project>\n  qiongli app verify-skills --target-id <skills-target-sha256>\n  qiongli app plan cli-install\n  qiongli app plan cli-remove\n  qiongli app plan cli-path-configure\n  qiongli app plan skills-reconcile --preset <qiongli-managed|current-project> --profile <profile>\n  qiongli app plan skills-update --target-id <skills-target-sha256>\n  qiongli app plan skills-remove --target-id <skills-target-sha256>\n  qiongli app plan skills-detach --target-id <skills-target-sha256>\n  qiongli app plan integrations-install --target <codex|claude|all>\n  qiongli app plan integrations-reconcile --target <codex|claude|all>\n  qiongli app plan integrations-remove --target <codex|claude|all>\n  qiongli app apply --plan <absolute-plan.json> --expected-plan-digest <sha256> --approve-filesystem-write [--approve-client-config-change --approve-host-trust]\n  qiongli app --help\n\nPlugin source install/update accept --hooks <context|off>; omission preserves the existing choice (off for a new source). Hooks are included in the Plugin manifest, not global Host settings.\n\nPlugin source operations export a user-approved local Plugin with a bundled binary; they do not register a Host or confer signed release authority. The destination must end in qiongli or qiongli-next, and its parent must already exist and be secure.\n\nRead-only commands use the same native DesktopService and versioned App event contract as the GUI. Project artifact reads are revision-, projection-, and entity-bound and return only a bounded, path-redacted App event. CLI install, PATH configuration, remove or predecessor restoration, and integration repair are separate state-bound plans. Drifted Skills can be detached without changing their retained files. All mutations use a canonical, expiring, digest-bound plan and the same receipt-bound native transaction authority as the App.\n";
+pub(crate) const APP_USAGE: &str = "Qiongli App control contract\n\nUsage:\n  qiongli app snapshot\n  qiongli app plugin-source-status --target <codex|claude> --destination <absolute-path>\n  qiongli app plan plugin-source-install --target <codex|claude> --destination <absolute-path>\n  qiongli app plan plugin-source-update --target <codex|claude> --destination <absolute-path>\n  qiongli app plan plugin-source-remove --target <codex|claude> --destination <absolute-path>\n  qiongli app read-project-artifact --project-id <prj_id> --expected-project-revision <revision> --expected-projection-id <grp_id> <--node-id <nod_id>|--edge-id <edg_id>>\n  qiongli app verify-integrations --target <codex|claude|all>\n  qiongli app verify-skills --preset <qiongli-managed|current-project>\n  qiongli app verify-skills --target-id <skills-target-sha256>\n  qiongli app plan cli-install\n  qiongli app plan cli-remove\n  qiongli app plan cli-path-configure\n  qiongli app plan skills-reconcile --preset <qiongli-managed|current-project> --profile <profile>\n  qiongli app plan skills-update --target-id <skills-target-sha256>\n  qiongli app plan skills-remove --target-id <skills-target-sha256>\n  qiongli app plan skills-detach --target-id <skills-target-sha256>\n  qiongli app plan integrations-install --target <codex|claude|all>\n  qiongli app plan integrations-reconcile --target <codex|claude|all>\n  qiongli app plan integrations-remove --target <codex|claude|all>\n  qiongli app apply --plan <absolute-plan.json> --expected-plan-digest <sha256> --approve-filesystem-write [--approve-client-config-change --approve-host-trust]\n  qiongli app --help\n\nPlugin source install/update accept --hooks <context|off>; omission preserves the existing choice (off for a new source). Hooks are included in the Plugin manifest, not global Host settings.\n\nPlugin source operations export a user-approved local Plugin with a bundled binary; they do not register a Host or confer signed release authority. The destination must end in qiongli, qiongli-next, or the matching Host-scoped name (qiongli[-next]-codex/claude); its parent must already exist and be secure.\n\nRead-only commands use the same native DesktopService and versioned App event contract as the GUI. Project artifact reads are revision-, projection-, and entity-bound and return only a bounded, path-redacted App event. CLI install, PATH configuration, remove or predecessor restoration, and integration repair are separate state-bound plans. Drifted Skills can be detached without changing their retained files. All mutations use a canonical, expiring, digest-bound plan and the same receipt-bound native transaction authority as the App.\n";
 
 pub(crate) const CONTENT_USAGE: &str = "Qiongli embedded content (read only)\n\nUsage:\n  qiongli content list\n  qiongli content --help\n\nInstall or refresh standalone Skills with `qiongli install skills`. For Skills with automatic MCP connection, use `qiongli install plugin`. Advanced Skills plans use `qiongli app plan skills-reconcile|skills-update|skills-remove|skills-detach` followed by `qiongli app apply`. The CLI supports the declared presets; a custom destination is not currently a CLI option. The `app` namespace uses the native service without opening a GUI. The retired `content materialize` syntax returns `managed-skills-plan-required` without writing.\n";
 
-pub(crate) const CONFIG_USAGE: &str = "Qiongli global config\n\nUsage:\n  qiongli config show\n  qiongli config set --expected-revision <revision> --default-profile <profile>\n  qiongli config backend status\n  qiongli config --help\n\nModel execution is owned by Codex, Claude Code, or another supported host. Direct backend configuration and connection tests are not available in the default product.\n";
+pub(crate) const CONFIG_USAGE: &str = "Qiongli global config\n\nUsage:\n  qiongli config show\n  qiongli provider setup [provider]\n  qiongli provider status\n  qiongli config set --expected-revision <revision> --default-profile <profile>\n  qiongli config backend status\n  qiongli config --help\n\nModel execution is owned by Codex, Claude Code, or another supported host. Direct backend configuration and connection tests are not available in the default product.\n";
 
 pub(crate) const UPDATE_USAGE: &str = "Qiongli managed native update\n\nFor npm, PyPI, Cargo or GitHub archive upgrades: qiongli upgrade cli\nTo refresh bundled Plugin/Skills from the installed CLI: qiongli install\nThe commands below manage the signed native updater; they do not run package managers.\n\nUsage:\n  qiongli update status\n  qiongli update recovery-preview\n  qiongli update recover --expected-marker-digest <sha256> --approve-filesystem-write\n  qiongli update channel --expected-revision <revision> --stream <stable|beta>\n  qiongli update check\n  qiongli update download --expected-revision <revision>\n  qiongli update verify --expected-revision <revision>\n  qiongli update stage --expected-revision <revision>\n  qiongli update install --expected-revision <revision>\n  qiongli update cancel --expected-revision <revision>\n  qiongli update --help\n";
 
@@ -68,6 +68,7 @@ pub struct CommandEnvironment {
     codex_config_root: Option<PathBuf>,
     claude_config_root: Option<PathBuf>,
     dsh_config_root: Option<PathBuf>,
+    pi_config_root: Option<PathBuf>,
     skill_language: Option<String>,
     project_root: Option<PathBuf>,
     zotero_connector_url: Option<String>,
@@ -126,6 +127,7 @@ impl CommandEnvironment {
             codex_config_root: nonempty_environment_path("CODEX_HOME"),
             claude_config_root: nonempty_environment_path("CLAUDE_CONFIG_DIR"),
             dsh_config_root: nonempty_environment_path("DSH_HOME"),
+            pi_config_root: nonempty_environment_path("PI_CODING_AGENT_DIR"),
             skill_language: None,
             project_root: env::current_dir().ok(),
             zotero_connector_url: env::var("QIONGLI_ZOTERO_CONNECTOR_URL")
@@ -151,6 +153,7 @@ impl CommandEnvironment {
             codex_config_root: None,
             claude_config_root,
             dsh_config_root: None,
+            pi_config_root: None,
             skill_language: None,
             project_root: None,
             zotero_connector_url: None,
@@ -236,6 +239,10 @@ impl CommandEnvironment {
         self.dsh_config_root.as_deref()
     }
 
+    pub(crate) fn pi_config_root(&self) -> Option<&Path> {
+        self.pi_config_root.as_deref()
+    }
+
     pub(crate) fn project_root(&self) -> Option<&Path> {
         self.project_root.as_deref()
     }
@@ -299,6 +306,7 @@ pub struct CliOutput {
 }
 
 pub enum ProductAction {
+    ConfigureProvider(crate::provider_setup::ProviderSetupOptions),
     ReviewCliInstallations,
     GuideInstallation(crate::cli_content::InstallationGuide),
     ReviewBundledContent(crate::cli_content::BundledContentReview),
@@ -311,6 +319,10 @@ pub enum ProductAction {
 }
 
 impl CliOutput {
+    pub(crate) fn with_exit_code(mut self, exit_code: u8) -> Self {
+        self.exit_code = exit_code;
+        self
+    }
     pub(crate) fn with_stdout(mut self, stdout: String) -> Self {
         self.stdout = stdout;
         self
@@ -385,6 +397,7 @@ pub fn run_cli(
     match prepare_action(args, environment, content) {
         ProductAction::Output(output) => output,
         ProductAction::ReviewCliInstallations
+        | ProductAction::ConfigureProvider(_)
         | ProductAction::GuideInstallation(_)
         | ProductAction::ReviewBundledContent(_) => {
             CliOutput::operation_failure("interactive-command-requires-product-entrypoint")
@@ -561,6 +574,20 @@ pub(crate) fn prepare_action_with_release_authority(
             }
         }
         Command::Project(command) => crate::project_cli::execute(command, environment),
+        Command::Provider(command) => match command {
+            crate::provider_setup::ProviderCommand::Help => {
+                CliOutput::success_text(crate::provider_setup::USAGE)
+            }
+            crate::provider_setup::ProviderCommand::Status => {
+                crate::provider_setup::status(environment)
+            }
+            crate::provider_setup::ProviderCommand::Test(provider) => {
+                crate::provider_setup::test(environment, provider)
+            }
+            crate::provider_setup::ProviderCommand::Setup(options) => {
+                return ProductAction::ConfigureProvider(options);
+            }
+        },
         Command::ContentHelp => CliOutput::success_text(CONTENT_USAGE),
         Command::ContentList => content_list(content),
         Command::ContentMaterialize { .. } => {
@@ -645,6 +672,7 @@ pub(crate) fn prepare_action_with_release_authority(
 
 #[derive(Debug, Eq, PartialEq)]
 enum Command {
+    Provider(crate::provider_setup::ProviderCommand),
     Help,
     ContextHook,
     TopicHelp(String),
@@ -791,6 +819,12 @@ fn parse_args(args: impl IntoIterator<Item = OsString>) -> Result<Command, Usage
         "--version" | "-V" if args.len() == 1 => Ok(Command::Version),
         "content" => parse_content_args(&args[1..]),
         "config" => parse_config_args(&args[1..]),
+        "provider" => crate::provider_setup::parse(&args[1..])
+            .map(Command::Provider)
+            .map_err(|message| UsageError {
+                message,
+                usage: crate::provider_setup::USAGE,
+            }),
         "update" => parse_update_args(&args[1..]),
         "upgrade" => parse_content_install_args(&args[1..], true),
         "install" => parse_install_args(&args[1..]),
@@ -921,7 +955,7 @@ fn parse_app_project_artifact_args(args: &[OsString]) -> Result<Command, UsageEr
     let mut expected_project_revision = None;
     let mut expected_projection_id = None;
     let mut entity = None;
-    for pair in args.chunks_exact(2) {
+    for pair in args.as_chunks::<2>().0.iter() {
         let option = pair[0]
             .to_str()
             .ok_or_else(|| app_usage_error("project artifact option is not valid UTF-8"))?;
@@ -1128,7 +1162,7 @@ fn parse_plugin_source_target(
             "Plugin source requires --target and --destination",
         ));
     }
-    for pair in args.chunks_exact(2) {
+    for pair in args.as_chunks::<2>().0.iter() {
         match pair[0].to_str() {
             Some("--target") if target.is_none() => {
                 target = Some(match pair[1].to_str() {
@@ -1251,38 +1285,93 @@ fn parse_managed_skills_preset(value: &OsStr) -> Result<ManagedSkillsPresetV1, U
     }
 }
 
+fn take_install_display_flag(
+    arg: &OsString,
+    display: &mut crate::install_output::DisplayOptions,
+) -> Result<bool, UsageError> {
+    let field = match arg.to_str() {
+        Some("--verbose") => &mut display.verbose,
+        Some("--plain") => &mut display.plain,
+        _ => return Ok(false),
+    };
+    if *field {
+        return Err(install_usage_error("duplicate installation display option"));
+    }
+    *field = true;
+    Ok(true)
+}
+
+fn parse_install_guide_flags(args: &[OsString]) -> Result<Command, UsageError> {
+    let mut options = crate::cli_content::InstallationGuide::default();
+    let mut interactive = false;
+    for arg in args {
+        if arg == "--interactive" && !interactive {
+            interactive = true;
+        } else if !take_install_display_flag(arg, &mut options.display)? {
+            return Err(install_usage_error("unexpected installation guide option"));
+        }
+    }
+    Ok(Command::InstallInteractive(options))
+}
+
 fn parse_content_install_args(args: &[OsString], upgrade: bool) -> Result<Command, UsageError> {
+    if upgrade
+        && args
+            .first()
+            .is_some_and(|arg| arg == "--verbose" || arg == "--plain" || arg == "--interactive")
+    {
+        return parse_install_guide_flags(args);
+    }
     if upgrade && args == [OsString::from("cli")] {
         return Ok(Command::TopicHelp(crate::cli_help::CLI_UPGRADE.to_owned()));
     }
     let surface = args.first().and_then(|value| value.to_str());
     let operation = match surface {
-        Some("plugin") if upgrade => "plugin-source-update",
-        Some("plugin") => "plugin-source-install",
+        Some("plugin" | "all") if upgrade => "plugin-source-update",
+        Some("plugin" | "all") => "plugin-source-install",
         Some("skills") => "skills-reconcile",
         _ => {
             return Err(install_usage_error(
-                "choose plugin or skills; see qiongli upgrade --help",
+                "choose all, plugin or skills; see qiongli upgrade --help",
             ));
         }
     };
-    if surface == Some("plugin") && !args.iter().any(|arg| arg == "--dry-run") {
+    if surface == Some("all") && args.iter().any(|arg| arg == "--dry-run") {
+        return Err(install_usage_error(
+            "install all requires a terminal; --dry-run requires a single explicit Plugin target and destination",
+        ));
+    }
+    if matches!(surface, Some("plugin" | "all")) && !args.iter().any(|arg| arg == "--dry-run") {
         let mut options = crate::cli_content::InstallationGuide {
             plugin: true,
+            all_detected: surface == Some("all"),
+            targets: if surface == Some("all") {
+                crate::cli_content::plugin_hosts("all").expect("all is a supported Host preset")
+            } else {
+                Vec::new()
+            },
             ..Default::default()
         };
-        if !(args.len() - 1).is_multiple_of(2) {
-            return Err(install_usage_error("install option value is required"));
-        }
-        for pair in args[1..].chunks_exact(2) {
+        let mut index = 1;
+        while index < args.len() {
+            if take_install_display_flag(&args[index], &mut options.display)? {
+                index += 1;
+                continue;
+            }
+            let pair = args
+                .get(index..index + 2)
+                .ok_or_else(|| install_usage_error("install option value is required"))?;
             match pair[0].to_str() {
                 Some("--target") if options.targets.is_empty() => {
+                    options.all_detected = crate::cli_content::all_plugin_hosts_selection(
+                        pair[1].to_str().unwrap_or_default(),
+                    );
                     options.targets = crate::cli_content::plugin_hosts(
                         pair[1].to_str().unwrap_or_default(),
                     )
                     .map_err(|_| {
                         install_usage_error(
-                            "choose codex, claude, deepseek, a comma-separated list, or all",
+                            "choose codex, claude, deepseek, antigravity, pi, a comma-separated list, or all",
                         )
                     })?;
                 }
@@ -1307,10 +1396,19 @@ fn parse_content_install_args(args: &[OsString], upgrade: bool) -> Result<Comman
                     ));
                 }
             }
+            index += 2;
+        }
+        // With no Host-specific override, the ordinary Plugin entry follows
+        // the detected all-Host path. Explicit lists and advanced menus stay strict.
+        if options.targets.is_empty()
+            && options.destination.is_none()
+            && options.context_hooks.is_none()
+        {
+            options.all_detected = true;
         }
         crate::cli_content::validate_host_options(
             &options.targets, options.destination.as_deref(), options.context_hooks,
-        ).map_err(|_| install_usage_error("--destination requires a single Codex/Claude/Antigravity Host; --hooks supports Codex/Claude only; DeepSeek accepts neither"))?;
+        ).map_err(|_| install_usage_error("--destination requires a single Codex/Claude/Antigravity/Pi Host; --hooks supports Codex/Claude only; DeepSeek accepts neither"))?;
         return Ok(Command::InstallInteractive(options));
     }
     let mut plan_args = vec![OsString::from(operation)];
@@ -1351,8 +1449,8 @@ fn parse_install_args(args: &[OsString]) -> Result<Command, UsageError> {
         return Err(install_usage_error("an install subcommand is required"));
     };
     match subcommand {
-        "plugin" | "skills" => parse_content_install_args(args, false),
-        "--interactive" if args.len() == 1 => Ok(Command::InstallInteractive(Default::default())),
+        "all" | "plugin" | "skills" => parse_content_install_args(args, false),
+        "--interactive" | "--verbose" | "--plain" => parse_install_guide_flags(args),
         "--help" if args.len() == 1 => Ok(Command::InstallHelp),
         "status" if args.len() == 1 => Ok(Command::InstallStatus),
         "list" | "inventory" if args.len() == 1 => {
@@ -2391,7 +2489,7 @@ fn parse_update_args(args: &[OsString]) -> Result<Command, UsageError> {
         return Err(update_usage_error("an update subcommand is required"));
     };
     match subcommand {
-        "plugin" | "skills" | "cli" => parse_content_install_args(args, true),
+        "all" | "plugin" | "skills" | "cli" => parse_content_install_args(args, true),
         "--help" if args.len() == 1 => Ok(Command::UpdateHelp),
         "status" if args.len() == 1 => Ok(Command::Update(UpdateCliCommand::Status)),
         "recovery-preview" if args.len() == 1 => {
@@ -3502,7 +3600,17 @@ mod tests {
     #[test]
     fn plugin_targets_share_the_interactive_multi_selection_parser() {
         for upgrade in [false, true] {
-            for selection in ["deepseek", "codex,deepseek", "all", "1 2 4", "3,4"] {
+            for selection in [
+                "deepseek",
+                "pi",
+                "7",
+                "codex,pi",
+                "codex,deepseek",
+                "all",
+                "6",
+                "1 2 4",
+                "3,4",
+            ] {
                 let args = ["plugin", "--target", selection].map(OsString::from);
                 let Ok(Command::InstallInteractive(options)) =
                     parse_content_install_args(&args, upgrade)
@@ -3513,12 +3621,18 @@ mod tests {
                     options.targets,
                     crate::cli_content::plugin_hosts(selection).unwrap()
                 );
+                assert_eq!(
+                    options.all_detected,
+                    crate::cli_content::all_plugin_hosts_selection(selection)
+                );
             }
         }
         for args in [
             vec!["plugin", "--target", "deepseek", "--hooks", "off"],
             vec!["plugin", "--target", "all", "--destination", "/source"],
             vec!["plugin", "--target", "deepseek", "--dry-run"],
+            vec!["plugin", "--target", "pi", "--dry-run"],
+            vec!["plugin", "--target", "pi", "--hooks", "off"],
             vec!["plugin", "--target", "codex,missing"],
         ] {
             assert!(
@@ -3529,6 +3643,129 @@ mod tests {
                 .is_err()
             );
         }
+    }
+
+    #[test]
+    fn install_all_parser_preserves_detection_and_rejects_ambiguous_options() {
+        for upgrade in [false, true] {
+            for args in [vec!["plugin"], vec!["plugin", "--language", "en"]] {
+                let args = args.into_iter().map(OsString::from).collect::<Vec<_>>();
+                assert!(matches!(parse_content_install_args(&args, upgrade),
+                    Ok(Command::InstallInteractive(options)) if options.all_detected && options.targets.is_empty()));
+            }
+            let args = ["plugin", "--hooks", "off"].map(OsString::from);
+            assert!(matches!(parse_content_install_args(&args, upgrade),
+                Ok(Command::InstallInteractive(options)) if !options.all_detected));
+            for args in [
+                vec!["all"],
+                vec!["all", "--language", "zh"],
+                vec!["plugin", "--target", "6"],
+                vec!["plugin", "--target", "all"],
+            ] {
+                let args = args.into_iter().map(OsString::from).collect::<Vec<_>>();
+                let Ok(Command::InstallInteractive(options)) =
+                    parse_content_install_args(&args, upgrade)
+                else {
+                    panic!("expected all detected guide");
+                };
+                assert!(options.plugin && options.all_detected);
+                assert_eq!(
+                    options.targets,
+                    crate::cli_content::plugin_hosts("all").unwrap()
+                );
+            }
+            for args in [
+                vec!["plugin", "--target", "1,2,4,5"],
+                vec!["plugin", "--target", "codex,claude,deepseek,agy"],
+            ] {
+                let args = args.into_iter().map(OsString::from).collect::<Vec<_>>();
+                assert!(
+                    matches!(parse_content_install_args(&args, upgrade), Ok(Command::InstallInteractive(options)) if !options.all_detected && options.targets.len() == 4)
+                );
+            }
+            for args in [
+                vec!["all", "--dry-run"],
+                vec!["all", "--target", "codex"],
+                vec!["all", "--destination", "/source"],
+                vec!["all", "--hooks", "off"],
+                vec!["all", "--language", "fr"],
+                vec!["all", "--language", "en", "--language", "zh"],
+                vec!["all", "--language"],
+                vec!["all", "--yes"],
+                vec!["all", "--profile", "full"],
+                vec!["plugin", "--target", "all", "--dry-run"],
+                vec!["plugin", "--target", "6", "--hooks", "off"],
+                vec!["plugin", "--target", "all", "--target", "codex"],
+                vec!["plugin", "--target", "all,claude"],
+            ] {
+                let args = args.into_iter().map(OsString::from).collect::<Vec<_>>();
+                assert!(
+                    parse_content_install_args(&args, upgrade).is_err(),
+                    "{args:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn installation_display_flags_preserve_scope_and_option_values() {
+        for upgrade in [false, true] {
+            for words in [
+                vec!["all", "--verbose", "--language", "en", "--plain"],
+                vec!["plugin", "--plain", "--target", "deepseek", "--verbose"],
+            ] {
+                let args = words.into_iter().map(OsString::from).collect::<Vec<_>>();
+                assert!(matches!(parse_content_install_args(&args, upgrade),
+                    Ok(Command::InstallInteractive(options)) if options.display.verbose && options.display.plain));
+            }
+            for words in [
+                vec!["plugin", "--verbose", "--verbose"],
+                vec!["all", "--plain", "--plain"],
+                vec!["plugin", "--verbose", "yes"],
+                vec!["plugin", "--language", "--verbose"],
+                vec![
+                    "plugin",
+                    "--target",
+                    "deepseek",
+                    "--verbose",
+                    "--hooks",
+                    "off",
+                ],
+                vec!["plugin", "--verbose", "--dry-run"],
+                vec!["skills", "--plain"],
+            ] {
+                let args = words.into_iter().map(OsString::from).collect::<Vec<_>>();
+                assert!(
+                    parse_content_install_args(&args, upgrade).is_err(),
+                    "{args:?}"
+                );
+            }
+        }
+        for words in [
+            vec!["--verbose"],
+            vec!["--interactive", "--plain", "--verbose"],
+        ] {
+            let args = words.into_iter().map(OsString::from).collect::<Vec<_>>();
+            assert!(
+                matches!(parse_install_args(&args), Ok(Command::InstallInteractive(options)) if options.display.verbose)
+            );
+            assert!(
+                matches!(parse_content_install_args(&args, true), Ok(Command::InstallInteractive(options)) if options.display.verbose)
+            );
+        }
+        assert!(parse_install_args(&["--interactive".into(), "--interactive".into()]).is_err());
+        // A positional value belongs to its existing option, not to display parsing.
+        let path = std::env::temp_dir().join("--verbose").join("qiongli");
+        let args = vec![
+            "plugin".into(),
+            "--target".into(),
+            "codex".into(),
+            "--destination".into(),
+            path.clone().into_os_string(),
+        ];
+        assert!(
+            matches!(parse_content_install_args(&args, false), Ok(Command::InstallInteractive(options)) if options.destination == Some(path) && !options.display.verbose)
+        );
     }
 
     #[test]

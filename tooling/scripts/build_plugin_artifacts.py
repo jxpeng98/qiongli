@@ -18,21 +18,31 @@ for import_root in (PYTHON_SOURCE_ROOT, REPO_ROOT):
         sys.path.insert(0, str(import_root))
 
 from qiongli.source_layout import RepoLayout
-from qiongli.distribution_metadata import PluginDefinition, load_plugin_distribution
-from qiongli.platform_targets import load_platform_targets, remove_path_pattern
 from qiongli.workflow_wrapper_skills import write_codex_workflow_wrapper_skills
 from tooling.scripts.release_version import parse_release_version
+from tooling.scripts.desktop_skill import (
+    check_desktop_budget,
+    compact_core_desktop,
+    focus_subject,
+)
 from tooling.scripts.build_lite_mcp import (
     build_current_platform,
     read_target_identity,
     write_target_identity,
 )
 
+# Standalone Desktop skills can use the fallback without the YAML-based
+# registry readers. Plugin and platform operations still require them.
 try:
-    from qiongli.subject_materializer import MaterializeOptions, materialize_subject_package, validate_subject_catalog
+    from qiongli.distribution_metadata import PluginDefinition, load_plugin_distribution
+    from qiongli.platform_targets import load_platform_targets, remove_path_pattern
+    from qiongli.subject_materializer import validate_subject_catalog
+    from tooling.scripts.materialize_subject_package import MaterializeOptions, materialize_subject_package
 except ModuleNotFoundError as exc:
     if exc.name != "yaml":
         raise
+    load_plugin_distribution = None
+    load_platform_targets = None
     MaterializeOptions = None
     materialize_subject_package = None
     validate_subject_catalog = None
@@ -52,7 +62,6 @@ NEXT_PLUGIN_DESCRIPTION = (
 )
 LITE_MCP_BIN_NAME = "qiongli-literature-provider"
 _LITE_MCP_BINARY_CACHE: dict[str, Path] = {}
-DESKTOP_SKILL_FILE_BUDGET = 180
 FALLBACK_SUBJECT_LAYERS = {
     "core": ["core"],
     "business": ["core", "business"],
@@ -60,172 +69,13 @@ FALLBACK_SUBJECT_LAYERS = {
     "accounting": ["core", "accounting"],
     "economics-accounting": ["core", "economics", "accounting", "economics-accounting"],
     "finance": ["core", "finance"],
+    "political-economy": ["core", "political-economy"],
+    "geoeconomics": ["core", "geoeconomics"],
 }
-BUSINESS_SKILL_REFS = (
-    "question-refiner",
-    "contribution-crafter",
-    "gap-analyzer",
-    "theory-mapper",
-    "hypothesis-generator",
-    "venue-analyzer",
-    "academic-searcher",
-    "citation-snowballer",
-    "literature-mapper",
-    "paper-extractor",
-    "paper-screener",
-    "reference-manager-bridge",
-    "study-designer",
-    "rival-hypothesis-designer",
-    "robustness-planner",
-    "dataset-finder",
-    "variable-constructor",
-    "data-dictionary-builder",
-    "qualitative-coding",
-    "stats-engine",
-    "business-journal-positioning-auditor",
-    "effect-size-calculator",
-    "evidence-synthesizer",
-    "analysis-interpreter",
-    "effect-size-interpreter",
-    "table-generator",
-    "figure-specifier",
-    "manuscript-architect",
-    "discussion-writer",
-    "meta-optimizer",
-    "reporting-checker",
-    "tone-normalizer",
-    "submission-packager",
-    "fatal-flaw-detector",
-    "code-builder",
-    "code-review",
-    "reproducibility-auditor",
-    "final-proofreader",
-)
-ECONOMICS_SKILL_REFS = (
-    "question-refiner",
-    "contribution-crafter",
-    "gap-analyzer",
-    "theory-mapper",
-    "hypothesis-generator",
-    "venue-analyzer",
-    "academic-searcher",
-    "citation-snowballer",
-    "literature-mapper",
-    "paper-extractor",
-    "paper-screener",
-    "reference-manager-bridge",
-    "study-designer",
-    "rival-hypothesis-designer",
-    "robustness-planner",
-    "dataset-finder",
-    "variable-constructor",
-    "data-dictionary-builder",
-    "prereg-writer",
-    "stats-engine",
-    "econ-identification-auditor",
-    "effect-size-calculator",
-    "evidence-synthesizer",
-    "analysis-interpreter",
-    "effect-size-interpreter",
-    "table-generator",
-    "figure-specifier",
-    "manuscript-architect",
-    "discussion-writer",
-    "meta-optimizer",
-    "reporting-checker",
-    "tone-normalizer",
-    "submission-packager",
-    "fatal-flaw-detector",
-    "code-builder",
-    "code-review",
-    "reproducibility-auditor",
-    "final-proofreader",
-)
-ECONOMICS_ACCOUNTING_SKILL_REFS = (
-    *ECONOMICS_SKILL_REFS,
-    "accounting-measurement-auditor",
-)
-ACCOUNTING_SKILL_REFS = (
-    "question-refiner",
-    "contribution-crafter",
-    "gap-analyzer",
-    "theory-mapper",
-    "hypothesis-generator",
-    "venue-analyzer",
-    "academic-searcher",
-    "citation-snowballer",
-    "literature-mapper",
-    "paper-extractor",
-    "paper-screener",
-    "reference-manager-bridge",
-    "study-designer",
-    "rival-hypothesis-designer",
-    "robustness-planner",
-    "dataset-finder",
-    "variable-constructor",
-    "data-dictionary-builder",
-    "prereg-writer",
-    "stats-engine",
-    "accounting-measurement-auditor",
-    "effect-size-calculator",
-    "evidence-synthesizer",
-    "analysis-interpreter",
-    "effect-size-interpreter",
-    "table-generator",
-    "figure-specifier",
-    "manuscript-architect",
-    "discussion-writer",
-    "meta-optimizer",
-    "reporting-checker",
-    "tone-normalizer",
-    "submission-packager",
-    "fatal-flaw-detector",
-    "code-builder",
-    "code-review",
-    "reproducibility-auditor",
-    "final-proofreader",
-)
-FINANCE_SKILL_REFS = (
-    "question-refiner",
-    "contribution-crafter",
-    "gap-analyzer",
-    "theory-mapper",
-    "hypothesis-generator",
-    "venue-analyzer",
-    "academic-searcher",
-    "citation-snowballer",
-    "literature-mapper",
-    "paper-extractor",
-    "paper-screener",
-    "reference-manager-bridge",
-    "study-designer",
-    "rival-hypothesis-designer",
-    "robustness-planner",
-    "dataset-finder",
-    "variable-constructor",
-    "data-dictionary-builder",
-    "prereg-writer",
-    "stats-engine",
-    "finance-identification-risk-auditor",
-    "effect-size-calculator",
-    "evidence-synthesizer",
-    "analysis-interpreter",
-    "effect-size-interpreter",
-    "table-generator",
-    "figure-specifier",
-    "manuscript-architect",
-    "discussion-writer",
-    "meta-optimizer",
-    "reporting-checker",
-    "tone-normalizer",
-    "submission-packager",
-    "fatal-flaw-detector",
-    "code-builder",
-    "code-review",
-    "reproducibility-auditor",
-    "final-proofreader",
-)
-ECONOMICS_TEMPLATES = (
+FOCUSED_TEMPLATES = (
+    "paper-note.md",
+    "paper-reading-summary.md",
+    "paper-reading-matrix.md",
     "analysis-plan.md",
     "claim-evidence-ledger.csv",
     "data-availability.md",
@@ -238,33 +88,20 @@ ECONOMICS_TEMPLATES = (
     "search-log.md",
     "stage-handoff.md",
     "study-design.md",
-    "validity-threat-matrix.md",
-    "writing-claim-map.md",
-    "code/economics/causal_did.py",
-    "code/statistics/meta_analysis_random_effects.py",
-)
-ACCOUNTING_TEMPLATES = (
-    "analysis-plan.md",
-    "claim-evidence-ledger.csv",
-    "data-availability.md",
-    "data-management-plan.md",
-    "figures-tables-plan.md",
-    "manuscript-outline.md",
-    "method-diagnostic-report.md",
-    "quality-gate-report.md",
-    "research-state.md",
-    "search-log.md",
-    "stage-handoff.md",
-    "study-design.md",
-    "validity-threat-matrix.md",
     "writing-claim-map.md",
 )
-BUSINESS_TEMPLATES = ACCOUNTING_TEMPLATES
-FINANCE_TEMPLATES = (*ACCOUNTING_TEMPLATES, "code/statistics/meta_analysis_random_effects.py")
+CODE_TEMPLATES = {
+    "economics": ("code/economics/causal_did.py", "code/statistics/meta_analysis_random_effects.py"),
+    "economics-accounting": ("code/economics/causal_did.py",),
+    "finance": ("code/statistics/meta_analysis_random_effects.py",),
+}
 AGENT_PACKET_TEMPLATES = (
     "agent-handoff.md",
     "agent-review-packet.md",
     "agent-run-packet.json",
+    "worker-merge-report.md",
+    "worker-review-packet.md",
+    "worker-run-packet.json",
 )
 
 
@@ -310,6 +147,8 @@ def _skill_version(root: Path) -> str:
 
 
 def _plugin_definition(root: Path, plugin_name: str) -> PluginDefinition:
+    if load_plugin_distribution is None:
+        raise ValueError("PyYAML is required for the plugin distribution registry")
     return load_plugin_distribution(root).plugins[plugin_name]
 
 
@@ -639,6 +478,8 @@ def _make_zip(source_dir: Path, zip_path: Path) -> None:
 
 
 def _platform_target_by_recommended_key(root: Path, recommended_key: str):
+    if load_platform_targets is None:
+        raise ValueError("PyYAML is required for the platform target registry")
     matches = sorted(
         (
             target
@@ -680,15 +521,55 @@ def _copy_claude_desktop_skill(
                     coverage="focused",
                 )
             )
+            _rewrite_skill_entrypoint(skill_dest, skill_name)
         else:
             _copy_claude_desktop_skill_without_pyyaml(materialize_root, skill_dest, subject, skill_name=skill_name)
-    _rewrite_skill_entrypoint(skill_dest, skill_name)
-    file_count = sum(1 for item in skill_dest.rglob("*") if item.is_file())
-    if file_count > DESKTOP_SKILL_FILE_BUDGET:
-        raise ValueError(
-            f"Claude Desktop {subject} skill package has {file_count} files; "
-            f"limit is {DESKTOP_SKILL_FILE_BUDGET}"
-        )
+    check_desktop_budget(skill_dest, subject)
+
+
+def _catalog_blocks(catalog: Path) -> dict[str, dict[str, str]]:
+    """Split the repository's block-style catalog, retaining field text and source order."""
+    text = catalog.read_text(encoding="utf-8")
+    if not text.startswith("subjects:\n"):
+        raise ValueError("Expected a block-style subjects catalog")
+    subjects = {}
+    for subject in re.split(r"(?m)(?=^  [a-z0-9-]+:$)", text)[1:]:
+        header, *blocks = re.split(r"(?m)(?=^    [a-zA-Z0-9_-]+:)", subject)
+        name = header.strip().removesuffix(":")
+        if name in subjects:
+            raise ValueError(f"Duplicate catalog subject {name}")
+        fields = subjects[name] = {}
+        for block in blocks:
+            key = block.partition(":")[0].strip()
+            if key in fields:
+                raise ValueError(f"Duplicate {name}.{key}")
+            fields[key] = block.rstrip()
+    if subjects.keys() != FALLBACK_SUBJECT_LAYERS.keys():
+        raise ValueError("Catalog and fallback subject sets differ")
+    return subjects
+
+
+def _fallback_refinement_index(catalog: Path) -> str:
+    """Preserve source order so shared override anchors precede their uses."""
+    required = {"display_name", "domain_profiles", "venue_profiles"}
+    optional = ("subject_specific_skill_refs", "skill_overrides")
+    result = ["subjects:"]
+    for name, blocks in _catalog_blocks(catalog).items():
+        if not required <= blocks.keys():
+            raise ValueError(f"Incomplete refinement index for {name}")
+        result.append(f"  {name}:")
+        result.extend(block for key, block in blocks.items() if key in required or key in optional)
+        result.extend(f"    {key}: []" for key in optional if key not in blocks)
+    index = "\n".join(result) + "\n"
+    anchors = set()
+    for kind, label in re.findall(r"(?:^|\s)([&*])([\w-]+)", index):
+        if kind == "*" and label not in anchors:
+            raise ValueError(f"Unresolved refinement alias {label}")
+        if kind == "&":
+            if label in anchors:
+                raise ValueError(f"Duplicate refinement anchor {label}")
+            anchors.add(label)
+    return index
 
 
 def _copy_claude_desktop_skill_without_pyyaml(
@@ -709,6 +590,18 @@ def _copy_claude_desktop_skill_without_pyyaml(
         if source_path.exists():
             _copy_path(source_path, skill_dest / dirname)
 
+    refinement = {"enabled": False}
+    if subject == "core":
+        index = _fallback_refinement_index(root / "subjects/catalog.yaml")
+        contract = "standards/subject-refinement-contract.yaml"
+        if not (skill_dest / contract).is_file():
+            raise ValueError("Missing core refinement contract")
+        resource_index = "subjects/refinement-index.yaml"
+        (skill_dest / "subjects").mkdir()
+        (skill_dest / resource_index).write_text(index, encoding="utf-8")
+        refinement = {"enabled": True, "default_mode": "auto", "contract": contract,
+                      "resource_index": resource_index}
+
     (skill_dest / "SUBJECT").write_text(subject + "\n", encoding="utf-8")
     (skill_dest / "SUBJECT_MANIFEST.json").write_text(
         json.dumps(
@@ -717,6 +610,7 @@ def _copy_claude_desktop_skill_without_pyyaml(
                 "coverage": "focused",
                 "flavor": "desktop",
                 "layers": FALLBACK_SUBJECT_LAYERS[subject],
+                "adaptive_subject_refinement": refinement,
             },
             indent=2,
             sort_keys=True,
@@ -724,197 +618,145 @@ def _copy_claude_desktop_skill_without_pyyaml(
         + "\n",
         encoding="utf-8",
     )
+    catalog = _catalog_blocks(root / "subjects/catalog.yaml")
+    groups, selected = _fallback_groups(catalog, subject)
+    _write_fallback_skill_md(skill_dest, *_subject_label(catalog[subject]), groups)
     if subject == "core":
-        _write_fallback_skill_md(
-            skill_dest,
-            "Qiongli Core",
-            "General-purpose Qiongli academic workflow.",
-            skill_name=skill_name,
-        )
-        _copy_path(source / "templates", skill_dest / "templates")
+        _copy_path_excluding(source / "templates", skill_dest / "templates", {"code"})
         _copy_path(source / "venue-profiles", skill_dest / "venue-profiles")
         _copy_path(source / "skills" / "registry.yaml", skill_dest / "skills" / "registry.yaml")
         _copy_path(source / "skills" / "domain-profiles", skill_dest / "skills" / "domain-profiles")
+        compact_core_desktop(skill_dest, source / "skills", source)
+        _rewrite_skill_entrypoint(skill_dest, skill_name)
         return
 
-    if subject == "business":
-        _write_fallback_skill_md(
-            skill_dest,
-            "Qiongli Business",
-            "Business-focused management, strategy, organization, marketing, and operations workflow for doctoral-level journal manuscripts.",
-            skill_name=skill_name,
-        )
-    elif subject == "economics-accounting":
-        _write_fallback_skill_md(
-            skill_dest,
-            "Qiongli Economics + Accounting",
-            "Cross-disciplinary economics and accounting workflow for archival, causal, and reporting-setting research.",
-            skill_name=skill_name,
-        )
-    elif subject == "finance":
-        _write_fallback_skill_md(
-            skill_dest,
-            "Qiongli Finance",
-            "Finance-focused corporate finance, asset pricing, market microstructure, and risk workflow for doctoral-level journal manuscripts.",
-            skill_name=skill_name,
-        )
-    elif subject == "accounting":
-        _write_fallback_skill_md(
-            skill_dest,
-            "Qiongli Accounting",
-            "Accounting-focused archival, disclosure, audit, and measurement workflow.",
-            skill_name=skill_name,
-        )
-    else:
-        _write_fallback_skill_md(
-            skill_dest,
-            "Qiongli Economics",
-            "Economics-focused empirical, theory, and reproducibility workflow.",
-            skill_name=skill_name,
-        )
-    if subject == "accounting":
-        template_refs = ACCOUNTING_TEMPLATES
-    elif subject == "business":
-        template_refs = BUSINESS_TEMPLATES
-    elif subject == "finance":
-        template_refs = FINANCE_TEMPLATES
-    else:
-        template_refs = ECONOMICS_TEMPLATES
-    for rel in (*template_refs, *AGENT_PACKET_TEMPLATES):
+    for rel in (*FOCUSED_TEMPLATES, *CODE_TEMPLATES.get(subject, ()), *AGENT_PACKET_TEMPLATES):
         _copy_path(source / "templates" / rel, skill_dest / "templates" / rel)
-    if subject in {"economics", "economics-accounting"}:
-        _copy_path(source / "skills" / "domain-profiles" / "economics.yaml", skill_dest / "skills" / "domain-profiles" / "economics.yaml")
-    if subject == "business":
-        _copy_path(root / "skills" / "domain-profiles" / "business-management.yaml", skill_dest / "skills" / "domain-profiles" / "business-management.yaml")
-        for venue in ("academy-of-management-journal", "organization-science", "strategic-management-journal"):
-            _copy_path(root / "subjects" / "business" / "venue-profiles" / f"{venue}.yaml", skill_dest / "venue-profiles" / f"{venue}.yaml")
-    if subject == "finance":
-        _copy_path(root / "skills" / "domain-profiles" / "finance.yaml", skill_dest / "skills" / "domain-profiles" / "finance.yaml")
-        for venue in ("journal-of-finance", "review-of-financial-studies", "journal-of-financial-economics"):
-            _copy_path(root / "subjects" / "finance" / "venue-profiles" / f"{venue}.yaml", skill_dest / "venue-profiles" / f"{venue}.yaml")
-    if subject == "accounting":
-        _copy_path(root / "skills" / "domain-profiles" / "accounting.yaml", skill_dest / "skills" / "domain-profiles" / "accounting.yaml")
-        for venue in ("accounting-review", "journal-of-accounting-research", "review-of-accounting-studies"):
-            _copy_path(
-                root / "subjects" / "accounting" / "venue-profiles" / f"{venue}.yaml",
-                skill_dest / "venue-profiles" / f"{venue}.yaml",
-            )
-    if subject == "economics-accounting":
-        _copy_path(root / "skills" / "domain-profiles" / "accounting.yaml", skill_dest / "skills" / "domain-profiles" / "accounting.yaml")
-        for venue in ("aer", "qje", "restud"):
-            _copy_path(root / "subjects" / "economics" / "venue-profiles" / f"{venue}.yaml", skill_dest / "venue-profiles" / f"{venue}.yaml")
-        for venue in ("accounting-review", "journal-of-accounting-research", "review-of-accounting-studies"):
-            _copy_path(
-                root / "subjects" / "economics-accounting" / "venue-profiles" / f"{venue}.yaml",
-                skill_dest / "venue-profiles" / f"{venue}.yaml",
-            )
-    elif subject == "economics":
-        for venue in ("aer", "qje", "restud"):
-            _copy_path(root / "subjects" / "economics" / "venue-profiles" / f"{venue}.yaml", skill_dest / "venue-profiles" / f"{venue}.yaml")
+    profiles = {"business": ("business-management",), "economics-accounting": ("economics", "accounting")}
+    for profile in profiles.get(subject, (subject,)):
+        rel = Path("skills/domain-profiles") / f"{profile}.yaml"
+        _copy_path(root / rel, skill_dest / rel)
+    for layer in FALLBACK_SUBJECT_LAYERS[subject][1:]:
+        for venue in sorted((root / "subjects" / layer / "venue-profiles").glob("*.yaml")):
+            if subject == "economics-accounting" and layer == "economics" and venue.stem not in {"aer", "qje", "restud"}:
+                continue
+            _copy_path(venue, skill_dest / "venue-profiles" / venue.name)
 
     entries = _fallback_registry_entries(root)
     registry_lines = ["skills:"]
-    if subject == "accounting":
-        skill_refs = ACCOUNTING_SKILL_REFS
-    elif subject == "business":
-        skill_refs = BUSINESS_SKILL_REFS
-    elif subject == "economics-accounting":
-        skill_refs = ECONOMICS_ACCOUNTING_SKILL_REFS
-    elif subject == "finance":
-        skill_refs = FINANCE_SKILL_REFS
-    else:
-        skill_refs = ECONOMICS_SKILL_REFS
-    for skill_id in skill_refs:
-        rel = entries[skill_id]
-        registry_lines.extend([f"  - id: {skill_id}", f"    file: {rel}"])
-        if skill_id == "econ-identification-auditor":
-            src = root / "subjects" / "economics" / "skills" / "econ-identification-auditor.md"
-        elif skill_id == "accounting-measurement-auditor":
-            src = root / "subjects" / "accounting" / "skills" / "accounting-measurement-auditor.md"
-        elif skill_id == "business-journal-positioning-auditor":
-            src = root / "subjects" / "business" / "skills" / "business-journal-positioning-auditor.md"
-        elif skill_id == "finance-identification-risk-auditor":
-            src = root / "subjects" / "finance" / "skills" / "finance-identification-risk-auditor.md"
-        else:
-            src = source / rel
+    overlays = root / "subjects" / subject / "overlays" / "skills"
+    for skill_id in selected:
+        if skill_id not in entries:
+            raise ValueError(f"Unknown subject skill {skill_id}")
+        rel, record = entries[skill_id]
+        registry_lines.append(record)
+        src = source / rel
+        if not src.is_file():
+            # Subject-specific cards are stored outside the shared card tree.
+            candidates = [root / "subjects" / layer / "skills" / f"{skill_id}.md"
+                          for layer in FALLBACK_SUBJECT_LAYERS[subject] if layer != "core"]
+            matches = [path for path in candidates if path.is_file()]
+            if len(matches) != 1:
+                raise ValueError(f"Expected one subject skill for {skill_id}")
+            src = matches[0]
         text = src.read_text(encoding="utf-8")
-        if skill_id == "manuscript-architect":
-            overlay_subject = subject if subject in {"accounting", "business", "economics-accounting", "finance"} else "economics"
-            overlay = (root / "subjects" / overlay_subject / "overlays" / "skills" / "manuscript-architect.md").read_text(encoding="utf-8")
-            text = text.rstrip() + "\n\n" + overlay.strip() + "\n"
-        elif skill_id == "stats-engine":
-            overlay_subject = subject if subject in {"accounting", "business", "economics-accounting", "finance"} else "economics"
-            overlay = (root / "subjects" / overlay_subject / "overlays" / "skills" / "stats-engine.md").read_text(encoding="utf-8")
-            for section in ("Quality Bar", "Common Pitfalls"):
-                text = _replace_markdown_section(text, overlay, section)
-        elif skill_id == "variable-constructor" and subject == "accounting":
-            overlay = (root / "subjects" / "accounting" / "overlays" / "skills" / "variable-constructor.md").read_text(encoding="utf-8")
-            text = text.rstrip() + "\n\n" + overlay.strip() + "\n"
+        overlay_path = overlays / f"{skill_id}.md"
+        if overlay_path.is_file():
+            overlay = overlay_path.read_text(encoding="utf-8")
+            if skill_id == "stats-engine" and "## Quality Bar" in overlay:
+                for section in ("Quality Bar", "Common Pitfalls"):
+                    text = _replace_markdown_section(text, overlay, section)
+            else:
+                text = text.rstrip() + "\n\n" + overlay.strip() + "\n"
         dest = skill_dest / rel
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(text, encoding="utf-8")
     registry_path = skill_dest / "skills" / "registry.yaml"
     registry_path.parent.mkdir(parents=True, exist_ok=True)
     registry_path.write_text("\n".join(registry_lines) + "\n", encoding="utf-8")
+    focus_subject(skill_dest, source, source / "templates", desktop=True)
+    _rewrite_skill_entrypoint(skill_dest, skill_name)
+
+
+def _subject_label(blocks: dict[str, str]) -> tuple[str, str]:
+    display = blocks["display_name"].partition(":")[2].strip()
+    goal = json.loads(blocks["package_goal"].partition(":")[2].strip())
+    return display, goal
+
+
+def _fallback_groups(catalog: dict[str, dict[str, str]], subject: str) -> tuple[list[str], list[str]]:
+    """Read only ordered headings and the catalog's block lists of skill IDs."""
+    anchors = {}
+    for name, fields in catalog.items():
+        headings = []
+        refs = []
+        for group in re.split(r"(?m)^      - order: ", fields["skill_groups"])[1:]:
+            order, _, body = group.partition("\n")
+            title = re.match(r"        heading: (.+)\n        subheading: (.+)\n", body)
+            if not order.isdigit() or not title:
+                raise ValueError(f"Invalid skill group in {name}")
+            headings.append(f"### {order}. {json.loads(title[1])}\n{json.loads(title[2])}")
+            match = re.search(r"(?m)^        skill_refs: *(.*)$", body)
+            if not match:
+                raise ValueError(f"Missing skill refs in {name}")
+            token = match[1]
+            ids = re.findall(r"(?m)^          - ([a-z0-9-]+)$", body)
+            if token.startswith("*"):
+                if token[1:] not in anchors or ids:
+                    raise ValueError(f"Invalid skill alias {token}")
+                ids = anchors[token[1:]]
+            elif token.startswith("&") and token[1:] not in anchors:
+                anchors[token[1:]] = ids
+            elif token:
+                raise ValueError(f"Unsupported skill list {token}")
+            if not ids:
+                raise ValueError(f"Empty skill group in {name}")
+            refs.extend(ids)
+        if name == subject:
+            if not headings:
+                raise ValueError(f"No skill groups in {name}")
+            extra = fields.get("subject_specific_skill_refs", "")
+            refs.extend(re.findall(r"(?m)^      - ([a-z0-9-]+)$", extra))
+            return headings, list(dict.fromkeys(refs))
+    raise ValueError(f"Unknown subject {subject}")
 
 
 def _write_fallback_skill_md(
-    skill_dest: Path,
-    display_name: str,
-    description: str,
-    *,
-    skill_name: str = DEFAULT_SKILL_NAME,
+    skill_dest: Path, display_name: str, goal: str, groups: list[str],
 ) -> None:
-    text = "\n".join(
-        [
-            "---",
-            f"name: {skill_name}",
-            f"description: {description}",
-            "---",
-            "",
-            f"# {display_name}",
-            "",
-            description,
-            "",
-            f"## {display_name.removeprefix('Qiongli ')} Workflow Map",
-            "",
-            f"Use `${skill_name}`, `workflows/`, `references/`, `templates/`, and `skills/registry.yaml` as the active subject contract.",
-            "",
-            "## Literature Provider Configuration",
-            "",
-            "- CLI, Codex, Claude Code, Antigravity, and Hermes installs can configure external literature providers with `qiongli provider setup` and audit them with `qiongli provider doctor`.",
-            "- In bundled MCP installs, do not expect the client MCP settings UI to inject provider keys into the plugin-bundled MCP server. Use `qiongli_config_status` to find the shared provider config path, then use `qiongli_configure_provider` to open a local browser setup page. Use `qiongli_save_provider_config` only for explicit scripted writes.",
-            "- Keep provider secrets out of `.mcp.json`, plugin manifests, release ZIPs, and research artifacts. The bundled provider server reads the shared provider config or explicit provider environment variables at runtime.",
-            "- Do not use `qiongli_collect_evidence` to judge built-in literature provider configuration. That tool is a filesystem/builtin/external-command evidence adapter; direct provider names such as `openalex` require a separate `RESEARCH_MCP_OPENALEX_CMD`. Use `qiongli_literature_status`, `qiongli_config_status`, `qiongli_test_provider`, and `qiongli_literature_search` to judge OpenAlex, Semantic Scholar, Crossref, PubMed, and arXiv provider availability.",
-            "- Treat `provider_connected` as the only mode where configured external academic provider credentials are available to the local runtime.",
-            "- Treat `strategy_only` as a constrained mode: draft the search strategy or use user-supplied corpus, record the limitation, and do not claim review-grade external provider or native-search coverage.",
-            "- Claude Desktop/Web focused ZIPs are skill-only packages kept within the 180-file upload budget. They contain workflows/prompts/templates, store no secrets, and cannot execute OpenAlex, Semantic Scholar, Crossref, PubMed, or arXiv API calls by themselves.",
-            "- For a manual Desktop install, upload the `qiongli-claude-desktop-skill-*.zip` first, then add a manual MCP install when provider calls or local orchestration are required. The skill ZIP supplies agent instructions, workflows/prompts/templates, and subject overlays; MCP supplies tool calls.",
-            "- Desktop/Web users need the Qiongli Literature Provider `.mcpb` (`qiongli-literature-provider.mcpb`) or another configured provider MCP before claiming `provider_connected` literature search. The MCPB is the separate local Claude Desktop provider for OpenAlex, Semantic Scholar, Crossref, PubMed, and arXiv configuration/search. Its primary package uses the Rust Lite MCP executable, not a user-installed Node or Python runtime. arXiv is enabled without credentials. Platform-native search alone is `native_only`, not `provider_connected`; if no provider MCP/MCPB and no platform-native search is available, record the run as `strategy_only`.",
-            "- The literature MCPB provides literature MCP tools only. It does not expose project orchestration. To add orchestration, install the native Full MCP server with `qiongli mcp serve --transport stdio --profile full`; the active Codex or Claude host executes each returned handoff and submits a bounded candidate back to Qiongli.",
-            "",
-        ]
+    # Match the frozen assembler's discovery header. The shared Desktop
+    # projection replaces everything below the header except the group map.
+    version = (skill_dest / "VERSION").read_text(encoding="utf-8").strip()
+    description = (
+        f"Qiongli version: {version}. "
+        "Cross-platform academic research workflow for Codex, Claude / Claude Code, and CLI. "
+        "Use for academic research lifecycle work: paper planning, literature review, paper reading, "
+        "gap finding, study design, manuscript writing, statistics, analysis code, reproducibility, "
+        "proofread, rebuttal, submission, presentation, and stage-aware grill / critique. "
+        "Route natural academic requests even when the user does not explicitly invoke $qiongli "
+        "or a slash command."
     )
-    (skill_dest / "SKILL.md").write_text(text, encoding="utf-8")
-
-
-def _fallback_registry_entries(root: Path) -> dict[str, str]:
-    entries: dict[str, str] = {}
-    registries = [
-        root / "skills" / "registry.yaml",
-        *sorted((root / "subjects").glob("*/skills/registry.yaml")),
+    sections = [
+        f"---\nname: {DEFAULT_SKILL_NAME}\ndescription: {json.dumps(description)}\n---",
+        f"# {display_name}", goal, f"Installed Qiongli workflow version: `{version}`",
+        f"## {display_name.removeprefix('Qiongli ')} Workflow Map", *groups,
     ]
-    for registry in registries:
-        current_id: str | None = None
-        for line in registry.read_text(encoding="utf-8").splitlines():
-            id_match = re.match(r"\s*-\s*id:\s*[\"']?([^\"'\n#]+)", line)
-            if id_match:
-                current_id = id_match.group(1).strip()
-                continue
-            file_match = re.match(r"\s*file:\s*[\"']?([^\"'\n#]+)", line)
-            if current_id and file_match:
-                entries[current_id] = file_match.group(1).strip()
-                current_id = None
+    (skill_dest / "SKILL.md").write_text("\n\n".join(sections) + "\n", encoding="utf-8")
+
+
+def _fallback_registry_entries(root: Path) -> dict[str, tuple[str, str]]:
+    """Copy whole source records, including bilingual metadata, types and dependencies."""
+    entries = {}
+    for registry in [root / "skills/registry.yaml", *sorted((root / "subjects").glob("*/skills/registry.yaml"))]:
+        text = registry.read_text(encoding="utf-8")
+        for block in re.split(r"(?m)(?=^  - id: )", text)[1:]:
+            record = block.partition("\n  #")[0].rstrip()
+            name = record.splitlines()[0].partition(":")[2].strip()
+            paths = re.findall(r"(?m)^    file: (.+)$", record)
+            if (name in entries or len(paths) != 1 or not re.fullmatch(r"[a-z0-9-]+", name)
+                    or not re.fullmatch(rf"skills/[A-Z]_[a-z_]+/{name}\.md", paths[0])):
+                raise ValueError(f"Invalid or duplicate skill registry record {name}")
+            entries[name] = (paths[0], record)
     return entries
 
 
@@ -943,23 +785,8 @@ def _find_section_range(text: str, section: str) -> tuple[int, int] | None:
 
 def _subject_definitions(root: Path) -> dict[str, tuple[str, str]]:
     if validate_subject_catalog is None:
-        return {
-            "core": ("Qiongli Core", "General-purpose Qiongli academic workflow."),
-            "business": (
-                "Qiongli Business",
-                "Business-focused management, strategy, organization, marketing, and operations workflow for doctoral-level journal manuscripts.",
-            ),
-            "economics": ("Qiongli Economics", "Economics-focused empirical, theory, and reproducibility workflow."),
-            "accounting": ("Qiongli Accounting", "Accounting-focused archival, disclosure, audit, and measurement workflow."),
-            "economics-accounting": (
-                "Qiongli Economics + Accounting",
-                "Cross-disciplinary economics and accounting workflow for archival, causal, and reporting-setting research.",
-            ),
-            "finance": (
-                "Qiongli Finance",
-                "Finance-focused corporate finance, asset pricing, market microstructure, and risk workflow for doctoral-level journal manuscripts.",
-            ),
-        }
+        blocks = _catalog_blocks(RepoLayout(root).subjects / "catalog.yaml")
+        return {name: _subject_label(fields) for name, fields in blocks.items()}
     catalog = validate_subject_catalog(root)
     return {
         subject_id: (subject.display_name, subject.package_goal)
@@ -1404,6 +1231,24 @@ def _desktop_subjects(root: Path) -> list[str]:
     ]
 
 
+def _build_claude_desktop_skills(root: Path, repo_tag: str, dist_dir: Path, work_dir: Path) -> list[Path]:
+    """Assemble standalone skill ZIPs independently of marketplace plugin binaries."""
+    if _is_prerelease_tag(repo_tag):
+        return [
+            _build_claude_desktop_skill(
+                root, repo_tag, dist_dir, work_dir, "core",
+                artifact_prefix=NEXT_PLUGIN_NAME, skill_name=NEXT_SKILL_NAME,
+            ),
+        ]
+    desktop_artifacts = [
+        _build_claude_desktop_skill(root, repo_tag, dist_dir, work_dir, subject)
+        for subject in _desktop_subjects(root)
+    ]
+    legacy_desktop_artifact = dist_dir / f"{PLUGIN_NAME}-claude-desktop-skill-{repo_tag}.zip"
+    shutil.copy2(dist_dir / f"{PLUGIN_NAME}-claude-desktop-skill-core-{repo_tag}.zip", legacy_desktop_artifact)
+    return [*desktop_artifacts, legacy_desktop_artifact]
+
+
 def build_artifacts(root: Path, raw_tag: str, dist_dir: Path) -> list[Path]:
     root = root.resolve()
     layout = RepoLayout(root)
@@ -1440,23 +1285,10 @@ def build_artifacts(root: Path, raw_tag: str, dist_dir: Path) -> list[Path]:
                     artifact_prefix=NEXT_PLUGIN_NAME,
                     next_channel=True,
                 ),
-                _build_claude_desktop_skill(
-                    root,
-                    repo_tag,
-                    dist_dir,
-                    work_dir,
-                    "core",
-                    artifact_prefix=NEXT_PLUGIN_NAME,
-                    skill_name=NEXT_SKILL_NAME,
-                ),
+                *_build_claude_desktop_skills(root, repo_tag, dist_dir, work_dir),
             ]
 
-        desktop_artifacts = [
-            _build_claude_desktop_skill(root, repo_tag, dist_dir, work_dir, subject)
-            for subject in _desktop_subjects(root)
-        ]
-        legacy_desktop_artifact = dist_dir / f"{PLUGIN_NAME}-claude-desktop-skill-{repo_tag}.zip"
-        shutil.copy2(dist_dir / f"{PLUGIN_NAME}-claude-desktop-skill-core-{repo_tag}.zip", legacy_desktop_artifact)
+        desktop_artifacts = _build_claude_desktop_skills(root, repo_tag, dist_dir, work_dir)
         subject_marketplace_artifacts = _build_subject_marketplace_plugins(root, repo_tag, dist_dir, work_dir)
         artifacts = [
             *_build_codex(root, repo_tag, dist_dir, work_dir),
@@ -1464,7 +1296,6 @@ def build_artifacts(root: Path, raw_tag: str, dist_dir: Path) -> list[Path]:
             *subject_marketplace_artifacts,
             _build_claude_desktop_plugin(root, repo_tag, dist_dir, work_dir),
             *desktop_artifacts,
-            legacy_desktop_artifact,
         ]
     return artifacts
 

@@ -3,9 +3,11 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
+use crate::json::parse_unique_json;
 use crate::model::valid_lower_hex;
 use crate::paper_note::valid_note_path;
 use crate::source_packet::valid_packet_path;
+use crate::stage_summary::valid_summary_path;
 use crate::storage::{read_manifest, read_project_source, semantic_digest};
 use crate::{ProjectError, ProjectId, ProjectStateService};
 
@@ -22,6 +24,9 @@ pub struct SavedDocumentReadRequest {
     pub expected_project_revision: u64,
     pub relative_path: String,
     pub expected_sha256: String,
+    /// Select an observed string field in a saved source packet, never another file.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub json_pointer: Option<String>,
     #[serde(default)]
     pub offset_bytes: u64,
     #[serde(default = "default_max_bytes")]
@@ -40,11 +45,30 @@ impl SavedDocumentReadRequest {
         if self.relative_path != "retrieval_manifest.csv"
             && !valid_note_path(&self.relative_path)
             && !valid_packet_path(&self.relative_path)
+            && !valid_summary_path(&self.relative_path)
         {
             return Err(ProjectError::ProjectArtifactUnsupported);
         }
+        if let Some(pointer) = &self.json_pointer
+            && (!valid_packet_path(&self.relative_path) || !valid_json_pointer(pointer))
+        {
+            return Err(ProjectError::InvalidProjectDocument);
+        }
         Ok(())
     }
+}
+
+pub(crate) fn valid_json_pointer(pointer: &str) -> bool {
+    if !pointer.starts_with('/') || pointer.len() > 4096 || pointer.chars().any(char::is_control) {
+        return false;
+    }
+    let mut bytes = pointer.bytes();
+    while let Some(byte) = bytes.next() {
+        if byte == b'~' && !matches!(bytes.next(), Some(b'0' | b'1')) {
+            return false;
+        }
+    }
+    true
 }
 
 #[derive(Clone, Eq, PartialEq, Serialize)]
@@ -58,6 +82,11 @@ pub struct SavedDocumentViewV1 {
     /// Digest of the complete file, never of just the returned window.
     pub sha256: String,
     pub source_size_bytes: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub json_pointer: Option<String>,
+    /// With a selector, offsets and truncation describe this decoded string.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub selected_text_size_bytes: Option<u64>,
     pub content_size_bytes: u64,
     pub offset_bytes: u64,
     pub next_offset_bytes: Option<u64>,
@@ -86,6 +115,58 @@ impl ProjectStateService {
         &self,
         request: &SavedDocumentReadRequest,
     ) -> Result<SavedDocumentViewV1, ProjectError> {
+        self.with_saved_document(request, |bytes, digest| {
+            let raw_source = std::str::from_utf8(bytes)
+                .map_err(|_| ProjectError::ProjectArtifactContentInvalid)?;
+            let packet;
+            let source = if let Some(pointer) = &request.json_pointer {
+                packet = parse_unique_json(bytes)
+                    .map_err(|_| ProjectError::ProjectArtifactContentInvalid)?;
+                packet
+                    .pointer(pointer)
+                    .and_then(serde_json::Value::as_str)
+                    .ok_or(ProjectError::InvalidProjectDocument)?
+            } else {
+                raw_source
+            };
+            let start = usize::try_from(request.offset_bytes)
+                .map_err(|_| ProjectError::InvalidProjectDocument)?;
+            if start > source.len() || !source.is_char_boundary(start) {
+                return Err(ProjectError::InvalidProjectDocument);
+            }
+            let mut end = start.saturating_add(request.max_bytes).min(source.len());
+            while !source.is_char_boundary(end) {
+                end -= 1;
+            }
+
+            Ok(SavedDocumentViewV1 {
+                schema_version: 1,
+                document_kind: "qiongli-saved-document-view".into(),
+                project_id: request.project_id.clone(),
+                project_revision: request.expected_project_revision,
+                relative_path: request.relative_path.clone(),
+                sha256: digest.to_owned(),
+                source_size_bytes: bytes.len() as u64,
+                json_pointer: request.json_pointer.clone(),
+                selected_text_size_bytes: request
+                    .json_pointer
+                    .as_ref()
+                    .map(|_| source.len() as u64),
+                content_size_bytes: (end - start) as u64,
+                offset_bytes: request.offset_bytes,
+                next_offset_bytes: (end < source.len()).then_some(end as u64),
+                truncated_before: start > 0,
+                truncated_after: end < source.len(),
+                content: source[start..end].to_owned(),
+            })
+        })
+    }
+
+    pub(crate) fn with_saved_document<T>(
+        &self,
+        request: &SavedDocumentReadRequest,
+        read: impl FnOnce(&[u8], &str) -> Result<T, ProjectError>,
+    ) -> Result<T, ProjectError> {
         request.validate()?;
         let root = self.resolve_project_root(&request.project_id)?;
         let before = read_manifest(root.path())?.ok_or(ProjectError::ProjectManifestMissing)?;
@@ -103,18 +184,7 @@ impl ProjectStateService {
         {
             return Err(ProjectError::RevisionConflict);
         }
-        let source =
-            std::str::from_utf8(&bytes).map_err(|_| ProjectError::ProjectArtifactContentInvalid)?;
-        let start = usize::try_from(request.offset_bytes)
-            .map_err(|_| ProjectError::InvalidProjectDocument)?;
-        if start > source.len() || !source.is_char_boundary(start) {
-            return Err(ProjectError::InvalidProjectDocument);
-        }
-        let mut end = start.saturating_add(request.max_bytes).min(source.len());
-        while !source.is_char_boundary(end) {
-            end -= 1;
-        }
-
+        let result = read(&bytes, &digest)?;
         // Reuse the same bounded, link/ownership/recovery-checked source owner.
         let (_, current_digest) = read_project_source(root.path(), &request.relative_path)?
             .ok_or(ProjectError::RevisionConflict)?;
@@ -125,20 +195,6 @@ impl ProjectStateService {
         {
             return Err(ProjectError::RevisionConflict);
         }
-        Ok(SavedDocumentViewV1 {
-            schema_version: 1,
-            document_kind: "qiongli-saved-document-view".into(),
-            project_id: request.project_id.clone(),
-            project_revision: request.expected_project_revision,
-            relative_path: request.relative_path.clone(),
-            sha256: digest,
-            source_size_bytes: bytes.len() as u64,
-            content_size_bytes: (end - start) as u64,
-            offset_bytes: request.offset_bytes,
-            next_offset_bytes: (end < source.len()).then_some(end as u64),
-            truncated_before: start > 0,
-            truncated_after: end < source.len(),
-            content: source[start..end].to_owned(),
-        })
+        Ok(result)
     }
 }

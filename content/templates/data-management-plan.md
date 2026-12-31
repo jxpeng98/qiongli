@@ -1,42 +1,22 @@
-# Data Management Plan Template
+# C4 · Dataset selection and stewardship
 
-<!--
-Usage: Plan data security, governance, and sharing for reproducibility.
-Save to: RESEARCH/[topic]/data_management_plan.md
--->
+Use the same source IDs in both records.
 
-# Data Management Plan
+## Selection
 
-## 1) Data Inventory
-| Dataset | Source | Contains PII? | Sensitivity | Access | Notes |
-|--------|--------|---------------|-------------|--------|------|
-| | | Y/N | low/med/high | who | |
+`design/dataset_plan.md` — [required population, unit, period, measures and keys]
 
-## 2) Collection & Storage
-- Collection method:
-- Storage location:
-- Access control:
-- Encryption at rest/in transit:
-- Backups:
+| Source ID and version | Evidence locator | Coverage and gaps | Access route and status | Cost and delay | Terms and citation | Risk and mitigation |
+|---|---|---|---|---|---|---|
 
-## 3) De-identification / Anonymization
-- Direct identifiers removed:
-- Indirect identifiers mitigated:
-- Re-identification risk assessment:
+[Preferred source and feasible fallback, linkage permission, expected losses]
 
-## 4) Retention & Deletion
-- Retention period:
-- Deletion process:
-- Incident response plan:
+## Management
 
-## 5) Documentation
-- Data dictionary location:
-- Provenance/logs:
-- Versioning strategy:
+`data_management_plan.md` — [steward, requirements, costs and open decisions]
 
-## 6) Sharing & Reproducibility
-- What will be shared (data/code/materials):
-- Where it will be shared (repo/archive):
-- Licensing:
-- Restricted access plan (if not fully open):
+| Source ID | Collection and format | Volume and sensitivity | Storage and encryption | Access by role | Backup and recovery |
+|---|---|---|---|---|---|
 
+[Identifiers and D3 safeguards, residual risks, retention, destruction and incident response]
+[Dictionary, provenance, naming and versions, repository, permitted reuse, licenses and embargoes]

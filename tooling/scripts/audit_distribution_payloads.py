@@ -20,7 +20,8 @@ for import_root in (PYTHON_SOURCE_ROOT, REPO_ROOT):
 
 from qiongli.source_layout import RepoLayout
 from qiongli.platform_targets import load_platform_targets
-from qiongli.subject_materializer import MaterializeOptions, materialize_subject_package, validate_subject_catalog
+from qiongli.subject_materializer import validate_subject_catalog
+from tooling.scripts.materialize_subject_package import MaterializeOptions, materialize_subject_package
 from qiongli.bridges.subject_contracts import load_runtime_subject_contracts
 from tooling.scripts.release_version import parse_release_version
 

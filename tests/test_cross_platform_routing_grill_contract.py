@@ -1,8 +1,6 @@
 from __future__ import annotations
 
 import re
-import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,6 +8,9 @@ from pathlib import Path
 import yaml
 
 from qiongli.source_layout import RepoLayout
+from scripts.sync_npm_package_payload import build_materialize_source
+
+from tests._isolation import isolate_legacy_build as setUpModule, materialize
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -42,8 +43,8 @@ class CrossPlatformRoutingGrillContractTests(unittest.TestCase):
                 self.assertIn(phrase, combined)
 
     def test_stage_grill_contract_is_all_stage_and_cross_stage(self) -> None:
-        boundary_text = read(LAYOUT.skills / "Z_cross_cutting" / "boundary-interviewer.md")
-        critique_text = read(LAYOUT.skills / "Z_cross_cutting" / "self-critique.md")
+        boundary_text = read(LAYOUT.workflow / "references/methods/research-boundaries.md")
+        critique_text = read(LAYOUT.workflow / "references/methods/claim-review.md")
         handoff_text = read(LAYOUT.workflow / "references" / "stage-handoff-contract.md")
         combined = boundary_text + "\n" + critique_text + "\n" + handoff_text
 
@@ -201,6 +202,7 @@ class CrossPlatformRoutingGrillContractTests(unittest.TestCase):
             LAYOUT.skills / "I_code" / "code-builder.md",
             LAYOUT.skills / "I_code" / "code-specification.md",
             LAYOUT.skills / "I_code" / "code-planning.md",
+            LAYOUT.workflow / "references/methods/code-delivery.md",
         )
         combined = "\n".join(read(path) for path in paths)
 
@@ -219,27 +221,10 @@ class CrossPlatformRoutingGrillContractTests(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, combined)
 
-    def test_materialized_plugin_contains_routing_and_grill_contract(self) -> None:
+    def test_portable_payload_contains_routing_and_grill_contract(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
-            out = Path(tmp_dir) / "dist-source"
-            result = subprocess.run(
-                [
-                    sys.executable,
-                    "scripts/materialize_distribution_payloads.py",
-                    "--target",
-                    "plugin",
-                    "--out",
-                    str(out),
-                    "--force",
-                ],
-                cwd=REPO_ROOT,
-                text=True,
-                capture_output=True,
-                check=False,
-            )
-            self.assertEqual(result.returncode, 0, msg=result.stderr + result.stdout)
-
-            plugin_skill = out / "plugins" / "qiongli" / "skills" / "qiongli-workflow"
+            out = build_materialize_source(REPO_ROOT, Path(tmp_dir), dry_run=False)
+            plugin_skill = out / "qiongli-workflow"
             skill_text = read(plugin_skill / "SKILL.md")
             self.assertEqual(skill_text, read(LAYOUT.workflow / "SKILL.md"))
             self.assertIn("references/platform-routing.md", skill_text)
@@ -256,6 +241,11 @@ class CrossPlatformRoutingGrillContractTests(unittest.TestCase):
                 read(LAYOUT.workflow / "references" / "stage-F-writing.md"),
             )
             for relative in (
+                "references/scholarly-voice.md",
+                "references/writing-styles.md",
+                "skills/G_compliance/tone-normalizer.md",
+                "skills/J_proofread/human-voice-rewriter.md",
+                "skills/F_writing/meta-optimizer.md",
                 "references/stage-H-submission.md",
                 "skills/A_framing/venue-analyzer.md",
                 *(f"skills/H_submission/{name}.md" for name in (
@@ -267,7 +257,8 @@ class CrossPlatformRoutingGrillContractTests(unittest.TestCase):
                     canonical = (LAYOUT.workflow if relative.startswith("references/")
                                  else REPO_ROOT / "content") / relative
                     self.assertEqual((plugin_skill / relative).read_bytes(), canonical.read_bytes())
-            for source in ("qiongli.md", "paper-read.md", "academic-write.md", "paper-write.md"):
+            for source in ("qiongli.md", "paper-read.md", "academic-write.md", "paper-write.md",
+                           "ethics-check.md", "compliance-check.md", "rebuttal.md"):
                 with self.subTest(workflow=source):
                     self.assertEqual(
                         read(plugin_skill / "workflows" / source),
@@ -277,6 +268,48 @@ class CrossPlatformRoutingGrillContractTests(unittest.TestCase):
                 read(plugin_skill / "references" / "codex-workflow-wrapper.md"),
                 read(LAYOUT.workflow / "references" / "codex-workflow-wrapper.md"),
             )
+    def test_materialized_plugin_contains_routing_and_grill_contract(self) -> None:
+        out, result = materialize("plugin")
+        self.assertEqual(result.returncode, 0, msg=result.stderr + result.stdout)
+
+        plugin_skill = out / "plugins" / "qiongli" / "skills" / "qiongli-workflow"
+        skill_text = read(plugin_skill / "SKILL.md")
+        self.assertEqual(skill_text, read(LAYOUT.workflow / "SKILL.md"))
+        self.assertIn("references/platform-routing.md", skill_text)
+        routing_text = read(plugin_skill / "references" / "platform-routing.md")
+        boundary_text = read(plugin_skill / "references/methods/research-boundaries.md")
+        paper_write_text = read(plugin_skill / "workflows" / "paper-write.md")
+        manuscript_text = read(plugin_skill / "skills" / "F_writing" / "manuscript-architect.md")
+        science_writer_text = read(plugin_skill / "roles" / "science-writer.yaml")
+        orchestrator_role_text = read(plugin_skill / "roles" / "research-orchestrator.yaml")
+        pi_role_text = read(plugin_skill / "roles" / "pi.yaml")
+        writing_contract = read(plugin_skill / "references" / "stage-F-writing.md")
+        self.assertEqual(
+            writing_contract,
+            read(LAYOUT.workflow / "references" / "stage-F-writing.md"),
+        )
+        for relative in (
+            "references/stage-H-submission.md",
+            "skills/A_framing/venue-analyzer.md",
+            *(f"skills/H_submission/{name}.md" for name in (
+                "submission-packager", "peer-review-simulation",
+                "fatal-flaw-detector", "journal-fit-recommender",
+            )),
+        ):
+            with self.subTest(venue_review_resource=relative):
+                canonical = (LAYOUT.workflow if relative.startswith("references/")
+                             else REPO_ROOT / "content") / relative
+                self.assertEqual((plugin_skill / relative).read_bytes(), canonical.read_bytes())
+        for source in ("qiongli.md", "paper-read.md", "academic-write.md", "paper-write.md"):
+            with self.subTest(workflow=source):
+                self.assertEqual(
+                    read(plugin_skill / "workflows" / source),
+                    read(LAYOUT.workflow / "workflows" / source),
+                )
+        self.assertEqual(
+            read(plugin_skill / "references" / "codex-workflow-wrapper.md"),
+            read(LAYOUT.workflow / "references" / "codex-workflow-wrapper.md"),
+        )
 
         for phrase in (
             "Cross-Platform Trigger Contract",

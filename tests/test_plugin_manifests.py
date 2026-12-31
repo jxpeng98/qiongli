@@ -1,9 +1,6 @@
 from __future__ import annotations
 
 import json
-import subprocess
-import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -11,6 +8,8 @@ import yaml
 
 from qiongli.distribution_metadata import load_plugin_distribution
 from qiongli.source_layout import RepoLayout
+
+from tests._isolation import isolate_legacy_build as setUpModule, materialize
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -77,53 +76,20 @@ class PluginDistributionMetadataTests(unittest.TestCase):
 
 
 class PluginManifestTests(unittest.TestCase):
-    def materialize_plugin_root(self, tmp_dir: str) -> Path:
-        out = Path(tmp_dir) / "dist-source"
-        result = subprocess.run(
-            [
-                sys.executable,
-                "scripts/materialize_distribution_payloads.py",
-                "--target",
-                "plugin",
-                "--out",
-                str(out),
-                "--force",
-            ],
-            cwd=REPO_ROOT,
-            text=True,
-            capture_output=True,
-            check=False,
-        )
+    def materialize_plugin_root(self) -> Path:
+        out, result = materialize("plugin")
         self.assertEqual(result.returncode, 0, msg=result.stderr + result.stdout)
         return out / "plugins" / "qiongli"
 
-    def materialize_next_plugin_root(self, tmp_dir: str) -> Path:
-        out = Path(tmp_dir) / "dist-source"
-        result = subprocess.run(
-            [
-                sys.executable,
-                "scripts/materialize_distribution_payloads.py",
-                "--target",
-                "next-plugin",
-                "--out",
-                str(out),
-                "--force",
-            ],
-            cwd=REPO_ROOT,
-            text=True,
-            capture_output=True,
-            check=False,
-        )
-        self.assertEqual(result.returncode, 0, msg=result.stderr + result.stdout)
-        return out / "plugins" / "qiongli-next"
+    def materialize_next_plugin_root(self) -> Path:
+        return self.materialize_plugin_root().with_name("qiongli-next")
 
-    def materialize_plugin_skill(self, tmp_dir: str) -> Path:
-        return self.materialize_plugin_root(tmp_dir) / "skills" / "qiongli-workflow"
+    def materialize_plugin_skill(self) -> Path:
+        return self.materialize_plugin_root() / "skills" / "qiongli-workflow"
 
     def test_plugin_manifest_exposes_workflow_skill(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            plugin_root = self.materialize_plugin_root(tmp_dir)
-            manifest = json.loads((plugin_root / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
+        plugin_root = self.materialize_plugin_root()
+        manifest = json.loads((plugin_root / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
 
         self.assertEqual(manifest["name"], "qiongli")
         self.assertEqual(manifest["version"], WORKFLOW_VERSION.read_text(encoding="utf-8").strip().lstrip("v"))
@@ -148,9 +114,8 @@ class PluginManifestTests(unittest.TestCase):
         self.assertTrue(any("$qiongli" in prompt for prompt in interface["defaultPrompt"]))
 
     def test_codex_plugin_manifest_exposes_academic_discovery_terms(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            plugin_root = self.materialize_plugin_root(tmp_dir)
-            manifest = json.loads((plugin_root / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
+        plugin_root = self.materialize_plugin_root()
+        manifest = json.loads((plugin_root / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
         searchable_text = " ".join(
             [
                 manifest["description"],
@@ -165,11 +130,10 @@ class PluginManifestTests(unittest.TestCase):
                 self.assertIn(term, searchable_text)
 
     def test_codex_plugin_bundles_qiongli_mcp_server(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            plugin_root = self.materialize_plugin_root(tmp_dir)
-            manifest = json.loads((plugin_root / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
-            mcp_manifest = json.loads((plugin_root / ".mcp.json").read_text(encoding="utf-8"))
-            mcp_entrypoint_exists = (plugin_root / "bin" / "qiongli-literature-provider").is_file()
+        plugin_root = self.materialize_plugin_root()
+        manifest = json.loads((plugin_root / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
+        mcp_manifest = json.loads((plugin_root / ".mcp.json").read_text(encoding="utf-8"))
+        mcp_entrypoint_exists = (plugin_root / "bin" / "qiongli-literature-provider").is_file()
 
         self.assertEqual(manifest["mcpServers"], "./.mcp.json")
         server = mcp_manifest["mcpServers"]["qiongli"]
@@ -187,9 +151,8 @@ class PluginManifestTests(unittest.TestCase):
         self.assertNotIn("qiongli mcp", json.dumps(mcp_manifest))
 
     def test_claude_plugin_manifest_exposes_workflow_skill(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            plugin_root = self.materialize_plugin_root(tmp_dir)
-            manifest = json.loads((plugin_root / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+        plugin_root = self.materialize_plugin_root()
+        manifest = json.loads((plugin_root / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
 
         self.assertEqual(manifest["name"], "qiongli")
         self.assertEqual(manifest["version"], WORKFLOW_VERSION.read_text(encoding="utf-8").strip().lstrip("v"))
@@ -200,9 +163,8 @@ class PluginManifestTests(unittest.TestCase):
         self.assertEqual(manifest["license"], EXPECTED_LICENSE)
 
     def test_claude_plugin_manifest_exposes_academic_discovery_terms(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            plugin_root = self.materialize_plugin_root(tmp_dir)
-            manifest = json.loads((plugin_root / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+        plugin_root = self.materialize_plugin_root()
+        manifest = json.loads((plugin_root / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
         searchable_text = " ".join([manifest["description"], " ".join(manifest["keywords"])]).lower()
 
         for term in EXPECTED_DISCOVERY_TERMS:
@@ -210,10 +172,9 @@ class PluginManifestTests(unittest.TestCase):
                 self.assertIn(term, searchable_text)
 
     def test_claude_plugin_bundles_qiongli_mcp_server(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            plugin_root = self.materialize_plugin_root(tmp_dir)
-            manifest = json.loads((plugin_root / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
-            mcp_entrypoint_exists = (plugin_root / "bin" / "qiongli-literature-provider").is_file()
+        plugin_root = self.materialize_plugin_root()
+        manifest = json.loads((plugin_root / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+        mcp_entrypoint_exists = (plugin_root / "bin" / "qiongli-literature-provider").is_file()
 
         self.assertIn("mcpServers", manifest)
         self.assertIn("qiongli", manifest["mcpServers"])
@@ -234,15 +195,13 @@ class PluginManifestTests(unittest.TestCase):
         self.assertNotIn("qiongli mcp", manifest_text)
 
     def test_plugin_package_does_not_generate_gemini_extension_manifest(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            plugin_root = self.materialize_plugin_root(tmp_dir)
+        plugin_root = self.materialize_plugin_root()
 
         self.assertFalse((plugin_root / "gemini-extension.json").exists())
 
     def test_next_codex_plugin_manifest_uses_release_metadata(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            plugin_root = self.materialize_next_plugin_root(tmp_dir)
-            manifest = json.loads((plugin_root / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
+        plugin_root = self.materialize_next_plugin_root()
+        manifest = json.loads((plugin_root / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
 
         self.assertEqual(manifest["name"], "qiongli-next")
         self.assertEqual(manifest["version"], WORKFLOW_VERSION.read_text(encoding="utf-8").strip().lstrip("v"))
@@ -255,9 +214,8 @@ class PluginManifestTests(unittest.TestCase):
         self.assertEqual(manifest["interface"]["category"], EXPECTED_CATEGORY)
 
     def test_next_codex_plugin_manifest_exposes_academic_discovery_terms(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            plugin_root = self.materialize_next_plugin_root(tmp_dir)
-            manifest = json.loads((plugin_root / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
+        plugin_root = self.materialize_next_plugin_root()
+        manifest = json.loads((plugin_root / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
         searchable_text = " ".join(
             [
                 manifest["description"],
@@ -272,19 +230,18 @@ class PluginManifestTests(unittest.TestCase):
                 self.assertIn(term, searchable_text)
 
     def test_plugin_contains_discoverable_research_paper_workflow_skill(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            plugin_skill = self.materialize_plugin_skill(tmp_dir)
+        plugin_skill = self.materialize_plugin_skill()
 
-            self.assertTrue((plugin_skill / "SKILL.md").is_file())
-            skill_text = (plugin_skill / "SKILL.md").read_text(encoding="utf-8")
-            self.assertIn("name: qiongli\n", skill_text)
-            frontmatter = skill_text.split("---", 2)[1]
-            skill_metadata = yaml.safe_load(frontmatter)
-            self.assertEqual(skill_metadata["name"], "qiongli")
-            self.assertIn("Qiongli version:", skill_metadata["description"])
-            self.assertIn("# Qiongli Academic Workflow", skill_text)
-            self.assertTrue((plugin_skill / "workflows" / "paper.md").is_file())
-            self.assertTrue((plugin_skill / "references" / "workflow-contract.md").is_file())
+        self.assertTrue((plugin_skill / "SKILL.md").is_file())
+        skill_text = (plugin_skill / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("name: qiongli\n", skill_text)
+        frontmatter = skill_text.split("---", 2)[1]
+        skill_metadata = yaml.safe_load(frontmatter)
+        self.assertEqual(skill_metadata["name"], "qiongli")
+        self.assertIn("Qiongli version:", skill_metadata["description"])
+        self.assertIn("# Qiongli Academic Workflow", skill_text)
+        self.assertTrue((plugin_skill / "workflows" / "paper.md").is_file())
+        self.assertTrue((plugin_skill / "references" / "workflow-contract.md").is_file())
 
 
 if __name__ == "__main__":

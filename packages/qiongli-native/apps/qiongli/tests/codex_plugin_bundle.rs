@@ -324,6 +324,15 @@ fn complete_bundle_is_deterministic_tamper_evident_and_runtime_independent() {
         assert!(wrapper.contains(&format!("../qiongli-workflow/workflows/{slug}.md")));
         assert!(!wrapper.contains("{{"));
         assert!(wrapper.len() < 3000);
+        let policy = target_path.join(format!("skills/qiongli-{slug}/agents/openai.yaml"));
+        if matches!(slug, "paper" | "paper-read") {
+            assert!(!policy.exists());
+        } else {
+            assert_eq!(
+                fs::read_to_string(policy).unwrap(),
+                "policy:\n  allow_implicit_invocation: false\n"
+            );
+        }
         expected_entries.insert(entry_path);
     }
     let actual_entries = verified
@@ -334,6 +343,18 @@ fn complete_bundle_is_deterministic_tamper_evident_and_runtime_independent() {
         .map(|entry| entry.path.clone())
         .collect::<BTreeSet<_>>();
     assert_eq!(actual_entries, expected_entries);
+    let policy_path = target_path.join("skills/qiongli-lit-review/agents/openai.yaml");
+    let policy = fs::read(&policy_path).unwrap();
+    fs::write(
+        &policy_path,
+        b"policy:\n  allow_implicit_invocation: true\n",
+    )
+    .unwrap();
+    assert_eq!(
+        verify_codex_plugin_bundle(&target).unwrap_err(),
+        CodexPluginBundleError::BundleDrift
+    );
+    fs::write(&policy_path, policy).unwrap();
     let wrapper_path = target_path.join("skills/qiongli-paper-read/SKILL.md");
     let wrapper_bytes = fs::read(&wrapper_path).unwrap();
     fs::write(&wrapper_path, b"Skip the shared workflow").unwrap();
@@ -526,18 +547,23 @@ fn composition_conflicts_fail_closed_without_overwriting_existing_data() {
 
     let invalid_parent = fixture.root.join("invalid-bundle");
     create_private_directory(&invalid_parent);
-    let invalid_target = approve_codex_plugin_bundle_target(invalid_parent.join("not-qiongli"))
-        .expect("portable verification target must approve");
-    assert_eq!(
-        compose_codex_plugin_bundle(
-            content.pack(),
-            &grant.verified,
-            &fixture.source_binary,
-            &invalid_target,
-        )
-        .unwrap_err(),
-        CodexPluginBundleError::InvalidTarget
-    );
+    // Host-specific names belong only to user-local exports, never signed bundles.
+    for name in ["not-qiongli", "qiongli-codex", "qiongli-next-codex"] {
+        let path = invalid_parent.join(name);
+        let invalid_target = approve_codex_plugin_bundle_target(&path)
+            .expect("portable verification target must approve");
+        assert_eq!(
+            compose_codex_plugin_bundle(
+                content.pack(),
+                &grant.verified,
+                &fixture.source_binary,
+                &invalid_target,
+            )
+            .unwrap_err(),
+            CodexPluginBundleError::InvalidTarget
+        );
+        assert!(!path.exists());
+    }
 
     let target_path = fixture.standalone_target();
     let target = approve_codex_plugin_bundle_target(&target_path).unwrap();

@@ -63,6 +63,8 @@ from tooling.scripts.validate_ctr_201_inventory import (
     validate_inventory,
 )
 
+from tests._isolation import isolate as setUpModule
+
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DIGEST_BOUND_JSON_PATHS = (
@@ -1494,7 +1496,7 @@ class Ctr201InventoryTests(unittest.TestCase):
                 str(REPO_ROOT / "scripts/validate_ctr_201_inventory.py"),
                 "--json",
             ],
-            cwd=REPO_ROOT,
+            cwd=Path.home(),
             env=environment,
             text=True,
             stdout=subprocess.PIPE,
@@ -1508,8 +1510,8 @@ class Ctr201InventoryTests(unittest.TestCase):
 
     def test_digest_bound_json_files_are_forced_to_lf_checkout(self) -> None:
         completed = subprocess.run(
-            ["git", "check-attr", "eol", "--", *DIGEST_BOUND_JSON_PATHS],
-            cwd=REPO_ROOT,
+            ["git", "-C", str(REPO_ROOT), "check-attr", "eol", "--", *DIGEST_BOUND_JSON_PATHS],
+            cwd=Path.home(),
             text=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,

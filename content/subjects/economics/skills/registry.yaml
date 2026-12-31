@@ -13,7 +13,7 @@ skills:
     inputs: [DesignSpec, AnalysisPlan]
     outputs: [IdentificationAudit]
     tags: [economics, identification, causal-inference, robustness]
-    depends_on: [study-designer, robustness-planner]
+    depends_on: [study-designer]
     compatible_models: [codex, claude, gpt]
     tooling_requirements: [filesystem]
     domain_aware: true
@@ -31,7 +31,7 @@ skills:
     inputs: [Manuscript, AnalysisCode, DataDictionary]
     outputs: [ReplicationAudit]
     tags: [economics, reproducibility, replication, data-code, disclosure]
-    depends_on: [code-review, reproducibility-auditor, release-packager]
+    depends_on: [reproducibility-auditor]
     compatible_models: [codex, claude, gpt]
     tooling_requirements: [filesystem]
     domain_aware: true

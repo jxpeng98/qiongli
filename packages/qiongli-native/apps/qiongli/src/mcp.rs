@@ -1,5 +1,5 @@
 use std::io::{BufRead, Write};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, LazyLock, Mutex};
 
 use qiongli_content::EmbeddedContent;
 use qiongli_execution::{
@@ -8,7 +8,7 @@ use qiongli_execution::{
     ToolCallId, ToolId,
 };
 use qiongli_project::ProjectStateService;
-use qiongli_runtime::mcp::LiteMcpServer;
+use qiongli_runtime::mcp::{LiteMcpServer, accepts_argument_names};
 use qiongli_runtime::protocol::{read_message, write_message};
 use qiongli_runtime::providers::ProviderAccess;
 use qiongli_runtime::zotero::companion::CompanionClient;
@@ -184,6 +184,9 @@ fn lite_server(
             .map_err(|_| RuntimeError::new(RuntimeErrorCode::InvalidLiteContract))?;
         server = server.with_zotero_client(client);
     }
+    server = server.with_provider_configuration(Arc::new(
+        crate::provider_setup::NativeProviderConfiguration::new(environment, content),
+    ));
     Ok(server)
 }
 
@@ -268,8 +271,13 @@ impl FullMcpServer {
             .pointer_mut("/result/tools")
             .and_then(Value::as_array_mut);
         if let Some(tools) = tools {
-            tools.extend(self.registry.tools().iter().map(|tool| json!(tool)));
-            tools.extend(orchestration_control_tools());
+            tools.extend(
+                self.registry
+                    .tools()
+                    .iter()
+                    .map(qiongli_runtime::ToolDefinition::native_listing),
+            );
+            tools.extend(ORCHESTRATION_TOOLS.iter().cloned());
             debug_assert_eq!(
                 tools
                     .iter()
@@ -303,6 +311,22 @@ impl FullMcpServer {
             .pointer("/params/arguments")
             .cloned()
             .unwrap_or_else(|| json!({}));
+        let name = requested_name?;
+        let schema = self
+            .registry
+            .tools()
+            .iter()
+            .find(|tool| tool.name == name)
+            .map(|tool| &tool.input_schema)
+            .or_else(|| {
+                ORCHESTRATION_TOOLS
+                    .iter()
+                    .find(|tool| tool["name"] == name)
+                    .map(|tool| &tool["inputSchema"])
+            });
+        if !schema.is_some_and(|schema| accepts_argument_names(schema, &arguments)) {
+            return Some(json_rpc_error(Some(id), -32602, "Unsupported argument"));
+        }
         if let Some(tool) = project_tool {
             Some(self.dispatch_project(id, tool, &arguments))
         } else {
@@ -474,7 +498,7 @@ impl FullMcpServer {
                     }
                 };
                 service
-                    .list_runs(&project_id, revision)
+                    .list_mcp_runs(&project_id, revision)
                     .and_then(serialize_orchestration)
             }
             OrchestrationControlTool::Action => {
@@ -496,7 +520,7 @@ impl FullMcpServer {
                     }
                 };
                 service
-                    .list_worker_runs(&project_id, revision)
+                    .list_mcp_worker_runs(&project_id, revision)
                     .and_then(serialize_orchestration)
             }
             OrchestrationControlTool::WorkerAction => {
@@ -531,11 +555,25 @@ impl FullMcpServer {
                     return json_rpc_error(Some(id), -32602, "Invalid orchestration arguments");
                 }
             };
-        let handoff = match service.current_host_handoff(&reference, host) {
+        let (handoff, reviews) = match service.current_host_handoff(&reference, host) {
             Ok(handoff) => handoff,
             Err(error) => {
                 return tool_error(id, error.reason_code(), "orchestration operation failed");
             }
+        };
+        let Some(handoff) = handoff else {
+            // A terminal read has no active digest. Return only the closed reason and bound.
+            let mut error = tool_error(
+                id,
+                "host-handoff-not-active",
+                "orchestration operation blocked",
+            );
+            if let Some(review) = reviews.first() {
+                let body = &mut error["result"]["structuredContent"];
+                body["reason_code"] = json!(review.reason_code);
+                body["maxAttempts"] = json!(review.max_attempts);
+            }
+            return error;
         };
         if handoff.digest().ok().as_deref() != Some(&handoff_sha256) {
             return tool_error(
@@ -588,7 +626,10 @@ impl FullMcpServer {
                 return tool_error(id, reason_code, "host evidence ledger is unavailable");
             }
         };
-        let visible_result = attach_host_evidence(result, &evidence, &handoff_sha256);
+        let mut visible_result = attach_host_evidence(result, &evidence, &handoff_sha256);
+        if !reviews.is_empty() {
+            visible_result["qiongliOrchestration"]["reviews"] = json!(reviews);
+        }
         tool_result_with_meta(
             id,
             visible_result,
@@ -734,7 +775,7 @@ impl OrchestrationControlTool {
     }
 }
 
-fn orchestration_control_tools() -> impl Iterator<Item = Value> {
+static ORCHESTRATION_TOOLS: LazyLock<Vec<Value>> = LazyLock::new(|| {
     let project_properties = json!({
         "projectId": {"type": "string", "pattern": "^prj_[0-9a-f]{32}$"},
         "expectedProjectRevision": {"type": "integer", "minimum": 1}
@@ -742,7 +783,7 @@ fn orchestration_control_tools() -> impl Iterator<Item = Value> {
     vec![
         json!({
             "name": "qiongli_orchestration_doctor",
-            "description": "Verify the registered project, embedded workflow, and explicit host/plugin activation state without contacting a model provider.",
+            "description": "Check project, workflow and Host activation locally.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -762,14 +803,14 @@ fn orchestration_control_tools() -> impl Iterator<Item = Value> {
         }),
         json!({
             "name": "qiongli_orchestration_start",
-            "description": "Create a host-bound local checkpoint and return the first bounded handoff; model execution remains in the calling host.",
+            "description": "Start a local checkpoint and return the first handoff for Host execution.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
                     "projectId": {"type": "string", "pattern": "^prj_[0-9a-f]{32}$"},
                     "expectedProjectRevision": {"type": "integer", "minimum": 1},
                     "executionMode": {"type": "string", "enum": ["solo", "duo", "triad"]},
-                    "host": host_runtime_schema()
+                    "host": existing_host_schema()
                 },
                 "required": ["projectId", "expectedProjectRevision", "executionMode", "host"],
                 "additionalProperties": false
@@ -783,7 +824,7 @@ fn orchestration_control_tools() -> impl Iterator<Item = Value> {
         }),
         json!({
             "name": "qiongli_orchestration_next",
-            "description": "Return or reissue the current host-bound handoff using an exact checkpoint generation and document digest.",
+            "description": "Reissue the current handoff at an exact checkpoint generation and digest.",
             "inputSchema": host_run_input_schema(false),
             "annotations": {
                 "readOnlyHint": false,
@@ -794,7 +835,7 @@ fn orchestration_control_tools() -> impl Iterator<Item = Value> {
         }),
         json!({
             "name": "qiongli_orchestration_read",
-            "description": "Run one handoff-authorized project read and return an authenticated evidence reference for candidate submission in structuredContent.qiongliOrchestration.evidence and MCP _meta.",
+            "description": "Read authorized evidence for this handoff. Submit the reference in structuredContent.qiongliOrchestration.evidence.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -803,7 +844,7 @@ fn orchestration_control_tools() -> impl Iterator<Item = Value> {
                     "runId": {"type": "string", "pattern": "^run_[0-9a-f]{32}$"},
                     "expectedGeneration": {"type": "integer", "minimum": 0},
                     "expectedDocumentSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-                    "host": host_runtime_schema(),
+                    "host": existing_host_schema(),
                     "handoffSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
                     "toolName": {
                         "type": "string",
@@ -842,7 +883,7 @@ fn orchestration_control_tools() -> impl Iterator<Item = Value> {
         }),
         json!({
             "name": "qiongli_orchestration_submit",
-            "description": "Validate one host-produced candidate, optional completed delegation observations and authenticated project-read evidence; persist only its digest and return the next handoff. Delegation observations do not authenticate execution or approve project writes.",
+            "description": "Check candidate and authenticated evidence. Save only the digest and return the next handoff. Delegation observations grant no authority.",
             "inputSchema": host_run_input_schema(true),
             "annotations": {
                 "readOnlyHint": false,
@@ -853,7 +894,7 @@ fn orchestration_control_tools() -> impl Iterator<Item = Value> {
         }),
         json!({
             "name": "qiongli_orchestration_runs",
-            "description": "List redacted revision-bound host-orchestration checkpoints and their available local recovery actions.",
+            "description": "List revision-bound Host checkpoints and recovery actions.",
             "inputSchema": {
                 "type": "object",
                 "properties": project_properties.clone(),
@@ -869,7 +910,7 @@ fn orchestration_control_tools() -> impl Iterator<Item = Value> {
         }),
         json!({
             "name": "qiongli_orchestration_action",
-            "description": "Pause, explicitly recover, resume, or terminally cancel an unchanged host-orchestration checkpoint without executing a model.",
+            "description": "Pause, recover, resume or permanently cancel an unchanged Host checkpoint.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -899,7 +940,7 @@ fn orchestration_control_tools() -> impl Iterator<Item = Value> {
         }),
         json!({
             "name": "qiongli_worker_orchestration_runs",
-            "description": "List redacted revision-bound worker handoff, barrier, synthesis, and review checkpoints.",
+            "description": "List revision-bound worker handoff, barrier, synthesis and review checkpoints.",
             "inputSchema": {
                 "type": "object",
                 "properties": project_properties,
@@ -915,7 +956,7 @@ fn orchestration_control_tools() -> impl Iterator<Item = Value> {
         }),
         json!({
             "name": "qiongli_worker_orchestration_action",
-            "description": "Explicitly recover a hash-only interrupted worker handoff or terminally cancel an unchanged checkpoint without executing a model.",
+            "description": "Recover an interrupted worker handoff or permanently cancel an unchanged checkpoint.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -944,7 +985,11 @@ fn orchestration_control_tools() -> impl Iterator<Item = Value> {
             }
         }),
     ]
-    .into_iter()
+});
+
+// Doctor advertises the complete descriptor. All subsequent calls reuse it.
+fn existing_host_schema() -> Value {
+    json!({"type":"object","description":"Same descriptor as qiongli_orchestration_doctor.host."})
 }
 
 fn host_runtime_schema() -> Value {
@@ -1010,7 +1055,7 @@ fn host_run_input_schema(with_candidate: bool) -> Value {
         "runId": {"type": "string", "pattern": "^run_[0-9a-f]{32}$"},
         "expectedGeneration": {"type": "integer", "minimum": 0},
         "expectedDocumentSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-        "host": host_runtime_schema()
+        "host": existing_host_schema()
     });
     let mut required = vec![
         "projectId",
@@ -1459,7 +1504,7 @@ fn tool_result_with_optional_meta(
     structured_content: Value,
     metadata: Option<Value>,
 ) -> Value {
-    let text = serde_json::to_string_pretty(&structured_content)
+    let text = serde_json::to_string(&structured_content)
         .unwrap_or_else(|_| "{\"status\":\"ok\"}".to_string());
     let mut result = json!({
         "content": [{"type": "text", "text": text}],

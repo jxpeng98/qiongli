@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from tests._isolation import isolate as setUpModule
 from tooling.scripts import generate_migration_baseline as generator
 from tooling.scripts.validate_capability_contract import validate_instance
 
@@ -466,8 +467,12 @@ class MigrationBaselineGeneratorTests(unittest.TestCase):
             ):
                 generator.write_capture(victim, documents, repo_root=REPO_ROOT)
             self.assertEqual(marker.read_text(encoding="utf-8"), "must survive\n")
-        outside_temp = Path.home() / "qiongli-baseline-do-not-write"
-        with self.assertRaisesRegex(generator.BaselineError, "temporary root"):
+        # HOME itself is inside the disposable test root.
+        outside_temp = Path(Path.home().anchor) / "qiongli-baseline-do-not-write"
+        with (
+            mock.patch.object(tempfile, "TemporaryDirectory", side_effect=AssertionError("unsafe write")),
+            self.assertRaisesRegex(generator.BaselineError, "temporary root"),
+        ):
             generator.write_capture(outside_temp, documents, repo_root=REPO_ROOT)
 
     def test_capture_rejects_canonical_output_with_symlink_ancestor(self) -> None:
