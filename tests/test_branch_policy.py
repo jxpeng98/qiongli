@@ -18,6 +18,18 @@ def read(path: str) -> str:
 
 
 class BranchPolicyTests(unittest.TestCase):
+    def test_linux_native_tests_restore_runner_settings_after_dropping_privileges(self) -> None:
+        script = read("scripts/native_ci_test.sh")
+        self.assertNotIn("--preserve-env", script)
+        self.assertIn('runner_env=("HOME=$HOME" "PATH=$PATH")', script)
+        for setting in (
+            "CARGO_HOME", "RUSTUP_HOME", "RUSTUP_TOOLCHAIN",
+            "QIONGLI_CAPACITY_OUTPUT_DIR", "QIONGLI_CAPACITY_SOURCE_COMMIT", "QIONGLI_CAPACITY_RUN_ID",
+        ):
+            self.assertIn(setting, script)
+        self.assertIn('exec setpriv --reuid "$1" --regid "$2" --clear-groups env -i "${@:3}"', script)
+        self.assertIn('native-ci "$(id -u)" "$(id -g)" "${runner_env[@]}"', script)
+
     def test_ci_routes_legacy_and_native_branches_to_separate_workflows(self) -> None:
         legacy_ci = read(".github/workflows/ci.yml")
         native_ci = read(".github/workflows/native-ci.yml")

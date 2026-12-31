@@ -18,19 +18,25 @@ if [[ $(uname -s) == Linux ]]; then
   runner_array=$(python3 -c 'import json,sys; print(json.dumps(["bash", sys.argv[1], "--test-binary"]))' \
     "$(realpath "${BASH_SOURCE[0]}")")
   runner_config="target.$host_triple.runner=$runner_array"
-  # Mount proc inside a new PID/mount namespace, then drop back to the runner's
-  # uid/gid before Cargo or any test executes. Host processes remain untouched.
-  exec sudo --preserve-env unshare --mount --pid --fork --kill-child \
+  # sudo may reset HOME and PATH even when asked to preserve the environment.
+  # Pass only runner settings needed by Rust, tests and capacity receipts.
+  runner_env=("HOME=$HOME" "PATH=$PATH")
+  for name in USER LOGNAME LANG CI CARGO_HOME RUSTUP_HOME RUSTUP_TOOLCHAIN CARGO_TARGET_DIR \
+      QIONGLI_CAPACITY_OUTPUT_DIR QIONGLI_CAPACITY_SOURCE_COMMIT QIONGLI_CAPACITY_RUN_ID; do
+    if [[ -n ${!name:-} ]]; then
+      runner_env+=("$name=${!name}")
+    fi
+  done
+  # Mount proc inside a new PID/mount namespace. Restore the runner environment
+  # only after dropping privileges, so root never searches the runner's PATH.
+  exec sudo unshare --mount --pid --fork --kill-child \
     --propagation private bash -c '
       set -euo pipefail
       # Avoid stacked /proc mounts: the production guard rejects ambiguity.
       umount -l /proc
       mount -t proc -o nosuid,nodev,noexec proc /proc
-      # sudo replaces PATH even with --preserve-env. Restore the toolchain path
-      # only after dropping privileges, so Cargo can resolve rustc and rustdoc.
-      exec setpriv --reuid "$1" --regid "$2" --clear-groups \
-        env "PATH=$4" "$3" --config "$5" test --no-fail-fast "${@:6}"
-    ' native-ci "$(id -u)" "$(id -g)" "$cargo_bin" "$PATH" \
-      "$runner_config" "$@"
+      exec setpriv --reuid "$1" --regid "$2" --clear-groups env -i "${@:3}"
+    ' native-ci "$(id -u)" "$(id -g)" "${runner_env[@]}" \
+      "$cargo_bin" --config "$runner_config" test --no-fail-fast "$@"
 fi
 exec "$cargo_bin" test --no-fail-fast "$@"

@@ -7,6 +7,7 @@ import shutil
 from pathlib import Path
 import subprocess
 import struct
+import sys
 import tarfile
 import tempfile
 import unittest
@@ -111,6 +112,10 @@ class NativeMarketplacePluginsTests(unittest.TestCase):
         root.mkdir(mode=0o700)
         # Cargo can hard-link its outputs. The local composer requires a private copy.
         cli = shutil.copy(binary, root / exe)
+        # Linux dev builds embed DWARF that can exceed the plugin's 128 MiB
+        # limit. Strip only debug sections from this private test copy.
+        if sys.platform == 'linux':
+            subprocess.run(['strip', '--strip-debug', cli], check=True)
         env = dict(os.environ, HOME=str(root), USERPROFILE=str(root),
                    QIONGLI_CONFIG_HOME=str(root / 'config'), CODEX_HOME=str(root / '.codex'),
                    CLAUDE_CONFIG_DIR=str(root / '.claude'))
