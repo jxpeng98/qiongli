@@ -9,15 +9,20 @@ struct Fixture {
 }
 impl Fixture {
     fn new() -> Self {
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
         let root = std::env::temp_dir().join(format!(
-            "provider-setup-{}-{}",
+            "provider-setup-{}-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .unwrap()
-                .as_nanos()
+                .as_nanos(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
         ));
         fs::create_dir(&root).unwrap();
+        // macOS temporary roots can start with the /var or /tmp symlink.
+        #[cfg(unix)]
+        let root = root.canonicalize().unwrap();
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;
@@ -230,12 +235,26 @@ fn actual_http_get_is_read_only_and_bound_to_token_host_origin_and_size() {
             "".into(),
             "invalid-request",
         ),
-        (target(&w, "/"), "".into(), "x".into(), "request-too-large"),
     ] {
         let response = request(&w, "GET", &url, &headers, &body);
-        assert!(response.contains(reason), "{response}");
+        assert!(
+            response.contains(reason),
+            "expected {reason}, got {response}"
+        );
     }
+    // An unread GET body can reset the connection before the error page
+    // arrives on macOS. Verify the actual rejection and the header-only
+    // reason separately, without waiting for a disallowed body.
+    assert!(request(&w, "GET", &target(&w, "/"), "", "x").starts_with("HTTP/1.1 400 "));
     for (raw, reason) in [
+        (
+            format!(
+                "GET {} HTTP/1.1\r\nHost: 127.0.0.1:{}\r\nContent-Length: 1\r\n\r\n",
+                target(&w, "/"),
+                w.port
+            ),
+            "request-too-large",
+        ),
         (
             format!(
                 "GET {} HTTP/1.1\r\nHost: evil.invalid\r\n\r\n",

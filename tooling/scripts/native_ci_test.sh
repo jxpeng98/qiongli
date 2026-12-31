@@ -12,12 +12,20 @@ if [[ ${1:-} == --test-binary ]]; then
   exec "$@"
 fi
 
-cargo_bin=$(command -v cargo)
-if [[ $(uname -s) == Linux ]]; then
+# Plugin lifecycle tests repeatedly verify complete CLI copies. Optimize
+# only the digest dependency, keeping test assertions and overflow checks.
+cargo_test=("$(command -v cargo)" --config 'profile.test.package.sha2.opt-level=3')
+platform=$(uname -s)
+if [[ $platform == Linux || $platform == Darwin ]]; then
   host_triple=$(rustc -vV | awk '/^host:/ {print $2}')
   runner_array=$(python3 -c 'import json,sys; print(json.dumps(["bash", sys.argv[1], "--test-binary"]))' \
     "$(realpath "${BASH_SOURCE[0]}")")
   runner_config="target.$host_triple.runner=$runner_array"
+  if [[ $platform == Darwin ]]; then
+    # Concurrent process launches can inherit a test's advisory lock until exec.
+    # Reuse the application-only serialization without Linux namespace setup.
+    exec "${cargo_test[@]}" --config "$runner_config" test --no-fail-fast "$@"
+  fi
   # sudo may reset HOME and PATH even when asked to preserve the environment.
   # Pass only runner settings needed by Rust, tests and capacity receipts.
   runner_env=("HOME=$HOME" "PATH=$PATH")
@@ -37,6 +45,6 @@ if [[ $(uname -s) == Linux ]]; then
       mount -t proc -o nosuid,nodev,noexec proc /proc
       exec setpriv --reuid "$1" --regid "$2" --clear-groups env -i "${@:3}"
     ' native-ci "$(id -u)" "$(id -g)" "${runner_env[@]}" \
-      "$cargo_bin" --config "$runner_config" test --no-fail-fast "$@"
+      "${cargo_test[@]}" --config "$runner_config" test --no-fail-fast "$@"
 fi
-exec "$cargo_bin" test --no-fail-fast "$@"
+exec "${cargo_test[@]}" test --no-fail-fast "$@"

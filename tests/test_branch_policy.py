@@ -18,6 +18,14 @@ def read(path: str) -> str:
 
 
 class BranchPolicyTests(unittest.TestCase):
+    def test_unix_native_tests_serialize_only_the_shared_application_process_table(self) -> None:
+        script = read("scripts/native_ci_test.sh")
+        self.assertIn('*/qiongli-[0-9a-f]*) export RUST_TEST_THREADS=1', script)
+        self.assertIn('if [[ $platform == Linux || $platform == Darwin ]]', script)
+        mac = script.split('if [[ $platform == Darwin ]]; then', 1)[1].split('  fi', 1)[0]
+        self.assertIn('--config "$runner_config" test --no-fail-fast "$@"', mac)
+        self.assertNotIn("sudo", mac)
+
     def test_linux_native_tests_restore_runner_settings_after_dropping_privileges(self) -> None:
         script = read("scripts/native_ci_test.sh")
         self.assertNotIn("--preserve-env", script)
