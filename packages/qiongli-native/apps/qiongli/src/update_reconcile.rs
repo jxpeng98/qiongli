@@ -2951,11 +2951,10 @@ mod tests {
 
     #[cfg(any(target_os = "macos", target_os = "linux"))]
     #[test]
-    #[allow(clippy::disallowed_methods)]
     fn native_activation_and_recovery_refuse_live_cli_files() {
         use crate::cli_install::{apply_cli_install, preview_cli_install};
+        use crate::native_update_replace::process_fixture;
         use std::os::unix::fs::PermissionsExt;
-        use std::process::{Command, Stdio};
         let root = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../target/native-live-cli-tests")
             .join(format!(
@@ -2970,7 +2969,7 @@ mod tests {
         let root = fs::canonicalize(root).unwrap();
         fs::set_permissions(&root, fs::Permissions::from_mode(0o700)).unwrap();
         let source = root.join("source-cli");
-        fs::copy("/bin/sleep", &source).unwrap();
+        process_fixture::build(&source);
         let initial = preview_cli_install(&root, &source, "2.0.0-alpha.4").unwrap();
         apply_cli_install(&initial).unwrap();
         let receipt = fs::read(&initial.receipt_path).unwrap();
@@ -3016,13 +3015,7 @@ mod tests {
             .unwrap();
         let exercise = |path: &Path, recovery: bool| {
             let before = store.load().unwrap();
-            let mut child = Command::new(path)
-                .arg("30")
-                .stdin(Stdio::null())
-                .stdout(Stdio::null())
-                .stderr(Stdio::null())
-                .spawn()
-                .unwrap();
+            let mut child = process_fixture::start(path);
             let result = if recovery {
                 recover_native_reconciliation(&store, transaction, &digest)
             } else {
@@ -3030,6 +3023,7 @@ mod tests {
                     panic!("live CLI must prevent health")
                 })
             };
+            assert!(child.try_wait().unwrap().is_none());
             let _ = child.kill();
             child.wait().unwrap();
             assert_eq!(result, Err("native-update-application-running"));
