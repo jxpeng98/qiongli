@@ -321,6 +321,9 @@ fn antigravity_compacts_entries_but_preserves_shared_resources_and_variants() {
     .unwrap();
     for language in ["en", "zh"] {
         let locale_root = f.root.join(language);
+        #[cfg(windows)]
+        qiongli_windows_security::create_owner_only_directory(&locale_root).unwrap();
+        #[cfg(not(windows))]
         fs::create_dir(&locale_root).unwrap();
         let agy_path = locale_root.join("qiongli-antigravity");
         let agy_target = approve_antigravity_plugin_bundle_target(&agy_path).unwrap();
@@ -420,15 +423,21 @@ fn antigravity_legacy_expanded_receipt_migrates_with_cas_and_drift_guards() {
         Some("zh"),
     )
     .unwrap();
-    // Synthetic legacy shape: copy exact shared projector wrappers and rebind the
+    // Synthetic legacy shape: move exact shared projector wrappers and rebind the
     // unchanged receipt schema with its public length-prefixed content-root format.
     let mut legacy = compact.receipt().clone();
     for entry in &codex.receipt().entries {
         if top_level_skill_entries(codex.receipt()).contains(&entry.path)
             && !top_level_skill_entries(compact.receipt()).contains(&entry.path)
         {
-            fs::create_dir_all(path.join(&entry.path).parent().unwrap()).unwrap();
-            fs::copy(codex_path.join(&entry.path), path.join(&entry.path)).unwrap();
+            let wrapper = path.join(&entry.path);
+            let parent = wrapper.parent().unwrap();
+            #[cfg(windows)]
+            qiongli_windows_security::create_owner_only_directory(parent).unwrap();
+            #[cfg(not(windows))]
+            fs::create_dir(parent).unwrap();
+            // Preserve the projector's owner-only file ACL on Windows.
+            fs::rename(codex_path.join(&entry.path), wrapper).unwrap();
             legacy.entries.push(entry.clone());
         }
     }

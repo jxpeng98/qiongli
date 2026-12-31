@@ -1,5 +1,8 @@
 use super::*;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
+
+static NEXT_FIXTURE_ID: AtomicU64 = AtomicU64::new(0);
 
 struct Fixture {
     root: PathBuf,
@@ -16,12 +19,13 @@ impl Fixture {
             .join("target/pi-installer-tests");
         fs::create_dir_all(&base).unwrap();
         let root = base.join(format!(
-            "{}-{}",
+            "{}-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(UNIX_EPOCH)
                 .unwrap()
-                .as_nanos()
+                .as_nanos(),
+            NEXT_FIXTURE_ID.fetch_add(1, Ordering::Relaxed)
         ));
         #[cfg(windows)]
         qiongli_windows_security::create_owner_only_directory(&root).unwrap();
@@ -33,6 +37,9 @@ impl Fixture {
             fs::set_permissions(&root, fs::Permissions::from_mode(0o700)).unwrap();
         }
         let home = root.join("home");
+        #[cfg(windows)]
+        qiongli_windows_security::create_owner_only_directory(&home).unwrap();
+        #[cfg(not(windows))]
         fs::create_dir(&home).unwrap();
         let environment = CommandEnvironment::with_paths(
             Some(root.join("config").into_os_string()),

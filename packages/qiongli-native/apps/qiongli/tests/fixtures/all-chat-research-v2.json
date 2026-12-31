@@ -30,20 +30,20 @@
       }
     ],
     "methodPath": "skills/B_literature/paper-extractor.md",
-    "methodDigest": "71ce855b1498d98e6019f029c7db39b8d2a6b61c44bbdeefa17a4d41e9d5c352",
+    "methodDigest": "f50cff0dd7a99945aac547d6ec79fc0afbbb8ef38f0904a7523833a8657981ee",
     "allowedTools": [
       "fs/read_text_file"
     ],
     "readPaths": [
       "/qiongli-context/src_e7d50c6da4b67db9cad3bf6e4226dacfe918dda62330e96df01faf442c24934d.txt",
       "/qiongli-context/src_22a80017cb66306e09e3ff0f2f011e519824275bf148bd1ba9f3b142b6ac7a5e.txt",
-      "/qiongli-context/method-71ce855b1498d98e6019f029c7db39b8d2a6b61c44bbdeefa17a4d41e9d5c352.md"
+      "/qiongli-context/method-f50cff0dd7a99945aac547d6ec79fc0afbbb8ef38f0904a7523833a8657981ee.md"
     ]
   },
   "candidate": {
     "runId": "run_00000000000000000000000000000000",
     "turnId": 2,
-    "manifestDigest": "0b7123046ccddf4923247681b512a6e16ffeb13f418f6483950b39e81c16b530",
+    "manifestDigest": "6497caf92f9259bfe3dcb9dddc8508ea27a43d7981b9ba71f9d1304c1ea4b14b",
     "draft": {
       "methods": [
         {

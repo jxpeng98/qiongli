@@ -94,6 +94,9 @@ fn pi_compact_projection_retains_resources_locales_variants_and_shared_codex_wra
     .unwrap();
     for language in ["en", "zh"] {
         let parent = f.root.join(language);
+        #[cfg(windows)]
+        qiongli_windows_security::create_owner_only_directory(&parent).unwrap();
+        #[cfg(not(windows))]
         fs::create_dir(&parent).unwrap();
         let path = parent.join("qiongli-pi");
         let target = approve_pi_plugin_bundle_target(&path).unwrap();
