@@ -85,7 +85,13 @@ jobs:
           needs.native-change-boundary.outputs.native-matrix-required == 'true'
         ) && matrix.os || 'ubuntu-latest'
       }}
-    timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && inputs.profile == 'full' && 120 || 60 }}
+    # Linux desktop PRs run the CLI suite twice, with and without Desktop features.
+    timeout-minutes: >-
+      ${{
+        github.event_name == 'workflow_dispatch' && inputs.profile == 'full' && 120 ||
+        github.event_name == 'pull_request' && matrix.platform == 'Linux' &&
+        needs.native-change-boundary.outputs.desktop-check-required == 'true' && 90 || 60
+      }}
     env:
       CARGO_BUILD_RUSTC_WRAPPER: ""
       CARGO_BUILD_RUSTC_WORKSPACE_WRAPPER: ""

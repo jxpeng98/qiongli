@@ -306,8 +306,10 @@ class BranchPolicyTests(unittest.TestCase):
         )
         self.assertEqual(job.count(manual_capacity_condition), 2)
         self.assertIn(
-            "timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && inputs.profile == 'full' && 120 || 60 }}",
-            job,
+            "${{ github.event_name == 'workflow_dispatch' && inputs.profile == 'full' && 120 || "
+            "github.event_name == 'pull_request' && matrix.platform == 'Linux' && "
+            "needs.native-change-boundary.outputs.desktop-check-required == 'true' && 90 || 60 }}",
+            " ".join(job.split()),
         )
         self.assertIn("name: Measure opt-in platform capacity baseline", job)
         self.assertIn(
